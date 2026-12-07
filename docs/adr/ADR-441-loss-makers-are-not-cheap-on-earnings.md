@@ -1,6 +1,6 @@
 # ADR-441: Count non-positive earnings and cash flow as zero cheapness, not as missing
 
-- **Status:** Proposed (not implemented; pre-implementation research review below)
+- **Status:** Proposed. The pre-implementation research review returned APPROVE WITH CHANGES, and its changes are folded in below. Not yet implemented.
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy (proposal); implementation is
   left to a later session after review
@@ -37,7 +37,24 @@ being dropped:
 Components that are missing for **data** reasons are still dropped and do not penalise:
 - EPS, shares or revenue unavailable;
 - insufficient history for a percentile;
-- the ADR-430 identity-gross exclusion.
+- the ADR-430 identity-gross exclusion;
+- non-positive revenue, which is more often a parse defect than an economic state.
+
+**ADR-430 takes precedence.** When `identity_gross(latest)` holds, the EPS sign cannot be
+trusted, so P/E is dropped, not zeroed.
+
+**Sign detection** is derived from data in `score.py`, never from flag strings:
+`latest.eps <= 0` and `intrinsic.fcf_base <= 0`. The `ivps <= 0` branch cannot fire once
+base > 0 and r > g, so it is not tested separately.
+
+**Flags and versioning:** each sign-zero component adds its own flag. The valuation policy is
+versioned, for example `valuation_policy: ADR-441` in flags or the manifest, so pre- and post-C
+scores stay attributable.
+
+**Known side effect, deliberate.** The DCF base is FCF first. A *profitable* company with
+non-positive FCF, such as a heavy-capex filer, moves from "DCF dropped" to "margin of safety
+= 0". That caps its value at 2/3. The reasoning is the same: a non-positive cash-flow base
+means the DCF finds no margin of safety. The deployment must count these names.
 
 Effect on the FINDING-365 class: a P/S-only loss-maker's value becomes mean(0, PS, 0) ≤ 1/3
 instead of PS.
@@ -62,15 +79,29 @@ instead of PS.
 - The peer's ADR-431 constructed panel calls `compute_fundamental_record`. Its fixtures should
   be checked for losses before implementation, and the peer told through
   `CODEX_SESSION_HANDOFF.md`.
-- Because FINDING-365's population has been inspected, any claim that C improves returns
-  needs future, sealed data.
+- **Research integrity (review):**
+  - It may be claimed that the old score did not measure what ADR-022 describes, and that C
+    deterministically removes most P/S-only loss-makers.
+  - It may **not** be claimed that C improves returns, or that C was chosen over A or B on
+    evidence; no returns were looked at.
+  - Fama–French (1992) found high average returns among loss-making firms, a distress and
+    size effect. C fixes the score's meaning, not its expected return.
+  - C counts as a **specification trial** in trial accounting. Because FINDING-365's counts
+    were already seen, the post-deployment count is a check that the change worked, not a
+    test.
+- **Not addressed:** collapsed *profitable* names at their own lowest P/S still score high.
+  That is a separate falling-knife question and is deliberately not widened into this ADR.
 
 ## Implementation plan (next session)
 
 1. Write tests first in `tests/unit/`, for:
-   - sign-zero versus data-drop for each of the three components;
+   - sign-zero versus data-drop for P/E and DCF;
+   - non-positive revenue still dropped;
+   - ADR-430 gross-latest with negative EPS still dropped;
    - the FINDING-365 shape (loss, no DCF, P/S low → value ≤ 1/3);
-   - profitable rows unchanged.
+   - a profitable row with negative FCF → margin of safety 0 (the deliberate side effect);
+   - profitable rows with positive FCF unchanged;
+   - the new flags and the policy version.
 2. Edit `score.py`, not `multiples.py` or `intrinsic_value.py`. Read the existing flags or
    add explicit reason codes.
 3. Run `make check-all`, get a data-engineer and research-expert implementation review, then
@@ -84,5 +115,16 @@ Restore the drop behaviour in `score.py` and re-sweep.
 
 ## Review
 
-See the pre-implementation research review below. It was appended in session #373 if it
-completed in time; otherwise the next session should obtain it before implementing.
+Pre-implementation review by the research-expert agent: **APPROVE WITH CHANGES**, folded into
+the decision and plan above.
+1. C is the standard convention: yield-based value composites sort negative E/P as the most
+   expensive, and Fama–French separate E < 0 firms rather than treating them as unknown. A
+   fixes the symptom but not the meaning, and B duplicates the quality score.
+2. Three corrections:
+   - the "profitable rows unchanged" claim was false for negative-FCF filers;
+   - non-positive revenue is classified as a data-drop;
+   - ADR-430 takes precedence over the EPS sign.
+3. Integrity conditions: version the score, count C as a specification trial, and make no
+   return claim. The reviewer confirmed `valuation/*.py` is not in `POLICY_PATHS`.
+4. C is sufficient against combined = quality × value: loss-makers' combined score is capped
+   at about 0.2.
