@@ -1795,3 +1795,20 @@ The constructed comparison adds no OOS economics or alpha evidence; defaults,
 financial gates, prior trial accounting and all frozen cohorts stay unchanged.
 Later ADR428/429 changed sweep valuation pricing; this retained finding does not
 measure or certify those corrected implementations.
+
+
+## Offline original-filing panel (ADR-431 / FINDING-361)
+
+Separate network-free original_filing_panel revalidates original XML/XHTML byte/
+node/annual/entity/unit/cover claims, then computes actual combined scores at504
+preceding-close cutoffs after five complete supplied filing-lag sessions. Exactly
+five unique common securities require complete quote/control coverage, >=2 usable
+PE/PS multiples and declared no-share-basis-change audit through quote vintage.
+Valuation uses close/adj_factor; adjusted canonical closes supply returns. Two
+independent252-close/251-interval fixed-top1 accounts charge10bp at funded entry
+and actual exit, with matchedEW/SPY/cash and unchanged ADR425 Fraction screen.
+Constructed evidence includes an honestly preserved pre-fix midnight-clock fixture
+and timestamp-test-first21UTC correction. This is conditional software capability,
+not source authenticity/inventory/PIT certification, actual market economics or
+alpha. All financial gates NOT MEASURED; real acquisition needs a separate reviewed
+complete protocol. Frozen418 and expired422 remain unchanged.
