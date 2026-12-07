@@ -1,7 +1,9 @@
 # ADR-429: Express sweep valuation prices in each filing's split basis
 
-- **Status:** Proposed, NOT implemented. FINDING-357 returned NOT_SUPPORTED under its
-  pre-stated criterion (split-level 76.5% < 80%). A retry needs a fresh pre-registered sample.
+- **Status:** Accepted (revised 2026-12-07); implementation follows in its own commit. FINDING-357 returned NOT_SUPPORTED under its
+  pre-stated criterion (split-level 76.5% < 80%). The pre-registered fresh-sample retry,
+  FINDING-358, returned SUPPORTED (92.8% of pairs, 92.3% of issuers restated). Only clean
+  splits are applied, per FINDING-358.
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 370 under standing autonomy
 - **Evidence:** FINDING-356 (split leg moves real rankings), FINDING-322 (row selection)
@@ -32,12 +34,20 @@ For each fiscal year with a period end `t` and a selected filing date `f`:
 
     valuation_price(t, f) = split_adjusted_close(t) × Π r_s  for every split s with ex-date > f
 
-`r_s` is yfinance's `Stock Splits` ratio (new/old; 4.0 for 4:1, 0.1 for 1:10). The current
+`r_s` is yfinance's `Stock Splits` ratio (new/old; 4.0 for 4:1, 0.1 for 1:10). Only
+**clean** events count: `r` or `1/r` within 0.5% of `p/q` with integers `q ≤ 4`, `p ≤ 1000`,
+and `|r − 1| > 0.1` (FINDING-358's validated definition). A non-clean event (a spin-off
+adjustment, a merger ratio, a small stock dividend) is ignored, which is today's behaviour
+for it. [UNCERTAIN] Whether yfinance's `Close` is itself scaled by such pseudo-splits was
+not measured. If it is, ignoring a non-clean event keeps today's mismatch. Applying a
+clean pseudo-split fixes only filings from before the event; EPS filed after it stays
+mismatched, because EDGAR never restated it. A split whose ex-date falls within 7 calendar
+days (about 5 trading days) after `f` leaves that price None. The current
 price uses the same rule with the latest year's `f`. `f` is the `filed` date of the year's
 selected EPS row, falling back to the revenue row's. When no split falls after `t`, the factor
 is 1 and no `f` is needed. When a split falls after `t` and the year has no `filed` date, the
 year's price is left None. Its basis is unknown, and dropping one year beats a wrong percentile.
-The year's price is also None when a split's ex-date falls within 5 trading days after `f`:
+The year's price is also None when a split's ex-date falls within 7 calendar days after `f`:
 practice varies on splits declared before issuance but effective after it (SAB Topic 4C).
 In the no-period-end fallback, which fetches only 14 days of prices, no current price is
 returned when any split falls in that window.
@@ -65,8 +75,13 @@ Implementation, all reviewed, tests first:
 - yfinance split history is the only source of split events and is not cross-checked against
   EDGAR's dei/8-K split disclosures.
 - The hunt's RECORD-FIRST value path (`value_wiring.py`) is still deferred, as in ADR-428.
-- [UNCERTAIN] yfinance sometimes lists spurious splits, or does not adjust `Close` for a
-  real one. Either would mis-scale that issuer's history.
+- yfinance records some non-split events as clean-ratio "splits". FINDING-358 found about
+  2–3 of 65 issuers (VIAV's spin-off at about 7/4, SAFE's merger ratio 0.16, possibly
+  ANAB) [ASSUMPTION]. This
+  rule mis-scales those histories. Under today's rule, every genuine splitter is mis-scaled.
+  EDGAR's split-ratio tag covers 36 of 65 issuers, too few to gate on by itself.
+- A 10-K/A selected as "latest filed" may not restate for an intervening split
+  (FINDING-358, JRSS).
 - ADR-418's sealed cohort, frozen roots and historical records are untouched. A shard that
   fails a sweep keeps its earlier-basis records until a later sweep.
 - The motivating numbers (FINDING-356 arm C: splits after `t`, not `f`) are evidence that

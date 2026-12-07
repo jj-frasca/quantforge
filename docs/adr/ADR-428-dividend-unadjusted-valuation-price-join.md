@@ -69,3 +69,11 @@ backtest keep the adjusted basis.
 
 In `_price_series`, change `bar.close / bar.adj_factor` back to `bar.close` and delete the
 test `test_price_series_joins_dividend_unadjusted_close`.
+
+## Observed after deployment (2026-12-07)
+
+The first sweep on this basis (run 47767701745, commit `e68e87fad`) had shard record and
+error counts identical to the previous sweep's. Against the previous pool (`a41767414`),
+503 issuers with an unchanged fiscal year had a different `value_score`: **503 rose and
+0 fell**, the single direction this ADR predicts. This is descriptive confirmation that
+the change landed as intended, not an economic result.
