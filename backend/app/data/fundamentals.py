@@ -12,6 +12,7 @@ _REVENUE_TAGS = (
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "Revenues",
     "SalesRevenueNet",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",  # ADR-440, FINDING-364
 )
 _NET_INCOME_TAGS = ("NetIncomeLoss",)
 _GROSS_PROFIT_TAGS = ("GrossProfit",)
