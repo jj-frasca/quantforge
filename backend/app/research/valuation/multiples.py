@@ -11,7 +11,16 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict
 
-from app.data.fundamentals import FundamentalsHistory
+from app.data.fundamentals import AnnualFundamentals, FundamentalsHistory
+
+# FINDING-359's frozen classifier; not tuned on its data (ADR-430).
+_MIN_CHECKABLE_NET_INCOME = 1_000_000.0
+_EPS_HALF_CENT = 0.005
+_GROSS_LOG_RATIO = math.log(2)
+IDENTITY_GROSS_FLAG = (
+    "latest EPS x diluted shares grossly disagrees with net income (ADR-430)"
+    " — current multiples not computed"
+)
 
 
 class MultiplesResult(BaseModel):
@@ -53,6 +62,33 @@ def _ranked(
     return percentile_rank(current, series)
 
 
+def _ratio_gross(eps: float, shares: float, net_income: float) -> bool:
+    rho = eps * shares / net_income
+    if not math.isfinite(rho) or rho <= 0:
+        return True
+    return abs(math.log(rho)) > _GROSS_LOG_RATIO
+
+
+def identity_gross(year: AnnualFundamentals) -> bool:
+    """Whether ``year`` flags a potential EPS/shares/net-income inconsistency (ADR-430).
+
+    Notes: gross only if still gross at both ends of EPS cent rounding. Years lacking a
+    finite nonzero operand, or with |net income| < $1M, are not checkable and never gross.
+    """
+    eps, shares, net_income = year.eps, year.shares_diluted, year.net_income
+    if eps is None or shares is None or net_income is None:
+        return False
+    operands = (eps, shares, net_income)
+    if not all(math.isfinite(v) and v != 0 for v in operands):
+        return False
+    if abs(net_income) < _MIN_CHECKABLE_NET_INCOME:
+        return False
+    return all(
+        _ratio_gross(e, shares, net_income)
+        for e in (eps, eps - _EPS_HALF_CENT, eps + _EPS_HALF_CENT)
+    )
+
+
 def _finite_operand(value: float, label: str) -> float:
     if not math.isfinite(value):
         raise ValueError(f"{label} operand must be finite for valuation multiples")
@@ -79,7 +115,11 @@ def compute_multiples(history: FundamentalsHistory, price: float) -> MultiplesRe
         and _finite_operand(y.price, "historical P/E price") > 0
         and y.eps is not None
         and _finite_operand(y.eps, "historical P/E EPS") > 0
+        and not identity_gross(y)
     ]
+    latest_gross = identity_gross(latest)
+    if latest_gross:
+        pe_ratio = None
     pe_percentile = _ranked(pe_ratio, pe_hist, "P/E", flags)
 
     # --- P/S (market cap / revenue) ---
@@ -102,7 +142,11 @@ def compute_multiples(history: FundamentalsHistory, price: float) -> MultiplesRe
         and y.shares_diluted is not None
         and _finite_operand(y.shares_diluted, "historical P/S shares") > 0
         and _finite_operand(y.revenue, "historical P/S revenue") > 0
+        and not identity_gross(y)
     ]
+    if latest_gross:
+        ps_ratio = None
+        flags.append(IDENTITY_GROSS_FLAG)
     ps_percentile = _ranked(ps_ratio, ps_hist, "P/S", flags)
 
     return MultiplesResult(

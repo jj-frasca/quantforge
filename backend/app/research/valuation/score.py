@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.data.fundamentals import FundamentalsHistory
 from app.research.valuation.intrinsic_value import DcfAssumptions, dcf_intrinsic_value
-from app.research.valuation.multiples import compute_multiples
+from app.research.valuation.multiples import compute_multiples, identity_gross
 
 
 class UndervaluationScore(BaseModel):
@@ -81,6 +81,14 @@ def score_valuation(
     latest = history.years[-1]
 
     ivps = intrinsic.intrinsic_value_per_share
+    dcf_flags: list[str] = []
+    if ivps is not None and identity_gross(latest):
+        # DCF divides by the latest diluted shares, an unattributable operand here (ADR-430).
+        ivps = None
+        dcf_flags.append(
+            "latest EPS x diluted shares grossly disagrees with net income (ADR-430)"
+            " — DCF per-share value not used"
+        )
     margin_of_safety = (ivps - price) / ivps if ivps is not None and ivps > 0 else None
 
     components: list[float] = []
@@ -92,7 +100,7 @@ def score_valuation(
         components.append(min(max(margin_of_safety, 0.0), 1.0))
 
     score = sum(components) / len(components) if components else None
-    flags = [*multiples.flags, *intrinsic.flags]
+    flags = [*multiples.flags, *intrinsic.flags, *dcf_flags]
     if score is None:
         flags.append("no valuation components available — cannot score")
 
