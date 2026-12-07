@@ -20,7 +20,7 @@ quality are the primary goals. See docs/ARCHITECTURE.md for full context.
 make dev          → start docker-compose environment (TimescaleDB + Redis + backend)
 make test         → tests with coverage; excludes -m live and -m integration (DB)
 make test-live    → live-data tests (pytest -m live); local only, never in CI
-make test-integration → DB-backed tests (pytest -m integration); needs Docker, not in CI
+make test-integration → DB-backed tests (pytest -m integration); needs Docker (`colima start` if `docker ps` fails), not in CI
 make lint         → backend ruff + format-check + mypy
 make migrate      → run alembic migrations
 make check        → backend gate: lint + test + coverage (run before every backend commit)
