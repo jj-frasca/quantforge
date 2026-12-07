@@ -441,6 +441,13 @@ Reporting changes no parser behavior. Runtime policy needs attributable frozen
 vendor fixtures and a separate ADR/TDD, including instant balances, non-December
 fiscal years and restatement ambiguity. ADR-116/117 adjacency is not period proof.
 
+**Superseded in part by ADR-437 (2026-12-07).** FINDING-363 measured the incidence on 400
+fresh names. 21.5% of selected revenue, NI and EPS rows were fourth-quarter rows. No
+comparative-period rows were found. `_annual_facts` now admits a row with `start` and `end`
+only if it lasts 350–380 days. Per fy, it keeps the latest filed row, then the latest `end`
+within that filing. Instants (no `start`) are unchanged. The AAPL/MSFT captures above now
+select the annual rows. Their tests in `test_selected_flow_facts.py` attest the new rows.
+
 ## Fiscal labels at valuation growth consumption (ADR-381 / FINDING-323)
 
 The History/parser schema is unchanged. estimate_growth alone requires strictly

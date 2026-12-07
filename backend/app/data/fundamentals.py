@@ -152,27 +152,55 @@ def screen_fundamentals(
     return FundamentalScreen(passed=not reasons, reasons=reasons)
 
 
+def _iso(value: object) -> date | None:
+    try:
+        return date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        return None
+
+
+def _annual_duration(row: dict[str, Any]) -> bool:
+    raw_start, raw_end = row.get("start"), row.get("end")
+    if raw_start is None:
+        return raw_end is None or _iso(raw_end) is not None  # period-less legacy or instant
+    start, end = _iso(raw_start), _iso(raw_end)
+    return start is not None and end is not None and 350 <= (end - start).days <= 380
+
+
 def _annual_facts(
     gaap: dict[str, Any], tags: tuple[str, ...], unit: str = "USD"
 ) -> list[dict[str, Any]]:
     """Select FY-labeled 10-K rows for the first matching tag, ordered by reported fy.
 
-    Latest filed wins per fy; input order resolves ties. Duration and observation-period
-    identity are not verified (FINDING-322). Empty if no tag has matching rows.
+    A row with `start` must last 350-380 days (ADR-437, FINDING-363: 10-K quarterly notes tag
+    Q4 as fp=FY); instants (no `start`) are kept; unparseable dates reject the row. Per fy the
+    latest filed wins, then the latest `end` within that filing; a fy whose pick ends before
+    another FY row of the same filing (a promoted comparative) is dropped.
     """
     for tag in tags:
         node = gaap.get(tag)
         if not node:
             continue
         rows = node.get("units", {}).get(unit, [])
-        annual = [
+        fy_rows = [
             r for r in rows if r.get("fp") == "FY" and str(r.get("form", "")).startswith("10-K")
         ]
+        annual = [r for r in fy_rows if _annual_duration(r)]
         if not annual:
             continue
+        last_end: dict[object, date] = {}
+        for r in fy_rows:
+            end = _iso(r.get("end"))
+            if end is not None and (r.get("accn") not in last_end or end > last_end[r.get("accn")]):
+                last_end[r.get("accn")] = end
         by_year: dict[int, dict[str, Any]] = {}
-        for row in sorted(annual, key=lambda r: r.get("filed", "")):
+        for row in sorted(annual, key=lambda r: (r.get("filed", ""), r.get("end") or "")):
             by_year[int(row["fy"])] = row  # later filed overwrites -> latest restatement wins
+        by_year = {
+            fy: r for fy, r in by_year.items() if _iso(r.get("end")) == last_end.get(r.get("accn"))
+        }
+        if not by_year:
+            continue
         return [by_year[fy] for fy in sorted(by_year)]
     return []
 
@@ -180,8 +208,7 @@ def _annual_facts(
 def parse_company_facts(company_facts: dict[str, Any], symbol: str) -> FundamentalSnapshot:
     """Parse CompanyFacts into a snapshot for the latest selected reported fiscal-year label.
 
-    FY/form filtering does not verify annual duration or observation-period agreement
-    (FINDING-322).
+    Duration rows must be annual; per fy the latest filing's latest end wins (ADR-437).
 
     Raises ValueError if no annual revenue facts are present (revenue anchors margins + growth).
     """
@@ -263,7 +290,7 @@ def _selected_flow_rows(
 def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> FundamentalsHistory:
     """Parse CompanyFacts into history ordered by selected reported fiscal-year labels (ADR-022).
 
-    Fact duration and observation-period identity are not reconciled (FINDING-322).
+    Duration rows must be annual; per fy the latest filing's latest end wins (ADR-437).
 
     Revenue anchors the set of fiscal years; other line items are joined per year where present.
     Raises ValueError if no annual revenue facts exist.

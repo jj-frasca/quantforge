@@ -50,18 +50,20 @@ def payload(rows: list[dict[str, object]]) -> dict[str, object]:
     }
 
 
+# ADR-437: these fiscal years formerly selected the Q4 row (FINDING-322/363); the annual row
+# with the same fiscal-year end is now selected and its attribution still reaches record JSON.
 @pytest.mark.parametrize(
-    "symbol,cik,fy,start,value",
+    "symbol,cik,fy,start,end,value",
     [
-        ("AAPL", "0000320193", 2019, "2019-06-30", 64040000000),
-        ("AAPL", "0000320193", 2020, "2020-06-28", 64698000000),
-        ("MSFT", "0000789019", 2018, "2018-04-01", 30085000000),
-        ("MSFT", "0000789019", 2019, "2019-04-01", 33717000000),
-        ("MSFT", "0000789019", 2020, "2020-04-01", 38033000000),
+        ("AAPL", "0000320193", 2019, "2018-09-30", "2019-09-28", 260174000000),
+        ("AAPL", "0000320193", 2020, "2019-09-29", "2020-09-26", 274515000000),
+        ("MSFT", "0000789019", 2018, "2017-07-01", "2018-06-30", 110360000000),
+        ("MSFT", "0000789019", 2019, "2018-07-01", "2019-06-30", 125843000000),
+        ("MSFT", "0000789019", 2020, "2019-07-01", "2020-06-30", 143015000000),
     ],
 )
-def test_actual_selected_quarters_reach_record_json(
-    symbol: str, cik: str, fy: int, start: str, value: int
+def test_actual_annual_rows_replace_former_quarters_in_record_json(
+    symbol: str, cik: str, fy: int, start: str, end: str, value: int
 ) -> None:
     facts = json.loads(
         gzip.decompress(
@@ -76,11 +78,12 @@ def test_actual_selected_quarters_reach_record_json(
     assert flows.revenue.tag == "RevenueFromContractWithCustomerExcludingAssessedTax"
     assert flows.revenue.unit == "USD"
     assert flows.revenue.row["start"] == start
+    assert flows.revenue.row["end"] == end == str(year.period_end)
     assert flows.revenue.row["val"] == value == year.revenue
-    assert flows.net_income.row["start"] == start
+    assert (flows.net_income.row["start"], flows.net_income.row["end"]) == (start, end)
     assert float(flows.net_income.row["val"]) == year.net_income
     assert flows.eps.unit == "USD/shares"
-    assert flows.eps.row["start"] == start
+    assert (flows.eps.row["start"], flows.eps.row["end"]) == (start, end)
     assert float(flows.eps.row["val"]) == year.eps
     for flow in (flows.revenue, flows.net_income, flows.eps):
         source = facts["facts"]["us-gaap"][flow.tag]["units"][flow.unit]
@@ -126,14 +129,16 @@ def test_first_matching_tag_and_latest_filed_still_bind_same_row() -> None:
     st.floats(min_value=1.0, max_value=1e6, allow_nan=False, allow_infinity=False), st.booleans()
 )
 @settings(max_examples=40, deadline=None)
-def test_same_filed_order_moves_value_and_period_together(value: float, reverse: bool) -> None:
+def test_same_filed_order_selects_the_annual_row_with_its_period(
+    value: float, reverse: bool
+) -> None:
     rows = [row(value), row(value / 2, "2024-10-01")]
     if reverse:
         rows.reverse()
     history = parse_company_facts_history(payload(rows), "T")
     selected = history.years[0]
-    assert selected.revenue == rows[-1]["val"]
-    assert dict(selected.flow_facts.revenue.row) == rows[-1]
+    assert selected.revenue == value
+    assert dict(selected.flow_facts.revenue.row) == row(value)
 
 
 def test_direct_legacy_unknown_omission_and_partial_years() -> None:
