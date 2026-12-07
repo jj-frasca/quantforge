@@ -1,6 +1,6 @@
 # ADR-433: Piotroski no-dilution is unverifiable when either year's shares are a scale suspect
 
-- **Status:** Accepted (review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `f54e64d6c`, deployed in `a0a915ee2` (review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 372 under standing autonomy
 - **Evidence:** FINDING-360 (in ρ ≈ 10^(3k) years, diluted shares is the broken operand in 34 of
@@ -64,6 +64,15 @@ Review by the research-expert agent: **APPROVE WITH CHANGES**, all applied.
 - Boundary tests cover ρ at the ln 1.25 edge for all four k.
 - FINDING-359 is cited.
 - An NI-scaled case is tested. In that case voiding the point is intended.
+
+## Observed after deployment
+
+Sweep run 47866934579 produced pool commit `a0a915ee2`. It is compared with `51c6b3127` on the
+4268 same-fiscal-year names. **The pre-stated expectation held.** Six F-scores changed, all by
+−1, and none rose: SCLXW 3→2, DDT 5→4, HUBG 6→5, DBI 7→6, RPAY 5→4 and ONDS 5→4. RPAY is one of
+FINDING-360's multi-class filers, which ADR-432 could not repair. DDT is in FINDING-359's scale
+cluster. Value-score movement between these sweeps is price drift during market hours, and
+none of it is attributed here. The combined-score top quintile overlap is 622 of 626.
 
 ## Alternatives considered
 
