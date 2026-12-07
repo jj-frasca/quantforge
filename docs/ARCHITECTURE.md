@@ -1263,6 +1263,14 @@ SUPPORTED on a fresh pre-registered one (FINDING-358). Split events come from th
 sealed ADR-424 evaluator. The hunt's RECORD-FIRST value path (`value_wiring.py`) still joins
 adjusted closes.
 
+**Own-history multiples drop identity-inconsistent years (ADR-430, 2026-12-07).** FINDING-359
+found that in 6.6% of real EDGAR issuer-years, `eps × shares_diluted` grossly disagrees with net
+income. Causes include shares tagged in thousands and sub-annual EPS selected as annual.
+`multiples.identity_gross` applies the frozen FINDING-359 classifier, and gross years are
+dropped from both the P/E and P/S histories. If the latest year is gross, no current multiple
+and no DCF per-share value is computed, so a mis-scaled share count can no longer drive a name
+to the top of the value ranking.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 

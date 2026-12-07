@@ -1,6 +1,6 @@
 # ADR-430: Exclude identity-gross years from own-history valuation multiples
 
-- **Status:** Accepted (pre-implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `a95535aaa`, deployed in `eed74f2f6` (pre-implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 370 under standing autonomy
 - **Evidence:** FINDING-359 (pre-registered; 6.64% of 2002 evaluable issuer-years are gross)
@@ -101,6 +101,27 @@ Implementation review: APPROVE. The classifier matches FINDING-359's `classify()
 Finiteness checks still run first. One fixture in `test_valuation_numeric_evidence.py` changed:
 its net income is now None. That keeps its DCF-overflow refusal tests on their original path,
 and the assertions are unchanged.
+
+## Observed after deployment
+
+Sweep run 47783075382 produced pool commit `eed74f2f6`. It is compared with pool `72652219b`
+on the 4268 names whose fiscal year is unchanged. No `quality_score` changed between the two
+pools, so there was no data drift: every value change below comes from ADR-430.
+
+| | Value |
+|---|---:|
+| Value scores changed | 464 (133 up, 197 down, 134 to None) |
+| Of which have a gross latest year (flagged) | 125 of 141 flagged; 16 were already unscored |
+| Of which changed only through history-year drops | 339 |
+| Scored names | 3239 → 3105 |
+| Gross-latest names still scored | 0 |
+| Combined-score top quintile | 647 → 621; overlap 609 |
+| Gross-latest names in the old top quintile | 31 |
+
+31 names with a gross latest filing had been in the top value×quality quintile; they are now
+unscored. Examples that left the top quintile include DDT, from FINDING-359's scale cluster. Of
+the 134 names that lost a score, 9 had no gross latest year. Their filtered history fell below
+two points, and they had no DCF component.
 
 ## Alternatives considered
 
