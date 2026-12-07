@@ -97,7 +97,7 @@ def main() -> None:
 
     edgar = SecEdgarFundamentalsSource(user_agent=USER_AGENT)
     adapter = SplitAwareYFinanceAdapter(retry=CLOUD)
-    symbols = shard_universe(edgar.all_tickers(), n_shards, shard_index)
+    symbols = shard_universe(edgar.primary_tickers(), n_shards, shard_index)
     now = datetime.now(UTC)
 
     print(

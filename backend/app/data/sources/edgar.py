@@ -39,6 +39,7 @@ class SecEdgarFundamentalsSource:
         self._user_agent = user_agent
         self._fetch_json = fetcher or self._http_get_json
         self._ticker_to_cik: dict[str, int] | None = None
+        self._primary_tickers: list[str] | None = None
 
     def fetch(self, symbol: str) -> FundamentalSnapshot:
         cik = self._cik_for(symbol)
@@ -71,12 +72,24 @@ class SecEdgarFundamentalsSource:
         assert self._ticker_to_cik is not None  # populated by _ensure_ticker_map
         return sorted(self._ticker_to_cik)
 
+    def primary_tickers(self) -> list[str]:
+        """First-listed ticker per CIK, sorted (ADR-434). SEC lists an issuer's primary common
+        ticker before its preferreds, warrants, rights and notes."""
+        self._ensure_ticker_map()
+        assert self._primary_tickers is not None  # populated by _ensure_ticker_map
+        return sorted(self._primary_tickers)
+
     def _ensure_ticker_map(self) -> None:
-        if self._ticker_to_cik is None:
+        if self._ticker_to_cik is None or self._primary_tickers is None:
             mapping = self._fetch_json(_TICKERS_URL)
+            ordered = [mapping[key] for key in sorted(mapping, key=int)]
             self._ticker_to_cik = {
-                str(entry["ticker"]).upper(): int(entry["cik_str"]) for entry in mapping.values()
+                str(entry["ticker"]).upper(): int(entry["cik_str"]) for entry in ordered
             }
+            first: dict[int, str] = {}
+            for entry in ordered:
+                first.setdefault(int(entry["cik_str"]), str(entry["ticker"]).upper())
+            self._primary_tickers = list(first.values())
 
     def _cik_for(self, symbol: str) -> int:
         self._ensure_ticker_map()

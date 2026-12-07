@@ -66,7 +66,7 @@ def _source(
     calls: list[str], submission: dict[str, Any] | None = None
 ) -> SecEdgarFundamentalsSource:
     return SecEdgarFundamentalsSource(
-        user_agent="QuantForge test test@example.com", fetcher=_fake_fetcher(calls, submission)
+        user_agent="QuantForge-research-bot", fetcher=_fake_fetcher(calls, submission)
     )
 
 
@@ -100,6 +100,46 @@ def test_ticker_map_is_fetched_once_and_cached() -> None:
 
 def test_all_tickers_returns_the_full_sorted_universe() -> None:
     assert _source([]).all_tickers() == ["AAPL", "MSFT"]  # the CIK sweep universe, sorted
+
+
+def test_primary_tickers_keeps_first_listed_ticker_per_cik_in_numeric_key_order() -> None:
+    # ADR-434: SEC lists the primary (common) ticker first within a CIK. Keys are numeric
+    # strings, so "10" must sort after "2", not before it.
+    tickers = {
+        "2": {"cik_str": 70858, "ticker": "BAC-PO", "title": "Bank of America"},
+        "0": {"cik_str": 70858, "ticker": "BAC", "title": "Bank of America"},
+        "1": {"cik_str": 1091667, "ticker": "CHTR", "title": "Charter"},
+        "10": {"cik_str": 1091667, "ticker": "CHTRP", "title": "Charter"},
+        "3": {"cik_str": 320193, "ticker": "aapl", "title": "Apple Inc."},
+    }
+
+    def fetcher(url: str) -> dict[str, Any]:
+        return tickers
+
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot", fetcher=fetcher)
+    assert source.primary_tickers() == ["AAPL", "BAC", "CHTR"]
+    assert source.all_tickers() == ["AAPL", "BAC", "BAC-PO", "CHTR", "CHTRP"]
+
+
+def test_primary_tickers_loads_when_only_the_cik_map_was_preset() -> None:
+    source = _source([])
+    source._ticker_to_cik = {"AAPL": 320193}
+    assert source.primary_tickers() == ["AAPL", "MSFT"]
+
+
+def test_primary_tickers_keeps_issuer_whose_only_listings_are_preferreds() -> None:
+    tickers = {
+        "0": {"cik_str": 92103, "ticker": "SCE-PM", "title": "Southern California Edison"},
+        "1": {"cik_str": 92103, "ticker": "SCE-PN", "title": "Southern California Edison"},
+    }
+    source = SecEdgarFundamentalsSource(
+        user_agent="QuantForge-research-bot", fetcher=lambda url: tickers
+    )
+    assert source.primary_tickers() == ["SCE-PM"]
+
+
+def test_primary_tickers_on_single_ticker_ciks_equals_all_tickers() -> None:
+    assert _source([]).primary_tickers() == _source([]).all_tickers()
 
 
 def test_all_tickers_shares_the_cached_map_with_cik_resolution() -> None:

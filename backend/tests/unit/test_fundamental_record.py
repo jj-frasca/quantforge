@@ -250,6 +250,14 @@ def test_merge_incoming_wins_on_equal_fiscal_year() -> None:
     assert merged[0].quality_score == 0.9  # idempotent re-run refreshes in place
 
 
+def test_merge_primary_ticker_replaces_secondary_security_row_same_cik() -> None:
+    # ADR-434: once the sweep walks primary tickers, BAC replaces the BAC-PO row in place.
+    merged = merge_fundamental_records(
+        [_record("BAC-PO", 70858, 2025)], [_record("BAC", 70858, 2025)]
+    )
+    assert [r.symbol for r in merged] == ["BAC"]
+
+
 def test_merge_unions_distinct_ciks() -> None:
     merged = merge_fundamental_records([_record("AAA", 1, 2024)], [_record("BBB", 2, 2024)])
     assert {r.cik for r in merged} == {1, 2}

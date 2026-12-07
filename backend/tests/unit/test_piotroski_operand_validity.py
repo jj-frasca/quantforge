@@ -198,7 +198,7 @@ def test_piotroski_actual_sweep_refuses_before_output_or_next_company(
         events.append(f"sic:{symbol}")
         return SicClassification(code=None, description=None)
 
-    source = SimpleNamespace(all_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
+    source = SimpleNamespace(primary_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
     monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep, "_join_prices", join_prices)

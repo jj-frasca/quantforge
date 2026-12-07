@@ -162,7 +162,7 @@ def test_actual_sweep_counts_overflow_and_scores_only_later_valid_company(
         facts = _facts(1e308, -1e308) if mode == "derived" else _facts(10**400, 0.0)
         return parse_company_facts_history(facts if symbol == "BAD" else _facts(2.0, 1.0), symbol)
 
-    source = SimpleNamespace(all_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
+    source = SimpleNamespace(primary_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
     monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(
@@ -198,7 +198,7 @@ def test_sweep_keeps_unrelated_arithmetic_errors_propagating(
     def fetch_history(symbol: str) -> FundamentalsHistory:
         raise error_type("unrelated arithmetic failure")
 
-    source = SimpleNamespace(all_tickers=lambda: ["BAD"], fetch_history=fetch_history)
+    source = SimpleNamespace(primary_tickers=lambda: ["BAD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
     monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep.time, "sleep", lambda seconds: None)
