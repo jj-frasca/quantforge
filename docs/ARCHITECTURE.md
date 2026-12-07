@@ -1361,6 +1361,8 @@ RULE: Every public function: happy path + edge cases + error paths.
 RULE: Production code and its tests commit together.
 RULE: Coverage gates: backend ≥ 85%, frontend ≥ 75%. CI blocks below threshold.
 RULE: Financial math invariants MUST be Hypothesis property-based tests.
+RULE: No per-example Hypothesis deadline (tests/conftest.py profile, ADR-427); hangs are
+      pytest-timeout's job. Do not add per-test deadline=None.
 ```
 
 ### 2.2 Commit Structure

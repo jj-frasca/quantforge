@@ -526,13 +526,13 @@ def test_stable_wrappers_preserve_lazy_parameter_capture() -> None:
         pd.testing.assert_frame_equal(signal(p), strategy.build(params)(p), check_exact=True)
 
 
-@settings(deadline=None)
 @given(
     name=st.sampled_from(["xs_momentum", "xs_reversal", "xs_short_term_reversal_1m"]),
     config_index=st.integers(0, 20),
     old_row=st.integers(0, 12),
     multiplier=st.integers(2, 100),
 )
+@settings(deadline=None)
 def test_supported_source_operand_invariance_property(
     name: str, config_index: int, old_row: int, multiplier: int
 ) -> None:
