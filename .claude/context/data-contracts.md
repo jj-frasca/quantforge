@@ -46,7 +46,11 @@ timestamp from one source. Already split/dividend-adjusted at ingestion (ADR-004
 prices that are `adj_factor`× wrong — a bug, not a feature. The one sanctioned inverse:
 the fundamental sweep's valuation join uses `close / adj_factor` (yfinance's split-adjusted,
 dividend-unadjusted `Close`), because EDGAR per-share figures are never dividend-restated
-(ADR-428). Split basis vs as-filed EPS stays unresolved (FINDING-356).
+(ADR-428), then re-expressed in each year's 10-K filing split basis: multiplied by the clean
+yfinance split ratios with ex-date after that year's EPS `filed` date (ADR-429, validated by
+FINDING-358). Split events come from `app/data/sources/yfinance_splits.py`, beside the bars. `PriceBar`,
+`RawBar` and `yfinance.py` are unchanged, because they are hash-pinned by the sealed ADR-424
+evaluator (`prospective_portfolio.POLICY_PATHS`). **Never edit a pinned path.**
 
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).

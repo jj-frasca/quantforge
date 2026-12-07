@@ -1,6 +1,6 @@
 # ADR-429: Express sweep valuation prices in each filing's split basis
 
-- **Status:** Accepted (revised 2026-12-07); implementation follows in its own commit. FINDING-357 returned NOT_SUPPORTED under its
+- **Status:** Accepted (revised 2026-12-07); implemented. FINDING-357 returned NOT_SUPPORTED under its
   pre-stated criterion (split-level 76.5% < 80%). The pre-registered fresh-sample retry,
   FINDING-358, returned SUPPORTED (92.8% of pairs, 92.3% of issuers restated). Only clean
   splits are applied, per FINDING-358.
@@ -50,17 +50,19 @@ year's price is left None. Its basis is unknown, and dropping one year beats a w
 The year's price is also None when a split's ex-date falls within 7 calendar days after `f`:
 practice varies on splits declared before issuance but effective after it (SAB Topic 4C).
 In the no-period-end fallback, which fetches only 14 days of prices, no current price is
-returned when any split falls in that window.
+returned when any clean split falls in that window.
 
 Implementation, all reviewed, tests first:
-1. `RawBar.split_ratio: float = 0.0` (vendor row field). `_download_yf` fills it from
-   `Stock Splits`. The normalizer ignores it, and `PriceBar` is unchanged. Splits are read
-   from the raw rows before normalization, so a dropped bar cannot lose its split. Fix
-   `RawBar`'s docstring: yfinance `Close` is split-adjusted, not unadjusted.
-2. `YFinanceAdapter.fetch_bars_and_splits(symbol, start, end)` makes **one** download and
-   returns `(list[PriceBar], list[(date, Decimal ratio)])`. The sweep does not double its
-   yfinance load. `fetch_price_bars` becomes a thin wrapper over it, so there is one
-   injectable `_download` seam and one guard that turns vendor errors into `OSError`.
+1. **Pinned files are not touched.** `app/data/sources/yfinance.py` and
+   `app/data/normalizers/ohlcv.py` are hash-pinned by the sealed ADR-424/418 evaluator
+   (`POLICY_PATHS`). An implementation review caught a first draft that edited them. The
+   split events therefore ride **beside** the bars, in a new module.
+2. `app/data/sources/yfinance_splits.SplitAwareYFinanceAdapter.fetch_bars_and_splits(symbol,
+   start, end)` makes **one** download (`history(auto_adjust=False, actions=True)`) and
+   returns `(list[PriceBar], list[(date, float ratio)])`. The bars come from the unchanged
+   `OHLCVNormalizer`. It shares retry/`OSError` normalization semantics with `YFinanceAdapter`.
+   A non-finite or non-positive split ratio is a `ValueError` (a data verdict), and the
+   sweep degrades that record to quality-only. Only the sweep uses this adapter.
 3. Pure `attach_filing_basis_prices(history, closes, splits)` in `price_join.py` returns the
    priced history and the current price.
 4. The sweep's `_join_prices` uses 2 and 3. `attach_fiscal_year_prices` stays as it is for its
@@ -99,5 +101,7 @@ Implementation, all reviewed, tests first:
 
 ## How to reverse
 
-Point `_join_prices` back at `attach_fiscal_year_prices` with the ADR-428 closes. Delete
-`attach_filing_basis_prices`, `fetch_bars_and_splits`, `RawBar.split_ratio` and their tests.
+Point `_join_prices` back at `attach_fiscal_year_prices` over the ADR-428 closes, and the sweep
+back at `YFinanceAdapter`. Delete `attach_filing_basis_prices`, `is_clean_split`,
+`app/data/sources/yfinance_splits.py` and their tests, and restore the five
+`monkeypatch.setattr(sweep, "YFinanceAdapter", ...)` test lines.

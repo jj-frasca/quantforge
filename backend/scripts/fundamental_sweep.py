@@ -23,53 +23,61 @@ from pathlib import Path
 from app.data.fundamentals import FundamentalsHistory
 from app.data.sources.edgar import SecEdgarFundamentalsSource, SicClassification
 from app.data.sources.retry import CLOUD
-from app.data.sources.yfinance import YFinanceAdapter
+from app.data.sources.yfinance_splits import SplitAwareYFinanceAdapter
 from app.research.fundamentals.record import FundamentalRecord, compute_fundamental_record
 from app.research.lab.sharding import shard_universe
-from app.research.valuation.price_join import attach_fiscal_year_prices
+from app.research.valuation.price_join import (
+    SplitEvent,
+    attach_filing_basis_prices,
+    is_clean_split,
+)
 
 USER_AGENT = "QuantForge-research-bot"
 _EDGAR_MIN_INTERVAL_S = 0.15  # SEC asks for <= 10 req/s; stay well under.
 
 
 def _price_series(
-    adapter: YFinanceAdapter, symbol: str, since: date, now: datetime
-) -> list[tuple[date, float]]:
+    adapter: SplitAwareYFinanceAdapter, symbol: str, since: date, now: datetime
+) -> tuple[list[tuple[date, float]], list[SplitEvent]]:
     """Best-effort ascending dividend-unadjusted (date, close) series (ADR-428) from `since` to
-    `now`, for joining onto each fiscal year's period end via `attach_fiscal_year_prices`
-    (ADR-022/FINDING-052). Any failure (rate limit, delisting) -> empty list, which degrades the
-    record to quality-only rather than crashing the sweep."""
+    `now`, plus the vendor split events from the same download (ADR-429), for joining onto each
+    fiscal year's period end (ADR-022/FINDING-052). Any failure (rate limit, delisting) -> empty
+    series, which degrades the record to quality-only rather than crashing the sweep."""
     start = datetime.combine(since, datetime.min.time(), tzinfo=UTC)
     try:
-        bars = adapter.fetch_price_bars(symbol, start, now)
+        bars, splits = adapter.fetch_bars_and_splits(symbol, start, now)
     except (ValueError, OSError):
-        return []
+        return [], []
     # attach_fiscal_year_prices/asof_close require ascending order and raise otherwise; don't trust
     # the adapter's raw return order (bars_to_frame and the in-memory repository both sort
     # defensively for the same reason rather than assuming vendor order).
     ordered = sorted(bars, key=lambda b: b.timestamp_utc)
     # Valuation divides by EDGAR per-share figures, which are never dividend-restated, so undo
-    # the canonical dividend back-adjustment (ADR-428). Split basis is unchanged (FINDING-356).
-    return [(bar.timestamp_utc.date(), float(bar.close / bar.adj_factor)) for bar in ordered]
+    # the canonical dividend back-adjustment (ADR-428). Split basis is applied later (ADR-429).
+    closes = [(bar.timestamp_utc.date(), float(bar.close / bar.adj_factor)) for bar in ordered]
+    return closes, splits
 
 
 def _join_prices(
-    adapter: YFinanceAdapter, symbol: str, history: FundamentalsHistory, now: datetime
+    adapter: SplitAwareYFinanceAdapter, symbol: str, history: FundamentalsHistory, now: datetime
 ) -> tuple[FundamentalsHistory, float | None]:
     """Fetch a price series spanning `history`'s fiscal years and join it on (ADR-022), so the
     own-history P/E and P/S percentile legs of UndervaluationScore are actually computable —
     passing only the latest close (the prior behavior) left every year's `price` None, which
     `compute_multiples` requires to build its percentile history (FINDING-052). Falls back to a
     14-day latest-close-only window (old behavior, quality-only percentile legs) when no year has
-    a `period_end` to anchor the series start on."""
+    a `period_end` to anchor the series start on. Prices are in each filing's split basis
+    (ADR-429); a clean split inside the fallback window leaves no current price."""
     since = min((y.period_end for y in history.years if y.period_end is not None), default=None)
     if since is None:
-        price = _price_series(adapter, symbol, (now - timedelta(days=14)).date(), now)
-        return history, (price[-1][1] if price else None)
-    closes = _price_series(adapter, symbol, since, now)
+        price, splits = _price_series(adapter, symbol, (now - timedelta(days=14)).date(), now)
+        if not price or any(is_clean_split(ratio) for _, ratio in splits):
+            return history, None
+        return history, price[-1][1]
+    closes, splits = _price_series(adapter, symbol, since, now)
     if not closes:
         return history, None
-    return attach_fiscal_year_prices(history, closes), closes[-1][1]
+    return attach_filing_basis_prices(history, closes, splits)
 
 
 def _sic_classification(edgar: SecEdgarFundamentalsSource, symbol: str) -> SicClassification:
@@ -88,7 +96,7 @@ def main() -> None:
     out_dir = Path(sys.argv[3])
 
     edgar = SecEdgarFundamentalsSource(user_agent=USER_AGENT)
-    adapter = YFinanceAdapter(retry=CLOUD)
+    adapter = SplitAwareYFinanceAdapter(retry=CLOUD)
     symbols = shard_universe(edgar.all_tickers(), n_shards, shard_index)
     now = datetime.now(UTC)
 

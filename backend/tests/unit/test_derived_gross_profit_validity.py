@@ -164,7 +164,7 @@ def test_actual_sweep_counts_overflow_and_scores_only_later_valid_company(
 
     source = SimpleNamespace(all_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
-    monkeypatch.setattr(sweep, "YFinanceAdapter", lambda **kwargs: object())
+    monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(
         sweep, "_join_prices", lambda adapter, symbol, history, now: (history, None)
     )
@@ -200,7 +200,7 @@ def test_sweep_keeps_unrelated_arithmetic_errors_propagating(
 
     source = SimpleNamespace(all_tickers=lambda: ["BAD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
-    monkeypatch.setattr(sweep, "YFinanceAdapter", lambda **kwargs: object())
+    monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep.time, "sleep", lambda seconds: None)
     output = tmp_path / "output"
     monkeypatch.setattr(sweep.sys, "argv", ["fundamental_sweep", "0", "1", str(output)])

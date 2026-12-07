@@ -237,7 +237,7 @@ def test_multiple_refusal_aborts_real_mocked_sweep_before_output(
         "SecEdgarFundamentalsSource",
         lambda **kwargs: SimpleNamespace(all_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch),
     )
-    monkeypatch.setattr(sweep, "YFinanceAdapter", lambda **kwargs: object())
+    monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep, "_join_prices", join)
     monkeypatch.setattr(sweep, "_sic_classification", classify)
     monkeypatch.setattr(sweep.time, "sleep", lambda seconds: None)

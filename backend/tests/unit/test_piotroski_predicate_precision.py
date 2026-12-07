@@ -297,7 +297,7 @@ def test_precision_refusal_aborts_real_mocked_sweep_before_output(
 
     source = SimpleNamespace(all_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
-    monkeypatch.setattr(sweep, "YFinanceAdapter", lambda **kwargs: object())
+    monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep, "_join_prices", join_prices)
     monkeypatch.setattr(sweep, "_sic_classification", classify)
     monkeypatch.setattr(sweep.time, "sleep", lambda seconds: None)
