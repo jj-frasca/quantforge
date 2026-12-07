@@ -1,6 +1,7 @@
 # ADR-429: Express sweep valuation prices in each filing's split basis
 
-- **Status:** Proposed. Implementation is gated on FINDING-357 returning SUPPORTED.
+- **Status:** Proposed, NOT implemented. FINDING-357 returned NOT_SUPPORTED under its
+  pre-stated criterion (split-level 76.5% < 80%). A retry needs a fresh pre-registered sample.
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 370 under standing autonomy
 - **Evidence:** FINDING-356 (split leg moves real rankings), FINDING-322 (row selection)
