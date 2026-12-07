@@ -1,6 +1,6 @@
 # ADR-438: Choose the fallback tag whose annual series reaches the latest fiscal year
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `35b6048c4`, deployed in `0b584aa22` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy
 - **Trigger:** ADR-437's deployment residue
@@ -101,3 +101,37 @@ Implementation review by the data-engineer agent: **APPROVE WITH CHANGES**, all 
 - The deployment expectation now covers EPS tag switches, history truncation and newly
   withheld value scores.
 - The ADR-421 divergence is documented.
+
+## Observed after deployment
+
+Sweep run 47928937278 produced pool commit `0b584aa22`. Compared with the ADR-437 pool
+`851c22ea8`:
+
+| | Value |
+|---|---|
+| Rows whose stored revenue tag changed | **189**, every one to a later fiscal year (fy up 189, down 0) |
+| Rows whose stored EPS tag changed | 12 |
+| Rows whose stored history got shorter | 25 |
+| Value score newly gained / newly lost | **152** / 7 |
+| Combined-scored rows | 2,899 → **3,044** |
+| Shard errors | unchanged from the ADR-437 sweep |
+| Rows still holding out-of-band flow spans | 45 → **41** |
+
+GE left the residual list; its row is now FY2025 under `Revenues`. Most of the 152 regained
+value scores are FINDING-361-type names whose first tag froze. They now come back through
+one consistent tag, below ADR-436's staleness threshold.
+
+**Pre-stated check.** All 41 remaining rows are byte-identical to the pre-deployment pool, as
+the expectation allowed. Spot-checked: LHX re-sweeps to FY2024 against a stored FY2025, the
+quarter-length context case. In every one of the 41, the defective span is in the **latest**
+stored year. 13 are combined-scored and none is in the top quintile.
+
+They persist because `merge_fundamental_records` keeps the higher fiscal year, so no future
+sweep under the current rules will replace them. The rows are:
+
+ENRT, PMT, SVIA, RH, STRZ, TXCP, ASST, BXMT, GIW, GNVR, NXNT, ANAB, CVLG, LHX, UNG, WW, XBP,
+BNC, FERG, MBIO, ORA, IMMX, LYTS, CHRS, CPRT, BALY, BNO, PKE, SKYD, THRC, TLPH, GYRO, GIX,
+IGC, PDFS, SGRY, SGA, WOLF, SUND, CATX, CLPR.
+
+A follow-up guard is warranted: withhold scores on a row whose stored latest-year flow fact is
+out of band, because the current parser cannot have produced it.
