@@ -1,8 +1,11 @@
-# FINDING-361: Original filing evidence reaches a causal funded panel offline
+# FINDING-362: Original filing evidence reaches a causal funded panel offline
 
 Date: 2026-12-07. Governing decision: ADR-431 (the inherited draft and its
 pre-implementation review receipts used ADR430; master assigned that number to
-a different decision before this recovery). Status: constructed capability only.
+a different decision before this recovery). The peer also pre-registered a
+revenue study as Finding361 before the recovery sync; this finding is renumbered
+362 after recovery publication. Original review/execution labels remain unchanged.
+Status: constructed capability only.
 
 The retained research/paper scorecard has no demonstrated alpha: zero ADR-018
 survivors, no mature 126-bar paper configurations, and negative descriptive
@@ -63,8 +66,11 @@ not certify absence of source defects.
 **The alpha case did not improve.** This result verifies a complete conditional
 input-to-account capability and the cost drag on a flat account. It supplies no
 OOS market economics, actual source sufficiency, statistical significance or
-full-gate result. Default scorers/source policies, financial thresholds, generated
-data and original ADR418's February11-only final window/root stay unchanged.
+full-gate result. This evaluator introduces no changes to existing scorer/source
+policies; upstream merged-policy changes are explicitly qualified in
+`docs/evidence/ADR-431/postrebase/independent-research-review.md`. Financial
+thresholds, generated data and original ADR418's February11-only final
+window/root stay unchanged.
 
 Next: independently review and preregister ONE complete historical original-filing
 input qualification, with a genuinely new fixed roster, dated membership/class

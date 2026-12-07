@@ -19,3 +19,9 @@ These are recovery-tree checks before the required clean-tree upstream sync.
 Upstream code changes require fresh full gate and synthetic conformance before
 publication; master CI must also pass. Those final sync/CI receipts belong in
 CODEX_RUNNING_STATE.md and the session handoff, never inferred here.
+
+Required merged-code gate CLOSED0:18,128 backend/781frontend after locked
+dependency sync and safe rebase ontoa156e6613. Complete constructed input EXACT,
+full scientific output EXACT exceptsix actual DQid/timepairs; independent
+merged-policy review APPROVE. Recovery f5c76da91 exactCI47890956035 and
+hooks47890955990SUCCESS; watchesCLOSED0. Details inpostrebase/.

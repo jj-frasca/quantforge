@@ -44,3 +44,8 @@ repository formatter/end-of-file hooks. Decompress these archives to scratch
 before inspection/replay; do not execute compressed bytes directly. The main
 run_constructed.py stays normal reviewed source and emits raw summary.json in
 its new scratch destination. No archived script/source bytes were reformatted.
+
+The written finding is now FINDING-362 (peer361 is its independent revenue
+study). Historical review labels361 and draftADR430 remain unchanged. The
+postrebase directory retains complete merged-code conformance and exact green
+recovery CI receipts; it does not replace either earlier artifact.

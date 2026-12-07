@@ -1797,7 +1797,7 @@ Later ADR428/429 changed sweep valuation pricing; this retained finding does not
 measure or certify those corrected implementations.
 
 
-## Offline original-filing panel (ADR-431 / FINDING-361)
+## Offline original-filing panel (ADR-431 / FINDING-362)
 
 Separate network-free original_filing_panel revalidates original XML/XHTML byte/
 node/annual/entity/unit/cover claims, then computes actual combined scores at504
