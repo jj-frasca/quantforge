@@ -1,6 +1,6 @@
 # ADR-435: Move pool rows of issuers absent from SEC's ticker map to a retired file
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `fada461b8`, deployed in `31746e13a` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 372 under standing autonomy
 - **Trigger:** ADR-434's pre-stated follow-up rule fired at deployment
@@ -74,6 +74,19 @@ Implementation review by the data-engineer agent: **APPROVE WITH CHANGES**, all 
 
 The reviewer confirmed that the pinned-blob readers are unaffected. Retiring rows can only
 shrink ADR-371's ambiguous-symbol set.
+
+## Observed after deployment
+
+Sweep run 47879849519 produced pool commit `31746e13a`. The consolidation log reads:
+`retirement: 153/4269 absent from SEC map` (3.6%, inside the 10% bound), then
+`retired 153 row(s)`.
+
+| | Value |
+|---|---:|
+| Live pool rows | 4267 → 4116 (153 migrated, 2 new from the sweep) |
+| `data/fundamentals_pool_retired.json` | created; 153 entries, all `retired_on` 2026-12-07 |
+| Previous top-quintile names migrated | **15 of 15** (AGSS, ANSS, BRGX, BSPK, BTMCQ, GTLL, HWNI, KUBR, LIPO, PARA, PCYN, PEVM, PUBC, SNPW, WBS-PG) |
+| Scored names / top quintile | 3211 → 3144 / 642 → 628, overlap 622 |
 
 ## Alternatives considered
 

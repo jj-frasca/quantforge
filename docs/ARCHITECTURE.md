@@ -1279,6 +1279,18 @@ neighbouring year contradicts the repair. The applied k is recorded on `AnnualFu
 After deployment, 30 of 141 gross-latest names were recovered (26 rescored), and 11 Piotroski
 scores moved, most of them down: thousands-scaled shares had been masking dilution.
 
+**Pool hygiene for the quality/value ranking (ADR-433/434/435, 2026-12-07).** Three changes:
+- **ADR-433:** Piotroski's no-dilution point is not awarded when either year's shares are an
+  unrepaired 10^3k scale suspect. Six F-scores fell by 1, as pre-stated.
+- **ADR-434:** the sweep walks only SEC's first-listed ticker per CIK. Before this, the pool's
+  one-row-per-CIK merge often kept a preferred, warrant or note. Its price was then divided into
+  common-share EPS, which gave JPM-PL a value score of 0.986. Non-common-looking symbols fell
+  from 314 to 30, and from 46 to 3 in the top quintile.
+- **ADR-435:** consolidation migrates rows whose CIK has left SEC's ticker map (acquired or
+  delisted, e.g. ANSS and PARA) to the append-only `data/fundamentals_pool_retired.json`.
+  153 rows moved, including 15 untradeable top-quintile names. The move is refused if more than
+  10% of the pool would go.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 
