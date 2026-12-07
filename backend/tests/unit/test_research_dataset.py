@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta, timezone
 
+import numpy as np
 import pandas as pd
 import pytest
 from hypothesis import given
@@ -270,7 +271,7 @@ def test_research_dataset_frame_mutation_preserves_checked_snapshot(
     elif mutation == "calendar":
         timestamps = target.index.values
         timestamps.flags.writeable = True
-        timestamps[0] += 1
+        timestamps[0] += np.timedelta64(1, np.datetime_data(timestamps.dtype)[0])
     elif mutation == "columns":
         target.columns.values[0] = "unchecked"
     else:
@@ -364,7 +365,7 @@ def test_research_dataset_direct_frame_replacement_rejects_invalid_observations(
         values = index.values
         values.flags.writeable = True
         if mutation == "before_start":
-            values[0] -= 1
+            values[0] -= np.timedelta64(1, np.datetime_data(values.dtype)[0])
         else:
             values[-1] = pd.Timestamp(dataset.end).to_datetime64()
         frame.index = index
