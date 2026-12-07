@@ -1271,6 +1271,14 @@ dropped from both the P/E and P/S histories. If the latest year is gross, no cur
 and no DCF per-share value is computed, so a mis-scaled share count can no longer drive a name
 to the top of the value ranking.
 
+**Corroborated diluted-shares scale repair (ADR-432, 2026-12-07).** FINDING-360 used the same
+filing's cover-page share count as an independent reference. It found that in the 10^3k cluster,
+diluted shares is the mis-scaled operand (34 of 35 referenced years). `app/data/shares_scale.py`
+rescales a year only when the identity scale and that cover value agree, and no clean
+neighbouring year contradicts the repair. The applied k is recorded on `AnnualFundamentals`.
+After deployment, 30 of 141 gross-latest names were recovered (26 rescored), and 11 Piotroski
+scores moved, most of them down: thousands-scaled shares had been masking dilution.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 

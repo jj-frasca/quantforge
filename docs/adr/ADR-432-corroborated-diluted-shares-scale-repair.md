@@ -1,6 +1,6 @@
 # ADR-432: Rescale diluted shares only when the identity and the cover page agree
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `98d9d38c9`, deployed in `51c6b3127` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 372 under standing autonomy
 - **Evidence:** FINDING-360 (pre-registered; 34 of 35 cover-referenced scale years are `shares_scale`)
@@ -82,6 +82,30 @@ The reviewer confirmed that nothing in `POLICY_PATHS` changes, and that `exclude
 `model_dump`/`history_sha` byte-identical for unrepaired years. ADR-421/423 replays are
 therefore unaffected. Downstream tests show that a repaired year clears ADR-430's gross flag
 and restores Piotroski's no-dilution signal.
+
+## Observed after deployment
+
+Sweep run 47859649581 produced pool commit `51c6b3127`. It is compared with pool `eed74f2f6`
+(at `98d9d38c9`) on the 4268 names whose fiscal year is unchanged.
+
+| | Value |
+|---|---:|
+| Gross-latest (ADR-430) flagged names | 141 → 111 (30 recovered, 0 newly gross) |
+| Recovered names that are now value-scored | 26 of 30 (e.g. GOGO, OM, CYTK, IOVA, NEON, CRMD, MCD) |
+| Quality / F-score changes | 11 (3 up, 8 down) |
+| Scored names | 3105 → 3135 |
+| Combined-score top quintile | 621 → 627; overlap 614 (entered incl. CRMD, NEON, OM) |
+
+All 11 quality changes are Piotroski scores, and quality takes no price input, so they are
+attributable to this ADR. Eight went down. In those cases a prior year's shares had been
+tagged in thousands, which made the share count look like it shrank and wrongly passed the
+no-dilution test. Repairing the year exposes the real dilution (e.g. CRMD 6→5, LINC 7→6).
+
+**Value-score changes are not attributable.** 1020 value scores changed, but the earlier pool
+was swept at 09:01Z, before Monday's open, and this one at 16:15Z, during trading. Current
+prices therefore moved for every name. ADR-430's comparison did not have this confound,
+because both of its sweeps ran outside market hours. Only the 30 recovered gross-latest names
+are a clean value-side effect.
 
 ## Alternatives considered
 
