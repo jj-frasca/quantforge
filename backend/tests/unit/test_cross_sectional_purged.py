@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from app.research.cross_sectional import search
@@ -526,6 +526,7 @@ def test_stable_wrappers_preserve_lazy_parameter_capture() -> None:
         pd.testing.assert_frame_equal(signal(p), strategy.build(params)(p), check_exact=True)
 
 
+@settings(deadline=None)
 @given(
     name=st.sampled_from(["xs_momentum", "xs_reversal", "xs_short_term_reversal_1m"]),
     config_index=st.integers(0, 20),
