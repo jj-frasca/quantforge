@@ -25,6 +25,7 @@ from app.data.sources.edgar import SecEdgarFundamentalsSource, SicClassification
 from app.data.sources.retry import CLOUD
 from app.data.sources.yfinance_splits import SplitAwareYFinanceAdapter
 from app.research.fundamentals.record import FundamentalRecord, compute_fundamental_record
+from app.research.fundamentals.staleness import STALE_FISCAL_YEAR_FLAG, is_stale_fiscal_year
 from app.research.lab.sharding import shard_universe
 from app.research.valuation.price_join import (
     SplitEvent,
@@ -80,6 +81,20 @@ def _join_prices(
     return attach_filing_basis_prices(history, closes, splits)
 
 
+def _score_record(
+    history: FundamentalsHistory,
+    price: float | None,
+    sic_description: str | None,
+    sic_code: str | None,
+    as_of: date,
+) -> FundamentalRecord:
+    """Score one company; a stale latest fiscal year gets no price, so no value score (ADR-436)."""
+    if not history.years or not is_stale_fiscal_year(history.years[-1].fiscal_year, as_of):
+        return compute_fundamental_record(history, price, sic_description, sic_code)
+    record = compute_fundamental_record(history, None, sic_description, sic_code)
+    return record.model_copy(update={"flags": (*record.flags, STALE_FISCAL_YEAR_FLAG)})
+
+
 def _sic_classification(edgar: SecEdgarFundamentalsSource, symbol: str) -> SicClassification:
     """Best-effort SIC classification, code + description (ADR-095/146). Any failure -> both None,
     same degrade-not-crash shape as `_price_series` — a missing classification is not worth losing
@@ -120,7 +135,7 @@ def main() -> None:
             sic = _sic_classification(edgar, symbol)
         finally:
             time.sleep(_EDGAR_MIN_INTERVAL_S)  # a second EDGAR call per symbol (ADR-095)
-        records.append(compute_fundamental_record(joined_history, price, sic.description, sic.code))
+        records.append(_score_record(joined_history, price, sic.description, sic.code, now.date()))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"fundamentals_shard_{shard_index}.json"

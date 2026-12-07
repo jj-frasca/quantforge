@@ -59,6 +59,13 @@ count, and no consistent neighbouring year contradicts it (FINDING-360). The app
 `AnnualFundamentals.shares_scale_repair` (omitted from dumps when None). Uncorroborated gross
 years stay as filed and ADR-430 excludes them from multiples.
 
+**Stale latest fiscal year (ADR-436)**: when a pool row's `fiscal_year` is at most the sweep or
+consolidation year minus 3, the row has `value_score` and `combined_score` set to `None` and
+carries the flag `stale_latest_fiscal_year`. Its quality is kept. The rule is
+`app/research/fundamentals/staleness.py`, applied by both `fundamental_sweep.py` and
+`consolidate_fundamentals.py`. FINDING-361 found that revenue-tag switching explains only a
+minority of stale rows, and that a cross-tag merge is unsafe.
+
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
 2. all four prices finite and > 0 (§8 invariant #1).

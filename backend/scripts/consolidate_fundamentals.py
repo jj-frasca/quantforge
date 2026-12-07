@@ -24,6 +24,7 @@ from app.research.fundamentals.record import (
     rank_fundamentals,
     retire_absent_issuers,
 )
+from app.research.fundamentals.staleness import withhold_stale_value
 
 _MAX_ABSENT_FRACTION = 0.10
 
@@ -70,6 +71,9 @@ def main() -> None:
 
     if retired_path is not None:
         merged = _retire(merged, retired_path)
+
+    merged, withheld = withhold_stale_value(merged, datetime.now(UTC).date())
+    print(f"stale latest fiscal year (ADR-436): value withheld on {withheld} row(s) not re-swept")
 
     main_pool.parent.mkdir(parents=True, exist_ok=True)
     payload = [r.model_dump(mode="json") for r in merged]
