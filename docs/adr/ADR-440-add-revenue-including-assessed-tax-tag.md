@@ -1,6 +1,6 @@
 # ADR-440: Add revenue including assessed tax as a fallback revenue tag
 
-- **Status:** Accepted (no separate implementation review: a one-line tag addition whose per-tag scope review is in FINDING-364)
+- **Status:** Accepted; implemented in `e2db0b1de`, deployed in `01f0778b5` (no separate implementation review: a one-line tag addition whose per-tag scope review is in FINDING-364)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy
 - **Trigger:** FINDING-364 ADR_WARRANTED
@@ -60,3 +60,33 @@ unaffected.
 
 Remove the tag from `_REVENUE_TAGS`, delete `test_revenue_including_assessed_tax.py`, and
 re-sweep.
+
+## Observed after deployment
+
+Sweep run 47939868562 produced pool commit `01f0778b5`. Compared with the pre-deployment pool
+`ae564e8c4`:
+
+| | Value |
+|---|---|
+| Pool rows | 4,116 → **4,208** (92 new issuers) |
+| Rows newly stored under the including-tax tag | **302**; pre-stated 100–170, **exceeded** |
+| — new issuers that file only under this tag (previously "no annual revenue") | 92 |
+| — previously stale rows | 183 |
+| — ADR-439 carry-over rows recovered | 13 |
+| — current rows advanced 1–2 fiscal years | 25 |
+| Stale-flagged rows | 424 → **264** |
+| Value score newly gained (existing rows) | 163 |
+| Combined-scored rows | 3,031 → **3,249** |
+
+**The pre-stated range was wrong. The cause is the estimate's scope, not the code.** The
+100–170 range came from FINDING-364's census of rows that were already in the pool, stale,
+and outside the roster. It did not count:
+- issuers that file only under this tag, which never entered the pool before (92);
+- roster issuers, which the census excluded;
+- current-but-behind rows, which ADR-438's later-fy rule now advances.
+
+**The "same or lower fiscal year" check returned one row, LYTS. It is not a violation.**
+LYTS's stored FY2026 row was an ADR-439 carry-over from the old parser, a quarter-length
+`Revenues` row. Under ADR-437 its listed-tag series ends earlier, so the including-tax series
+was legitimately later. The re-sweep replaced it at an equal label, and the ADR-439 flag
+cleared. Every other switch moved to a strictly later fiscal year.
