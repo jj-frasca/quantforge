@@ -4,6 +4,11 @@ Each scorer is pure and conservative — a missing input never awards a Piotrosk
 composite flags what it could not compute (CLAUDE.md rule 6). The fixtures build two-year histories
 because the F-Score's trend signals (ΔROA, Δleverage, ...) need a prior year."""
 
+from unittest.mock import patch
+
+from hypothesis import given
+from hypothesis import strategies as st
+
 from app.data.fundamentals import AnnualFundamentals, FundamentalsHistory
 from app.research.fundamentals.quality import (
     financial_safety,
@@ -148,6 +153,33 @@ def test_no_dilution_passes_when_shares_flat() -> None:
     assert piotroski_f_score(_history(prior, latest)).no_dilution
 
 
+def test_no_dilution_unverifiable_when_prior_shares_scale_suspect() -> None:
+    # ADR-433: prior shares over-scaled by 10^3 make any latest count look like no dilution.
+    prior = _year(2023, net_income=1e8, eps=2.0, shares_diluted=5e10)
+    latest = _year(2024, net_income=1e8, eps=1.0, shares_diluted=1e8)
+    assert not piotroski_f_score(_history(prior, latest)).no_dilution
+
+
+def test_no_dilution_unverifiable_when_latest_shares_scale_suspect() -> None:
+    # Latest tagged in thousands (5e4 vs prior 5e7) would pass a raw comparison.
+    prior = _year(2023, net_income=1e8, eps=2.0, shares_diluted=5e7)
+    latest = _year(2024, net_income=1e8, eps=2.0, shares_diluted=5e4)
+    assert not piotroski_f_score(_history(prior, latest)).no_dilution
+
+
+def test_no_dilution_still_awarded_when_only_eps_is_off() -> None:
+    # Sub-annual EPS (rho ~ 0.25) implicates EPS, not shares: comparison stays valid.
+    prior = _year(2023, net_income=1e8, eps=0.5, shares_diluted=5e7)
+    latest = _year(2024, net_income=1e8, eps=2.0, shares_diluted=5e7)
+    assert piotroski_f_score(_history(prior, latest)).no_dilution
+
+
+def test_no_dilution_awarded_on_consistent_large_filer() -> None:
+    prior = _year(2023, net_income=1e8, eps=2.0, shares_diluted=5e7)
+    latest = _year(2024, net_income=1e8, eps=2.0, shares_diluted=5e7)
+    assert piotroski_f_score(_history(prior, latest)).no_dilution
+
+
 # ---- Gross profitability (Novy-Marx) -------------------------------------------------------------
 
 
@@ -237,3 +269,35 @@ def test_quality_score_strong_company_beats_weak() -> None:
     weak = quality_score(_history(_year(2023), weak_latest))
     assert strong.score is not None and weak.score is not None
     assert strong.score > weak.score
+
+
+_share_counts = st.sampled_from([5e4, 5e7, 6e7, 5e10, 5e13])
+
+
+@given(
+    t_shares=_share_counts,
+    p_shares=_share_counts,
+    t_eps=st.sampled_from([0.5, 1.0, 2.0, 2000.0]),
+    p_eps=st.sampled_from([0.5, 1.0, 2.0, 0.002]),
+)
+def test_scale_guard_only_ever_removes_the_dilution_point(
+    t_shares: float, p_shares: float, t_eps: float, p_eps: float
+) -> None:
+    prior = _year(2023, net_income=1e8, eps=p_eps, shares_diluted=p_shares)
+    latest = _year(2024, net_income=1e8, eps=t_eps, shares_diluted=t_shares)
+    history = _history(prior, latest)
+    guarded = piotroski_f_score(history)
+    with patch("app.research.fundamentals.quality.scale_suspect", return_value=False):
+        unguarded = piotroski_f_score(history)
+    assert guarded.score <= unguarded.score
+    assert (
+        guarded.model_copy(update={"no_dilution": unguarded.no_dilution, "score": unguarded.score})
+        == unguarded
+    )
+
+
+def test_no_dilution_voided_when_net_income_is_the_mis_scaled_operand() -> None:
+    # INVE-like: latest NI filed 10^3 too small (rho = 1e3); shares are fine. Voiding is intended.
+    prior = _year(2023, net_income=1e10, eps=2.0, shares_diluted=5e9)
+    latest = _year(2024, net_income=1e7, eps=2.0, shares_diluted=5e9)
+    assert not piotroski_f_score(_history(prior, latest)).no_dilution

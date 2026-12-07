@@ -40,12 +40,24 @@ def _agrees(a: float, b: float) -> bool:
     return abs(math.log(a / b)) <= _AGREE
 
 
+def _scale_ks(rho: float) -> list[int]:
+    return [k for k in _SCALE_KS if abs(math.log(rho) - 3 * k * math.log(10)) <= _CONSISTENT]
+
+
+def scale_suspect(eps: float | None, shares: float | None, net_income: float | None) -> bool:
+    """Whether the identity flags a potential 10^(3k) shares-scale error (ADR-433)."""
+    rho = _rho(ShareYear(eps=eps, shares=shares, net_income=net_income, cover=None))
+    if rho is None or rho <= 0 or abs(math.log(rho)) <= _CONSISTENT:
+        return False
+    return bool(_scale_ks(rho))
+
+
 def _candidate(year: ShareYear) -> tuple[int, float] | None:
     """(k, repaired shares) when identity and cover agree on a scale, else None."""
     rho = _rho(year)
     if rho is None or rho <= 0 or abs(math.log(rho)) <= _CONSISTENT:
         return None
-    ks = [k for k in _SCALE_KS if abs(math.log(rho) - 3 * k * math.log(10)) <= _CONSISTENT]
+    ks = _scale_ks(rho)
     cover = year.cover
     if len(ks) != 1 or cover is None or not math.isfinite(cover) or cover <= 0:
         return None

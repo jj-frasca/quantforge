@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.data.fundamentals import AnnualFundamentals, FundamentalsHistory
 from app.data.roa_evidence import BeginningAssetsROAEvidence, bind_roa_evidence
+from app.data.shares_scale import scale_suspect
 
 
 def _ratio(numerator: float | None, denominator: float | None) -> float | None:
@@ -299,8 +300,11 @@ def piotroski_f_score(
     )
     delta_leverage_negative = lev_t is not None and lev_p is not None and lev_t < lev_p
     delta_current_ratio_positive = cr_t is not None and cr_p is not None and cr_t > cr_p
+    # A shares-scale suspect year makes the comparison unverifiable (ADR-433).
     no_dilution = (
         p_adjacent
+        and not scale_suspect(t.eps, t.shares_diluted, t.net_income)
+        and not scale_suspect(p.eps, p.shares_diluted, p.net_income)
         and t.shares_diluted is not None
         and p.shares_diluted is not None
         and t.shares_diluted <= p.shares_diluted

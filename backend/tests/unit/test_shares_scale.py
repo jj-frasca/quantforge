@@ -7,7 +7,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from app.data.fundamentals import parse_company_facts_history
-from app.data.shares_scale import ShareYear, cover_shares_by_accn, scale_repairs
+from app.data.shares_scale import ShareYear, cover_shares_by_accn, scale_repairs, scale_suspect
 from app.research.fundamentals.quality import piotroski_f_score
 from app.research.valuation.multiples import identity_gross
 
@@ -247,3 +247,23 @@ def test_repaired_prior_year_restores_piotroski_no_dilution() -> None:
     unrepaired = _company(shares, {})
     assert piotroski_f_score(parse_company_facts_history(repaired, "SYN")).no_dilution
     assert not piotroski_f_score(parse_company_facts_history(unrepaired, "SYN")).no_dilution
+
+
+def test_scale_suspect_flags_scale_pattern_only() -> None:
+    assert scale_suspect(EPS, SHARES / 1_000, NI)
+    assert scale_suspect(EPS, SHARES * 1_000_000, NI)
+    assert not scale_suspect(EPS, SHARES, NI)
+    assert not scale_suspect(EPS / 4, SHARES, NI)  # sub-annual EPS
+    assert not scale_suspect(-EPS, SHARES, NI)  # sign
+    assert not scale_suspect(EPS, SHARES / 1_000, 500_000.0)  # not checkable
+    assert not scale_suspect(None, SHARES, NI)
+
+
+def test_scale_suspect_boundaries_both_signs_of_k() -> None:
+    edge = 1.25
+    for k in (-2, -1, 1, 2):
+        center = SHARES * 10 ** (3 * k)
+        assert scale_suspect(EPS, center * edge * 0.999, NI)
+        assert scale_suspect(EPS, center / edge * 1.001, NI)
+        assert not scale_suspect(EPS, center * edge * 1.01, NI)
+        assert not scale_suspect(EPS, center / edge / 1.01, NI)
