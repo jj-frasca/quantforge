@@ -220,6 +220,18 @@ def merge_fundamental_records(
     return list(by_cik.values())
 
 
+def retire_absent_issuers(
+    records: list[FundamentalRecord], current_ciks: set[int], *, max_absent_fraction: float
+) -> tuple[list[FundamentalRecord], list[FundamentalRecord]]:
+    """Split ``records`` into (kept, retired): retired rows' CIKs are absent from SEC's current
+    ticker map (ADR-435). Retires nothing when the absent share exceeds ``max_absent_fraction``,
+    so a truncated or empty map can never empty the pool."""
+    retired = [r for r in records if r.cik not in current_ciks]
+    if not records or len(retired) > max_absent_fraction * len(records):
+        return records, []
+    return [r for r in records if r.cik in current_ciks], retired
+
+
 def load_fundamentals_pool(path: Path) -> list[FundamentalRecord]:
     """Read the consolidated pool. Absent file -> no records: the pool is written only by the cloud
     sweep (ADR-030), so a fresh clone or a pre-first-sweep repo must degrade to "no scores" rather

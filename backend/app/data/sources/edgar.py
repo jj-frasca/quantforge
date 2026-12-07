@@ -72,6 +72,12 @@ class SecEdgarFundamentalsSource:
         assert self._ticker_to_cik is not None  # populated by _ensure_ticker_map
         return sorted(self._ticker_to_cik)
 
+    def current_ciks(self) -> set[int]:
+        """Every CIK in SEC's current ticker map (ADR-435)."""
+        self._ensure_ticker_map()
+        assert self._ticker_to_cik is not None  # populated by _ensure_ticker_map
+        return set(self._ticker_to_cik.values())
+
     def primary_tickers(self) -> list[str]:
         """First-listed ticker per CIK, sorted (ADR-434). SEC lists an issuer's primary common
         ticker before its preferreds, warrants, rights and notes."""

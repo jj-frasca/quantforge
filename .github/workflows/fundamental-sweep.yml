@@ -94,7 +94,8 @@ jobs:
         run: |
           PYTHONPATH=. uv run python scripts/consolidate_fundamentals.py \
             "$GITHUB_WORKSPACE/sweep_shards" \
-            "$GITHUB_WORKSPACE/data/fundamentals_pool.json" | tee "$GITHUB_WORKSPACE/sweep_out.txt"
+            "$GITHUB_WORKSPACE/data/fundamentals_pool.json" \
+            "$GITHUB_WORKSPACE/data/fundamentals_pool_retired.json" | tee "$GITHUB_WORKSPACE/sweep_out.txt"
       - name: Slack the leaderboard
         if: ${{ always() && env.SLACK_WEBHOOK_URL != '' }}
         env:
@@ -105,6 +106,7 @@ jobs:
       - name: Commit fundamentals pool (if changed)
         run: |
           git add data/fundamentals_pool.json
+          if [ -f data/fundamentals_pool_retired.json ]; then git add data/fundamentals_pool_retired.json; fi
           if git diff --cached --quiet; then
             echo "no fundamentals pool change"
             exit 0
