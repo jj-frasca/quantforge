@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.data.flow_facts import SelectedFlowFact, SelectedFlowFacts
+from app.data.shares_scale import ShareYear, cover_shares_by_accn, scale_repairs
 
 # Ordered GAAP tag fallbacks per concept — filer tag usage varies (ADR-017). First hit wins.
 _REVENUE_TAGS = (
@@ -72,6 +73,8 @@ class AnnualFundamentals(BaseModel):
     net_income: float | None = None
     eps: float | None = None
     shares_diluted: float | None = None
+    # k when shares_diluted was rescaled by 10^(-3k) under ADR-432; None means as filed.
+    shares_scale_repair: int | None = Field(default=None, exclude_if=lambda v: v is None)
     free_cash_flow: float | None = None
     # Balance-sheet + cash-flow line items for the quality factors (ADR-029). Each is None when
     # the filer does not report the tag (resilient per-field, like the other optional fields).
@@ -282,7 +285,23 @@ def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> F
     net_income = {int(row["fy"]): float(row["val"]) for row in ni_rows}
     eps_rows, eps_facts = _selected_flow_rows(gaap, _EPS_TAGS, unit="USD/shares")
     eps = {int(row["fy"]): float(row["val"]) for row in eps_rows}
-    shares = _year_value_map(gaap, _SHARES_TAGS, unit="shares")
+    shares_rows = _annual_facts(gaap, _SHARES_TAGS, unit="shares")
+    shares = {int(row["fy"]): float(row["val"]) for row in shares_rows}
+    cover = cover_shares_by_accn(company_facts)
+    repairs = scale_repairs(
+        {
+            int(row["fy"]): ShareYear(
+                eps=eps.get(int(row["fy"])),
+                shares=float(row["val"]),
+                net_income=net_income.get(int(row["fy"])),
+                cover=cover.get(str(row.get("accn"))),
+            )
+            for row in shares_rows
+            if int(row["fy"]) in revenue_by_year
+        }
+    )
+    for fy, k in repairs.items():
+        shares[fy] = shares[fy] * 10 ** (-3 * k)
     ocf = _year_value_map(gaap, _OCF_TAGS)
     capex = _year_value_map(gaap, _CAPEX_TAGS)
     total_assets = _year_value_map(gaap, _TOTAL_ASSETS_TAGS)
@@ -316,6 +335,7 @@ def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> F
                 net_income=net_income.get(fy),
                 eps=eps.get(fy),
                 shares_diluted=shares.get(fy),
+                shares_scale_repair=repairs.get(fy),
                 free_cash_flow=fcf,
                 total_assets=total_assets.get(fy),
                 total_current_assets=current_assets.get(fy),

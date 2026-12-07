@@ -52,6 +52,13 @@ FINDING-358). Split events come from `app/data/sources/yfinance_splits.py`, besi
 `RawBar` and `yfinance.py` are unchanged, because they are hash-pinned by the sealed ADR-424
 evaluator (`prospective_portfolio.POLICY_PATHS`). **Never edit a pinned path.**
 
+**EDGAR diluted-shares scale repair (ADR-432)**: `parse_company_facts_history` rescales a
+year's `shares_diluted` by 10^(−3k) only when the EPS×shares/NI identity gives scale k AND the
+same filing's (`accn`) single `dei:EntityCommonStockSharesOutstanding` agrees with the repaired
+count, and no consistent neighbouring year contradicts it (FINDING-360). The applied k is in
+`AnnualFundamentals.shares_scale_repair` (omitted from dumps when None). Uncorroborated gross
+years stay as filed and ADR-430 excludes them from multiples.
+
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
 2. all four prices finite and > 0 (§8 invariant #1).
