@@ -28,17 +28,17 @@ from app.research.fundamentals.record import FundamentalRecord, compute_fundamen
 from app.research.lab.sharding import shard_universe
 from app.research.valuation.price_join import attach_fiscal_year_prices
 
-USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
+USER_AGENT = "QuantForge-research-bot"
 _EDGAR_MIN_INTERVAL_S = 0.15  # SEC asks for <= 10 req/s; stay well under.
 
 
 def _price_series(
     adapter: YFinanceAdapter, symbol: str, since: date, now: datetime
 ) -> list[tuple[date, float]]:
-    """Best-effort ascending (date, close) series from `since` to `now`, for joining onto each
-    fiscal year's period end via `attach_fiscal_year_prices` (ADR-022/FINDING-052). Any failure
-    (rate limit, delisting) -> empty list, which degrades the record to quality-only rather than
-    crashing the sweep."""
+    """Best-effort ascending dividend-unadjusted (date, close) series (ADR-428) from `since` to
+    `now`, for joining onto each fiscal year's period end via `attach_fiscal_year_prices`
+    (ADR-022/FINDING-052). Any failure (rate limit, delisting) -> empty list, which degrades the
+    record to quality-only rather than crashing the sweep."""
     start = datetime.combine(since, datetime.min.time(), tzinfo=UTC)
     try:
         bars = adapter.fetch_price_bars(symbol, start, now)
@@ -48,7 +48,9 @@ def _price_series(
     # the adapter's raw return order (bars_to_frame and the in-memory repository both sort
     # defensively for the same reason rather than assuming vendor order).
     ordered = sorted(bars, key=lambda b: b.timestamp_utc)
-    return [(bar.timestamp_utc.date(), float(bar.close)) for bar in ordered]
+    # Valuation divides by EDGAR per-share figures, which are never dividend-restated, so undo
+    # the canonical dividend back-adjustment (ADR-428). Split basis is unchanged (FINDING-356).
+    return [(bar.timestamp_utc.date(), float(bar.close / bar.adj_factor)) for bar in ordered]
 
 
 def _join_prices(

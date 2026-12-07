@@ -43,7 +43,10 @@ timestamp from one source. Already split/dividend-adjusted at ingestion (ADR-004
 `Decimal`, never `float`, so values round-trip exactly.
 
 **adj_factor invariant**: applied exactly once, at ingestion. Re-applying downstream yields
-prices that are `adj_factor`× wrong — a bug, not a feature.
+prices that are `adj_factor`× wrong — a bug, not a feature. The one sanctioned inverse:
+the fundamental sweep's valuation join uses `close / adj_factor` (yfinance's split-adjusted,
+dividend-unadjusted `Close`), because EDGAR per-share figures are never dividend-restated
+(ADR-428). Split basis vs as-filed EPS stays unresolved (FINDING-356).
 
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
