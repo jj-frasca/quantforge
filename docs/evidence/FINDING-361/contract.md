@@ -78,3 +78,16 @@ Pre-run review (research-expert, APPROVE WITH CHANGES) has been applied:
 
 The stale denominator includes acquired, delisted and 20-F filers, which biases the result
 toward NOT_SUPPORTED. Fetch failures are reported and not counted. Zero economic trials, returns or gates.
+
+## Amendment 1 (runner defect, before any outcome was observed)
+
+The first run, `result-run1-runner-bug.json.gz`, failed on all 400 names with the same
+`ValueError: too many values to unpack`, raised before any classification.
+
+The cause: when the pre-run review changes were applied, the merged series values became
+dicts. One summary line in `main` still unpacked them as `(tag, value)` tuples.
+
+The fix changes only that line, to `sorted({v["tag"] for v in merged.values()})`. It was
+smoke-tested on a synthetic two-tag history. The protocol, sample, thresholds and decision rule
+are unchanged. No revenue series, boundary or verdict was computed or inspected in run 1. This
+amendment is committed before run 2.

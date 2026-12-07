@@ -156,7 +156,7 @@ def main() -> None:
                 "current_latest": cur,
                 "merged_latest": mrg,
                 "advanced": mrg > cur,
-                "tags": sorted({t for t, _ in merged.values()}),
+                "tags": sorted({v["tag"] for v in merged.values()}),
             }
             if mrg > cur:
                 row["boundaries"] = boundaries(merged, cur)
