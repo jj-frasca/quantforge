@@ -1251,6 +1251,18 @@ graphs while retaining existing JSON arrays/objects and legacy empty-field seman
 consolidation and probability-DSR inference reconstruct inputs again, so an unchecked model copy
 cannot alter pairing, attribution, or verdict evidence before publication or interpretation.
 
+**Sweep valuation prices match EDGAR's per-share basis (ADR-428/429, 2026-12-07).** Canonical
+closes are dividend- and split-adjusted for return series (ADR-004). That is the wrong basis for
+dividing by EDGAR EPS and shares, which are in the split basis of their filing date and are never
+dividend-restated. FINDING-356 measured the bias on real issuers: dividend payers were only ever
+pushed down, and splitters' rankings moved. The fundamental sweep now joins `close / adj_factor`
+(ADR-428) multiplied by the clean yfinance split ratios with an ex-date after each year's EPS
+`filed` date (ADR-429). The premise was NOT_SUPPORTED on an inspected sample (FINDING-357) and
+SUPPORTED on a fresh pre-registered one (FINDING-358). Split events come from the unpinned
+`app/data/sources/yfinance_splits.py`, because `yfinance.py`/`ohlcv.py` are hash-pinned by the
+sealed ADR-424 evaluator. The hunt's RECORD-FIRST value path (`value_wiring.py`) still joins
+adjusted closes.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 

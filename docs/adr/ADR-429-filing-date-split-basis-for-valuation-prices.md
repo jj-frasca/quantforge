@@ -105,3 +105,14 @@ Point `_join_prices` back at `attach_fiscal_year_prices` over the ADR-428 closes
 back at `YFinanceAdapter`. Delete `attach_filing_basis_prices`, `is_clean_split`,
 `app/data/sources/yfinance_splits.py` and their tests, and restore the five
 `monkeypatch.setattr(sweep, "YFinanceAdapter", ...)` test lines.
+
+## Observed after deployment (2026-12-07)
+
+The first sweep on this basis (run 47774531441, commit `72652219b`) had shard record and error
+counts identical to the previous sweep's. Both sweeps ran with no US trading session between
+them. Against the ADR-428-only pool (`e68e87fad`), 203 issuers with an unchanged fiscal year
+had a different `value_score`: 94 rose, 109 fell, and 8 lost their value leg (unknown or
+ambiguous basis). The risers include forward splitters such as AVGO, CMG, NOW, CSX and WRB,
+whose pre-split own-history multiples had been understated. Most fallers are reverse-split
+small caps whose value had been inflated. Top-quintile `combined_score` overlap: 629 of 647
+across 3,239 issuers scored in both. This is descriptive confirmation, not an economic result.
