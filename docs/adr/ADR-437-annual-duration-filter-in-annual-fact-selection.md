@@ -107,3 +107,30 @@ The reviewer confirmed:
 - the ADR-419 test rewrite keeps every provenance assertion;
 - `original_filing_bundle.py` does not call `_annual_facts`;
 - no `POLICY_PATHS` file is touched.
+
+## Observed after deployment
+
+Sweep run 47921431199 produced pool commit `851c22ea8`. Compared with the pre-deployment pool
+`6599e2c39`:
+
+| | Value |
+|---|---|
+| Quality scores changed | 251 |
+| F-scores changed | 181 |
+| Value scores changed / newly unscored / newly scored | 1,221 / 8 / 14 |
+| Combined scores changed | 1,244 |
+| Top-quintile turnover | 57 left, 58 entered (578 → 579) |
+| Stored flow-fact spans outside 350–380 days | 16,505 of 71,347 → **394** of 70,611 |
+| Latest-year quarterly NI rows (same fy) | 270; median annual/old NI **2.54** |
+| Shard errors versus the previous sweep | +12 (filers with no admitted annual revenue) |
+
+The quality and F-score changes are attributable to this ADR. The value changes are partly
+price-confounded, because the previous sweep ran during market hours (rhythm 30).
+
+**Residual defect: the post-deployment invariant is NOT met.** All 394 out-of-band spans sit
+in 45 rows that are byte-identical to the pre-deployment pool. Those issuers were re-swept,
+but the new record's latest fiscal year is lower than the stored row's. GE's first revenue
+tag, `RevenueFromContractWithCustomerExcludingAssessedTax`, has annual rows only through
+2018 and only quarters after that, while `Revenues` is annual through 2025.
+`merge_fundamental_records` keeps the higher fiscal-year label, so the old quarter-based row
+survives. ADR-438 addresses the tag choice.
