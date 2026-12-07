@@ -1,6 +1,6 @@
 # ADR-434: Sweep one primary ticker per issuer so valuation uses the common-stock price
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `149c39eed`, deployed in `348f73ba0` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 372 under standing autonomy
 - **Related:** ADR-029 (fundamentals division), ADR-026 (CIK-bounded pool), ADR-030 (single
@@ -76,6 +76,36 @@ Implementation review by the data-engineer agent: **APPROVE WITH CHANGES**, all 
 The reviewer confirmed that `_ticker_to_cik` is unchanged for existing callers, so the
 FINDING-356–360 frozen results stand. Neither changed file is in `POLICY_PATHS`. ADR-371's
 symbol-ambiguity refusal still applies if SEC ever reassigns a stale secondary symbol.
+
+## Observed after deployment
+
+Sweep run 47873551501 produced pool commit `348f73ba0`. It is compared with `a0a915ee2`.
+
+| | Value |
+|---|---:|
+| Pool rows | 4268 → 4267 |
+| Symbol swaps on the same CIK | 357 (e.g. BAC-PO→BAC, JPM-PL→JPM, CHTRP→CHTR, C-PR→C, CELG-RI→BMY) |
+| Non-common-looking symbols (dashed, or 5-letter ending W/R/U/P/Z/L/O) | **314 → 30** |
+| …of which in the combined-score top quintile | **46 → 3** (AHL-PD, BF-B, WBS-PG) |
+| Scored names / top quintile | 3132 → 3211 / 626 → 642, overlap 568 |
+| JPM value score | 0.986 (as JPM-PL) → 0.141 |
+
+The 30 that remain fall into two groups:
+- **25 are SEC's own first-listed ticker** for their CIK. That makes them legitimate dual-class
+  primaries (BRK-B, GOOGL, BF-B, MOG-A, CRD-A, BH-A) or issuers whose only listed securities
+  are preferreds or units (AHL-PD, ATH-PA, TRTN-PA, CODQL, …).
+- **5 are stale** (IPCXR, LBRDP, LXP-PC, SWKHL, WBS-PG). Their CIK is no longer in SEC's ticker
+  file at all.
+
+That second group is part of a wider, pre-existing residual: **150 pool rows** belong to CIKs
+absent from SEC's current ticker map (e.g. AVB, QRVO, KVUE, LEG, UTZ, ITGR). The sweep never
+revisits them, so their scores freeze at their last sweep.
+
+**Pre-stated follow-up rule: fired.** Both conditions hold: more than 25 remain, and three are
+in the top quintile. Only WBS-PG is a stale secondary row in the top quintile. AHL-PD is a
+preferred-only issuer, and BF-B is a dual-class primary. The follow-up is ADR-435. Removing
+rows conflicts with the charter's "never drop data" rule, so that ADR has to mark rather than
+delete.
 
 ## Alternatives considered
 
