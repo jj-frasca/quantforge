@@ -1,6 +1,6 @@
 # ADR-439: Withhold value on pool rows whose latest stored flow fact is not annual
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `d2729b1ea`, deployed in `ae564e8c4` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy
 - **Trigger:** ADR-438's deployment residue
@@ -71,3 +71,11 @@ Implementation review by the data-engineer agent: **APPROVE WITH CHANGES**, all 
    - a missing `end`;
    - a JSON round-trip that keeps `history_citation`.
 5. The wording is hedged: rows are "flagged as potentially quarter-based".
+
+## Observed after deployment
+
+Sweep run 47935444882 produced pool commit `ae564e8c4`. The consolidation log reads
+"non-annual latest flow fact (ADR-439): value withheld on 41 row(s)". 41 rows carry
+`out_of_band_latest_flow`, and 13 lost `combined_score`, both exactly as the dry run
+pre-stated. Combined-scored rows went from 3,044 to 3,031. ADR-436's consolidation path
+again withheld 0 rows.
