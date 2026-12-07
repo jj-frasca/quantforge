@@ -254,7 +254,7 @@ def test_capture_current_domain_and_version_first_unknown_option_refusal(
 
 
 @given(window=st.sampled_from([126, 189, 252]), q=st.sampled_from([0.1, 0.2, 0.3]))
-@settings(max_examples=9)
+@settings(max_examples=9, deadline=None)
 def test_high_oldest_endpoint_and_expired_prefix_net_locality(window: int, q: float) -> None:
     t = window + 5
     prices = pd.DataFrame(

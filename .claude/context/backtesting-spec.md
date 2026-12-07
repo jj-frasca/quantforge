@@ -1778,3 +1778,20 @@ and all-three strict positivity. Native funded_hold companion reports stay exact
 to their old implementation; rational return/contrast strings retain the new
 authoritative screen evidence. Display net_excess projects exact contrasts and
 may differ from subtracting native report scalars; no epsilon or threshold change.
+
+## Historical valuation quote basis (FINDING-354)
+
+The historical fixed offline adapter→normalizer→sweep→valuation→record contrast
+at152752000 demonstrates
+that changing only historical adjustment factors changes P/E and P/S percentiles
+and combined_score, while financial rows, latest price, quality and DCF stay fixed.
+Canonical return-price normalization remains correct for its own contract; its
+composition with unchanged per-share financial denominators is not a matched
+valuation basis. No actual issuer incidence or incorrect rank is established.
+A separately reviewed integrated input policy must distinguish return prices from
+valuation quotes and bind dated security class, EPS/shares and split basis. Do not
+silently divide canonical prices by adj_factor or reinterpret historical records.
+The constructed comparison adds no OOS economics or alpha evidence; defaults,
+financial gates, prior trial accounting and all frozen cohorts stay unchanged.
+Later ADR428/429 changed sweep valuation pricing; this retained finding does not
+measure or certify those corrected implementations.

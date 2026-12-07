@@ -1,0 +1,456 @@
+{
+  "status": "PASS_CONSTRUCTED_METHOD_LIMITATION",
+  "contract_sha256": "43f46ca7621adfd0db5030145effe2abefe08643da709e186c9ee79a2b9683d1",
+  "source_hashes": {
+    "backend/app/data/sources/yfinance.py": "fc4fb8be320e9a804820bd92732a038195afd5b776fa6450e162846f451a7e5d",
+    "backend/app/data/normalizers/ohlcv.py": "bd6784bb58cc66360e967ba6936142a4f681e9af3f8674a960c64e99bec04216",
+    "backend/scripts/fundamental_sweep.py": "caa6cf51c925bb8b47c720989616cfaa604e9a7c9f9aac6e662ca15bfcb33a8a",
+    "backend/app/research/valuation/price_join.py": "2f908e451404040cfd141229e0b88b1a3435a4eb1aa7d0e58e1ab15aee9befe7",
+    "backend/app/research/valuation/multiples.py": "711486e9faa1167e63a72249d1df9bb6e844583740f9ae1fe594a23dfe09b561",
+    "backend/app/research/valuation/score.py": "201d18510c28b0ac5fbc0ddc163d54da41a58fab2d089e2cc6bde02bac00ffdc",
+    "backend/app/research/fundamentals/record.py": "691ebb6f9d61270d89104208c9564b1006e1304b03b36925cce8e350ad64986b"
+  },
+  "input_history": {
+    "symbol": "QFSYN",
+    "cik": 1,
+    "entity_name": "Synthetic",
+    "form": "10-K",
+    "accession_number": "SYNTHETIC-NOT-A-FILING",
+    "source_url": "https://example.invalid/synthetic",
+    "source": "Synthetic fixed comparison",
+    "years": [
+      {
+        "fiscal_year": 2021,
+        "period_end": "2021-12-31",
+        "revenue": 100.0,
+        "net_income": 10.0,
+        "eps": 10.0,
+        "shares_diluted": 10.0,
+        "free_cash_flow": 10.0,
+        "total_assets": 200.0,
+        "total_current_assets": 80.0,
+        "total_current_liabilities": 40.0,
+        "long_term_debt": 50.0,
+        "gross_profit": 40.0,
+        "operating_cash_flow": 15.0,
+        "retained_earnings": 30.0,
+        "total_equity": 120.0,
+        "price": null
+      },
+      {
+        "fiscal_year": 2022,
+        "period_end": "2022-12-31",
+        "revenue": 100.0,
+        "net_income": 10.0,
+        "eps": 10.0,
+        "shares_diluted": 10.0,
+        "free_cash_flow": 10.0,
+        "total_assets": 200.0,
+        "total_current_assets": 80.0,
+        "total_current_liabilities": 40.0,
+        "long_term_debt": 50.0,
+        "gross_profit": 40.0,
+        "operating_cash_flow": 15.0,
+        "retained_earnings": 30.0,
+        "total_equity": 120.0,
+        "price": null
+      },
+      {
+        "fiscal_year": 2023,
+        "period_end": "2023-12-31",
+        "revenue": 100.0,
+        "net_income": 10.0,
+        "eps": 10.0,
+        "shares_diluted": 10.0,
+        "free_cash_flow": 10.0,
+        "total_assets": 200.0,
+        "total_current_assets": 80.0,
+        "total_current_liabilities": 40.0,
+        "long_term_debt": 50.0,
+        "gross_profit": 40.0,
+        "operating_cash_flow": 15.0,
+        "retained_earnings": 30.0,
+        "total_equity": 120.0,
+        "price": null
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "label": "control",
+      "raw": [
+        {
+          "timestamp": "2021-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 100.0,
+          "volume": 1000
+        },
+        {
+          "timestamp": "2022-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 100.0,
+          "volume": 1000
+        },
+        {
+          "timestamp": "2023-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 100.0,
+          "volume": 1000
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "QFSYN",
+          "start": "2021-12-31T00:00:00+00:00",
+          "end": "2024-01-02T00:00:00+00:00"
+        }
+      ],
+      "history": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "entity_name": "Synthetic",
+        "form": "10-K",
+        "accession_number": "SYNTHETIC-NOT-A-FILING",
+        "source_url": "https://example.invalid/synthetic",
+        "source": "Synthetic fixed comparison",
+        "years": [
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 100.0
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 100.0
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 100.0
+          }
+        ]
+      },
+      "current_price": 100.0,
+      "pe_history": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "ps_history": [
+        10.0,
+        10.0,
+        10.0
+      ],
+      "quality": {
+        "score": 0.5333333333333333,
+        "f_score": {
+          "score": 4,
+          "roa_positive": true,
+          "cfo_positive": true,
+          "delta_roa_positive": false,
+          "accruals_quality": true,
+          "delta_leverage_negative": false,
+          "delta_current_ratio_positive": false,
+          "no_dilution": true,
+          "delta_gross_margin_positive": false,
+          "delta_asset_turnover_positive": false
+        },
+        "gross_profitability": 0.2,
+        "safety": {
+          "leverage_ratio": 0.4,
+          "current_ratio": 2.0,
+          "negative_retained_earnings": false
+        },
+        "flags": []
+      },
+      "valuation": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "entity_name": "Synthetic",
+        "fiscal_year": 2023,
+        "form": "10-K",
+        "accession_number": "SYNTHETIC-NOT-A-FILING",
+        "source_url": "https://example.invalid/synthetic",
+        "source": "Synthetic fixed comparison",
+        "current_price": 100.0,
+        "pe_ratio": 10.0,
+        "pe_percentile": 0.0,
+        "ps_ratio": 10.0,
+        "ps_percentile": 0.0,
+        "intrinsic_value_per_share": 12.276711517883564,
+        "margin_of_safety": -7.145503773899823,
+        "growth_rate_used": 0.0,
+        "fcf_is_net_income_proxy": false,
+        "score": 0.6666666666666666,
+        "flags": [],
+        "dcf_assumptions": {
+          "discount_rate": 0.1,
+          "terminal_growth": 0.025,
+          "projection_years": 5,
+          "max_growth": 0.12,
+          "min_growth": 0.0
+        }
+      },
+      "record": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "fiscal_year": 2023,
+        "quality_score": 0.5333333333333333,
+        "value_score": 0.6666666666666666,
+        "combined_score": 0.3555555555555555,
+        "f_score": 4,
+        "gross_profitability": 0.2,
+        "flags": [],
+        "sic_description": null,
+        "sic_code": null,
+        "history_citation": {
+          "symbol": "QFSYN",
+          "cik": 1,
+          "entity_name": "Synthetic",
+          "form": "10-K",
+          "accession_number": "SYNTHETIC-NOT-A-FILING",
+          "source_url": "https://example.invalid/synthetic",
+          "source": "Synthetic fixed comparison"
+        }
+      }
+    },
+    {
+      "label": "contrast",
+      "raw": [
+        {
+          "timestamp": "2021-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 80.0,
+          "volume": 1000
+        },
+        {
+          "timestamp": "2022-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 90.0,
+          "volume": 1000
+        },
+        {
+          "timestamp": "2023-12-31T00:00:00+00:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 100.0,
+          "close": 100.0,
+          "adj_close": 100.0,
+          "volume": 1000
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "QFSYN",
+          "start": "2021-12-31T00:00:00+00:00",
+          "end": "2024-01-02T00:00:00+00:00"
+        }
+      ],
+      "history": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "entity_name": "Synthetic",
+        "form": "10-K",
+        "accession_number": "SYNTHETIC-NOT-A-FILING",
+        "source_url": "https://example.invalid/synthetic",
+        "source": "Synthetic fixed comparison",
+        "years": [
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 80.0
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 90.0
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "revenue": 100.0,
+            "net_income": 10.0,
+            "eps": 10.0,
+            "shares_diluted": 10.0,
+            "free_cash_flow": 10.0,
+            "total_assets": 200.0,
+            "total_current_assets": 80.0,
+            "total_current_liabilities": 40.0,
+            "long_term_debt": 50.0,
+            "gross_profit": 40.0,
+            "operating_cash_flow": 15.0,
+            "retained_earnings": 30.0,
+            "total_equity": 120.0,
+            "price": 100.0
+          }
+        ]
+      },
+      "current_price": 100.0,
+      "pe_history": [
+        8.0,
+        9.0,
+        10.0
+      ],
+      "ps_history": [
+        8.0,
+        9.0,
+        10.0
+      ],
+      "quality": {
+        "score": 0.5333333333333333,
+        "f_score": {
+          "score": 4,
+          "roa_positive": true,
+          "cfo_positive": true,
+          "delta_roa_positive": false,
+          "accruals_quality": true,
+          "delta_leverage_negative": false,
+          "delta_current_ratio_positive": false,
+          "no_dilution": true,
+          "delta_gross_margin_positive": false,
+          "delta_asset_turnover_positive": false
+        },
+        "gross_profitability": 0.2,
+        "safety": {
+          "leverage_ratio": 0.4,
+          "current_ratio": 2.0,
+          "negative_retained_earnings": false
+        },
+        "flags": []
+      },
+      "valuation": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "entity_name": "Synthetic",
+        "fiscal_year": 2023,
+        "form": "10-K",
+        "accession_number": "SYNTHETIC-NOT-A-FILING",
+        "source_url": "https://example.invalid/synthetic",
+        "source": "Synthetic fixed comparison",
+        "current_price": 100.0,
+        "pe_ratio": 10.0,
+        "pe_percentile": 0.6666666666666666,
+        "ps_ratio": 10.0,
+        "ps_percentile": 0.6666666666666666,
+        "intrinsic_value_per_share": 12.276711517883564,
+        "margin_of_safety": -7.145503773899823,
+        "growth_rate_used": 0.0,
+        "fcf_is_net_income_proxy": false,
+        "score": 0.22222222222222224,
+        "flags": [],
+        "dcf_assumptions": {
+          "discount_rate": 0.1,
+          "terminal_growth": 0.025,
+          "projection_years": 5,
+          "max_growth": 0.12,
+          "min_growth": 0.0
+        }
+      },
+      "record": {
+        "symbol": "QFSYN",
+        "cik": 1,
+        "fiscal_year": 2023,
+        "quality_score": 0.5333333333333333,
+        "value_score": 0.22222222222222224,
+        "combined_score": 0.11851851851851852,
+        "f_score": 4,
+        "gross_profitability": 0.2,
+        "flags": [],
+        "sic_description": null,
+        "sic_code": null,
+        "history_citation": {
+          "symbol": "QFSYN",
+          "cik": 1,
+          "entity_name": "Synthetic",
+          "form": "10-K",
+          "accession_number": "SYNTHETIC-NOT-A-FILING",
+          "source_url": "https://example.invalid/synthetic",
+          "source": "Synthetic fixed comparison"
+        }
+      }
+    }
+  ],
+  "financial_gates": "NOT MEASURED",
+  "alpha_improved": false
+}

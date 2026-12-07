@@ -1,0 +1,75 @@
+"""Exactly one predeclared synthetic production-path comparison; no network."""
+import hashlib
+import json
+from dataclasses import asdict
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+from app.data.fundamentals import AnnualFundamentals, FundamentalsHistory
+from app.data.normalizers.ohlcv import RawBar
+from app.data.sources.yfinance import YFinanceAdapter
+from app.research.fundamentals.quality import quality_score
+from app.research.fundamentals.record import compute_fundamental_record
+from app.research.valuation.score import score_valuation
+from scripts.fundamental_sweep import _join_prices
+
+ROOT = Path('/Users/joefrasca/claude-work/quantforge-codex')
+OUTPUT = Path('/tmp/qf-w49-s2-valuation-result.json')
+FINANCIALS = dict(revenue=100.0, net_income=10.0, eps=10.0,
+    shares_diluted=10.0, total_assets=200.0,total_current_assets=80.0,
+    total_current_liabilities=40.0,long_term_debt=50.0,gross_profit=40.0,
+    operating_cash_flow=15.0,retained_earnings=30.0,total_equity=120.0,
+    free_cash_flow=10.0)
+history = FundamentalsHistory(symbol='QFSYN', cik=1, entity_name='Synthetic',
+    form='10-K', accession_number='SYNTHETIC-NOT-A-FILING',
+    source_url='https://example.invalid/synthetic', source='Synthetic fixed comparison',
+    years=tuple(AnnualFundamentals(fiscal_year=y,period_end=date(y,12,31),**FINANCIALS)
+    for y in (2021,2022,2023)))
+
+rows = []
+for label, adjusted in [('control',[100.0,100.0,100.0]),('contrast',[80.0,90.0,100.0])]:
+    raw = [RawBar(timestamp=datetime(y,12,31,tzinfo=UTC),open=100.0,high=100.0,
+        low=100.0,close=100.0,adj_close=adj,volume=1000)
+        for y,adj in zip((2021,2022,2023),adjusted,strict=True)]
+    calls = []
+    def download(symbol,start,end):
+        calls.append(dict(symbol=symbol,start=start.isoformat(),end=end.isoformat()))
+        return raw
+    adapter = YFinanceAdapter(downloader=download)
+    joined, price = _join_prices(adapter,'QFSYN',history,datetime(2024,1,2,tzinfo=UTC))
+    assert len(calls)==1
+    valuation = score_valuation(joined,price)
+    record = compute_fundamental_record(joined,price)
+    q = quality_score(joined)
+    pe = [yr.price/yr.eps for yr in joined.years]
+    ps = [yr.price*yr.shares_diluted/yr.revenue for yr in joined.years]
+    expected = [10.0,10.0,10.0] if label=='control' else [8.0,9.0,10.0]
+    assert pe==ps==expected
+    assert valuation.pe_percentile==valuation.ps_percentile==(0.0 if label=='control' else 2/3)
+    assert price==100.0 and q.score>0
+    assert [yr.model_dump(exclude={'price'}) for yr in joined.years]==[
+        yr.model_dump(exclude={'price'}) for yr in history.years]
+    rows.append(dict(label=label,raw=[{**asdict(r),'timestamp':r.timestamp.isoformat()} for r in raw],
+        calls=calls,history=joined.model_dump(mode='json'),current_price=price,
+        pe_history=pe,ps_history=ps,quality=q.model_dump(mode='json'),
+        valuation=valuation.model_dump(mode='json'),record=record.model_dump(mode='json')))
+a,b=rows
+assert a['quality']==b['quality']
+for field in ('intrinsic_value_per_share','margin_of_safety','growth_rate_used','dcf_assumptions'):
+    assert a['valuation'][field]==b['valuation'][field]
+assert a['record']['quality_score']==b['record']['quality_score']
+assert a['record']['value_score']>b['record']['value_score']
+assert a['record']['combined_score']>b['record']['combined_score']
+paths=['backend/app/data/sources/yfinance.py','backend/app/data/normalizers/ohlcv.py',
+    'backend/scripts/fundamental_sweep.py','backend/app/research/valuation/price_join.py',
+    'backend/app/research/valuation/multiples.py','backend/app/research/valuation/score.py',
+    'backend/app/research/fundamentals/record.py']
+result=dict(status='PASS_CONSTRUCTED_METHOD_LIMITATION',contract_sha256=hashlib.sha256(
+    Path('/tmp/qf-w49-s2-valuation-contract.md').read_bytes()).hexdigest(),
+    source_hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths},
+    input_history=history.model_dump(mode='json'),comparisons=rows,
+    financial_gates='NOT MEASURED',alpha_improved=False)
+with OUTPUT.open('x') as out:
+    json.dump(result,out,indent=2,allow_nan=False)
+    out.write('\n')
+print(json.dumps({r['label']: {k:r['record'][k] for k in ('quality_score','value_score','combined_score')} for r in rows}))
