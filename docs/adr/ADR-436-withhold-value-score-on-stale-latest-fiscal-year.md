@@ -1,6 +1,6 @@
 # ADR-436: Withhold the value score when a company's latest fiscal year is stale
 
-- **Status:** Accepted (implementation review APPROVE WITH CHANGES, applied)
+- **Status:** Accepted; implemented in `ef665936f`, deployed in `6599e2c39` (implementation review APPROVE WITH CHANGES, applied)
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy
 - **Trigger:** FINDING-361 NOT_SUPPORTED. Its contract's consequence is to address staleness
@@ -107,3 +107,24 @@ Implementation review by the data-engineer agent: **APPROVE WITH CHANGES**, all 
 The reviewer confirmed that `model_copy` is safe because no validator reads `flags`, and that
 `score_maps`, `rank_fundamentals`, `published_portfolio.py` and the frontend all handle `None`
 scores and unknown flags.
+
+## Observed after deployment
+
+Sweep run 47916357621 produced pool commit `6599e2c39`. Compared with the pre-deployment pool
+`31746e13a`:
+
+| | Value |
+|---|---|
+| Pool rows | 4,116 → 4,116 |
+| Combined-scored rows | 3,144 → **2,893** |
+| Rows carrying `stale_latest_fiscal_year` | 554 |
+| Rows that lost `combined_score` | 251, all flagged |
+| Combined-scored rows with `fiscal_year ≤ 2023` | **0** (pre-stated: 0) |
+| Flagged rows with `fiscal_year ≥ 2024` | **0** (pre-stated: 0) |
+| Top-quintile overlap | 570 of 628 |
+| Stale names that left the top quintile | **all 41**, e.g. ASIX, FSBW, WYNN, TXMD, ARKO, TLYS |
+| Consolidation-time withholding | 0 rows (every live row was re-swept) |
+
+The loss of 251 rows is below the pre-stated "about 271", because 20 rows gained a newer
+fiscal year on re-sweep. Both pre-stated invariants hold. The guard's consolidation path did
+not fire, because every row was refreshed in this sweep.
