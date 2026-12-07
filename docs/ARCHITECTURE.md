@@ -1291,6 +1291,25 @@ scores moved, most of them down: thousands-scaled shares had been masking diluti
   153 rows moved, including 15 untradeable top-quintile names. The move is refused if more than
   10% of the pool would go.
 
+**EDGAR period and tag selection (FINDING-361/363/364, ADR-436–440, 2026-12-07).** Five changes:
+- **ADR-436:** a row whose latest fiscal year is three or more years behind the sweep gets no
+  value or combined score. All 41 stale top-quintile names left the ranking.
+- **ADR-437:** the annual-fact selector now admits only rows lasting 350–380 days, taking the
+  latest end within the latest filing. FINDING-363 found that 21.5% of selected revenue, NI and
+  EPS rows had been fourth-quarter rows from 10-K quarterly notes. Out-of-band spans fell from
+  16,505 to 394.
+- **ADR-438:** among fallback tags, the tag whose series reaches the latest fiscal year wins,
+  and the whole series comes from that one tag. Per-year merging is unsafe (FINDING-361).
+  189 revenue tags switched, and 152 rows regained value.
+- **ADR-439:** the 41 old-parser carry-over rows, which the merge's keep-higher-fiscal-year
+  rule would never replace, have their value withheld.
+- **ADR-440:** `RevenueFromContractWithCustomerIncludingAssessedTax` was added (FINDING-364).
+  Stale rows fell from 424 to 264, the pool grew to 4,208 rows, and combined-scored rows went
+  from 3,031 to 3,249.
+
+The ADR-418 sealed cohort was ranked before all of these changes. It is untouched, because it
+reads a pinned blob.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 
