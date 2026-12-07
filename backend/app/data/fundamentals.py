@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.data.flow_facts import SelectedFlowFact, SelectedFlowFacts
 from app.data.shares_scale import ShareYear, cover_shares_by_accn, scale_repairs
 
-# Ordered GAAP tag fallbacks per concept — filer tag usage varies (ADR-017). First hit wins.
+# Ordered GAAP tag fallbacks per concept — filer tag usage varies (ADR-017). The tag reaching the latest fy wins (ADR-438).
 _REVENUE_TAGS = (
     "RevenueFromContractWithCustomerExcludingAssessedTax",
     "Revenues",
@@ -167,42 +167,57 @@ def _annual_duration(row: dict[str, Any]) -> bool:
     return start is not None and end is not None and 350 <= (end - start).days <= 380
 
 
+def _tag_annual_rows(gaap: dict[str, Any], tag: str, unit: str) -> list[dict[str, Any]]:
+    """One tag's FY 10-K rows, one per reported fy, ordered by fy (ADR-437).
+
+    A row with `start` must last 350-380 days (FINDING-363: 10-K quarterly notes tag Q4 as
+    fp=FY); instants (no `start`) are kept; unparseable dates reject the row. Per fy the latest
+    filed wins, then the latest `end` within that filing; a fy whose pick ends before another
+    FY row of the same filing (a promoted comparative) is dropped.
+    """
+    node = gaap.get(tag)
+    if not node:
+        return []
+    rows = node.get("units", {}).get(unit, [])
+    fy_rows = [r for r in rows if r.get("fp") == "FY" and str(r.get("form", "")).startswith("10-K")]
+    last_end: dict[object, date] = {}
+    for r in fy_rows:
+        end = _iso(r.get("end"))
+        if end is not None and (r.get("accn") not in last_end or end > last_end[r.get("accn")]):
+            last_end[r.get("accn")] = end
+    by_year: dict[int, dict[str, Any]] = {}
+    annual = [r for r in fy_rows if _annual_duration(r)]
+    for row in sorted(annual, key=lambda r: (r.get("filed", ""), r.get("end") or "")):
+        by_year[int(row["fy"])] = row  # later filed overwrites -> latest restatement wins
+    return [
+        by_year[fy]
+        for fy in sorted(by_year)
+        if _iso(by_year[fy].get("end")) == last_end.get(by_year[fy].get("accn"))
+    ]
+
+
+def _chosen_tag_rows(
+    gaap: dict[str, Any], tags: tuple[str, ...], unit: str
+) -> tuple[str, list[dict[str, Any]]] | None:
+    """The fallback tag whose admitted rows reach the latest fy; ties keep tag order (ADR-438).
+
+    The whole series comes from that one tag: per-year merging across tags splices different
+    scopes (FINDING-361).
+    """
+    best: tuple[str, list[dict[str, Any]]] | None = None
+    for tag in tags:
+        rows = _tag_annual_rows(gaap, tag, unit)
+        if rows and (best is None or int(rows[-1]["fy"]) > int(best[1][-1]["fy"])):
+            best = (tag, rows)
+    return best
+
+
 def _annual_facts(
     gaap: dict[str, Any], tags: tuple[str, ...], unit: str = "USD"
 ) -> list[dict[str, Any]]:
-    """Select FY-labeled 10-K rows for the first matching tag, ordered by reported fy.
-
-    A row with `start` must last 350-380 days (ADR-437, FINDING-363: 10-K quarterly notes tag
-    Q4 as fp=FY); instants (no `start`) are kept; unparseable dates reject the row. Per fy the
-    latest filed wins, then the latest `end` within that filing; a fy whose pick ends before
-    another FY row of the same filing (a promoted comparative) is dropped.
-    """
-    for tag in tags:
-        node = gaap.get(tag)
-        if not node:
-            continue
-        rows = node.get("units", {}).get(unit, [])
-        fy_rows = [
-            r for r in rows if r.get("fp") == "FY" and str(r.get("form", "")).startswith("10-K")
-        ]
-        annual = [r for r in fy_rows if _annual_duration(r)]
-        if not annual:
-            continue
-        last_end: dict[object, date] = {}
-        for r in fy_rows:
-            end = _iso(r.get("end"))
-            if end is not None and (r.get("accn") not in last_end or end > last_end[r.get("accn")]):
-                last_end[r.get("accn")] = end
-        by_year: dict[int, dict[str, Any]] = {}
-        for row in sorted(annual, key=lambda r: (r.get("filed", ""), r.get("end") or "")):
-            by_year[int(row["fy"])] = row  # later filed overwrites -> latest restatement wins
-        by_year = {
-            fy: r for fy, r in by_year.items() if _iso(r.get("end")) == last_end.get(r.get("accn"))
-        }
-        if not by_year:
-            continue
-        return [by_year[fy] for fy in sorted(by_year)]
-    return []
+    """Annual rows of the chosen fallback tag (ADR-437/438), ordered by reported fy."""
+    chosen = _chosen_tag_rows(gaap, tags, unit)
+    return chosen[1] if chosen else []
 
 
 def parse_company_facts(company_facts: dict[str, Any], symbol: str) -> FundamentalSnapshot:
@@ -266,25 +281,25 @@ def parse_company_facts(company_facts: dict[str, Any], symbol: str) -> Fundament
 def _year_value_map(
     gaap: dict[str, Any], tags: tuple[str, ...], unit: str = "USD"
 ) -> dict[int, float]:
-    """Fiscal-year → value for the first matching tag. Empty if no tag matches."""
+    """Fiscal-year → value for the chosen fallback tag (ADR-438). Empty if no tag matches."""
     return {int(row["fy"]): float(row["val"]) for row in _annual_facts(gaap, tags, unit)}
 
 
 def _selected_flow_rows(
     gaap: dict[str, Any], tags: tuple[str, ...], unit: str = "USD"
 ) -> tuple[list[dict[str, Any]], dict[int, SelectedFlowFact]]:
-    """Keep unchanged selector rows and their actual first-matching tag together."""
-    for tag in tags:
-        rows = _annual_facts(gaap, (tag,), unit)
-        if rows:
-            keys = ("fy", "fp", "form", "filed", "accn", "start", "end", "frame", "val")
-            return rows, {
-                int(row["fy"]): SelectedFlowFact(
-                    tag=tag, unit=unit, row={key: row[key] for key in keys if key in row}
-                )
-                for row in rows
-            }
-    return [], {}
+    """Keep the selector's rows and their actual chosen tag together."""
+    chosen = _chosen_tag_rows(gaap, tags, unit)
+    if chosen is None:
+        return [], {}
+    tag, rows = chosen
+    keys = ("fy", "fp", "form", "filed", "accn", "start", "end", "frame", "val")
+    return rows, {
+        int(row["fy"]): SelectedFlowFact(
+            tag=tag, unit=unit, row={key: row[key] for key in keys if key in row}
+        )
+        for row in rows
+    }
 
 
 def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> FundamentalsHistory:
