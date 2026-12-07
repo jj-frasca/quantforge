@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.data.sources.edgar import SecEdgarFundamentalsSource
+from app.research.fundamentals.latest_flow_guard import withhold_out_of_band_latest_flow
 from app.research.fundamentals.record import (
     FundamentalRecord,
     load_fundamentals_pool,
@@ -74,6 +75,8 @@ def main() -> None:
 
     merged, withheld = withhold_stale_value(merged, datetime.now(UTC).date())
     print(f"stale latest fiscal year (ADR-436): value withheld on {withheld} row(s) not re-swept")
+    merged, carried = withhold_out_of_band_latest_flow(merged)
+    print(f"non-annual latest flow fact (ADR-439): value withheld on {carried} row(s)")
 
     main_pool.parent.mkdir(parents=True, exist_ok=True)
     payload = [r.model_dump(mode="json") for r in merged]
