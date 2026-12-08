@@ -1,7 +1,8 @@
 # ADR-449: Evaluator for the ADR-448 cohort series, with blind price custody for delistings
 
-- **Status:** Proposed. Pre-review is pending, and the implementation waits for the peer's
-  ADR-445 fix to ADR-444.
+- **Status:** Accepted. Research and data pre-reviews: APPROVE WITH CHANGES, all applied.
+  Custody is implemented first, because it is needed from 2026-12-15. The window evaluator waits
+  for the peer's ADR-445.
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous session 374 under standing autonomy
 - **Relates to:** ADR-448 (series protocol), ADR-444 and ADR-445 (the ADR-442 evaluator and its
@@ -22,50 +23,92 @@ roughly one acquisition per quarter in an S&P-sized universe, the cohort-minus-E
 reach 0.3% to 0.5% in the quarters where it happens. Against a premium of about 1% per quarter
 that is not negligible, and it depends on the outcome.
 
-## Decision (proposed)
+## Decision
 
-### 1. Blind price custody
+### 1. Blind price custody (`app/research/cross_sectional/cohort_custody.py`)
 
-Add a custody step that runs **at most once per trading week** during a cohort's holding period,
-in any autonomous session that runs that week.
-- It fetches daily closes of the cohort's sealed **eligible** names, plus SPY, from the entry
-  date to now.
-- It appends the raw provider rows, unmodified, to a gitignored custody store,
-  `~/.quantforge-custody/adr448/cohort-<i>/<fetch-utc>.json.gz`.
-- It also writes a committed receipt: the per-file sha256 and the symbol count, with no prices,
-  at `docs/evidence/ADR-448/custody/cohort-<i>.jsonl`.
+- **When it runs.** At most once per ISO week (New York date), from the day after a cohort's entry
+  through its exit label. Any autonomous session in a holding week with no receipt for that week
+  runs custody **before other work**. A skipped week needs a recorded mechanical cause, as for
+  ADR-448's MISSED.
+- **Refusals.** Custody refuses to run:
+  - before entry + 1 day;
+  - after the exit label;
+  - a second time in the same ISO week. An exclusive lock file,
+    `cohort-<i>/week-<YYYY-Www>.lock`, is created before the first request;
+  - with a store path inside the repo.
+- **All names or none.** Each run requests every sealed **eligible** name, in sealed order. There
+  is no single-name or ad-hoc API. SPY is excluded, because it never delists.
+- **Requests.**
+  - Each request is a paced per-name `Ticker.history(auto_adjust=False, actions=True)` call,
+    with 2 s between calls and one attempt (about 13 minutes per run).
+  - Bounds are [entry, now).
+  - The raw `Close`, `Adj Close`, `Dividends` and `Stock Splits` are stored. `PriceBar` would drop
+    actions and round factors.
+  - The raw downloader is a new function; the pinned `yfinance.py` is not edited.
+  - A failure on one name is counted, and the run continues.
+- **Store.** It lives outside the repo, at `~/.quantforge-custody/adr448/cohort-<i>/`.
+  - There is one file per run, `<YYYY-Www>.json.gz`, written at the end.
+  - It is gzip with `mtime=0` and deterministic JSON.
+  - The write goes to a temp file in the same directory, then fsync, an exclusive `os.link`, and
+    an fsync of the directory.
+- **Committed receipt.** One file per run, `docs/evidence/ADR-448/custody/cohort-<i>/<YYYY-Www>.json`,
+  holding only:
+  - the fetch time (UTC) and the request bounds;
+  - the git blob hash of the custody module;
+  - the yfinance version;
+  - the file's sha256;
+  - the total requested and failed counts.
 
-The custody code may **only** write files and print counts. It never computes a return, an
-excess or an aggregate, and it never prints a price. Its import graph is tested to contain
-nothing from `cohort_series_stats` or any account code. Custody is data acquisition, not a look:
-ADR-448 forbids interim statistics, and none are computed.
+  It has **no per-name fields** and no prices.
+- **Firewall.** Custody never computes a return, never runs DataQualityEngine (its warnings leak
+  price information) and never prints a price. Its exceptions are logged without row content.
+  Its import graph excludes `cohort_series_stats`, `prospective_portfolio`, the account code and
+  DataQualityEngine, which a test checks.
+- **Usable files.** A custody file is usable at evaluation only if its receipt reached
+  `origin/master` **before** that cohort's evaluation window opened, and its sha256 verifies.
 
-### 2. The evaluation window (one per cohort, the `evaluation_day_utc` sealed in the artifact)
+### 2. The evaluation window
 
-Follow ADR-444's order: verify, take the exclusive root, write attempt markers, make one paced
-request per name, write raw files and DataQualityEngine reports, and handle COMPLETE,
-UNEVALUABLE and INCOMPLETE. The window fetch is primary. For a name whose window fetch returns
-**no rows**:
-- use that name's **latest custody file whose receipt hash verifies**, and its last close inside
-  the cohort's labels;
-- the forward-fill rule then applies from that close;
-- this fallback is recorded per name.
+The window follows ADR-444's order and mechanics, as fixed by ADR-445. It is implemented after
+ADR-445 lands.
 
-A name with no window data and no custody data is held as **cash from entry**. That case is
-counted and reported, and if it affects more than 2 selected names the cohort is `UNEVALUABLE`.
+**One source per name, never joined.** The candidate sources are the window fetch and each usable
+custody file.
+- Each source's own adjusted closes form one consistent basis.
+- `net_value` uses only the entry close and the last available close, so the ratio survives a
+  later restatement.
+- Bars must fall on sealed labels, or the source is rejected for that name.
+- A source whose first bar falls after the entry label counts as having no rows.
+- A source missing some labels is padded with `None` in label order, and the forward-fill rule
+  then applies.
 
-### 3. Identity checks against reused tickers
+**Identity.** The reference is the earliest usable custody file that has rows for the name. Any
+other source must keep its adjusted-close ratio to the reference constant within 2% (max/min ≤
+1.02) over shared labels. This holds across splits and dividend restatements, which rescale
+history uniformly, but fails for a reused ticker. With no custody rows, the window source is
+accepted on the first-bar rule alone.
 
-- A window fetch whose first bar falls after the entry date is treated as "no rows", because the
-  ticker may have been reused.
-- So is a fetch whose entry-date close differs by more than 50% from the custody entry close.
+**Choosing the source.** The choice goes by coverage, never by values. Among identity-valid
+sources, use the one whose last label is latest. Ties go to the window, then to the later
+custody file.
 
-### 4. Aggregate
+**A window `OSError` or NaN row** falls back to custody only if custody shows the name had
+stopped trading, meaning its last custody bar comes before the latest custody file's last label.
+Otherwise the cohort is UNEVALUABLE, as in ADR-444.
 
-- Per cohort, `cohort_series_stats.excess(cohort, eligible, 0.001)` is computed only inside that
-  cohort's window. It is published with FINDING-370's context line.
-- The aggregate is computed once, after cohort 8, with `aggregate()` from
-  `cohort_series_stats` (`2d00a0735`).
+**Cash from entry.** A name with no valid source is held as cash from entry. A receipt whose
+file is missing or corrupt is counted and never silently skipped. The cohort is **UNEVALUABLE**
+if more than 2 selected **or** more than 5 eligible names are held as cash from entry.
+- One missed takeover premium of 30% costs about 0.39% in the cohort and 0.08% in EW.
+- A missing name tends to be an acquired one, so UNEVALUABLE correlates with good quarters, and
+  the bias runs against the cohort. This is disclosed.
+
+### 3. Aggregate
+
+Per cohort, `cohort_series_stats.excess(cohort, eligible, 0.001)` is computed only inside that
+cohort's window, and it is published with FINDING-370's context line. `aggregate()` runs once,
+after cohort 8.
 
 ## Alternatives considered
 
@@ -78,22 +121,24 @@ counted and reported, and if it affects more than 2 selected names the cohort is
 - **A second vendor for delisted names.** None is available without a key (Polygon is Phase 3+
   and paid).
 
-## Open questions for pre-review
+## Pre-review answers (research-expert and data-engineer; both APPROVE WITH CHANGES, all applied above)
 
-1. Is weekly custody sufficient? An acquisition that closes between two custody runs keeps its
-   last custody close, a few days stale.
-2. Should custody cover only the selected names (77) rather than all eligible names (about
-   382)? Covering all is needed because EW uses them too.
-3. What if a custody run sees a close that later disagrees with the window fetch, for example
-   after a split or dividend restatement? The window fetch is primary when it has rows, and
-   custody is only a fallback for names that are absent.
-4. Does a gitignored local store suffice? Its loss is recoverable, since custody is only a
-   fallback, and its integrity is shown by the committed hash receipts.
+1. **Weekly is enough.** An acquired name trades near its deal price in its final days, so a few
+   days of staleness cost well under 0.1%. A dividend paid in the gap is lost; this is disclosed.
+2. **Custody covers all eligible names.** Selected-only custody would treat the cohort and EW
+   asymmetrically.
+3. **Sources are never mixed.** The window is not automatically primary; coverage decides.
+4. **A local store outside the repo suffices.** A loss there is an accident, not an
+   outcome-driven choice, and it is counted.
+
+Conflict resolved: the data review suggested per-symbol row counts in receipts. The research
+review forbade per-name fields, because they reveal which names stopped trading. Receipts carry
+totals only.
 
 ## Consequences
 
-- Each holding week adds a few minutes of paced requests, about 7 minutes at 2 s per name, and
-  that only when a session runs.
+- Each holding week adds about 13 minutes of paced requests (383 names at 2 s each), and only
+  when a session runs.
 - The evaluator is a new module that imports ADR-444's helpers and edits no ADR-418, ADR-442 or
   ADR-444 file. It must land, with research and data reviews, before 2027-03-17.
 - ADR-448's delisting rule is unchanged. This ADR only specifies where the last close comes from.
