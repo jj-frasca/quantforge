@@ -1,6 +1,6 @@
 # ADR-446: Withhold value on rows whose net income is mostly non-operating
 
-- **Status:** Accepted; consolidation step in `beaa7f697`, implemented in the commit that adds this line
+- **Status:** Accepted; consolidation step `beaa7f697`, implemented `37f7b1dce`, deployed `8cf0ea205`
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous session 374 under standing autonomy
 - **Trigger:** FINDING-368 (pre-registered, verdict GUARD_WARRANTED)
@@ -109,3 +109,34 @@ Pre-implementation review by research-expert: **APPROVE WITH CHANGES**, all appl
 5. A same-input A/B neutrality check is added.
 6. The `withhold_value` consolidation ships as its own behaviour-neutral commit before the guard.
 7. The hash check on `fundamental_data.py` is added.
+
+## Observed after deployment
+
+Sweep run 48005812511 (dispatched at `37f7b1dce`) produced pool commit `8cf0ea205`; the pre pool
+is `bd932a921`. The consolidation log reads "non-operating net income (ADR-446): value withheld on
+43 row(s)". ADR-436 and ADR-439 withheld 0. Results of the six pre-stated checks:
+
+1. **Census parity: exact.** All 49 of FINDING-368's non-SIC-6 issuers kept their fiscal year.
+   Every stored OI equals `result.json`'s `oi`, and every flag matches `class ==
+   NON_OPERATING_NI`. There were 0 misses, and all 35 `NON_OPERATING_NI` issuers are flagged.
+2. **Same-input A/B: neutral.** Consolidating the run's 10 shards onto `bd932a921` with the guard
+   off and then on changed 43 rows. Each change was only to `value_score`, `combined_score` and
+   `flags`, so there were 0 violations. The guard-on result equals the committed pool row for row,
+   except ZSTK, which the workflow retired (ADR-435) and the local run did not.
+3. **Flagged-row invariants:** 0 violations. No flagged row has SIC 6xxx or an unknown SIC,
+   NI/revenue ≤ 0.5, NI ≤ 1.5 × max(OI, 0), or mismatched ends.
+4. **Breakdown of the 43:**
+   - 35 are the census class;
+   - 1 is a roster name, WDC;
+   - 7 had no combined score before: LBRA, SNTL, HGAS, SLDC, DLTI, NSTM and HTCR.
+
+   36 rows that were priced before lost `combined_score`: the 35 census names plus WDC.
+   Combined-scored rows went from 3,725 to 3,673. The other 16 lost to the retirement and to
+   re-pricing, not to this guard. OI coverage among non-SIC-6 rows with stored revenue is 3,217
+   of 3,450 (93%).
+5. The hash of `app/data/models/fundamental_data.py` is unchanged and still matches the ADR-442
+   manifest.
+6. **Top 25 by combined score:** every non-SIC-6 name has NI/revenue ≤ 0.30. The two rows with
+   NI/revenue > 0.5 that remain are SIC 6: MSB, a royalty trust at 0.95, and SITC, a REIT at 9.72.
+   FINDING-369 shows that SITC's revenue tag is 6.8× too narrow. That is the open SIC-6 scope
+   question, and this guard does not address it.
