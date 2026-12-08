@@ -6,6 +6,7 @@ Notes:
 """
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 IDENTITY_TOLERANCE = 1.02
@@ -16,8 +17,13 @@ Aligned = list[float | None]
 Series = Sequence[float | None]
 
 
-class UnevaluableError(RuntimeError):
-    """The window source failed and custody does not show the name had stopped trading."""
+@dataclass(frozen=True)
+class Choice:
+    """The source used for one name: ``kind`` is window, custody, stale-custody or cash-from-entry."""
+
+    series: Series | None
+    kind: str
+    last_label: int | None
 
 
 def _price(value: Any) -> float | None:
@@ -48,11 +54,22 @@ def _last(series: Series) -> int:
     return max(i for i, v in enumerate(series) if v is not None)
 
 
-def identity_ok(reference: Series, other: Series) -> bool:
+def identity_spread(reference: Series, other: Series) -> float | None:
+    """max/min of other/reference over shared labels; None when no label is shared."""
     ratios = [
         o / r for r, o in zip(reference, other, strict=True) if r is not None and o is not None
     ]
-    return bool(ratios) and max(ratios) / min(ratios) <= IDENTITY_TOLERANCE
+    return max(ratios) / min(ratios) if ratios else None
+
+
+def identity_ok(reference: Series, other: Series) -> bool:
+    spread = identity_spread(reference, other)
+    return spread is not None and spread <= IDENTITY_TOLERANCE
+
+
+def _best(candidates: list[Series]) -> Series:
+    top = max(_last(c) for c in candidates)
+    return next(c for c in candidates if _last(c) == top)
 
 
 def choose(
@@ -61,28 +78,28 @@ def choose(
     *,
     window_failed: bool = False,
     custody_last_label: int | None = None,
-) -> Series | None:
-    """Return the chosen source, or None for cash from entry.
+) -> Choice:
+    """Pick one source by coverage (ADR-449 §2, ADR-450 §4); never by price values.
 
-    ``custody`` is in fetch order; ``custody_last_label`` is the last label index covered by the
-    latest custody file, used only when the window fetch failed for this name.
+    ``custody`` is in week order. ``custody_last_label`` is the last label present in any name's
+    rows in the latest usable custody file; a failed-window name reaching it is stale custody.
     """
     held = [c for c in custody if c is not None]
-    reference = held[0] if held else None
+    valid = [c for c in reversed(held) if identity_ok(held[0], c)] if held else []
     if window_failed:
-        if reference is None or custody_last_label is None:
-            raise UnevaluableError("window failed and no custody rows")
-        if max(_last(c) for c in held) >= custody_last_label:
-            raise UnevaluableError("window failed for a name custody shows still trading")
-        window = None
+        if not valid:
+            return Choice(None, "cash-from-entry", None)
+        series = _best(valid)
+        live = custody_last_label is None or _last(series) >= custody_last_label
+        return Choice(series, "stale-custody" if live else "custody", _last(series))
     candidates: list[Series] = []
-    if window is not None and (reference is None or identity_ok(reference, window)):
+    if window is not None and (not held or identity_ok(held[0], window)):
         candidates.append(window)
-    candidates.extend(c for c in reversed(held) if identity_ok(reference or c, c))
+    candidates.extend(valid)
     if not candidates:
-        return None
-    best = max(_last(c) for c in candidates)
-    return next(c for c in candidates if _last(c) == best)
+        return Choice(None, "cash-from-entry", None)
+    series = _best(candidates)
+    return Choice(series, "window" if series is window else "custody", _last(series))
 
 
 def cohort_unevaluable(*, cash_selected: int, cash_eligible: int) -> bool:

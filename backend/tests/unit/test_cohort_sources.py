@@ -62,52 +62,74 @@ def test_identity_ok_boundary_is_two_percent() -> None:
 
 
 def test_choose_given_no_sources_returns_none_for_cash_from_entry() -> None:
-    assert cs.choose(None, [None, None]) is None
+    assert cs.choose(None, [None, None]).series is None
 
 
 def test_choose_given_no_custody_accepts_window_on_first_bar_rule() -> None:
     window = [10.0, 11.0, 12.0, 13.0]
-    assert cs.choose(window, []) == window
+    assert cs.choose(window, []).series == window
 
 
 def test_choose_prefers_latest_last_label_over_window() -> None:
     custody = [10.0, 11.0, 12.0, 13.0]
     window = [10.0, 11.0, None, None]
-    assert cs.choose(window, [None, custody]) == custody
+    assert cs.choose(window, [None, custody]).series == custody
 
 
 def test_choose_ties_go_to_window_then_later_custody() -> None:
     early = [10.0, 11.0, None, None]
     late = [10.0, 11.0, 11.5, None]
     window = [20.0, 22.0, 23.0, None]
-    assert cs.choose(window, [early, late]) is window
+    assert cs.choose(window, [early, late]).series is window
     late_b = [5.0, 5.5, 5.75, None]
-    assert cs.choose(None, [early, late, late_b]) is late_b
+    assert cs.choose(None, [early, late, late_b]).series is late_b
 
 
 def test_choose_reference_is_earliest_custody_and_rejects_inconsistent_window() -> None:
     ref = [10.0, 11.0, 12.0, None]
     window = [10.0, 11.0, 30.0, 31.0]
-    assert cs.choose(window, [ref]) == ref
+    assert cs.choose(window, [ref]).series == ref
 
 
 def test_choose_rejects_later_custody_that_fails_identity_against_reference() -> None:
     ref = [10.0, 11.0, None, None]
     impostor = [10.0, 25.0, 26.0, 27.0]
-    assert cs.choose(None, [ref, impostor]) == ref
+    assert cs.choose(None, [ref, impostor]).series == ref
 
 
 def test_choose_given_window_failed_and_custody_shows_stopped_trading_uses_custody() -> None:
     custody = [10.0, 11.0, None, None]
-    assert cs.choose(None, [custody], window_failed=True, custody_last_label=2) == custody
+    assert cs.choose(None, [custody], window_failed=True, custody_last_label=2).series == custody
 
 
-def test_choose_given_window_failed_and_name_still_trading_raises_unevaluable() -> None:
+def test_choose_given_window_failed_and_name_live_in_custody_returns_stale_custody() -> None:
     custody = [10.0, 11.0, 12.0, None]
-    with pytest.raises(cs.UnevaluableError):
-        cs.choose(None, [custody], window_failed=True, custody_last_label=2)
-    with pytest.raises(cs.UnevaluableError):
-        cs.choose(None, [None], window_failed=True, custody_last_label=2)
+    choice = cs.choose(None, [custody], window_failed=True, custody_last_label=2)
+    assert choice == cs.Choice(custody, "stale-custody", 2)
+
+
+def test_choose_given_window_failed_and_no_custody_rows_is_cash_from_entry() -> None:
+    assert cs.choose(None, [None], window_failed=True, custody_last_label=2) == cs.Choice(
+        None, "cash-from-entry", None
+    )
+    assert (
+        cs.choose(None, [], window_failed=True, custody_last_label=None).kind == "cash-from-entry"
+    )
+
+
+def test_choose_kinds_for_window_and_custody() -> None:
+    window = [10.0, 11.0, 12.0, 13.0]
+    assert cs.choose(window, []) == cs.Choice(window, "window", 3)
+    custody = [10.0, 11.0, None, None]
+    assert cs.choose(None, [custody], window_failed=True, custody_last_label=2) == cs.Choice(
+        custody, "custody", 1
+    )
+    assert cs.choose(None, [None, None]) == cs.Choice(None, "cash-from-entry", None)
+
+
+def test_identity_spread_reports_max_over_min_ratio_or_none() -> None:
+    assert cs.identity_spread([10.0, 10.0], [10.0, 10.5]) == pytest.approx(1.05)
+    assert cs.identity_spread([10.0, None], [None, 10.0]) is None
 
 
 def test_cohort_unevaluable_thresholds() -> None:
@@ -119,8 +141,8 @@ def test_cohort_unevaluable_thresholds() -> None:
 def test_choose_selection_never_depends_on_price_level() -> None:
     a = [10.0, 11.0, 12.0, None]
     b = [100.0, 110.0, 120.0, None]
-    assert cs.choose(b, [a]) is b
-    assert cs.choose(a, [b]) is a
+    assert cs.choose(b, [a]).series is b
+    assert cs.choose(a, [b]).series is a
 
 
 @settings(max_examples=60, deadline=None)
