@@ -35,6 +35,7 @@ from app.research.valuation.price_join import (
 
 USER_AGENT = "QuantForge-research-bot"
 _EDGAR_MIN_INTERVAL_S = 0.15  # SEC asks for <= 10 req/s; stay well under.
+UNPRICED_FLAG = "no current price — value not scored (ADR-443)"
 
 
 def _price_series(
@@ -88,9 +89,14 @@ def _score_record(
     sic_code: str | None,
     as_of: date,
 ) -> FundamentalRecord:
-    """Score one company; a stale latest fiscal year gets no price, so no value score (ADR-436)."""
+    """Score one company; a stale latest fiscal year gets no price, so no value score (ADR-436).
+    A non-stale record without a current price is flagged rather than silently quality-only
+    (ADR-443)."""
     if not history.years or not is_stale_fiscal_year(history.years[-1].fiscal_year, as_of):
-        return compute_fundamental_record(history, price, sic_description, sic_code)
+        record = compute_fundamental_record(history, price, sic_description, sic_code)
+        if price is None and history.years:
+            return record.model_copy(update={"flags": (*record.flags, UNPRICED_FLAG)})
+        return record
     record = compute_fundamental_record(history, None, sic_description, sic_code)
     return record.model_copy(update={"flags": (*record.flags, STALE_FISCAL_YEAR_FLAG)})
 
@@ -103,6 +109,28 @@ def _sic_classification(edgar: SecEdgarFundamentalsSource, symbol: str) -> SicCl
         return edgar.fetch_sic(symbol)
     except (ValueError, OSError, KeyError):
         return SicClassification(code=None, description=None)
+
+
+def _needs_price(record: FundamentalRecord) -> bool:
+    return UNPRICED_FLAG in record.flags
+
+
+def _retry_unpriced(
+    adapter: SplitAwareYFinanceAdapter,
+    records: list[FundamentalRecord],
+    pending: list[tuple[int, str, FundamentalsHistory, SicClassification]],
+    now: datetime,
+) -> int:
+    """One more price attempt per first-pass-unpriced symbol, once the vendor session is warm
+    (ADR-443); replace the record only when it is now priced. Returns the number recovered."""
+    recovered = 0
+    for index, symbol, history, sic in pending:
+        joined_history, price = _join_prices(adapter, symbol, history, now)
+        if price is None:
+            continue
+        records[index] = _score_record(joined_history, price, sic.description, sic.code, now.date())
+        recovered += 1
+    return recovered
 
 
 def main() -> None:
@@ -119,6 +147,7 @@ def main() -> None:
         f"Fundamental sweep shard {shard_index}/{n_shards}: {len(symbols)} companies (EDGAR)...\n"
     )
     records: list[FundamentalRecord] = []
+    pending: list[tuple[int, str, FundamentalsHistory, SicClassification]] = []
     errors = 0
     for symbol in symbols:
         try:
@@ -135,7 +164,13 @@ def main() -> None:
             sic = _sic_classification(edgar, symbol)
         finally:
             time.sleep(_EDGAR_MIN_INTERVAL_S)  # a second EDGAR call per symbol (ADR-095)
-        records.append(_score_record(joined_history, price, sic.description, sic.code, now.date()))
+        record = _score_record(joined_history, price, sic.description, sic.code, now.date())
+        if _needs_price(record):
+            pending.append((len(records), symbol, history, sic))
+        records.append(record)
+
+    recovered = _retry_unpriced(adapter, records, pending, now)
+    print(f"unpriced after first pass: {len(pending)}; recovered by second pass: {recovered}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"fundamentals_shard_{shard_index}.json"
