@@ -1372,6 +1372,12 @@ reads a pinned blob.
       thresholds, and treats SPY as the calendar witness.
   - **Reporting.** Each cohort's excess is reported against FINDING-370's floor, rescaled to the
     sealed counts. For cohort 1 that is a critical excess of 2.19% and an MDE of 3.31%.
+- **Size of the aggregate test (FINDING-372 / 373).**
+  - Under positive skew, as in the HML/RMW factors and the long-only value tilt, the test is
+    conservative: size 0.027–0.039 against a nominal 0.047.
+  - Under the negatively skewed long-only profitability tilt, it is marginally oversized: 0.061.
+  - The 2028 report therefore prints `cohort_series_stats.size_disclosure` next to the p-value.
+    The PASS/FAIL rule is unchanged.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
