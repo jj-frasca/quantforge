@@ -1,0 +1,47 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_delayed_economic_write_cannot_commit_complete ______________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-1342/test_delayed_economic_write_ca0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1097ff290>
+
+    def test_delayed_economic_write_cannot_commit_complete(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        plan = ev.prepare(REPO)
+        provider, _ = _provider(plan)
+        moment = [OPEN]
+        original = ev.write_json
+
+        def delayed(path: Path, value: Any) -> str:
+            result = original(path, value)
+            # The old full result and new candidate are both economic writes.
+            if path.name in {"result.json", "candidate.json"} and "accounts" in value:
+                moment[0] = ev.WINDOW_END
+            return result
+
+        monkeypatch.setattr(ev, "write_json", delayed)
+        root = tmp_path / "attempt"
+        result = ev.evaluate_synthetic(
+            plan, root, provider_factory=lambda: provider, clock=lambda: moment[0]
+        )
+>       assert result["status"] == "INCOMPLETE"
+E       AssertionError: assert 'COMPLETE' == 'INCOMPLETE'
+E
+E         - INCOMPLETE
+E         ? --
+E         + COMPLETE
+
+tests/unit/test_second_cohort_completion.py:34: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_second_cohort_completion.py::test_delayed_economic_write_cannot_commit_complete
+1 failed, 1 warning in 7.65s

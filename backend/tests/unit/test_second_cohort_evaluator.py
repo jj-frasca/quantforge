@@ -153,8 +153,10 @@ def test_complete_flat_sources_fail_the_screen_after_costs(tmp_path: Path) -> No
     result, calls = _run(tmp_path)
     assert result["status"] == "COMPLETE"
     assert calls[-1] == "SPY" and len(calls) == 469
-    assert result["sessions"] == 64
-    assert result["screen_passed"] is False  # flat prices tie EW/SPY exactly, cash beats costs
+    candidate = ev.completed_candidate(tmp_path / "attempt")
+    assert candidate["sessions"] == 64
+    assert candidate["screen_passed"] is False  # flat prices tie EW/SPY exactly, cash beats costs
+    assert "accounts" not in result and "screen_passed" not in result
     start = json.loads((tmp_path / "attempt" / "START.json").read_text())
     assert start["protocol"] == "ADR-442/444"
 
@@ -162,8 +164,9 @@ def test_complete_flat_sources_fail_the_screen_after_costs(tmp_path: Path) -> No
 def test_complete_rising_selection_passes_the_three_control_screen(tmp_path: Path) -> None:
     result, _ = _run(tmp_path, rising=True)
     assert result["status"] == "COMPLETE"
-    assert result["screen_passed"] is True
-    assert set(result["net_excess"]) == {"eligible_equalweight", "SPY", "cash"}
+    candidate = ev.completed_candidate(tmp_path / "attempt")
+    assert candidate["screen_passed"] is True
+    assert set(candidate["net_excess"]) == {"eligible_equalweight", "SPY", "cash"}
 
 
 def test_source_failure_is_unevaluable_without_subset_economics(
@@ -279,7 +282,9 @@ def test_storage_errors_propagate(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_cost_breakdown_reconciles_with_turnover(tmp_path: Path) -> None:
-    result, _ = _run(tmp_path)
+    status, _ = _run(tmp_path)
+    assert status["status"] == "COMPLETE"
+    result = ev.completed_candidate(tmp_path / "attempt")
     for name, costs in result["cost_breakdown"].items():
         turnover = result["accounts"][name]["turnover"]
         assert costs["entry_fee"] + costs["exit_fee"] == pytest.approx(ev.COST_RATE * turnover)

@@ -1,0 +1,51 @@
+............................FF                                           [100%]
+=================================== FAILURES ===================================
+_ test_noncomplete_receipt_cannot_expose_unlisted_economic_fields[INCOMPLETE] __
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-1361/test_noncomplete_receipt_canno0')
+status = 'INCOMPLETE'
+
+    @pytest.mark.parametrize("status", ["INCOMPLETE", "UNEVALUABLE"])
+    def test_noncomplete_receipt_cannot_expose_unlisted_economic_fields(tmp_path: Path, status: str) -> None:
+        root = tmp_path / "failure-reader"
+        candidate = _stage(root)
+        receipt = ev._publish_candidate(root, candidate, clock=lambda: OPEN)
+        receipt["status"] = status
+        receipt["exact_net_returns"] = {"top_quintile": "1/2"}
+        (root / "result.json").write_text(json.dumps(receipt))
+>       with pytest.raises(ValueError, match="metadata"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_second_cohort_completion.py:218: Failed
+_ test_noncomplete_receipt_cannot_expose_unlisted_economic_fields[UNEVALUABLE] _
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-1361/test_noncomplete_receipt_canno1')
+status = 'UNEVALUABLE'
+
+    @pytest.mark.parametrize("status", ["INCOMPLETE", "UNEVALUABLE"])
+    def test_noncomplete_receipt_cannot_expose_unlisted_economic_fields(tmp_path: Path, status: str) -> None:
+        root = tmp_path / "failure-reader"
+        candidate = _stage(root)
+        receipt = ev._publish_candidate(root, candidate, clock=lambda: OPEN)
+        receipt["status"] = status
+        receipt["exact_net_returns"] = {"top_quintile": "1/2"}
+        (root / "result.json").write_text(json.dumps(receipt))
+>       with pytest.raises(ValueError, match="metadata"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/test_second_cohort_completion.py:218: Failed
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_second_cohort_completion.py::test_noncomplete_receipt_cannot_expose_unlisted_economic_fields[INCOMPLETE]
+FAILED tests/unit/test_second_cohort_completion.py::test_noncomplete_receipt_cannot_expose_unlisted_economic_fields[UNEVALUABLE]
+2 failed, 28 passed, 1 deselected, 1 warning in 4.29s

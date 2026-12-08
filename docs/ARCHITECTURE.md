@@ -1325,8 +1325,11 @@ reads a pinned blob.
   - There is one evaluation window, 2027-03-18.
   - Artifact: `docs/evidence/ADR-442/`.
   - It is never pooled with ADR-418, and no interim looks are allowed.
-  - Its evaluator is ADR-444 (`second_cohort_evaluator.py`, research and data reviews, 2 s
-    request pacing). The peer's ADR-445 fixes a terminal-write timing boundary in it.
+  - ADR-444 supplies the separate fixed-window evaluator and two-second request pacing.
+  - ADR-445 makes its economic candidate durable before the final in-window decision;
+    only a matching commit receipt authorizes completion, subject to successful storage.
+    Structural JSON checks cannot prove past fsync success or override a known write error.
+    Synthetic conformance supplies no market alpha; the sealed source window stays fixed.
 
 **Non-operating income and financial firms (FINDING-367–369, ADR-446–447, 2026-12-08).**
 - **FINDING-368** (pre-registered): among non-SIC-6 rows with NI/revenue > 0.5, 35 of 47 have

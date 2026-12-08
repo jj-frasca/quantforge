@@ -75,6 +75,147 @@ def check_window(now: datetime) -> datetime:
     return now
 
 
+def _commit_receipt(root: Path, result: dict[str, Any]) -> dict[str, Any]:
+    """Durable metadata only; observed writer failures never return COMPLETE.
+
+    Best-effort invalidation cannot prove durability. If cleanup also fails,
+    retained forensic JSON does not authorize the known-failed attempt.
+    """
+    path = root / "result.json"
+    try:
+        write_json(path, result)
+    except BaseException as error:
+        if not isinstance(error, FileExistsError):
+            try:
+                path.unlink(missing_ok=True)
+                sync_directory(root)
+            except BaseException as cleanup:
+                error.add_note(f"Receipt invalidation failed: {type(cleanup).__name__}: {cleanup}")
+        raise
+    return result
+
+
+def _publish_candidate(root: Path, candidate: dict[str, Any], *, clock: Clock) -> dict[str, Any]:
+    """Finish all economic durability before one final completion-decision sample."""
+    digest = write_json(root / "candidate.json", candidate)
+    observed = clock()
+    common = {
+        key: candidate[key]
+        for key in ("protocol", "synthetic", "cohort_sha256", "start_sha256", "source_hashes")
+    }
+    common.update(candidate_sha256=digest, gate_status="NOT MEASURED")
+    try:
+        decision = check_window(observed)
+    except ValueError:
+        return _commit_receipt(
+            root,
+            {
+                **common,
+                "status": "INCOMPLETE",
+                "reason": "economic candidate completed outside evaluation window",
+                "decision_observed_at": observed.isoformat(),
+            },
+        )
+    # This observation is BEFORE the small receipt write, not a claim about its
+    # eventual fsync time. No financial computation or serialization follows.
+    metadata_observed = clock()
+    if metadata_observed.tzinfo is None or metadata_observed.utcoffset() is None:
+        raise ValueError("metadata observation clock must be aware")
+    return _commit_receipt(
+        root,
+        {
+            **common,
+            "status": "COMPLETE",
+            "decision_at": decision.isoformat(),
+            "metadata_write_observed_at": metadata_observed.astimezone(UTC).isoformat(),
+            "metadata_observation_basis": "before metadata write; not its fsync completion time",
+        },
+    )
+
+
+def _read_object(path: Path) -> tuple[bytes, dict[str, Any]]:
+    try:
+        raw = read_bytes(path)
+        value = json.loads(raw)
+    except (OSError, ValueError) as error:
+        raise ValueError(f"missing or corrupt completion evidence: {path.name}") from error
+    if not isinstance(value, dict):
+        raise ValueError(f"completion evidence must be an object: {path.name}")
+    return raw, value
+
+
+def _completion_evidence(root: Path) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Check structure/bindings, not past fsync success or unknown writer errors."""
+    _, receipt = _read_object(root / "result.json")
+    start_raw, start = _read_object(root / "START.json")
+    allowed_metadata = {
+        "protocol",
+        "status",
+        "synthetic",
+        "cohort_sha256",
+        "start_sha256",
+        "source_hashes",
+        "gate_status",
+        "candidate_sha256",
+        "decision_at",
+        "decision_observed_at",
+        "metadata_write_observed_at",
+        "metadata_observation_basis",
+        "reason",
+        "failed_symbol",
+        "error",
+    }
+    if set(receipt) - allowed_metadata:
+        raise ValueError("completion receipt must contain metadata only")
+    if (
+        not isinstance(receipt.get("status"), str)
+        or receipt.get("status") not in {"COMPLETE", "INCOMPLETE", "UNEVALUABLE"}
+        or receipt.get("protocol") != "ADR-442/444"
+        or start.get("protocol") != receipt["protocol"]
+        or receipt.get("cohort_sha256") != COHORT_SHA
+        or start.get("cohort_sha256") != COHORT_SHA
+        or receipt.get("start_sha256") != sha(start_raw)
+        or not isinstance(receipt.get("synthetic"), bool)
+        or start.get("synthetic") is not receipt["synthetic"]
+    ):
+        raise ValueError("completion receipt/START identity mismatch")
+    if receipt["status"] != "COMPLETE":
+        return receipt, None
+    raw, candidate = _read_object(root / "candidate.json")
+    if sha(raw) != receipt.get("candidate_sha256"):
+        raise ValueError("candidate hash mismatch")
+    if candidate.get("authority") != "UNCOMMITTED_ECONOMIC_CANDIDATE" or any(
+        candidate.get(key) != receipt.get(key)
+        for key in ("protocol", "synthetic", "cohort_sha256", "start_sha256", "source_hashes")
+    ):
+        raise ValueError("candidate/receipt identity mismatch")
+    try:
+        check_window(datetime.fromisoformat(receipt["decision_at"]))
+        observation = datetime.fromisoformat(receipt["metadata_write_observed_at"])
+        if observation.tzinfo is None or observation.utcoffset() is None:
+            raise ValueError("metadata observation must be aware")
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("invalid completion decision timestamp") from error
+    return receipt, candidate
+
+
+def read_result(root: Path) -> dict[str, Any]:
+    """Read a structurally bound receipt; never promote an uncommitted candidate.
+
+    JSON cannot prove past fsync success. A known failed writer attempt remains
+    INCOMPLETE even if failed cleanup leaves structurally acceptable forensic bytes.
+    """
+    return _completion_evidence(root)[0]
+
+
+def completed_candidate(root: Path) -> dict[str, Any]:
+    """Expose economics only with a matching structurally valid COMPLETE receipt."""
+    receipt, candidate = _completion_evidence(root)
+    if receipt["status"] != "COMPLETE" or candidate is None:
+        raise ValueError("no committed economic candidate")
+    return candidate
+
+
 @dataclass(frozen=True)
 class PreparedStudy:
     cohort_json: bytes
@@ -193,7 +334,7 @@ def evaluate(
         raise ValueError("production root is fixed")
     root.mkdir()
     sync_directory(root.parent)
-    write_json(
+    start_sha = write_json(
         root / "START.json",
         {
             "protocol": "ADR-442/444",
@@ -211,8 +352,11 @@ def evaluate(
         result: dict[str, Any] = json.loads(
             json.dumps(
                 {
+                    "protocol": "ADR-442/444",
                     "status": status,
                     "synthetic": synthetic,
+                    "cohort_sha256": COHORT_SHA,
+                    "start_sha256": start_sha,
                     "source_hashes": hashes,
                     "gate_status": "NOT MEASURED",
                     **details,
@@ -220,8 +364,7 @@ def evaluate(
                 allow_nan=False,
             )
         )
-        write_json(root / "result.json", result)
-        return result
+        return _commit_receipt(root, result)
 
     def expired() -> bool:
         try:
@@ -315,8 +458,14 @@ def evaluate(
     }
     if expired():
         return terminal("INCOMPLETE", reason="evaluation window ended during accounts")
-    return terminal(
-        "COMPLETE",
+    candidate = dict(
+        authority="UNCOMMITTED_ECONOMIC_CANDIDATE",
+        protocol="ADR-442/444",
+        synthetic=synthetic,
+        cohort_sha256=COHORT_SHA,
+        start_sha256=start_sha,
+        source_hashes=hashes,
+        gate_status="NOT MEASURED",
         accounts={name: asdict(account) for name, account in accounts.items()},
         cost_breakdown=cost_breakdown,
         **screen,
@@ -325,3 +474,4 @@ def evaluate(
         exposure={"after_entry": 1.0, "after_liquidation": 0.0},
         inference="Single economic screen only; no inferential alpha or financial graduation",
     )
+    return _publish_candidate(root, candidate, clock=clock)
