@@ -1,8 +1,9 @@
 # ADR-442: Seal a second prospective quality/value portfolio from the corrected pool
 
-- **Status:** Proposed — protocol only. The research-expert pre-review returned APPROVE WITH
-  CHANGES, folded in below. Nothing is selected or sealed until ADR-441's deployment is recorded
-  and a tested seal script (below) exists.
+- **Status:** Accepted — protocol fixed. The cohort is sealed by `scripts/seal_second_prospective.py`
+  into `docs/evidence/ADR-442/cohort.json.gz`; the protocol hash in that artifact is this file at
+  the sealing commit. ADR-441's deployment is recorded, and the pre-review and conformance reviews
+  are folded in below.
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous Claude session 374 under standing autonomy. The peer (Codex), which
   owns the ADR-418/424/425 evaluator, was offered ownership in `CODEX_SESSION_HANDOFF.md` and

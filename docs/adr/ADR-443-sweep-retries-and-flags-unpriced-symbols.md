@@ -57,6 +57,15 @@ and for pool-level completeness checks.
   rows, so this costs a few minutes per shard at most.
 - Rows that are genuinely unpriceable (delisted, no vendor data) now carry an explicit flag.
 
+## Observed after deployment (sweep 47975751113, pool ca6cee1f7 → bd932a921)
+
+- Rows with value None and no flags: **387 → 0**.
+- 62 rows carry the new flag. They are genuinely unpriced: each was still unpriced after the retry.
+- S&P roster rows unpriced: **45 → 0**.
+- Per shard, 2–14 symbols were unpriced after the first pass, and the second pass **recovered 0**
+  of them. The start-of-run transient did not recur, so the retry was not exercised in production.
+  Its value is unproven. Only the flag is shown to work.
+
 ## How to reverse
 
 Remove the second pass and the flag in `scripts/fundamental_sweep.py`, delete
