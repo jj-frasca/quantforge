@@ -2427,6 +2427,11 @@ The only live quality-value test. Eight sealed quarterly cohorts, 2026-12-14 to 
   - INCONCLUSIVE if n < 6. PASS if p ≤ 0.05.
   - FINDING-372: under the positive skew of quarterly HML/RMW returns, the size is 0.028–0.039
     against a nominal 0.047, so the test is conservative.
+  - FINDING-373: under a long-only top-quintile-minus-universe proxy on operating profitability
+    (quarterly skew −0.40) the size is 0.059–0.061, so the verdict is SIZE_MARGINAL. The aggregate
+    report must print that estimated size next to the p-value. Book-to-market and the combined
+    tilt are positively skewed and conservative (0.027–0.031). UMD (skew −0.62, 1963 onward) reaches
+    0.055, below the 0.075 reporting trigger.
 - **Per-cohort reporting floor.** FINDING-370's critical excess (1.98%) and MDE (3.00%) are scaled
   by √((1/k−1/N)/(1/94−1/468)) to the sealed counts. For cohort 1 (77/382) this gives 2.19% and
   3.31%. An |excess| below the critical value is reported as "indistinguishable from a random

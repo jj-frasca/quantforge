@@ -67,3 +67,7 @@ Not sealing is allowed only on a mechanical failure. Record it as
 
 Run `cohort_series_stats.aggregate(excesses)` on the evaluable cohorts' excesses. It is
 INCONCLUSIVE if n < 6. FINDING-372: the test is conservative under positive skew.
+**FINDING-373 (binding, SIZE_MARGINAL):** print the estimated size next to the p-value:
+"estimated size 0.061 at nominal 0.047 under a negatively skewed profitability-tilt proxy
+(FINDING-373); 0.028–0.039 under positively skewed value/profitability factors (FINDING-372)".
+Also print the sample skewness of the n excesses (descriptive). This changes no PASS/FAIL reading.
