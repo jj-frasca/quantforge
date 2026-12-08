@@ -113,7 +113,9 @@ These are **identical to ADR-418**:
 - every name and SPY must cover all 64 labels;
 - raw canonical bars and the full DataQualityEngine report are preserved even on failure;
 - the source-policy manifest is pinned at the **seal revision**, not borrowed from ADR-418's
-  `7048c785` inventory;
+  `7048c785` inventory. The evaluator ADR fixes its path list before the window opens. The list
+  covers at least ADR-418's `POLICY_PATHS`. Hashes are read with `git show <seal_sha>:path`,
+  never from the working tree;
 - no cloud dispatch, paid resource, scheduler, paper-broker or real-money action;
 - the first fetch, quality or calendar failure makes the whole cohort **UNEVALUABLE**, with no
   subset economics.
@@ -193,3 +195,14 @@ five required changes are applied above:
 3. the calendar corrected (Good Friday is outside the window; labels are dates; DST tests);
 4. ADR-418's pinned acquisition rules restated;
 5. trial-accounting provenance of ADR-428..441.
+
+Seal-code conformance review (research-expert, session 374): **APPROVE WITH CHANGES**, applied:
+- each candidate commit is matched to the run that produced it;
+- enumeration is hard-started at run 47967541171;
+- only a policy refusal moves on to the next commit;
+- the protocol and ADR-418 hashes come from `HEAD` blobs, after a fetch;
+- the trial rules are written into the artifact.
+
+Implementation: `app/research/cross_sectional/second_cohort_seal.py` (tests in
+`tests/unit/test_second_cohort_seal.py`) and `scripts/seal_second_prospective.py`. The script has
+no dry-run mode, so there is no way to look at the result and then decide whether to seal.
