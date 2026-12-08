@@ -136,3 +136,25 @@ def size_disclosure(excesses: Sequence[float]) -> SizeDisclosure:
         positive_skew_size_range=(0.028, 0.039),
         sample_skewness=sample_skewness(excesses),
     )
+
+
+@dataclass(frozen=True)
+class PowerReading:
+    """FINDING-374 POWER_INADEQUATE duty: print next to the aggregate p-value."""
+
+    power: float
+    power_clean: float
+    power_recent: float
+    mde: float
+    sentence: str | None
+
+
+def power_reading(result: AggregateResult) -> PowerReading:
+    sentence = None
+    if result.verdict == "FAIL":
+        sentence = (
+            "not informative against a premium of the post-2000 historical size (power 0.085)"
+        )
+    return PowerReading(
+        power=0.085, power_clean=0.084, power_recent=0.079, mde=0.028, sentence=sentence
+    )

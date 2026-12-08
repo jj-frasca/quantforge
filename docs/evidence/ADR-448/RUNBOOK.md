@@ -77,3 +77,4 @@ post-2000 historical large-cap size (0.41% per quarter): 0.085 (0.084 without se
 0.079 since 2010); MDE at 80% power 2.8%". Write a FAIL as "not informative against a premium
 of the post-2000 historical size (power 0.085)", never as evidence that the premium is absent.
 Report the 95% upper bound as the series' main contribution.
+`cohort_series_stats.power_reading(aggregate_result)` returns these numbers and the FAIL sentence.

@@ -156,3 +156,23 @@ def test_sample_skewness_is_scale_invariant_and_flips_with_sign(
     base = stats.sample_skewness(xs)
     assert stats.sample_skewness([x * scale for x in xs]) == pytest.approx(base, abs=1e-6)
     assert stats.sample_skewness([-x for x in xs]) == pytest.approx(-base, abs=1e-9)
+
+
+def test_power_reading_given_fail_reports_finding_374_not_informative() -> None:
+    result = stats.aggregate([-0.01, 0.01, -0.02, 0.0, 0.01, -0.01, 0.0, -0.01])
+    assert result.verdict == "FAIL"
+    reading = stats.power_reading(result)
+    assert reading.power == pytest.approx(0.085)
+    assert reading.power_clean == pytest.approx(0.084)
+    assert reading.power_recent == pytest.approx(0.079)
+    assert reading.mde == pytest.approx(0.028)
+    assert reading.sentence == (
+        "not informative against a premium of the post-2000 historical size (power 0.085)"
+    )
+
+
+def test_power_reading_given_pass_or_inconclusive_has_no_fail_sentence() -> None:
+    passing = stats.aggregate([0.03] * 8)
+    assert passing.verdict == "PASS"
+    assert stats.power_reading(passing).sentence is None
+    assert stats.power_reading(stats.aggregate([0.01] * 3)).sentence is None
