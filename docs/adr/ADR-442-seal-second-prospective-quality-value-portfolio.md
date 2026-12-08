@@ -53,7 +53,11 @@ common calendar claims no alpha, no statistical significance and no graduation.
     commit is taken. Rows are never filtered individually. This matters because the sweep's
     consolidate job runs even when shards fail, so a partial sweep publishes and keeps
     pre-ADR-441 rows.
-  - Runs are never cancelled or re-dispatched to choose between pools. The Sunday 2026-12-13
+  - **Completeness check (amendment 1, below).** The whole commit is also refused when more than
+    **5** roster rows have `value_score` None and carry either no flag at all or ADR-443's
+    `no current price — value not scored (ADR-443)` flag.
+  - Runs are never cancelled, and a passing commit is never skipped. Dispatching a new sweep after
+    a refused commit is allowed: its commit is judged by the same mechanical rule. The Sunday 2026-12-13
     06:00Z scheduled sweep qualifies only if no earlier qualifying commit passes the check.
   - If no commit passes before the seal deadline, the cohort is EXPIRED.
   - The seal artifact pins the full commit SHA, the file SHA-256 values and the publishing run.
@@ -185,6 +189,34 @@ not edit that file, which is hash-sealed to ADR-418/424.
   cannot trigger any action on this cohort: no cancellation, edit or early look.
 - Adding the new evaluator module changes ADR-418's recorded `actual_application_sha256`
   inventory. That inventory is a receipt and nothing enforces it. This is disclosed here.
+
+## Amendment 1 (session 374, before sealing): pool completeness
+
+**What happened.** The first qualifying commit, `ca6cee1f7` from sweep 47967541171, passes the
+policy check. But that sweep silently lost the current price for about 50 symbols per shard
+(ADR-443), including **45 S&P roster names** such as AAPL, ABBV and ADBE. The previous pool had
+none. Under the original rule those names would have been ineligible for a reason that has
+nothing to do with the companies.
+
+**The fix.** The completeness check above was added, and ADR-443 makes the sweep retry and flag
+unpriced symbols. Under the amended rule, `ca6cee1f7` is refused (45 > 5). The threshold is 5
+because the previous pool had 0 such roster rows. A few genuinely unpriceable names should not
+make the cohort EXPIRED.
+
+**What had been seen before this amendment, disclosed.** Aggregate counts from `ca6cee1f7`
+(written while measuring ADR-441's deployment):
+- roster combined-scored top quintile of 79;
+- 0 non-positive-EPS names in it;
+- the 45 unpriced roster symbols.
+
+Implementation: `select` raises `PoolRefusedError` with `MAX_UNPRICED_ROSTER = 5`, and the policy
+refusal is a subclass of it. `first_passing` moves on only on a `PoolRefusedError`. Running it on
+`ca6cee1f7` gives "45 unpriced roster rows", so that commit is refused before any selection. Sweep
+47975751113 was dispatched after ADR-443 (`670db16b8`) to produce the next candidate commit.
+
+No ranked identities in the selection, no ADR-418 overlap and no returns were seen. The amendment
+depends only on data completeness, which is known not to be outcome-related, and it was decided
+before any cohort was selected.
 
 ## Review
 

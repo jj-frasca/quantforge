@@ -25,6 +25,7 @@ def _row(symbol: str, cik: int, combined: float | None, **extra: Any) -> dict[st
         "symbol": symbol,
         "cik": cik,
         "combined_score": combined,
+        "value_score": combined,
         "valuation_policy": "ADR-441" if combined is not None else None,
         "flags": [],
         **extra,
@@ -271,3 +272,35 @@ def test_build_artifact_records_trial_rules_and_adr418_cohort_hash() -> None:
     }
     assert "units" in cohort["account"]
     assert cohort["account"]["gross_companion_cost_rate"] == "0"
+
+
+_UNPRICED = "no current price — value not scored (ADR-443)"
+
+
+def _unpriced(symbol: str, cik: int, flags: list[str]) -> dict[str, Any]:
+    return {**_row(symbol, cik, None), "value_score": None, "flags": flags}
+
+
+def _roster_with(extra: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[str]]:
+    return [*_pool(), *extra], [*_ROSTER, *(r["symbol"] for r in extra)]
+
+
+def test_select_refuses_pool_with_more_than_five_unpriced_roster_rows() -> None:
+    extra = [_unpriced(f"U{i}", 100 + i, [] if i % 2 else [_UNPRICED]) for i in range(6)]
+    pool, roster = _roster_with(extra)
+    with pytest.raises(seal.PoolRefusedError, match="unpriced"):
+        seal.select(pool, roster)
+
+
+def test_select_accepts_five_unpriced_and_ignores_otherwise_flagged_rows() -> None:
+    # DDD (no value, no flags) is the fifth unpriced roster row.
+    extra = [_unpriced(f"U{i}", 100 + i, [_UNPRICED]) for i in range(4)]
+    extra += [_unpriced(f"S{i}", 200 + i, ["stale_latest_fiscal_year"]) for i in range(3)]
+    pool, roster = _roster_with(extra)
+    assert seal.select(pool, roster)["selected"] == ["BBB", "CCC"]
+
+
+def test_first_passing_skips_an_incomplete_pool() -> None:
+    extra = [_unpriced(f"U{i}", 100 + i, []) for i in range(6)]
+    pool, roster = _roster_with(extra)
+    assert seal.first_passing([("c1", pool, roster, _RUN, True), _cand("c2", _pool())])[0] == "c2"

@@ -29,8 +29,16 @@ POLICY_CHECK = (
 )
 
 
-class PolicyRefusedError(ValueError):
-    """The whole pool commit is refused: a scored roster row predates ADR-441."""
+MAX_UNPRICED_ROSTER = 5
+UNPRICED_FLAG = "no current price — value not scored (ADR-443)"
+
+
+class PoolRefusedError(ValueError):
+    """The whole pool commit is refused; the next qualifying commit is taken (ADR-442)."""
+
+
+class PolicyRefusedError(PoolRefusedError):
+    """A scored roster row predates ADR-441."""
 
 
 def _utc(text: str) -> datetime:
@@ -69,6 +77,13 @@ def select(records: list[dict[str, Any]], roster: list[str]) -> dict[str, list[s
         or len({r["cik"] for r in admitted}) != len(admitted)
     ):
         raise ValueError("ambiguous roster identity")
+    unpriced = [
+        r
+        for r in admitted
+        if r.get("value_score") is None and (not r["flags"] or UNPRICED_FLAG in r["flags"])
+    ]
+    if len(unpriced) > MAX_UNPRICED_ROSTER:
+        raise PoolRefusedError(f"pool refused: {len(unpriced)} unpriced roster rows (amendment 1)")
     scored = [r for r in admitted if r["combined_score"] is not None]
     if any(r.get("valuation_policy") != VALUATION_POLICY for r in scored):
         raise PolicyRefusedError("pool refused: a scored roster row is not on policy ADR-441")
@@ -180,7 +195,7 @@ def first_passing(
             continue
         try:
             select(records, roster)
-        except PolicyRefusedError:
+        except PoolRefusedError:
             continue
         return revision, run
     raise ValueError("no qualifying pool commit passes the ADR-442 policy check")
