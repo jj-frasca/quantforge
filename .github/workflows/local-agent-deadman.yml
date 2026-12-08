@@ -1,0 +1,108 @@
+name: Local agent deadman switch
+
+# Cloud-side watchdog for the LOCAL agent sessions (Claude + Codex on Joe's Mac).
+#
+# WHY THIS LIVES IN THE CLOUD: on 2026-11-21 the Mac went into Deep Idle for ~15 days. Every
+# local job died with it -- qf-autonomous, Codex, self-heal, memory, skills, the daily brief --
+# and nobody found out until Joe happened to open a session on 2026-12-06. A local watchdog
+# cannot catch this: it is asleep too. The cloud workflows, by contrast, ran perfectly through
+# the whole outage (32 bot commits: paper book, discovery, calibration all on schedule), which
+# is exactly why the alarm belongs here. A `caffeinate -i -s` LaunchAgent had ALSO been running
+# continuously for 76 days at the time and did not prevent it, so "keep the Mac awake" is not a
+# sufficient fix on its own -- detection is the part that must not depend on the Mac.
+#
+# WHAT IT WATCHES: the age of the newest commit authored by a local agent session (author
+# `jjfrasca` -- what both the Claude and Codex drivers commit as). Bot commits are EXCLUDED on
+# purpose: they come from these very cloud workflows and keep flowing while the Mac is dead,
+# so counting them would mask the exact failure this exists to catch.
+#
+# Token-free: no Claude/Codex involved, just git + curl.
+
+on:
+  schedule:
+    - cron: "0 17 * * *" # 17:00 UTC daily — after the US-morning local slots have had their chance
+  workflow_dispatch:
+    inputs:
+      threshold_hours:
+        description: "Alert if no local-agent commit within this many hours"
+        required: false
+        default: "36"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-agent-deadman
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # need history to find the last local-agent commit
+
+      - name: Measure local-agent silence
+        id: measure
+        env:
+          THRESHOLD_HOURS: ${{ github.event.inputs.threshold_hours || '36' }}
+        run: |
+          set -euo pipefail
+          # Newest commit authored by a local agent session. --author is a substring match on the
+          # author field, so this catches the local drivers without matching *-bot authors.
+          LAST_EPOCH=$(git log -1 --author="jjfrasca" --format=%at origin/master || echo 0)
+          if [ -z "$LAST_EPOCH" ] || [ "$LAST_EPOCH" = "0" ]; then
+            echo "could not determine a local-agent commit; treating as unknown, not as an alert"
+            echo "stale=unknown" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NOW=$(date -u +%s)
+          AGE_H=$(( (NOW - LAST_EPOCH) / 3600 ))
+          LAST_ISO=$(date -u -d "@$LAST_EPOCH" +"%Y-%m-%dT%H:%MZ")
+          SUBJECT=$(git log -1 --author="jjfrasca" --format=%s origin/master)
+          echo "last local-agent commit: $LAST_ISO (${AGE_H}h ago) — $SUBJECT"
+          echo "age_hours=$AGE_H" >> "$GITHUB_OUTPUT"
+          echo "last_iso=$LAST_ISO" >> "$GITHUB_OUTPUT"
+          echo "subject=$SUBJECT" >> "$GITHUB_OUTPUT"
+          if [ "$AGE_H" -ge "$THRESHOLD_HOURS" ]; then
+            echo "stale=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "stale=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Alert Slack when the local agents have gone quiet
+        if: ${{ steps.measure.outputs.stale == 'yes' && env.SLACK_WEBHOOK_URL != '' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          AGE_H: ${{ steps.measure.outputs.age_hours }}
+          LAST_ISO: ${{ steps.measure.outputs.last_iso }}
+          SUBJECT: ${{ steps.measure.outputs.subject }}
+        run: |
+          set -euo pipefail
+          # Heredoc keeps the multi-line message inside the YAML block scalar; building it with
+          # an inline multi-line assignment breaks out of the scalar and is a YAML parse error.
+          cat > /tmp/alert.txt <<EOF
+          :rotating_light: *QuantForge local agents have been silent for ${AGE_H}h.*
+          Last local-agent commit: ${LAST_ISO} - ${SUBJECT}
+
+          Cloud workflows are unaffected (paper book, discovery and calibration keep running),
+          so this is specifically the Mac: most likely asleep/standby, a dead OAuth credential,
+          or launchd unloaded. Check in this order:
+          1. Awake? pmset -g custom | sed -n "/AC Power/,\$p" | grep -E "standby|sleep"
+             standby 1 on AC drops into Deep Idle even with sleep 0.
+             Fix: sudo pmset -c standby 0 disablesleep 1
+          2. Auth: tail -5 ~/.claude/_reports/cron.log | grep -i token
+             A DEAD credential needs an interactive claude login; cron cannot self-heal it.
+          3. launchd: launchctl list | grep jjfrasca  (exit=1 rows are failing)
+          EOF
+          # Strip the YAML block indentation the heredoc preserves, so Slack renders flush-left.
+          sed -i 's/^          //' /tmp/alert.txt
+          jq -Rs "{text: .}" < /tmp/alert.txt \
+            | curl -sS -X POST "$SLACK_WEBHOOK_URL" -H "Content-type: application/json" -d @- >/dev/null
+
+      - name: Summarize
+        if: ${{ always() }}
+        run: |
+          echo "stale=${{ steps.measure.outputs.stale }} age_hours=${{ steps.measure.outputs.age_hours }}" >> "$GITHUB_STEP_SUMMARY"
