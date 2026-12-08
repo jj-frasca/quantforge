@@ -30,6 +30,8 @@ class SelectedFlowFacts(BaseModel):
     revenue: SelectedFlowFact | None = Field(default=None, exclude_if=lambda v: v is None)
     net_income: SelectedFlowFact | None = Field(default=None, exclude_if=lambda v: v is None)
     eps: SelectedFlowFact | None = Field(default=None, exclude_if=lambda v: v is None)
+    # ADR-446: stored for the non-operating net-income guard; no score reads it.
+    operating_income: SelectedFlowFact | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class AnnualFlowFacts(BaseModel):

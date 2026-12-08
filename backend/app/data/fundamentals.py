@@ -15,6 +15,7 @@ _REVENUE_TAGS = (
     "RevenueFromContractWithCustomerIncludingAssessedTax",  # ADR-440, FINDING-364
 )
 _NET_INCOME_TAGS = ("NetIncomeLoss",)
+_OPERATING_INCOME_TAGS = ("OperatingIncomeLoss",)
 _GROSS_PROFIT_TAGS = ("GrossProfit",)
 _EPS_TAGS = ("EarningsPerShareDiluted", "EarningsPerShareBasic")
 _SHARES_TAGS = (
@@ -327,6 +328,7 @@ def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> F
     ni_rows, ni_facts = _selected_flow_rows(gaap, _NET_INCOME_TAGS)
     net_income = {int(row["fy"]): float(row["val"]) for row in ni_rows}
     eps_rows, eps_facts = _selected_flow_rows(gaap, _EPS_TAGS, unit="USD/shares")
+    _, oi_facts = _selected_flow_rows(gaap, _OPERATING_INCOME_TAGS)
     eps = {int(row["fy"]): float(row["val"]) for row in eps_rows}
     shares_rows = _annual_facts(gaap, _SHARES_TAGS, unit="shares")
     shares = {int(row["fy"]): float(row["val"]) for row in shares_rows}
@@ -389,7 +391,10 @@ def parse_company_facts_history(company_facts: dict[str, Any], symbol: str) -> F
                 retained_earnings=retained_earnings.get(fy),
                 total_equity=equity.get(fy),
                 flow_facts=SelectedFlowFacts(
-                    revenue=revenue_facts[fy], net_income=ni_facts.get(fy), eps=eps_facts.get(fy)
+                    revenue=revenue_facts[fy],
+                    net_income=ni_facts.get(fy),
+                    eps=eps_facts.get(fy),
+                    operating_income=oi_facts.get(fy),
                 ),
             )
         )

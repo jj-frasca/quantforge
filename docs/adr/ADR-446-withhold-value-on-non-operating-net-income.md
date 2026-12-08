@@ -1,0 +1,111 @@
+# ADR-446: Withhold value on rows whose net income is mostly non-operating
+
+- **Status:** Accepted; consolidation step in `beaa7f697`, implemented in the commit that adds this line
+- **Date:** 2026-12-08
+- **Deciders:** Autonomous session 374 under standing autonomy
+- **Trigger:** FINDING-368 (pre-registered, verdict GUARD_WARRANTED)
+- **Related:** FINDING-367, FINDING-368, ADR-029, ADR-436, ADR-439, ADR-441, ADR-442 (sealed; unaffected)
+
+## Context
+
+FINDING-368 measured the class FINDING-367 found: rows with net income above half of revenue.
+Among the 47 non-SIC-6 issuers whose operating income (`OperatingIncomeLoss`) could be read for
+the same period, 35 (74.5%) had NI > 1.5 × max(OI, 0). In 23 of them operating income was
+negative. The quality leg (ROA, ΔROA, accruals) and the value leg read that NI as if it came from
+operations. 11 of the 35 sit in the full-pool top quintile.
+
+The pool stores no operating-income figure today, so no guard can see the class.
+
+## Decision
+
+1. **Parser (`app/data/fundamentals.py`).** `parse_company_facts_history` selects
+   `OperatingIncomeLoss` (USD) through the same ADR-437/438 `_selected_flow_rows` path as NI. It
+   stores the row as a new optional `operating_income` field on `SelectedFlowFacts`
+   (`app/data/flow_facts.py`). The field is omitted from JSON when absent, so a row without it
+   serializes byte-identically. No score reads it.
+2. **Guard (`app/research/fundamentals/pool_guards.py`, new).** At consolidation, a row is flagged
+   `non_operating_net_income` when its latest `flow_fact_history` year has all of the following:
+   - stored revenue > 0, NI and OI;
+   - OI and NI rows with the same `end` (FINDING-368's same-period check);
+   - NI / revenue > 0.5;
+   - NI > 1.5 × max(OI, 0);
+   - a known `sic_code` that does not start with "6". Unknown SIC is not flagged, because no
+     measured row lacked one.
+
+   A flagged row gets `value_score = None` and `combined_score = None`. This is the ADR-436/439
+   action, and the guard is idempotent. It reads only `flow_fact_history[-1]` and never falls back
+   to an earlier year. Rows built by the ADR-421 anchored path (`anchored_fundamentals.py`) store
+   no OI, so they are exempt.
+3. **Consolidation of guard shape (satiation rule).** This is the third withhold-value guard.
+   `pool_guards.py` holds the one shared `withhold_value(records, predicate, flag)` helper.
+   ADR-436 (`staleness.withhold_stale_value`) and ADR-439
+   (`latest_flow_guard.withhold_out_of_band_latest_flow`) are re-expressed through that helper,
+   without changing their behaviour; their existing tests stay unchanged and must pass. Any later
+   guard of this shape adds a predicate there, not a new module.
+
+The scope follows the measured class: NI/revenue > 0.5, non-SIC-6 and same period. It goes
+beyond the measured population in two places, both stated here:
+- **S&P roster names.** The census excluded them, but the guard applies to them. They are listed
+  at deployment.
+- **Rows without a combined score.** The census measured only combined-scored rows. Flagging the
+  others changes nothing they carry.
+
+Rows outside the class, such as a low-margin company with NI of 1.6 × OI, were not measured and
+are left alone.
+
+## Alternatives considered
+
+- **Replace NI with OI in the quality leg.** Rejected for now. It rewrites Piotroski inputs that
+  carry exact-ordering checks and peer ROA evidence (ADR-431), and it changes every row, not the
+  measured class. Withholding is reversible and touches only the class.
+- **Apply to every row with NI > 1.5 × OI.** Rejected: not measured. Tax releases and interest
+  income in ordinary low-margin companies would be swept in without evidence.
+- **Include SIC 6.** Rejected. FINDING-368 left SIC 6 descriptive only, and banks rarely file
+  `OperatingIncomeLoss`.
+- **Flag only, keep the score.** Rejected. The ranking would still read a non-operating result
+  as an operating one, which is the defect.
+- **Also null `quality_score`.** Not done, following the precedent of ADR-436 and ADR-439. The
+  flag lets a quality-only consumer filter.
+
+## Consequences
+
+- **Pre-stated deployment checks** for the first full sweep after this ADR:
+  1. **Census parity, exact.** Take FINDING-368's non-roster issuers whose stored fiscal year is
+     unchanged. Their stored latest OI must equal `result.json`'s `oi`. Their flag must equal
+     `class == NON_OPERATING_NI`. Every miss needs a named cause.
+  2. **Same-input A/B.** Consolidate the same shards with the ADR-446 guard off and on. Only the
+     flagged rows' `value_score`, `combined_score` and `flags` may differ. Every other field of
+     every row must be byte-identical.
+  3. Zero flagged rows with SIC 6xxx or unknown SIC, NI/revenue ≤ 0.5, NI ≤ 1.5 × max(OI, 0), or
+     an OI/NI `end` mismatch.
+  4. Report OI coverage among re-swept non-SIC-6 rows, the list of flagged roster names, and a
+     like-for-like count of combined-scored rows lost (rows priced in both pools).
+  5. The sha256 of the pinned `app/data/models/fundamental_data.py` is unchanged.
+  6. Eyeball the top 25 of the combined ranking.
+- **Sealed cohorts are unaffected.** ADR-418 and ADR-442 read frozen artifacts. None of the
+  edited files is in `POLICY_PATHS` or in `docs/evidence/ADR-442/policy-manifest.json`. A guard
+  like this applies only to cohorts sealed after it.
+- `record.py`, `quality.py`, the valuation code and the merge are unchanged.
+- Carry-over rows written before this ADR have no stored OI, so they are not flagged until they
+  are re-swept. The weekly sweep re-sweeps every roster.
+
+## How to reverse
+
+1. Remove the `withhold_non_operating_net_income` call from `consolidate_fundamentals.py`.
+2. Delete its predicate and tests.
+3. Optionally drop the `operating_income` field. That field is inert.
+
+Withheld values come back at the next sweep, because each row is recomputed fresh. The
+`withhold_value` consolidation is behaviour-neutral, so it can stay.
+
+## Review
+
+Pre-implementation review by research-expert: **APPROVE WITH CHANGES**, all applied.
+1. The false "matches exactly" claim is replaced by the explicit list of where the guard goes
+   beyond the measured population.
+2. An unknown SIC is not flagged.
+3. Latest-year-only reading and the anchored-path exemption are stated.
+4. The census parity check is exact.
+5. A same-input A/B neutrality check is added.
+6. The `withhold_value` consolidation ships as its own behaviour-neutral commit before the guard.
+7. The hash check on `fundamental_data.py` is added.
