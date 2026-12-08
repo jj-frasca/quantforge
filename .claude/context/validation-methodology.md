@@ -2411,3 +2411,35 @@ may build grids before delegation; this does not validate n_per_param or
 parameter-vector geometry. Valid fingerprints, thresholds and v14 remain.
 Malformed direct-call overruns do not establish an ordinary production overrun
 or affected historical research result. Generated and frozen records stay intact.
+
+## Prospective cohort series: one sealed test (ADR-448 / 449 / 450, FINDING-370 / 372)
+
+The only live quality-value test. Eight sealed quarterly cohorts, 2026-12-14 to 2028-12-14.
+
+- **Per-cohort value.** `cohort_series_stats.net_value(closes, c=0.001)` is
+  Σᵢ (1/k)·(1−c)/(1+c)·Pᵢ,last/Pᵢ,entry over selected names. A missing close is forward-filled from
+  the name's last available adjusted close. A name with no entry close is cash (1/k, no cost).
+  - EW applies the same rule to all eligible names.
+  - Excess = cohort − EW. It is described per cohort and never pooled before cohort 8.
+- **Aggregate.** `aggregate(excesses)`: the mean, an exact one-sided sign-flip p (the share of all
+  2ⁿ sign vectors whose mean is ≥ the observed one), and a 95% upper bound from inverting that
+  test.
+  - INCONCLUSIVE if n < 6. PASS if p ≤ 0.05.
+  - FINDING-372: under the positive skew of quarterly HML/RMW returns, the size is 0.028–0.039
+    against a nominal 0.047, so the test is conservative.
+- **Per-cohort reporting floor.** FINDING-370's critical excess (1.98%) and MDE (3.00%) are scaled
+  by √((1/k−1/N)/(1/94−1/468)) to the sealed counts. For cohort 1 (77/382) this gives 2.19% and
+  3.31%. An |excess| below the critical value is reported as "indistinguishable from a random
+  selection of the same size".
+- **Sources per name (ADR-449 §2, ADR-450 §4, `cohort_sources.choose`).** One source is chosen by
+  coverage among the window fetch and the weekly custody files; sources are never joined.
+  - Identity holds when the adjusted-close ratio to the earliest custody file has max/min ≤ 1.02.
+  - Kinds: `window`, `custody` (stopped trading), `stale-custody` (live but its window failed;
+    gap ≤ 10 sessions to exit), `cash-from-entry`.
+  - UNEVALUABLE if more than 2 selected or more than 5 eligible names are stale or cash.
+  - SPY must cover all labels; it is the calendar witness.
+- **Mechanics.**
+  - Custody runs weekly: `cohort_custody.py`, through the launchd runner (ADR-451) or a session.
+  - The window run is `cohort_series_evaluator.py` via `scripts/evaluate_cohort_series.py <i>`, on
+    the evaluation UTC day only, once, with ADR-445 completion semantics.
+  - The seal is proven from git history plus push-CI time.
