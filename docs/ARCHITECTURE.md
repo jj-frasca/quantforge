@@ -1358,7 +1358,20 @@ reads a pinned blob.
   - Only data-correctness score changes are allowed during the series.
   - Seals use `cohort_series.py` and `scripts/seal_cohort_series.py <i>`.
   - Cohort 1 was sealed in `04cf0e87b` (382 eligible / 77 selected).
-  - The series evaluator is due before 2027-03-17.
+  - The series evaluator is built (ADR-449/450, below).
+- **ADR-449 / ADR-450 (series evaluator):**
+  - **Custody.** yfinance drops delisted tickers. So once a week through each holding period,
+    `cohort_custody.py` (`scripts/run_cohort_custody.py`) stores raw bars for every eligible name
+    outside the repo, and commits a receipt that carries totals only.
+  - **Evaluation.** On a cohort's evaluation day, `cohort_series_evaluator.py`
+    (`scripts/evaluate_cohort_series.py <i>`) runs ADR-444's acquisition order with ADR-445's
+    completion boundary.
+    - It first proves the seal from git history plus push-CI time.
+    - It picks one source per name by coverage (`cohort_sources.py`).
+    - It holds a name with a failed window as stale custody or as cash, counted against the 2/5
+      thresholds, and treats SPY as the calendar witness.
+  - **Reporting.** Each cohort's excess is reported against FINDING-370's floor, rescaled to the
+    sealed counts. For cohort 1 that is a critical excess of 2.19% and an MDE of 3.31%.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
