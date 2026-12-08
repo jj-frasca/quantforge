@@ -12,6 +12,7 @@ import os
 import platform
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -48,6 +49,7 @@ WINDOW_END = datetime(2027, 3, 19, tzinfo=UTC)
 REQUEST_START = datetime(2026, 12, 14, tzinfo=UTC)
 REQUEST_END = WINDOW_START
 COST_RATE = 0.001
+PACE_SECONDS = 2.0  # pause between requests, not a retry (ADR-444 amendment 1)
 SEAL_COMMIT = "9ccb8085408ccb13ee89756b24f027a9d62aa5df"
 
 Provider = Callable[[str, datetime, datetime], list[PriceBar]]
@@ -166,7 +168,14 @@ def evaluate_synthetic(
     protected = (Path(os.path.abspath(ROOT)), ROOT.resolve())
     if any(c == r or r in c.parents for c in candidates for r in protected):
         raise ValueError("synthetic API forbids the registered root, descendants and aliases")
-    return evaluate(prepared, root, provider_factory=provider_factory, clock=clock, synthetic=True)
+    return evaluate(
+        prepared,
+        root,
+        provider_factory=provider_factory,
+        clock=clock,
+        synthetic=True,
+        sleep=lambda seconds: None,
+    )
 
 
 def evaluate(
@@ -176,6 +185,7 @@ def evaluate(
     provider_factory: Callable[[], Provider],
     clock: Clock,
     synthetic: bool = False,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     started = check_window(clock())
     cohort = prepared.cohort
@@ -225,6 +235,8 @@ def evaluate(
     provider = provider_factory()
     labels = cohort["geometry"]["labels"]
     for ordinal, symbol in enumerate([*cohort["selection"]["eligible"], "SPY"]):
+        if ordinal:
+            sleep(PACE_SECONDS)
         if expired():
             return terminal("INCOMPLETE", reason="evaluation window ended before next request")
         write_json(

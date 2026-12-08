@@ -1,7 +1,6 @@
 # ADR-444: Implement the ADR-442 final-window evaluator
 
-- **Status:** Accepted. Implementation is reviewed before merge; a data-engineer conformance
-  review is still required before 2027-03-18.
+- **Status:** Accepted. The research and data-engineer reviews are both done (amendment 1 below).
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous Claude session 374 under standing autonomy
 - **Relates to:** ADR-442 (protocol, sealed cohort), ADR-418/424/425 (the first cohort's
@@ -89,8 +88,33 @@ applied before the commit:
   from ties.
 
 The reviewer confirmed that dates are safe across DST: the DQ range check is
-[2026-12-14, 2027-03-18) and holiday gaps only warn. A data-engineer conformance review remains
-open, and is required before 2027-03-18.
+[2026-12-14, 2027-03-18) and holiday gaps only warn. The data-engineer conformance review is recorded
+under amendment 1.
+
+## Amendment 1 (session 374): pace requests; data-engineer review
+
+The data-engineer conformance review returned **APPROVE WITH CHANGES**:
+- **Dates and end-exclusivity are correct.** yfinance stamps midnight New York, which is 04:00Z
+  or 05:00Z on the same date, and the end bound excludes any bar dated 2027-03-18.
+- **DataQualityEngine blocks only on errors.** Splits, special dividends and survivorship flags
+  only produce warnings, so they cannot fail the gate.
+- **Ticker format is already correct.** The roster is in yfinance form (`BF-B`, `BRK-B`).
+- **One material risk: rate limiting.** There are 469 sequential single-attempt requests with no
+  pacing. With a per-call failure rate p, the chance of losing the cohort is 1 − (1 − p)^469,
+  which is about 90% at p = 0.5%. ADR-443 has just seen a yfinance transient wipe about 50 prices
+  per shard.
+
+**The change.** The evaluator now pauses `PACE_SECONDS = 2.0` between requests, before each
+pre-request expiry check. The full run then takes about 16 minutes of a 24-hour window.
+- This is **pacing, not a retry**. Each name still gets exactly one default adapter attempt, as
+  ADR-442 requires.
+- The default `RetryPolicy` is unchanged, and still asserted.
+- Synthetic runs pass a no-op sleep.
+- Test: `test_requests_are_paced_with_a_fixed_pause_before_the_expiry_check`.
+
+**Protocol-fixed risks, recorded only.** A NaN row or a dropped session from Yahoo, or an
+unscheduled NYSE closure, makes the cohort UNEVALUABLE under ADR-442. Changing that needs a new
+ADR. **Operational note:** run the CLI early on 2027-03-18 UTC.
 
 ## How to reverse
 

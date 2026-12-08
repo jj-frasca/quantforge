@@ -325,3 +325,19 @@ def test_exact_screen_sign_matches_native_accounts_away_from_ties(top: int, rest
         assert (screen["net_excess"]["eligible_equalweight"] > 0) == (
             native_a.net_return > native_ew.net_return
         )
+
+
+def test_requests_are_paced_with_a_fixed_pause_before_the_expiry_check(tmp_path: Path) -> None:
+    plan = ev.prepare(REPO)
+    provider, calls = _provider(plan)
+    pauses: list[float] = []
+    result = ev.evaluate(
+        plan,
+        tmp_path / "attempt",
+        provider_factory=lambda: provider,
+        clock=lambda: OPEN,
+        synthetic=True,
+        sleep=pauses.append,
+    )
+    assert result["status"] == "COMPLETE"
+    assert pauses == [ev.PACE_SECONDS] * (len(calls) - 1)
