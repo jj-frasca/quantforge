@@ -342,3 +342,39 @@ def test_custody_inventory_ignores_non_receipt_files_in_the_receipt_dir(
     _publish(repo.root)
     inventory = ev.custody_inventory(repo, _cohort(), [], tmp_path / "none")
     assert set(inventory.counts.values()) == {0}
+
+
+def test_rules_in_force_hashes_protocol_docs_and_module_blobs(repo: ev.GitRepo) -> None:
+    for rel in ev.RULE_DOCS + ev.RULE_MODULES:
+        path = repo.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(rel.encode())
+    rules = ev.rules_in_force(repo.root)
+    assert set(rules["docs_sha256"]) == set(ev.RULE_DOCS)
+    assert rules["docs_sha256"][ev.PROTOCOL] == hashlib.sha256(ev.PROTOCOL.encode()).hexdigest()
+    blob = (
+        subprocess.run(
+            ["git", "hash-object", "--stdin"],
+            input=ev.RULE_MODULES[0].encode(),
+            capture_output=True,
+            check=True,
+        )
+        .stdout.decode()
+        .strip()
+    )
+    assert rules["module_blobs"][ev.RULE_MODULES[0]] == blob
+
+
+def test_archive_copies_root_and_used_custody_and_never_overwrites(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "result.json").write_text("{}")
+    payload = tmp_path / "2027-W01.json.gz"
+    payload.write_bytes(b"gz")
+    usable = [{"week": "2027-W01", "path": str(payload), "sha256": "x"}]
+    dest = tmp_path / "repo" / "cohort-1-evaluation"
+    ev.archive(root, dest, usable)
+    assert (dest / "result.json").read_text() == "{}"
+    assert (dest / "custody" / "2027-W01.json.gz").read_bytes() == b"gz"
+    with pytest.raises(FileExistsError):
+        ev.archive(root, dest, usable)

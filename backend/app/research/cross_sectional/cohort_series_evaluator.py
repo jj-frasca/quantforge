@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import subprocess
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -21,7 +22,12 @@ from typing import Any
 
 from app.data.models import PriceBar
 from app.data.quality.engine import DataQualityEngine
-from app.research.cross_sectional.cohort_custody import RECEIPT_FIELDS, iso_week, load_custody
+from app.research.cross_sectional.cohort_custody import (
+    RECEIPT_FIELDS,
+    git_blob_sha,
+    iso_week,
+    load_custody,
+)
 from app.research.cross_sectional.cohort_series import NY
 from app.research.cross_sectional.cohort_series_stats import net_value
 from app.research.cross_sectional.cohort_sources import (
@@ -698,3 +704,35 @@ def evaluate(
     }
     candidate = json.loads(json.dumps(candidate, allow_nan=False))
     return _publish_candidate(root, cohort, candidate, clock=clock)
+
+
+RULE_DOCS = (
+    PROTOCOL,
+    "docs/adr/ADR-449-cohort-series-evaluator.md",
+    "docs/adr/ADR-450-cohort-series-window-mechanics.md",
+)
+RULE_MODULES = (
+    "backend/app/research/cross_sectional/cohort_series_evaluator.py",
+    "backend/app/research/cross_sectional/cohort_sources.py",
+    CUSTODY_MODULE,
+    "backend/app/research/cross_sectional/cohort_series_stats.py",
+)
+
+
+def rules_in_force(repo_root: Path) -> dict[str, dict[str, str]]:
+    """ADR-450 §2: the rule documents and code blobs a cohort was evaluated under."""
+    return {
+        "docs_sha256": {d: sha((repo_root / d).read_bytes()) for d in RULE_DOCS},
+        "module_blobs": {m: git_blob_sha((repo_root / m).read_bytes()) for m in RULE_MODULES},
+    }
+
+
+def archive(root: Path, dest: Path, usable: Sequence[Mapping[str, Any]]) -> None:
+    """Copy the evaluation root and the custody payloads it could use into the repo."""
+    shutil.copytree(root, dest)
+    custody = dest / "custody"
+    custody.mkdir()
+    for entry in usable:
+        source = Path(str(entry["path"]))
+        if source.exists():
+            shutil.copy2(source, custody / f"{entry['week']}.json.gz")
