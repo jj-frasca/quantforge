@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from app.research.fundamentals.pool_guards import withhold_value
 from app.research.fundamentals.record import FundamentalRecord
 
 STALE_FISCAL_YEAR_FLAG = "stale_latest_fiscal_year"
@@ -16,20 +17,8 @@ def withhold_stale_value(
     records: list[FundamentalRecord], as_of: date
 ) -> tuple[list[FundamentalRecord], int]:
     """Clear value/combined and flag rows that aged past the threshold without a re-sweep."""
-    out: list[FundamentalRecord] = []
-    changed = 0
-    for r in records:
-        if (
-            r.fiscal_year
-            and is_stale_fiscal_year(r.fiscal_year, as_of)
-            and (STALE_FISCAL_YEAR_FLAG not in r.flags or r.value_score is not None)
-        ):
-            flags = (
-                r.flags if STALE_FISCAL_YEAR_FLAG in r.flags else (*r.flags, STALE_FISCAL_YEAR_FLAG)
-            )
-            r = FundamentalRecord.model_validate(
-                {**r.model_dump(), "value_score": None, "combined_score": None, "flags": flags}
-            )
-            changed += 1
-        out.append(r)
-    return out, changed
+    return withhold_value(
+        records,
+        lambda r: bool(r.fiscal_year) and is_stale_fiscal_year(r.fiscal_year, as_of),
+        STALE_FISCAL_YEAR_FLAG,
+    )
