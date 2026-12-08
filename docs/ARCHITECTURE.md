@@ -1310,6 +1310,23 @@ scores moved, most of them down: thousands-scaled shares had been masking diluti
 The ADR-418 sealed cohort was ranked before all of these changes. It is untouched, because it
 reads a pinned blob.
 
+**Loss-makers, price completeness and the second sealed cohort (FINDING-365, ADR-441–443,
+2026-12-08).**
+- **ADR-441:** in the value score, non-positive latest EPS now counts as zero P/E cheapness, and a
+  non-positive DCF base counts as zero margin of safety. Before, both were dropped. Data gaps
+  still drop. Like-for-like, non-positive-EPS names in the top quintile fell from 277 to 31, and
+  `value = 1.00` from 212 to 0. `FundamentalRecord.valuation_policy` records the policy.
+- **ADR-443:** the sweep now retries unpriced symbols once at the end of each shard and flags
+  those still unpriced. Sweep 47967541171 had silently lost prices for about 50 symbols per
+  shard, 45 of them S&P names. After the fix, silently unpriced rows went from 387 to 0.
+- **ADR-442:** a **second prospective cohort** was sealed from the corrected pool `bd932a921`.
+  - 94 of 468 S&P names were selected; 59 are shared with ADR-418.
+  - Entry is at the 2026-12-14 close and exit at the 2027-03-17 close.
+  - There is one evaluation window, 2027-03-18.
+  - Artifact: `docs/evidence/ADR-442/`.
+  - It is never pooled with ADR-418, and no interim looks are allowed.
+  - Its evaluator still needs its own ADR, tests and reviews before the window opens.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 

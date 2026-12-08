@@ -5,6 +5,8 @@ exclusive write: the script refuses to overwrite.
 
 - **Artifact SHA-256:** `7116e9e4c932e959699cccd2c79a3ee41d6214b73b661772d7a55d4c0735bbc1`
 - **Sealed at:** 2026-12-08T03:26:16Z. The deadline was 2026-12-14T14:30Z.
+- **Publication:** commit `9ccb80854`, with push-triggered CI run 47979643091 green on
+  2026-12-08, before the deadline.
 - **Protocol:** ADR-442 at commit `a51db7eb1`. Its SHA-256 is inside the artifact.
 - **Pool:** `bd932a921ab99b656f74cec4aea78ef8a9e9247c`, published by fundamental-sweep run
   47975751113.
