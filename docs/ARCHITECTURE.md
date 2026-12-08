@@ -1345,6 +1345,18 @@ reads a pinned blob.
   sample screen; the findings above set the timing. This is a new score vintage, so later hunts
   and cohorts count as new trials. ADR-418 and ADR-442 keep the financials they sealed.
 
+**Prospective evidence that accumulates (FINDING-370, ADR-448, 2026-12-08).**
+- **FINDING-370:** a random 20% subset's 63-session excess over the eligible EW has σ ≈ 1.2%. One
+  cohort's critical excess is therefore 1.98% and its MDE 3.0%, against a premium of about 1% a
+  quarter. Every reported ADR-418/442 excess must carry this context line.
+- **ADR-448:** a pre-registered series of 8 consecutive, non-overlapping quarterly cohorts on the
+  post-ADR-447 score, running 2026-12-14 to 2028-12-14 on dates fixed from NYSE's calendar.
+  - It ends in one exact sign-flip test after cohort 8; there are no interim statistics.
+  - Only data-correctness score changes are allowed during the series.
+  - Seals use `cohort_series.py` and `scripts/seal_cohort_series.py <i>`.
+  - Cohort 1 was sealed in `04cf0e87b` (382 eligible / 77 selected).
+  - The series evaluator is due before 2027-03-17.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 
