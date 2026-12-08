@@ -1,4 +1,4 @@
-"""ADR-450: window evaluator for ADR-448 series cohorts (preparation: seal proof, custody inventory).
+"""ADR-450: window evaluator for ADR-448 series cohorts (seal proof, custody, window, completion).
 
 Notes:
     Environment problems (shallow clone, missing origin/master, git errors) raise
@@ -9,14 +9,29 @@ Notes:
 import gzip
 import hashlib
 import json
+import math
+import os
 import subprocess
-from collections.abc import Mapping, Sequence
+import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from app.research.cross_sectional.cohort_custody import RECEIPT_FIELDS, iso_week
+from app.data.models import PriceBar
+from app.data.quality.engine import DataQualityEngine
+from app.research.cross_sectional.cohort_custody import RECEIPT_FIELDS, iso_week, load_custody
+from app.research.cross_sectional.cohort_series import NY
+from app.research.cross_sectional.cohort_series_stats import net_value
+from app.research.cross_sectional.cohort_sources import (
+    Aligned,
+    align,
+    choose,
+    cohort_unevaluable,
+    identity_spread,
+)
+from app.research.cross_sectional.prospective_portfolio import sync_directory, write_json
 
 EVIDENCE = "docs/evidence/ADR-448"
 PROTOCOL = "docs/adr/ADR-448-quarterly-prospective-cohort-series.md"
@@ -262,3 +277,424 @@ def custody_inventory(
                 inventory.counts["aborted"] += 1
     inventory.usable.sort(key=lambda u: str(u["week"]))
     return inventory
+
+
+# --- ADR-450 §1, §3-§5: the window run -------------------------------------------------------
+
+PROTOCOL_TAG = "ADR-448/450"
+PACE_SECONDS = 2.0
+COST_RATE = 0.001
+MAX_STALE_GAP = 10
+ROOT_PREFIX = "/tmp/qf-adr448-cohort-"
+FLOOR = {"critical_excess": 0.0198, "mde": 0.0300, "recent_critical": 0.0265, "recent_mde": 0.0401}
+FLOOR_GEOMETRY = (94, 468)
+REPORTING_RULE = (
+    "An |excess| below the critical excess is indistinguishable from a random selection of the "
+    "same size (FINDING-370, rescaled to the sealed counts by ADR-450)."
+)
+KINDS = ("window", "custody", "stale-custody", "cash-from-entry")
+RECEIPT_METADATA = frozenset(
+    {
+        "protocol",
+        "status",
+        "synthetic",
+        "cohort_index",
+        "start_sha256",
+        "source_hashes",
+        "gate_status",
+        "candidate_sha256",
+        "decision_at",
+        "decision_observed_at",
+        "metadata_write_observed_at",
+        "metadata_observation_basis",
+        "reason",
+        "failed_symbol",
+        "error",
+    }
+)
+
+Provider = Callable[[str, datetime, datetime], list[PriceBar]]
+Clock = Callable[[], datetime]
+
+
+@dataclass(frozen=True)
+class Prepared:
+    cohort: dict[str, Any]
+    seal: dict[str, Any]
+    inventory: Inventory
+    identity: dict[str, Any]
+
+
+def root_for(index: int) -> Path:
+    return Path(f"{ROOT_PREFIX}{index}")
+
+
+def check_window(cohort: Mapping[str, Any], now: datetime) -> datetime:
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("evaluation clock must be aware")
+    now = now.astimezone(UTC)
+    opens = window_open(cohort)
+    if now < opens:
+        raise ValueError("before the cohort evaluation window")
+    if now >= opens + timedelta(days=1):
+        raise ValueError("EXPIRED cohort evaluation window")
+    return now
+
+
+def request_bounds(cohort: Mapping[str, Any]) -> tuple[datetime, datetime]:
+    entry = date.fromisoformat(cohort["geometry"]["labels"][0])
+    return datetime.combine(entry, datetime.min.time(), UTC), window_open(cohort)
+
+
+def bar_rows(bars: Sequence[PriceBar]) -> list[dict[str, Any]]:
+    return [
+        {"date": bar.timestamp_utc.astimezone(NY).date().isoformat(), "adj_close": float(bar.close)}
+        for bar in bars
+    ]
+
+
+def rescaled_floor(k: int, n: int) -> dict[str, float]:
+    k0, n0 = FLOOR_GEOMETRY
+    factor = math.sqrt((1 / k - 1 / n) / (1 / k0 - 1 / n0))
+    return {
+        "factor": factor,
+        "critical_excess": FLOOR["critical_excess"] * factor,
+        "mde": FLOOR["mde"] * factor,
+        "critical_excess_recent": FLOOR["recent_critical"] * factor,
+        "mde_recent": FLOOR["recent_mde"] * factor,
+    }
+
+
+def _commit_receipt(root: Path, result: dict[str, Any]) -> dict[str, Any]:
+    path = root / "result.json"
+    try:
+        write_json(path, result)
+    except BaseException as error:
+        if not isinstance(error, FileExistsError):
+            try:
+                path.unlink(missing_ok=True)
+                sync_directory(root)
+            except BaseException as cleanup:
+                error.add_note(f"Receipt invalidation failed: {type(cleanup).__name__}: {cleanup}")
+        raise
+    return result
+
+
+def _publish_candidate(
+    root: Path, cohort: Mapping[str, Any], candidate: dict[str, Any], *, clock: Clock
+) -> dict[str, Any]:
+    """ADR-445: finish all economic durability before one completion-decision sample."""
+    digest = write_json(root / "candidate.json", candidate)
+    observed = clock()
+    common = {
+        key: candidate[key]
+        for key in ("protocol", "synthetic", "cohort_index", "start_sha256", "source_hashes")
+    }
+    common.update(candidate_sha256=digest, gate_status="NOT MEASURED")
+    try:
+        decision = check_window(cohort, observed)
+    except ValueError:
+        return _commit_receipt(
+            root,
+            {
+                **common,
+                "status": "INCOMPLETE",
+                "reason": "economic candidate completed outside evaluation window",
+                "decision_observed_at": observed.isoformat(),
+            },
+        )
+    metadata_observed = clock()
+    if metadata_observed.tzinfo is None or metadata_observed.utcoffset() is None:
+        raise ValueError("metadata observation clock must be aware")
+    return _commit_receipt(
+        root,
+        {
+            **common,
+            "status": "COMPLETE",
+            "decision_at": decision.isoformat(),
+            "metadata_write_observed_at": metadata_observed.astimezone(UTC).isoformat(),
+            "metadata_observation_basis": "before metadata write; not its fsync completion time",
+        },
+    )
+
+
+def _read_object(path: Path) -> tuple[bytes, dict[str, Any]]:
+    try:
+        raw = path.read_bytes()
+        value = json.loads(raw)
+    except (OSError, ValueError) as error:
+        raise ValueError(f"missing or corrupt completion evidence: {path.name}") from error
+    if not isinstance(value, dict):
+        raise ValueError(f"completion evidence must be an object: {path.name}")
+    return raw, value
+
+
+def _completion(
+    root: Path, cohort: Mapping[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    _, receipt = _read_object(root / "result.json")
+    start_raw, start = _read_object(root / "START.json")
+    index = cohort["series_index"]
+    if set(receipt) - RECEIPT_METADATA:
+        raise ValueError("completion receipt must contain metadata only")
+    if (
+        receipt.get("status") not in {"COMPLETE", "INCOMPLETE", "UNEVALUABLE"}
+        or receipt.get("protocol") != PROTOCOL_TAG
+        or start.get("protocol") != PROTOCOL_TAG
+        or receipt.get("cohort_index") != index
+        or start.get("cohort_index") != index
+        or receipt.get("start_sha256") != sha(start_raw)
+        or not isinstance(receipt.get("synthetic"), bool)
+        or start.get("synthetic") is not receipt["synthetic"]
+    ):
+        raise ValueError("completion receipt/START identity mismatch")
+    if receipt["status"] != "COMPLETE":
+        return receipt, None
+    raw, candidate = _read_object(root / "candidate.json")
+    if sha(raw) != receipt.get("candidate_sha256"):
+        raise ValueError("candidate hash mismatch")
+    if candidate.get("authority") != "UNCOMMITTED_ECONOMIC_CANDIDATE" or any(
+        candidate.get(key) != receipt.get(key)
+        for key in ("protocol", "synthetic", "cohort_index", "start_sha256", "source_hashes")
+    ):
+        raise ValueError("candidate/receipt identity mismatch")
+    try:
+        check_window(cohort, datetime.fromisoformat(receipt["decision_at"]))
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("invalid completion decision timestamp") from error
+    return receipt, candidate
+
+
+def read_result(root: Path, cohort: Mapping[str, Any]) -> dict[str, Any]:
+    return _completion(root, cohort)[0]
+
+
+def completed_candidate(root: Path, cohort: Mapping[str, Any]) -> dict[str, Any]:
+    receipt, candidate = _completion(root, cohort)
+    if receipt["status"] != "COMPLETE" or candidate is None:
+        raise ValueError("no committed economic candidate")
+    return candidate
+
+
+def _load_custody(
+    usable: Sequence[Mapping[str, Any]], labels: list[str]
+) -> tuple[list[dict[str, Aligned | None]], list[dict[str, str]], int]:
+    """Aligned custody per file (week order), the files used, and the corrupt-after-START count."""
+    files: list[dict[str, Aligned | None]] = []
+    used: list[dict[str, str]] = []
+    corrupt = 0
+    for entry in usable:
+        payload = load_custody(Path(str(entry["path"])), str(entry["sha256"]))
+        if payload is None:
+            corrupt += 1
+            continue
+        files.append(
+            {
+                str(n["symbol"]): None if n["rows"] is None else align(n["rows"], labels)
+                for n in payload["names"]
+            }
+        )
+        used.append({"week": str(entry["week"]), "sha256": str(entry["sha256"])})
+    return files, used, corrupt
+
+
+def _last_present(files: list[dict[str, Aligned | None]]) -> int | None:
+    if not files:
+        return None
+    ends = [max(i for i, v in enumerate(s) if v is not None) for s in files[-1].values() if s]
+    return max(ends) if ends else None
+
+
+def evaluate_synthetic(
+    prepared: Prepared,
+    root: Path,
+    *,
+    provider: Provider,
+    clock: Clock,
+    sleep: Callable[[float], None],
+) -> dict[str, Any]:
+    """Exercise the full window with fake sources and temporary roots only."""
+    registered = root_for(int(prepared.cohort["series_index"]))
+    candidates = (Path(os.path.abspath(root)), root.resolve())
+    protected = (Path(os.path.abspath(registered)), registered.resolve())
+    if any(c == r or r in c.parents for c in candidates for r in protected):
+        raise ValueError("synthetic API forbids the registered root, descendants and aliases")
+    return evaluate(prepared, root, provider=provider, clock=clock, sleep=sleep, synthetic=True)
+
+
+def evaluate(
+    prepared: Prepared,
+    root: Path,
+    *,
+    provider: Provider,
+    clock: Clock,
+    sleep: Callable[[float], None] = time.sleep,
+    synthetic: bool = False,
+) -> dict[str, Any]:
+    cohort = prepared.cohort
+    index = int(cohort["series_index"])
+    started = check_window(cohort, clock())
+    if not synthetic and root != root_for(index):
+        raise ValueError("production root is fixed")
+    root.mkdir()
+    sync_directory(root.parent)
+    start_sha = write_json(
+        root / "START.json",
+        {
+            "protocol": PROTOCOL_TAG,
+            "synthetic": synthetic,
+            "cohort_index": index,
+            "started_at": started.isoformat(),
+            "seal": prepared.seal,
+            "custody_inventory": prepared.inventory.counts,
+            "identity": prepared.identity,
+        },
+    )
+    hashes: dict[str, str] = {}
+
+    def terminal(status: str, **details: Any) -> dict[str, Any]:
+        result = {
+            "protocol": PROTOCOL_TAG,
+            "status": status,
+            "synthetic": synthetic,
+            "cohort_index": index,
+            "start_sha256": start_sha,
+            "source_hashes": hashes,
+            "gate_status": "NOT MEASURED",
+            **details,
+        }
+        return _commit_receipt(root, result)
+
+    def expired() -> bool:
+        try:
+            check_window(cohort, clock())
+        except ValueError:
+            return True
+        return False
+
+    if expired():
+        return terminal("INCOMPLETE", reason="evaluation window ended during START")
+    labels: list[str] = list(cohort["geometry"]["labels"])
+    custody, custody_used, corrupt_after_start = _load_custody(prepared.inventory.usable, labels)
+    start, end = request_bounds(cohort)
+    eligible: list[str] = list(cohort["selection"]["eligible"])
+    window: dict[str, Aligned | None] = {}
+    failures: dict[str, str] = {}
+    for ordinal, symbol in enumerate([*eligible, "SPY"]):
+        if ordinal:
+            sleep(PACE_SECONDS)
+        if expired():
+            return terminal("INCOMPLETE", reason="evaluation window ended before next request")
+        write_json(
+            root / f"attempt-{ordinal:04d}.json",
+            {"symbol": symbol, "start": start.isoformat(), "end": end.isoformat()},
+        )
+        if expired():
+            return terminal("INCOMPLETE", reason="evaluation window ended during attempt marker")
+        try:
+            bars = provider(symbol, start, end)
+        except (ValueError, OSError, KeyError) as exc:
+            if expired():
+                return terminal("INCOMPLETE", reason="request returned outside window")
+            failures[symbol] = type(exc).__name__
+            write_json(
+                root / f"failure-{ordinal:04d}.json",
+                {"symbol": symbol, "failure": failures[symbol]},
+            )
+            window[symbol] = None
+            continue
+        hashes[symbol] = write_json(
+            root / f"source-{ordinal:04d}.json", [bar.model_dump(mode="json") for bar in bars]
+        )
+        report = DataQualityEngine().check(
+            bars, symbol, expected_source="yfinance", expected_start=start, expected_end=end
+        )
+        write_json(root / f"quality-{ordinal:04d}.json", report.model_dump(mode="json"))
+        if expired():
+            return terminal("INCOMPLETE", reason="request returned outside window")
+        aligned = align(bar_rows(bars), labels) if report.passed else None
+        if aligned is None:
+            failures[symbol] = "quality" if not report.passed else "align"
+        window[symbol] = aligned
+    spy = window.pop("SPY")
+    if spy is None or any(v is None for v in spy):
+        return terminal(
+            "UNEVALUABLE", failed_symbol="SPY", reason="SPY is the calendar witness (ADR-450 §3)"
+        )
+    failures.pop("SPY", None)
+
+    last = _last_present(custody)
+    names: dict[str, dict[str, Any]] = {}
+    closes: dict[str, Sequence[float | None]] = {}
+    for symbol in eligible:
+        history = [f.get(symbol) for f in custody]
+        choice = choose(
+            window[symbol], history, window_failed=symbol in failures, custody_last_label=last
+        )
+        held = next((h for h in history if h is not None), None)
+        gap = None
+        if choice.kind == "stale-custody" and choice.last_label is not None:
+            gap = len(labels) - 1 - choice.last_label
+        if gap is not None and gap > MAX_STALE_GAP:
+            return terminal(
+                "UNEVALUABLE",
+                failed_symbol=symbol,
+                reason=f"stale custody {gap} sessions before exit exceeds {MAX_STALE_GAP}",
+            )
+        names[symbol] = {
+            "source": choice.kind,
+            "last_label": choice.last_label,
+            "identity_spread": identity_spread(held, choice.series)
+            if held is not None and choice.series is not None
+            else None,
+            "failure": failures.get(symbol),
+            "stale_gap": gap,
+        }
+        closes[symbol] = choice.series if choice.series is not None else [None] * len(labels)
+    selected: list[str] = list(cohort["selection"]["selected"])
+    counts = {
+        group: {k: sum(names[s]["source"] == k for s in members) for k in KINDS}
+        for group, members in (("selected", selected), ("eligible", eligible))
+    }
+    gone = {g: c["cash-from-entry"] + c["stale-custody"] for g, c in counts.items()}
+    if cohort_unevaluable(cash_selected=gone["selected"], cash_eligible=gone["eligible"]):
+        return terminal(
+            "UNEVALUABLE",
+            reason=f"cash-from-entry or stale custody: {gone['selected']} selected, "
+            f"{gone['eligible']} eligible (ADR-449/450 thresholds 2/5)",
+        )
+    if expired():
+        return terminal("INCOMPLETE", reason="evaluation window ended before accounts")
+    cohort_net = net_value({s: closes[s] for s in selected}, COST_RATE)
+    ew_net = net_value(closes, COST_RATE)
+    spy_net = net_value({"SPY": spy}, COST_RATE)
+    histogram: dict[str, int] = {}
+    for failure in failures.values():
+        histogram[failure] = histogram.get(failure, 0) + 1
+    candidate = {
+        "authority": "UNCOMMITTED_ECONOMIC_CANDIDATE",
+        "protocol": PROTOCOL_TAG,
+        "synthetic": synthetic,
+        "cohort_index": index,
+        "start_sha256": start_sha,
+        "source_hashes": hashes,
+        "gate_status": "NOT MEASURED",
+        "cohort_net": cohort_net,
+        "ew_net": ew_net,
+        "spy_net": spy_net,
+        "cash_net": 1.0,
+        "excess": cohort_net - ew_net,
+        "log_excess": math.log(cohort_net / ew_net),
+        "excess_over_spy": cohort_net - spy_net,
+        "floor": rescaled_floor(len(selected), len(eligible)),
+        "reporting_rule": REPORTING_RULE,
+        "source_counts": counts,
+        "failure_classes": histogram,
+        "custody_counts": {**prepared.inventory.counts, "corrupt_after_start": corrupt_after_start},
+        "custody_used": custody_used,
+        "names": names,
+        "sessions": len(labels),
+        "inference": "Per-cohort description only; the single ADR-448 test runs after cohort 8",
+    }
+    candidate = json.loads(json.dumps(candidate, allow_nan=False))
+    return _publish_candidate(root, cohort, candidate, clock=clock)
