@@ -4,6 +4,8 @@ Blends the peer-free signals — where the current P/E and P/S sit within the co
 history, and the DCF margin of safety — into a single 0-1 score, cited to the latest 10-K.
 A low own-history percentile and a positive margin of safety push the score up. Only the
 *available* components are averaged; every missing input becomes a flag, never a silent default.
+A component excluded because of a sign (loss, non-positive cash flow) counts as 0 cheapness
+(ADR-441); one missing for a data reason is still dropped.
 Honest per rule 6: it flags a company as *potentially* undervalued, never asserts it is.
 """
 
@@ -14,6 +16,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.data.fundamentals import FundamentalsHistory
 from app.research.valuation.intrinsic_value import DcfAssumptions, dcf_intrinsic_value
 from app.research.valuation.multiples import compute_multiples, identity_gross
+
+VALUATION_POLICY = "ADR-441"
+NON_POSITIVE_EPS_FLAG = "non-positive latest EPS — P/E cheapness scored 0 (ADR-441)"
+NON_POSITIVE_CASH_FLOW_FLAG = (
+    "non-positive DCF base cash flow — margin of safety scored 0 (ADR-441)"
+)
 
 
 class UndervaluationScore(BaseModel):
@@ -44,6 +52,7 @@ class UndervaluationScore(BaseModel):
 
     score: float | None
     flags: list[str]
+    valuation_policy: str = "ADR-022"
     dcf_assumptions: DcfAssumptions | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -91,8 +100,25 @@ def score_valuation(
         )
     margin_of_safety = (ivps - price) / ivps if ivps is not None and ivps > 0 else None
 
+    # ADR-430 precedence: a gross latest year makes the EPS sign (and a net-income proxy base)
+    # untrustworthy; a reported FCF's sign does not depend on EPS or shares.
+    latest_gross = identity_gross(latest)
+    eps_sign_zero = latest.eps is not None and latest.eps <= 0 and not latest_gross
+    cash_sign_zero = (
+        intrinsic.fcf_base is not None
+        and intrinsic.fcf_base <= 0
+        and not (latest_gross and intrinsic.fcf_is_net_income_proxy)
+    )
+    sign_flags: list[str] = []
+    if cash_sign_zero:
+        margin_of_safety = 0.0
+        sign_flags.append(NON_POSITIVE_CASH_FLOW_FLAG)
+
     components: list[float] = []
-    if multiples.pe_percentile is not None:
+    if eps_sign_zero:
+        components.append(0.0)
+        sign_flags.append(NON_POSITIVE_EPS_FLAG)
+    elif multiples.pe_percentile is not None:
         components.append(1.0 - multiples.pe_percentile)
     if multiples.ps_percentile is not None:
         components.append(1.0 - multiples.ps_percentile)
@@ -100,7 +126,7 @@ def score_valuation(
         components.append(min(max(margin_of_safety, 0.0), 1.0))
 
     score = sum(components) / len(components) if components else None
-    flags = [*multiples.flags, *intrinsic.flags, *dcf_flags]
+    flags = [*multiples.flags, *intrinsic.flags, *dcf_flags, *sign_flags]
     if score is None:
         flags.append("no valuation components available — cannot score")
 
@@ -125,4 +151,5 @@ def score_valuation(
         score=score,
         flags=flags,
         dcf_assumptions=intrinsic.assumptions,
+        valuation_policy=VALUATION_POLICY,
     )

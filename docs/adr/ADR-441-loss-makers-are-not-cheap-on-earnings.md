@@ -1,6 +1,8 @@
 # ADR-441: Count non-positive earnings and cash flow as zero cheapness, not as missing
 
-- **Status:** Proposed. The pre-implementation research review returned APPROVE WITH CHANGES, and its changes are folded in below. Not yet implemented.
+- **Status:** Accepted and implemented (session 374). The pre-implementation and implementation
+  research reviews both returned APPROVE WITH CHANGES; both sets of changes are folded in below.
+  Deployment (sweep after market close) not yet recorded.
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy (proposal); implementation is
   left to a later session after review
@@ -40,8 +42,10 @@ Components that are missing for **data** reasons are still dropped and do not pe
 - the ADR-430 identity-gross exclusion;
 - non-positive revenue, which is more often a parse defect than an economic state.
 
-**ADR-430 takes precedence.** When `identity_gross(latest)` holds, the EPS sign cannot be
-trusted, so P/E is dropped, not zeroed.
+**ADR-430 takes precedence over the EPS sign.** When `identity_gross(latest)` holds, the EPS sign
+cannot be trusted, so P/E is dropped, not zeroed. The same applies to the DCF base only when that
+base is the net-income proxy. A reported FCF's sign does not depend on EPS or shares, so a
+non-positive reported FCF still zeroes the margin of safety on a gross year (implementation review).
 
 **Sign detection** is derived from data in `score.py`, never from flag strings:
 `latest.eps <= 0` and `intrinsic.fcf_base <= 0`. The `ivps <= 0` branch cannot fire once
@@ -109,6 +113,24 @@ instead of PS.
 4. Dispatch a sweep **after market close** and record the effect with
    `scripts/fundamentals_pool_diff.py`.
 
+## Implementation (session 374)
+
+- `score.py`: `VALUATION_POLICY = "ADR-441"`, two sign flags, `UndervaluationScore.valuation_policy`
+  (default `"ADR-022"` for records serialised before this ADR).
+- `record.py`: `FundamentalRecord.valuation_policy` (None when unpriced or swept before ADR-441), so
+  pool rows stay attributable even when no sign case fired.
+- Tests: `tests/unit/test_valuation_sign_zero_cheapness.py` (19, including a Hypothesis property
+  that the score stays in [0, 1] and is ≤ 1/3 when both signs are non-positive).
+- Behaviour the deployment must count, beyond the FINDING-365 class:
+  - rows that previously had **no** component (loss, no P/S, no DCF) now score **0.0** instead of
+    None, which changes the scored count and the quintile denominator;
+  - a negative base with missing shares is now zeroed, since the sign is known whatever the share
+    count;
+  - `margin_of_safety = 0.0` with `intrinsic_value_per_share = None` is a new combination;
+    `value_filter.py` treats it as before;
+  - when the base is the net-income proxy, one accounting sign drives two of the three components.
+    For a loss-maker this is acceptable, and the existing proxy flag discloses it.
+
 ## How to reverse
 
 Restore the drop behaviour in `score.py` and re-sweep.
@@ -128,3 +150,11 @@ the decision and plan above.
    return claim. The reviewer confirmed `valuation/*.py` is not in `POLICY_PATHS`.
 4. C is sufficient against combined = quality × value: loss-makers' combined score is capped
    at about 0.2.
+
+Implementation review by the research-expert agent (session 374): **APPROVE WITH CHANGES**,
+applied before the commit.
+1. The policy version did not reach the pool, so `FundamentalRecord.valuation_policy` was added.
+2. ADR-430 precedence had been applied to the reported-FCF sign as well. It is now narrowed to the
+   net-income proxy, as the decision above states.
+3. Optional test gaps were filled: None → 0.0, positive EPS without history, a negative base with
+   missing shares, and the property test.

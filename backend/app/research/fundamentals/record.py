@@ -72,6 +72,8 @@ class FundamentalRecord(BaseModel):
     f_score: int = Field(ge=0, le=9)
     gross_profitability: float | None
     flags: tuple[str, ...] = ()
+    # ADR-441: the valuation policy that produced `value_score`; None when unpriced or swept before.
+    valuation_policy: str | None = None
     # ADR-095: the SEC SIC industry classification description, from a separate EDGAR endpoint
     # (submissions, not companyfacts). None for every row swept before ADR-095 and for any company
     # whose submissions record omits it — absent is not a claim about the company's industry.
@@ -155,9 +157,11 @@ def compute_fundamental_record(
     flags = list(q.flags)
 
     value_score: float | None = None
+    valuation_policy: str | None = None
     if price is not None and history.years:
         valuation = score_valuation(history, price)
         value_score = valuation.score
+        valuation_policy = valuation.valuation_policy
         flags.extend(valuation.flags)
 
     combined: float | None = None
@@ -175,6 +179,7 @@ def compute_fundamental_record(
         f_score=q.f_score.score,
         gross_profitability=q.gross_profitability,
         flags=tuple(flags),
+        valuation_policy=valuation_policy,
         sic_description=sic_description,
         sic_code=sic_code,
         roa_evidence=q.roa_evidence,
