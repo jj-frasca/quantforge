@@ -2,7 +2,7 @@
 
 - **Status:** Accepted and implemented (session 374). The pre-implementation and implementation
   research reviews both returned APPROVE WITH CHANGES; both sets of changes are folded in below.
-  Deployment (sweep after market close) not yet recorded.
+  Deployed by sweep 47967541171 (pool `ca6cee1f7`); the deployment is recorded below.
 - **Date:** 2026-12-07
 - **Deciders:** Autonomous session 373 under standing autonomy (proposal); implementation is
   left to a later session after review
@@ -130,6 +130,41 @@ instead of PS.
     `value_filter.py` treats it as before;
   - when the base is the net-income proxy, one accounting sign drives two of the three components.
     For a loss-maker this is acceptable, and the existing proxy flag discloses it.
+
+## Observed after deployment (sweep 47967541171, pool 01f0778b5 → ca6cee1f7)
+
+**The deployment is confounded by a vendor transient.**
+- This sweep silently lost the yfinance price for the first ~50 symbols of every round-robin
+  shard, which are the A–C tickers.
+- Rows with value None and no flags rose from 34 to 387. That includes 45 S&P roster names, for
+  example AAPL, ABBV and ADBE, against 0 before.
+- The sweep swallows price failures without a flag. That is fixed separately (ADR-443).
+- The pre-stated "value None falls" therefore failed for a reason unrelated to this ADR: 486 rows
+  became None because they were unpriced, while 417 rows went from None to 0.0 as intended.
+
+**Like-for-like, over the 2,763 rows priced in both pools:**
+
+| | pre | post |
+|---|---|---|
+| top quintile (ceil n/5) | 553 | 553 |
+| non-positive EPS in top quintile | 277 | **31** |
+| `value_score = 1.00` in top quintile | 212 | **0** |
+
+- **Value changes:** 1,188 down, 1,568 unchanged, 7 up. The 7 rises are explained by price drift
+  between the two sweeps; ADR-441 can only lower a score.
+- **Sign zeroes:** 1,172 rows carry the EPS sign-zero flag and 1,002 the cash-flow flag. 147 are
+  profitable names with a non-positive cash-flow base, now capped at 2/3: this is the disclosed
+  side effect.
+
+**Pre-stated checks, full pool:**
+- top-quintile loss-makers ≤ 65: **43 of 636**, met;
+- value = 1.00 in the top quintile < 50: **0**, met;
+- roster top-quintile loss-makers ≤ 4: **0**, met;
+- every priced row on `ADR-441`: 3,295 priced rows, all on `ADR-441`, met;
+- value None falls: **not met**, because of the price transient above.
+
+FINDING-365's class is removed as intended. This is a check that the specification change took
+effect, not a return test.
 
 ## How to reverse
 
