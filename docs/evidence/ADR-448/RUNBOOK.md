@@ -71,3 +71,4 @@ INCONCLUSIVE if n < 6. FINDING-372: the test is conservative under positive skew
 "estimated size 0.061 at nominal 0.047 under a negatively skewed profitability-tilt proxy
 (FINDING-373); 0.028–0.039 under positively skewed value/profitability factors (FINDING-372)".
 Also print the sample skewness of the n excesses (descriptive). This changes no PASS/FAIL reading.
+`cohort_series_stats.size_disclosure(excesses)` returns all four numbers to print.

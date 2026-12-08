@@ -105,3 +105,34 @@ def aggregate(excesses: list[float]) -> AggregateResult:
         return AggregateResult("INCONCLUSIVE", None)
     test = sign_flip_test(excesses)
     return AggregateResult("PASS" if test.p_value <= ALPHA else "FAIL", test)
+
+
+def sample_skewness(xs: Sequence[float]) -> float:
+    """Moment skewness (population form, as in FINDING-372/373) of the cohort excesses."""
+    if len(xs) < 3:
+        raise ValueError("skewness needs at least 3 values")
+    mean = sum(xs) / len(xs)
+    var = sum((x - mean) ** 2 for x in xs) / len(xs)
+    if var <= _TOL**2:
+        raise ValueError("skewness is undefined for a constant sample")
+    return sum((x - mean) ** 3 for x in xs) / len(xs) / math.sqrt(var) ** 3
+
+
+@dataclass(frozen=True)
+class SizeDisclosure:
+    """FINDING-373 SIZE_MARGINAL duty: print next to the aggregate p-value. Descriptive only."""
+
+    nominal_size: float
+    negative_skew_size: float
+    positive_skew_size_range: tuple[float, float]
+    sample_skewness: float
+
+
+def size_disclosure(excesses: Sequence[float]) -> SizeDisclosure:
+    n = len(excesses)
+    return SizeDisclosure(
+        nominal_size=math.floor(ALPHA * 2**n) / 2**n,
+        negative_skew_size=0.061,
+        positive_skew_size_range=(0.028, 0.039),
+        sample_skewness=sample_skewness(excesses),
+    )

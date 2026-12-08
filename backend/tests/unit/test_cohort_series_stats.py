@@ -118,3 +118,41 @@ def test_raising_every_excess_never_raises_p(xs: list[float], shift: float) -> N
 def test_costs_always_reduce_value(closes: dict[str, list[float]], cost: float) -> None:
     frictionless = stats.net_value(dict(closes), 0.0)
     assert stats.net_value(dict(closes), cost) <= frictionless + 1e-12
+
+
+def test_sample_skewness_given_symmetric_sample_returns_zero() -> None:
+    assert stats.sample_skewness([-0.02, -0.01, 0.0, 0.01, 0.02, 0.0]) == pytest.approx(0.0)
+
+
+def test_sample_skewness_given_rare_large_loss_returns_negative() -> None:
+    assert stats.sample_skewness([0.01] * 7 + [-0.10]) < -1.0
+
+
+def test_sample_skewness_given_constant_or_short_sample_raises_value_error() -> None:
+    with pytest.raises(ValueError):
+        stats.sample_skewness([0.01] * 6)
+    with pytest.raises(ValueError):
+        stats.sample_skewness([0.01])
+
+
+def test_size_disclosure_given_excesses_reports_findings_372_373() -> None:
+    xs = [0.01, -0.02, 0.0, 0.01, -0.01, 0.02]
+    disclosure = stats.size_disclosure(xs)
+    assert disclosure.nominal_size == pytest.approx(3 / 64)
+    assert disclosure.negative_skew_size == pytest.approx(0.061)
+    assert disclosure.positive_skew_size_range == (0.028, 0.039)
+    assert disclosure.sample_skewness == pytest.approx(stats.sample_skewness(xs))
+
+
+@given(
+    st.lists(st.floats(min_value=-0.5, max_value=0.5), min_size=3, max_size=16),
+    st.floats(min_value=0.01, max_value=100.0),
+)
+def test_sample_skewness_is_scale_invariant_and_flips_with_sign(
+    xs: list[float], scale: float
+) -> None:
+    if max(xs) - min(xs) < 1e-6:
+        return
+    base = stats.sample_skewness(xs)
+    assert stats.sample_skewness([x * scale for x in xs]) == pytest.approx(base, abs=1e-6)
+    assert stats.sample_skewness([-x for x in xs]) == pytest.approx(-base, abs=1e-9)
