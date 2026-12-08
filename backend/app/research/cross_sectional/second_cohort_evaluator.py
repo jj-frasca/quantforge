@@ -1,0 +1,315 @@
+"""Final-window evaluator for the sealed ADR-442 cohort (implementation ADR-444).
+
+Importing or testing this module makes no network call; only the CLI builds a vendor, inside the
+window. Synthetic runs refuse the registered root. Pure helpers are imported from the hash-pinned
+ADR-418 module, which is never edited.
+"""
+
+import gzip
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from decimal import Decimal
+from importlib.metadata import distributions, version
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+
+from app.data.models import PriceBar
+from app.data.quality.engine import DataQualityEngine, QualityConfig
+from app.data.sources.retry import RetryPolicy
+from app.research.cross_sectional.prospective_portfolio import (
+    POLICY_PATHS,
+    _decimal_policy,
+    exact_funded_screen,
+    session_prices,
+    sync_directory,
+    write_json,
+)
+from app.research.cross_sectional.published_portfolio import funded_hold
+from app.research.dataset import ResearchDataset
+from app.research.frames import bars_to_frame
+
+COHORT_GZIP_SHA = "7116e9e4c932e959699cccd2c79a3ee41d6214b73b661772d7a55d4c0735bbc1"
+COHORT_SHA = "663ee36f1817af5e02d5bb0047dc6e8ffbbf582936caf8e7b891a6478146a26d"
+POLICY_MANIFEST_SHA = "baf99d2f872c1fbe717be7abe24f9788003adb5b55ab7710cd373588af31b3b8"
+EVIDENCE = "docs/evidence/ADR-442"
+PROTOCOL = "docs/adr/ADR-442-seal-second-prospective-quality-value-portfolio.md"
+ROOT = Path("/tmp/qf-adr442-prospective-20261214-20270317")
+WINDOW_START = datetime(2027, 3, 18, tzinfo=UTC)
+WINDOW_END = datetime(2027, 3, 19, tzinfo=UTC)
+REQUEST_START = datetime(2026, 12, 14, tzinfo=UTC)
+REQUEST_END = WINDOW_START
+COST_RATE = 0.001
+SEAL_COMMIT = "9ccb8085408ccb13ee89756b24f027a9d62aa5df"
+
+Provider = Callable[[str, datetime, datetime], list[PriceBar]]
+Clock = Callable[[], datetime]
+
+
+def read_bytes(path: Path) -> bytes:
+    return path.read_bytes()
+
+
+def sha(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check_window(now: datetime) -> datetime:
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("evaluation clock must be aware")
+    now = now.astimezone(UTC)
+    if now < WINDOW_START:
+        raise ValueError("before final evaluation window")
+    if now >= WINDOW_END:
+        raise ValueError("EXPIRED final evaluation window")
+    return now
+
+
+@dataclass(frozen=True)
+class PreparedStudy:
+    cohort_json: bytes
+    identity: dict[str, Any]
+
+    @property
+    def cohort(self) -> dict[str, Any]:
+        if sha(self.cohort_json) != COHORT_SHA:
+            raise ValueError("cohort hash mismatch")
+        result: dict[str, Any] = json.loads(self.cohort_json)
+        return result
+
+
+def _defaults() -> tuple[dict[str, Any], dict[str, Any]]:
+    quality = asdict(QualityConfig())
+    quality = {k: str(v) if hasattr(v, "as_tuple") else v for k, v in quality.items()}
+    if quality != {
+        "price_anomaly_pct": "0.20",
+        "stale_max_repeats": 5,
+        "adj_factor_low": "0.5",
+        "adj_factor_high": "2.0",
+        "corporate_action_pct": "0.50",
+        "flag_survivorship": True,
+        "min_bars": 2,
+    }:
+        raise ValueError("default quality policy mismatch")
+    retry = asdict(RetryPolicy())
+    if retry != {"attempts": 1, "base_delay": 1.0, "max_delay": 60.0, "min_interval": 0.0}:
+        raise ValueError("default retry policy mismatch")
+    return quality, retry
+
+
+def prepare(repo: Path) -> PreparedStudy:
+    """Verify the sealed cohort, frozen protocol and source policy, without building a vendor."""
+    decimal_policy = _decimal_policy()
+    compressed = read_bytes(repo / EVIDENCE / "cohort.json.gz")
+    if sha(compressed) != COHORT_GZIP_SHA:
+        raise ValueError("cohort compressed hash mismatch")
+    raw = gzip.decompress(compressed)
+    cohort = PreparedStudy(raw, {}).cohort
+    if sha(read_bytes(repo / PROTOCOL)) != cohort["protocol_sha256"]:
+        raise ValueError("frozen ADR-442 protocol hash mismatch")
+    manifest_raw = read_bytes(repo / EVIDENCE / "policy-manifest.json")
+    if sha(manifest_raw) != POLICY_MANIFEST_SHA:
+        raise ValueError("policy manifest hash mismatch")
+    manifest = json.loads(manifest_raw)
+    policy: dict[str, str] = manifest["paths"]
+    if manifest["seal_commit"] != SEAL_COMMIT or set(policy) != {
+        f"backend/{p}" for p in POLICY_PATHS
+    }:
+        raise ValueError("policy manifest does not cover the ADR-418 policy paths at the seal")
+    for name, expected in policy.items():
+        if sha(read_bytes(repo / name)) != expected:
+            raise ValueError(f"source policy hash mismatch: {name}")
+    quality, retry = _defaults()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    if os.environ.get("GITHUB_SHA", revision) != revision:
+        raise ValueError("environment Git identity does not match actual HEAD")
+    code_paths = [
+        *sorted((repo / "backend/app").rglob("*.py")),
+        repo / "backend/scripts/second_cohort_study.py",
+        repo / "backend/tests/unit/test_second_cohort_evaluator.py",
+        repo / "docs/adr/ADR-444-implement-second-prospective-cohort-evaluator.md",
+    ]
+    identity = {
+        "cohort_sha256": COHORT_SHA,
+        "cohort_gzip_sha256": COHORT_GZIP_SHA,
+        "policy_manifest_sha256": POLICY_MANIFEST_SHA,
+        "policy_sha256": policy,
+        "actual_application_sha256": {
+            str(path.relative_to(repo)): sha(read_bytes(path)) for path in code_paths
+        },
+        "git_revision": revision,
+        "lock_sha256": sha(read_bytes(repo / "backend/uv.lock")),
+        "python": sys.version,
+        "platform": platform.platform(),
+        "adapter_version": f"yfinance-{version('yfinance')}",
+        "installed_distributions": sorted((d.metadata["Name"], d.version) for d in distributions()),
+        "decimal": decimal_policy,
+        "default_quality": quality,
+        "default_retry": retry,
+    }
+    return PreparedStudy(raw, identity)
+
+
+def evaluate_synthetic(
+    prepared: PreparedStudy, root: Path, *, provider_factory: Callable[[], Provider], clock: Clock
+) -> dict[str, Any]:
+    """Exercise the full sealed geometry with fake sources and temporary roots only."""
+    candidates = (Path(os.path.abspath(root)), root.resolve())
+    protected = (Path(os.path.abspath(ROOT)), ROOT.resolve())
+    if any(c == r or r in c.parents for c in candidates for r in protected):
+        raise ValueError("synthetic API forbids the registered root, descendants and aliases")
+    return evaluate(prepared, root, provider_factory=provider_factory, clock=clock, synthetic=True)
+
+
+def evaluate(
+    prepared: PreparedStudy,
+    root: Path,
+    *,
+    provider_factory: Callable[[], Provider],
+    clock: Clock,
+    synthetic: bool = False,
+) -> dict[str, Any]:
+    started = check_window(clock())
+    cohort = prepared.cohort
+    if not synthetic and root != ROOT:
+        raise ValueError("production root is fixed")
+    root.mkdir()
+    sync_directory(root.parent)
+    write_json(
+        root / "START.json",
+        {
+            "protocol": "ADR-442/444",
+            "synthetic": synthetic,
+            "started_at": started.isoformat(),
+            "cohort_sha256": COHORT_SHA,
+            "identity": prepared.identity,
+        },
+    )
+    hashes: dict[str, str] = {}
+    columns: dict[str, pd.Series] = {}
+    endpoints: dict[str, tuple[Decimal, Decimal]] = {}
+
+    def terminal(status: str, **details: Any) -> dict[str, Any]:
+        result: dict[str, Any] = json.loads(
+            json.dumps(
+                {
+                    "status": status,
+                    "synthetic": synthetic,
+                    "source_hashes": hashes,
+                    "gate_status": "NOT MEASURED",
+                    **details,
+                },
+                allow_nan=False,
+            )
+        )
+        write_json(root / "result.json", result)
+        return result
+
+    def expired() -> bool:
+        try:
+            check_window(clock())
+        except ValueError:
+            return True
+        return False
+
+    if expired():
+        return terminal("INCOMPLETE", reason="evaluation window ended during START")
+    provider = provider_factory()
+    labels = cohort["geometry"]["labels"]
+    for ordinal, symbol in enumerate([*cohort["selection"]["eligible"], "SPY"]):
+        if expired():
+            return terminal("INCOMPLETE", reason="evaluation window ended before next request")
+        write_json(
+            root / f"attempt-{ordinal:04d}.json",
+            {"symbol": symbol, "start": REQUEST_START.isoformat(), "end": REQUEST_END.isoformat()},
+        )
+        if expired():
+            return terminal("INCOMPLETE", reason="evaluation window ended during attempt marker")
+        try:
+            bars = provider(symbol, REQUEST_START, REQUEST_END)
+        except (ValueError, OSError, KeyError) as exc:
+            status = "INCOMPLETE" if expired() else "UNEVALUABLE"
+            return terminal(status, failed_symbol=symbol, error=f"{type(exc).__name__}: {exc}")
+        hashes[symbol] = write_json(
+            root / f"source-{ordinal:04d}.json", [bar.model_dump(mode="json") for bar in bars]
+        )
+        report = DataQualityEngine().check(
+            bars,
+            symbol,
+            expected_source="yfinance",
+            expected_start=REQUEST_START,
+            expected_end=REQUEST_END,
+        )
+        write_json(root / f"quality-{ordinal:04d}.json", report.model_dump(mode="json"))
+        if expired():
+            return terminal(
+                "INCOMPLETE", failed_symbol=symbol, reason="request returned outside window"
+            )
+        if not report.passed:
+            return terminal("UNEVALUABLE", failed_symbol=symbol, error="source quality failed")
+        try:
+            dataset = ResearchDataset(
+                frame=bars_to_frame(bars),
+                quality_report=report,
+                source="yfinance",
+                adapter_version="synthetic"
+                if synthetic
+                else str(prepared.identity["adapter_version"]),
+                start=REQUEST_START,
+                end=REQUEST_END,
+                git_commit_hash=prepared.identity["git_revision"],
+            )
+        except ValueError as exc:
+            return terminal(
+                "UNEVALUABLE", failed_symbol=symbol, error=f"{type(exc).__name__}: {exc}"
+            )
+        write_json(
+            root / f"evidence-{ordinal:04d}.json", dataset.evidence().model_dump(mode="json")
+        )
+        try:
+            columns[symbol] = session_prices(bars, labels)
+        except ValueError as exc:
+            return terminal(
+                "UNEVALUABLE", failed_symbol=symbol, error=f"{type(exc).__name__}: {exc}"
+            )
+        endpoints[symbol] = (bars[0].close, bars[-1].close)
+    if expired():
+        return terminal("INCOMPLETE", reason="evaluation window ended before accounts")
+    prices = pd.DataFrame(columns)
+    selected, eligible = cohort["selection"]["selected"], cohort["selection"]["eligible"]
+    accounts = {
+        "top_quintile": funded_hold(prices[selected], cost_rate=COST_RATE),
+        "eligible_equalweight": funded_hold(prices[eligible], cost_rate=COST_RATE),
+        "SPY": funded_hold(prices[["SPY"]], cost_rate=COST_RATE),
+    }
+    screen = exact_funded_screen(endpoints, selected, eligible)
+    entry_turnover = 1 / (1 + COST_RATE)
+    cost_breakdown = {
+        name: {
+            "entry_turnover": entry_turnover,
+            "exit_turnover": account.turnover - entry_turnover,
+            "entry_fee": COST_RATE * entry_turnover,
+            "exit_fee": COST_RATE * (account.turnover - entry_turnover),
+        }
+        for name, account in accounts.items()
+    }
+    if expired():
+        return terminal("INCOMPLETE", reason="evaluation window ended during accounts")
+    return terminal(
+        "COMPLETE",
+        accounts={name: asdict(account) for name, account in accounts.items()},
+        cost_breakdown=cost_breakdown,
+        **screen,
+        cash_return=0.0,
+        sessions=len(labels),
+        exposure={"after_entry": 1.0, "after_liquidation": 0.0},
+        inference="Single economic screen only; no inferential alpha or financial graduation",
+    )
