@@ -12,6 +12,14 @@
 1. **Read `.claude/RUNNING_STATE.md` first.** Always. It is the ledger of what happened before you.
 2. Read `CLAUDE.md`, then `docs/ARCHITECTURE.md` §0.5 (resolved decisions) + §0.6 (build status).
 3. Read `.claude/context/*` for whatever area you are about to touch.
+3b. **Read `.claude/CODEX_RUNNING_STATE.md` if it exists** (gitignored; the Codex peer's own
+   ledger, in the `quantforge-codex` worktree). Added 2026-12-07: the handoff was one-way —
+   CODEX_CHARTER.md §1.5 has always told Codex to read YOUR `RUNNING_STATE.md`, but nothing told
+   you to read Codex's, so you could and did re-derive or duplicate work it had already done or
+   explicitly reserved. On 2026-11-21 a Claude session correctly skipped the SIC composition test
+   only because a human-written note happened to mention Codex had reserved it. Read it, and treat
+   anything it marks reserved/in-flight the way you would your own IN FLIGHT items: finish,
+   explicitly abandon, or leave alone — never silently redo.
 4. Pick the highest-value work (§2), do it, ship it (§3).
 5. Update `RUNNING_STATE.md` **as you go**, not at the end — see §5.
 6. Run the retro pass (§6) before you stop.
@@ -84,6 +92,34 @@ therefore empty until a new decision is recorded below.
 7. New single-name strategies/indicators — the lowest-value work available, and now explicitly
    DEPRIORITIZED per #4's measured result, not merely last in a tie. Do this only when 1–6 are
    empty AND #4 is itself blocked on something outside your control.
+
+**Standing market-structure review (added 2026-12-07 after FINDING-366).** Once per week, before
+picking other work, spend a few minutes checking whether the market this project trades still
+works the way its strategies assume, and record the check (even when clean) in
+`RUNNING_STATE.md` so the next session knows when it last happened. Use web search; this is
+cheap and bounded.
+
+Why this exists: on 2026-12-06 Nasdaq and NYSE Arca moved to **23-hour, 5-day trading**. That
+structurally erodes the premise of `overnight_gap`, whose signal is defined on the close-to-open
+discontinuity, and potentially the OHLC semantics every daily-bar strategy consumes. The project
+found out because **Joe mentioned it in conversation a day later** — nothing in the pipeline was
+watching. This project has elaborate defenses against statistical self-deception and had zero
+defenses against its assumptions about the venue silently expiring.
+
+What to check (not exhaustive — the point is the habit, not the list): exchange session hours,
+settlement cycle, tick-size/decimalization rules, index reconstitution and listing-standard
+changes, a halt/circuit-breaker regime change, anything that changes what a "daily bar" means, and
+major macro/policy events that plausibly shift cross-sectional dispersion or factor behaviour.
+
+Rules for acting on what you find:
+- **A structural change is a reason to MEASURE, never a reason to conclude.** Write the finding,
+  state the mechanism, state explicitly what is NOT yet measured, and pre-register any comparison
+  in its own ADR before running it. FINDING-366 is the worked example of the right shape.
+- **Do not remove or add a strategy on a reasoned argument alone**, however convincing. ADR-056/058
+  is the precedent: added on a plausible premise, measured, and only then removed.
+- Macro/news awareness informs what is worth measuring. It is **not** itself a signal, and no
+  commit may make a trading decision on a headline.
+
 
 **Never manufacture work — and "harden error paths" is not a free pass.** A dated incident:
 between roughly 2026-10-02 and 2026-11-05, with the Claude-side session blocked by a dead OAuth

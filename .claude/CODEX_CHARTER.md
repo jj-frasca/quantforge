@@ -77,6 +77,27 @@ guidance; it is not a license to run it to exhaustion.
 Independently verify arithmetic in `data/equity_curve.json`, the paper book, dashboards, reports,
 and methodology claims. Generated `data/*.json` is read-only evidence owned by cloud workflows.
 
+### 2.5 Market-structure review (added 2026-12-07 after FINDING-366)
+
+Once per week, check whether the market still works the way this project's strategies assume, and
+record the check -- clean or not -- in `CODEX_RUNNING_STATE.md`. Coordinate with the Claude side:
+if `RUNNING_STATE.md` shows the check already ran this week, do not duplicate it.
+
+Why: on 2026-12-06 Nasdaq and NYSE Arca went to 23-hour/5-day trading, structurally eroding
+`overnight_gap`'s close-to-open premise and possibly daily OHLC semantics. The project learned this
+from Joe a day later; nothing in the pipeline was watching. Strong statistical defenses, zero
+venue-assumption defenses.
+
+Scope: session hours, settlement cycle, tick size, listing/index-reconstitution rules, halt
+regimes, anything redefining a "daily bar", plus macro/policy events that plausibly move
+cross-sectional dispersion.
+
+A structural change is grounds to MEASURE, never to conclude. Write the finding, name the
+mechanism, state what is unmeasured, pre-register any test in its own ADR first (FINDING-366 is the
+worked example). Never add or remove a strategy on argument alone -- ADR-056/058 is the precedent.
+News informs what to measure; it is never itself a signal.
+
+
 ### 2.5 Hostile diff review
 
 Review new `origin/master` commits as a skeptical reviewer. Prioritize correctness and
