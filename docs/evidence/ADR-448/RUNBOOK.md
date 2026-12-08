@@ -21,6 +21,10 @@ A seal window opens at the close 5 sessions before entry.
 
 ## 1. Seal (each cohort, inside its seal window)
 
+0. **The sweep.** The seal needs a green `Fundamental sweep (sharded)` run inside the
+   window (created in it, or still running when it opened). The Sunday 06:00Z schedule always falls in it. If that run failed, dispatch
+   `gh workflow run "Fundamental sweep (sharded)"` inside the window and wait for the bot's pool
+   commit.
 1. `scripts/seal_cohort_series.py <i>`.
 2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
 3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
