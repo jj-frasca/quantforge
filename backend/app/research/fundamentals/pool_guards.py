@@ -11,16 +11,20 @@ def withhold_value(
     records: list[FundamentalRecord],
     predicate: Callable[[FundamentalRecord], bool],
     flag: str,
+    *,
+    clear_quality: bool = False,
 ) -> tuple[list[FundamentalRecord], int]:
-    """Clear value/combined and add `flag` on rows matching `predicate`; idempotent."""
+    """Clear value/combined (and quality if asked) and add `flag` on matching rows; idempotent."""
     out: list[FundamentalRecord] = []
     changed = 0
     for r in records:
-        if predicate(r) and (flag not in r.flags or r.value_score is not None):
+        pending = r.value_score is not None or (clear_quality and r.quality_score is not None)
+        if predicate(r) and (flag not in r.flags or pending):
             flags = r.flags if flag in r.flags else (*r.flags, flag)
-            r = FundamentalRecord.model_validate(
-                {**r.model_dump(), "value_score": None, "combined_score": None, "flags": flags}
-            )
+            cleared: dict[str, object] = {"value_score": None, "combined_score": None}
+            if clear_quality:
+                cleared["quality_score"] = None
+            r = FundamentalRecord.model_validate({**r.model_dump(), **cleared, "flags": flags})
             changed += 1
         out.append(r)
     return out, changed
@@ -56,3 +60,28 @@ def withhold_non_operating_net_income(
     records: list[FundamentalRecord],
 ) -> tuple[list[FundamentalRecord], int]:
     return withhold_value(records, non_operating_net_income, NON_OPERATING_NET_INCOME_FLAG)
+
+
+FINANCIAL_SIC_SCOPE_FLAG = "financial_sic_scope"
+
+
+def financial_sic_scope(record: FundamentalRecord) -> bool:
+    """SIC division 6 (finance, insurance, real estate): outside the factor universe (ADR-447)."""
+    sic = normalized_sic(record.sic_code)
+    return sic is not None and sic[0] == "6"
+
+
+def normalized_sic(raw: str | None) -> str | None:
+    """Strip, require 1-4 ASCII digits, zero-pad to 4; anything else is unknown (None)."""
+    sic = (raw or "").strip()
+    if not 1 <= len(sic) <= 4 or not all("0" <= c <= "9" for c in sic):
+        return None
+    return sic.zfill(4)
+
+
+def withhold_financial_sic_scope(
+    records: list[FundamentalRecord],
+) -> tuple[list[FundamentalRecord], int]:
+    return withhold_value(
+        records, financial_sic_scope, FINANCIAL_SIC_SCOPE_FLAG, clear_quality=True
+    )
