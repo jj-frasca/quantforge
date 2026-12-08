@@ -1,0 +1,65 @@
+# ADR-448 series runbook (seal, custody, evaluation)
+
+This is the operator procedure for the pre-registered cohort series, so it does not depend on any
+local, gitignored state. The rules themselves are in ADR-448, ADR-449, ADR-450 and ADR-451. Run
+all commands from `backend/` as `PYTHONPATH=. uv run python …`.
+
+## Calendar
+
+| # | Entry close | Seal deadline (09:30 New York on entry day) | Evaluation day (UTC) |
+|---|---|---|---|
+| 1 | 2026-12-14 | sealed `04cf0e87b` | 2027-03-18 |
+| 2 | 2027-03-17 | 2027-03-17 | 2027-06-17 |
+| 3 | 2027-06-16 | 2027-06-16 | 2027-09-17 |
+| 4 | 2027-09-16 | 2027-09-16 | 2027-12-16 |
+| 5 | 2027-12-15 | 2027-12-15 | 2028-03-17 |
+| 6 | 2028-03-16 | 2028-03-16 | 2028-06-16 |
+| 7 | 2028-06-15 | 2028-06-15 | 2028-09-18 |
+| 8 | 2028-09-15 | 2028-09-15 | 2028-12-15 |
+
+A seal window opens at the close 5 sessions before entry.
+
+## 1. Seal (each cohort, inside its seal window)
+
+1. `scripts/seal_cohort_series.py <i>`.
+2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
+3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
+   `createdAt`.
+
+Not sealing is allowed only on a mechanical failure. Record it as
+`docs/evidence/ADR-448/cohort-<i>-MISSED.json` with receipts.
+
+## 2. Custody (every ISO week of each holding period)
+
+- **Automatic.** The launchd job `com.jjfrasca.quantforge-custody` (ADR-451) runs
+  `scripts/cron_cohort_custody.sh` daily at 22:30 local. Its log is
+  `~/.claude/_reports/cron-qf-custody.log`.
+- **Manual,** if this week's receipt `docs/evidence/ADR-448/custody/cohort-<i>/<YYYY-Www>.json` is
+  missing: run `scripts/run_cohort_custody.py`, then commit only that receipt and push.
+- **Never** open, move or delete `~/.quantforge-custody/`, and never print a price from it.
+- **Before cohort <i>'s evaluation window,** every receipt must be on `origin/master`, with a push
+  CI run.
+
+## 3. Evaluation (the evaluation UTC day only; run before any other work)
+
+1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
+   about 16 minutes.
+2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full
+   (non-shallow) clone, and no uncommitted change in the ADR-448/449/450 docs or the series
+   modules.
+   - **Environment refusals** (shallow clone, fetch, gh, dirty rule paths) write nothing. Fix the
+     cause and rerun inside the window.
+   - A **seal defect** writes `cohort-<i>-CANCELLED.json`. Commit it.
+   - After the window, the run writes `cohort-<i>-EXPIRED.json`. Commit it, with the mechanical
+     cause.
+3. Commit `docs/evidence/ADR-448/cohort-<i>-evaluation/` and push.
+4. **After the window closes:** `scripts/evaluate_cohort_series.py <i> --archive-custody`. Commit
+   `cohort-<i>-evaluation/custody/`.
+5. **Report the cohort excess** next to the candidate's `floor`, the rescaled FINDING-370 critical
+   excess and MDE. Report an |excess| below the critical value as "indistinguishable from a random
+   selection of the same size". Compute no cross-cohort statistic before 2028-12-15.
+
+## 4. Aggregate (once, after cohort 8)
+
+Run `cohort_series_stats.aggregate(excesses)` on the evaluable cohorts' excesses. It is
+INCONCLUSIVE if n < 6. FINDING-372: the test is conservative under positive skew.
