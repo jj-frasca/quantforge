@@ -1,6 +1,6 @@
 # ADR-448: A pre-registered series of quarterly prospective quality-value cohorts
 
-- **Status:** Accepted (pre-review APPROVE WITH CHANGES, all applied). Seal implementation pending.
+- **Status:** Accepted (pre-review and conformance review APPROVE WITH CHANGES, all applied). Seal module implemented in the commit that adds this line.
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous session 374 under standing autonomy
 - **Trigger:** FINDING-370. A single 63-session cohort can tell an excess of about 3% from random
@@ -212,3 +212,23 @@ Pre-implementation review by research-expert: **APPROVE WITH CHANGES**, all appl
 8. A parameterised select with an equivalence test and the SIC-6 refusal.
 9. All 8 dates published from the cited NYSE calendar, plus an unscheduled-closure rule.
 10. A trial-accounting section.
+
+**Implementation conformance review** (research-expert): **APPROVE WITH CHANGES**, all applied.
+1. **Blocker:** run attribution now uses every run still active when the window opens
+   (`window_runs`, keyed on `updatedAt`). A run created before the window can publish after it
+   opens; such a run is attributed correctly and is then rejected by `qualifies` on `createdAt`.
+2. Ancestry and turnover use the highest **sealed** earlier cohort. The artifact records it as
+   `previous_cohort_index`.
+3. Existing seals and markers are read from both `HEAD` and `origin/master`. The seal refuses if
+   `HEAD` is not on `origin/master`, and the protocol is compared with `origin/master`.
+4. The clock is checked again just before the exclusive write.
+5. An unresolvable ancestry (git exit 128) is an error, not a skip.
+6. A missing fixed scoring path is an error.
+7. The evaluation day is recorded in `geometry`.
+8. `gh run list --branch master` is used.
+9. Candidates are sorted by run `createdAt`.
+10. A test checks that a scored SIC-6 row outside the roster refuses the pool.
+
+The reviewer's in-memory check, with nothing written: for cohort 1, 8cf0ea205 is refused, and
+12073aeb8 passes with 382 eligible names and 77 selected. These are counts only; no rank was
+inspected.
