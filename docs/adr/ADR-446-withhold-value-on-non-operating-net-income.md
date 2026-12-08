@@ -131,8 +131,9 @@ is `bd932a921`. The consolidation log reads "non-operating net income (ADR-446):
    - 7 had no combined score before: LBRA, SNTL, HGAS, SLDC, DLTI, NSTM and HTCR.
 
    36 rows that were priced before lost `combined_score`: the 35 census names plus WDC.
-   Combined-scored rows went from 3,725 to 3,673. The other 16 lost to the retirement and to
-   re-pricing, not to this guard. OI coverage among non-SIC-6 rows with stored revenue is 3,217
+   Combined-scored rows went from 3,725 to 3,673. The other 16 are rows this sweep could not price.
+   They carry ADR-443's `no current price` flag and have nothing to do with this guard. No row
+   gained a combined score. OI coverage among non-SIC-6 rows with stored revenue is 3,217
    of 3,450 (93%).
 5. The hash of `app/data/models/fundamental_data.py` is unchanged and still matches the ADR-442
    manifest.
