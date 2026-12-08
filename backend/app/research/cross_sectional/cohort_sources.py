@@ -99,7 +99,10 @@ def choose(
     if not candidates:
         return Choice(None, "cash-from-entry", None)
     series = _best(candidates)
-    return Choice(series, "window" if series is window else "custody", _last(series))
+    if series is window:
+        return Choice(series, "window", _last(series))
+    live = custody_last_label is not None and _last(series) >= custody_last_label
+    return Choice(series, "stale-custody" if live else "custody", _last(series))
 
 
 def cohort_unevaluable(*, cash_selected: int, cash_eligible: int) -> bool:

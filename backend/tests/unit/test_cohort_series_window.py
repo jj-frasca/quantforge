@@ -476,3 +476,43 @@ def test_completion_readers_reject_missing_or_non_object_evidence(tmp_path: Path
     (root / "START.json").unlink()
     with pytest.raises(ValueError, match="missing or corrupt"):
         ev.read_result(root, cohort)
+
+
+def test_start_receipt_and_candidate_bind_the_cohort_digest_and_usable_custody(
+    tmp_path: Path,
+) -> None:
+    cohort = _cohort(["AAA", "BBB"], ["AAA"])
+    usable = [
+        _custody_file(
+            tmp_path, "2027-W01", {"AAA": _path(10, 0.5)[:12], "BBB": _path(20, 0.1)[:12]}
+        )
+    ]
+    _run(
+        tmp_path,
+        _prepared(cohort, usable),
+        {"AAA": _path(10, 0.5), "BBB": _path(20, 0.1), "SPY": _path(100, 1)},
+    )
+    root = tmp_path / "root"
+    start = json.loads((root / "START.json").read_bytes())
+    assert start["cohort_sha256"] == ev.cohort_digest(cohort)
+    assert start["custody_usable"] == [{"week": "2027-W01", "sha256": usable[0]["sha256"]}]
+    assert ev.read_result(root, cohort)["cohort_sha256"] == ev.cohort_digest(cohort)
+    other = _cohort(["AAA", "BBB"], ["BBB"])
+    with pytest.raises(ValueError, match="identity"):
+        ev.read_result(root, other)
+
+
+@pytest.mark.parametrize(
+    ("update", "match"),
+    [
+        ({"status": ["COMPLETE"]}, "identity"),
+        ({"metadata_write_observed_at": "2027-01-06T15:00:00"}, "decision"),
+    ],
+)
+def test_completion_readers_port_reference_checks(
+    tmp_path: Path, update: dict[str, Any], match: str
+) -> None:
+    root, cohort = _completed(tmp_path)
+    _rewrite(root / "result.json", update)
+    with pytest.raises(ValueError, match=match):
+        ev.completed_candidate(root, cohort)

@@ -154,3 +154,12 @@ def test_identity_ok_is_invariant_to_any_uniform_rescale(base: list[float], scal
     scaled: list[float | None] = [v * scale for v in base]
     original: list[float | None] = list(base)
     assert cs.identity_ok(original, scaled)
+
+
+def test_choose_custody_chosen_over_identity_failed_window_for_live_name_is_stale() -> None:
+    custody = [10.0, 11.0, 12.0, None]
+    impostor_window = [10.0, 30.0, 31.0, 32.0]
+    choice = cs.choose(impostor_window, [custody], custody_last_label=2)
+    assert choice == cs.Choice(custody, "stale-custody", 2)
+    stopped = [10.0, 11.0, None, None]
+    assert cs.choose(impostor_window, [stopped], custody_last_label=2).kind == "custody"

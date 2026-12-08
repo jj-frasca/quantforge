@@ -157,7 +157,9 @@ def test_prove_seal_given_artifact_touched_twice_is_a_defect(repo: ev.GitRepo) -
 
 def test_prove_seal_given_head_bytes_differ_is_a_defect(repo: ev.GitRepo) -> None:
     sealed = _seal(repo)
-    (repo.root / ev.EVIDENCE / "cohort-1.json.gz").write_bytes(b"tampered")
+    (repo.root / ev.EVIDENCE / "cohort-1.json.gz").write_bytes(b"working tree only")
+    ev.prove_seal(repo, 1, [_run(sealed, "2026-12-08T08:20:00Z")])  # HEAD, not the working tree
+    _commit(repo.root, {f"{ev.EVIDENCE}/cohort-1.json.gz": b"local commit"}, "2026-12-08T09:00:00Z")
     with pytest.raises(ev.SealDefectError, match="HEAD bytes"):
         ev.prove_seal(repo, 1, [_run(sealed, "2026-12-08T08:20:00Z")])
 
@@ -365,16 +367,85 @@ def test_rules_in_force_hashes_protocol_docs_and_module_blobs(repo: ev.GitRepo) 
     assert rules["module_blobs"][ev.RULE_MODULES[0]] == blob
 
 
-def test_archive_copies_root_and_used_custody_and_never_overwrites(tmp_path: Path) -> None:
+def test_archive_copies_root_only_and_never_overwrites(tmp_path: Path) -> None:
     root = tmp_path / "root"
     root.mkdir()
     (root / "result.json").write_text("{}")
-    payload = tmp_path / "2027-W01.json.gz"
-    payload.write_bytes(b"gz")
-    usable = [{"week": "2027-W01", "path": str(payload), "sha256": "x"}]
     dest = tmp_path / "repo" / "cohort-1-evaluation"
-    ev.archive(root, dest, usable)
+    ev.archive(root, dest)
     assert (dest / "result.json").read_text() == "{}"
-    assert (dest / "custody" / "2027-W01.json.gz").read_bytes() == b"gz"
+    assert not (dest / "custody").exists()
     with pytest.raises(FileExistsError):
-        ev.archive(root, dest, usable)
+        ev.archive(root, dest)
+
+
+def test_check_rule_paths_clean_refuses_dirty_rule_files_only(repo: ev.GitRepo) -> None:
+    _publish(repo.root)
+    (repo.root / "unrelated.txt").write_text("peer work in progress")
+    ev.check_rule_paths_clean(repo)
+    (repo.root / ev.PROTOCOL).write_bytes(PROTOCOL_TEXT + b"dirty\n")
+    with pytest.raises(ev.EnvironmentRefusalError, match="uncommitted"):
+        ev.check_rule_paths_clean(repo)
+
+
+def test_find_runs_scans_forward_in_chunks_until_a_proof_or_the_limit(repo: ev.GitRepo) -> None:
+    sealed = _seal(repo)
+    spans: list[str] = []
+
+    def list_runs(span: str) -> list[dict[str, Any]]:
+        spans.append(span)
+        return [_run(sealed, "2026-12-12T10:00:00Z")] if span.startswith("2026-12-12") else []
+
+    deadline = ev._utc("2026-12-14T14:30:00Z")
+    runs = ev.find_runs(repo, sealed, deadline, list_runs, need_success=True)
+    assert spans == ["2026-12-08..2026-12-09", "2026-12-10..2026-12-11", "2026-12-12..2026-12-13"]
+    assert ev.ci_proof(repo, sealed, runs, deadline, need_success=True) is not None
+    spans.clear()
+    assert (
+        ev.find_runs(
+            repo,
+            sealed,
+            ev._utc("2026-12-11T00:00:00Z"),
+            lambda s: spans.append(s) or [],
+            need_success=True,
+        )
+        == []
+    )
+    assert spans[-1].endswith("2026-12-11")
+
+
+def test_cohort_digest_is_canonical() -> None:
+    a = {"b": 1, "a": [1, 2]}
+    assert ev.cohort_digest(a) == ev.cohort_digest({"a": [1, 2], "b": 1})
+    assert ev.cohort_digest(a) != ev.cohort_digest({"a": [2, 1], "b": 1})
+
+
+def test_archive_custody_refuses_inside_window_then_copies_only_used_verified_files(
+    tmp_path: Path,
+) -> None:
+    cohort = _cohort()
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    store = tmp_path / "store"
+    (store / "cohort-1").mkdir(parents=True)
+    (store / "cohort-1" / "2026-W51.json.gz").write_bytes(b"used")
+    (store / "cohort-1" / "2026-W52.json.gz").write_bytes(b"not used")
+    used = [{"week": "2026-W51", "sha256": hashlib.sha256(b"used").hexdigest()}]
+    (dest / "candidate.json").write_text(json.dumps({"custody_used": used}))
+    inside = ev._utc("2026-12-22T12:00:00Z")
+    with pytest.raises(ValueError, match="window"):
+        ev.archive_custody(dest, cohort, store, inside)
+    ev.archive_custody(dest, cohort, store, ev._utc("2026-12-23T00:00:00Z"))
+    assert sorted(p.name for p in (dest / "custody").iterdir()) == ["2026-W51.json.gz"]
+
+
+def test_archive_custody_given_payload_changed_since_evaluation_raises(tmp_path: Path) -> None:
+    dest = tmp_path / "dest"
+    dest.mkdir()
+    store = tmp_path / "store"
+    (store / "cohort-1").mkdir(parents=True)
+    (store / "cohort-1" / "2026-W51.json.gz").write_bytes(b"changed")
+    used = [{"week": "2026-W51", "sha256": hashlib.sha256(b"used").hexdigest()}]
+    (dest / "candidate.json").write_text(json.dumps({"custody_used": used}))
+    with pytest.raises(ValueError, match="no longer matches"):
+        ev.archive_custody(dest, _cohort(), store, ev._utc("2026-12-23T00:00:00Z"))

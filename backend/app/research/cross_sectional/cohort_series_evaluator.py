@@ -43,6 +43,17 @@ EVIDENCE = "docs/evidence/ADR-448"
 PROTOCOL = "docs/adr/ADR-448-quarterly-prospective-cohort-series.md"
 CUSTODY_MODULE = "backend/app/research/cross_sectional/cohort_custody.py"
 ORIGIN = "origin/master"
+RULE_DOCS = (
+    PROTOCOL,
+    "docs/adr/ADR-449-cohort-series-evaluator.md",
+    "docs/adr/ADR-450-cohort-series-window-mechanics.md",
+)
+RULE_MODULES = (
+    "backend/app/research/cross_sectional/cohort_series_evaluator.py",
+    "backend/app/research/cross_sectional/cohort_sources.py",
+    CUSTODY_MODULE,
+    "backend/app/research/cross_sectional/cohort_series_stats.py",
+)
 
 
 class EnvironmentRefusalError(RuntimeError):
@@ -131,6 +142,39 @@ def ci_proof(
     return None
 
 
+def find_runs(
+    repo: GitRepo,
+    commit: str,
+    limit: datetime,
+    list_runs: Callable[[str], list[dict[str, Any]]],
+    *,
+    need_success: bool,
+) -> list[dict[str, Any]]:
+    """Scan push-CI runs in 2-day spans from the commit's day until a proof is found or ``limit``."""
+    day = datetime.fromtimestamp(repo.committer_time(commit), UTC).date()
+    last = limit.date()
+    runs: list[dict[str, Any]] = []
+    while day <= last:
+        span_end = min(day + timedelta(days=1), last)
+        runs.extend(list_runs(f"{day.isoformat()}..{span_end.isoformat()}"))
+        if ci_proof(repo, commit, runs, limit, need_success=need_success) is not None:
+            break
+        day += timedelta(days=2)
+    return runs
+
+
+def check_rule_paths_clean(repo: GitRepo) -> None:
+    """Refuse when a rule document or series module differs from HEAD; other paths may be dirty."""
+    if repo.run("status", "--porcelain", "--", *RULE_DOCS, *RULE_MODULES).strip():
+        raise EnvironmentRefusalError("uncommitted changes in ADR-448/449/450 rule paths")
+
+
+def cohort_digest(cohort: Mapping[str, Any]) -> str:
+    return sha(
+        json.dumps(cohort, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    )
+
+
 def _single_adding_commit(repo: GitRepo, path: str) -> str | None:
     touching = repo.commits(path)
     if len(touching) != 1 or repo.commits(path, adds=True) != touching:
@@ -147,7 +191,7 @@ def prove_seal(
     if commit is None:
         raise SealDefectError(f"cohort {index}: artifact is not exactly one adding commit")
     blob = repo.show(commit, path)
-    if (repo.root / path).read_bytes() != blob:
+    if repo.show("HEAD", path) != blob:
         raise SealDefectError(f"cohort {index}: HEAD bytes differ from the seal commit")
     cohort: dict[str, Any] = json.loads(gzip.decompress(blob))
     if cohort.get("series_index") != index:
@@ -305,6 +349,7 @@ RECEIPT_METADATA = frozenset(
         "status",
         "synthetic",
         "cohort_index",
+        "cohort_sha256",
         "start_sha256",
         "source_hashes",
         "gate_status",
@@ -317,6 +362,15 @@ RECEIPT_METADATA = frozenset(
         "failed_symbol",
         "error",
     }
+)
+
+IDENTITY_KEYS = (
+    "protocol",
+    "synthetic",
+    "cohort_index",
+    "cohort_sha256",
+    "start_sha256",
+    "source_hashes",
 )
 
 Provider = Callable[[str, datetime, datetime], list[PriceBar]]
@@ -392,10 +446,7 @@ def _publish_candidate(
     """ADR-445: finish all economic durability before one completion-decision sample."""
     digest = write_json(root / "candidate.json", candidate)
     observed = clock()
-    common = {
-        key: candidate[key]
-        for key in ("protocol", "synthetic", "cohort_index", "start_sha256", "source_hashes")
-    }
+    common = {key: candidate[key] for key in IDENTITY_KEYS}
     common.update(candidate_sha256=digest, gate_status="NOT MEASURED")
     try:
         decision = check_window(cohort, observed)
@@ -443,8 +494,12 @@ def _completion(
     index = cohort["series_index"]
     if set(receipt) - RECEIPT_METADATA:
         raise ValueError("completion receipt must contain metadata only")
+    digest = cohort_digest(cohort)
     if (
-        receipt.get("status") not in {"COMPLETE", "INCOMPLETE", "UNEVALUABLE"}
+        not isinstance(receipt.get("status"), str)
+        or receipt["status"] not in {"COMPLETE", "INCOMPLETE", "UNEVALUABLE"}
+        or receipt.get("cohort_sha256") != digest
+        or start.get("cohort_sha256") != digest
         or receipt.get("protocol") != PROTOCOL_TAG
         or start.get("protocol") != PROTOCOL_TAG
         or receipt.get("cohort_index") != index
@@ -460,12 +515,14 @@ def _completion(
     if sha(raw) != receipt.get("candidate_sha256"):
         raise ValueError("candidate hash mismatch")
     if candidate.get("authority") != "UNCOMMITTED_ECONOMIC_CANDIDATE" or any(
-        candidate.get(key) != receipt.get(key)
-        for key in ("protocol", "synthetic", "cohort_index", "start_sha256", "source_hashes")
+        candidate.get(key) != receipt.get(key) for key in IDENTITY_KEYS
     ):
         raise ValueError("candidate/receipt identity mismatch")
     try:
         check_window(cohort, datetime.fromisoformat(receipt["decision_at"]))
+        observation = datetime.fromisoformat(receipt["metadata_write_observed_at"])
+        if observation.tzinfo is None or observation.utcoffset() is None:
+            raise ValueError("metadata observation must be aware")
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("invalid completion decision timestamp") from error
     return receipt, candidate
@@ -539,6 +596,7 @@ def evaluate(
 ) -> dict[str, Any]:
     cohort = prepared.cohort
     index = int(cohort["series_index"])
+    digest = cohort_digest(cohort)
     started = check_window(cohort, clock())
     if not synthetic and root != root_for(index):
         raise ValueError("production root is fixed")
@@ -550,9 +608,13 @@ def evaluate(
             "protocol": PROTOCOL_TAG,
             "synthetic": synthetic,
             "cohort_index": index,
+            "cohort_sha256": digest,
             "started_at": started.isoformat(),
             "seal": prepared.seal,
             "custody_inventory": prepared.inventory.counts,
+            "custody_usable": [
+                {"week": u["week"], "sha256": u["sha256"]} for u in prepared.inventory.usable
+            ],
             "identity": prepared.identity,
         },
     )
@@ -564,6 +626,7 @@ def evaluate(
             "status": status,
             "synthetic": synthetic,
             "cohort_index": index,
+            "cohort_sha256": digest,
             "start_sha256": start_sha,
             "source_hashes": hashes,
             "gate_status": "NOT MEASURED",
@@ -682,6 +745,7 @@ def evaluate(
         "protocol": PROTOCOL_TAG,
         "synthetic": synthetic,
         "cohort_index": index,
+        "cohort_sha256": digest,
         "start_sha256": start_sha,
         "source_hashes": hashes,
         "gate_status": "NOT MEASURED",
@@ -706,19 +770,6 @@ def evaluate(
     return _publish_candidate(root, cohort, candidate, clock=clock)
 
 
-RULE_DOCS = (
-    PROTOCOL,
-    "docs/adr/ADR-449-cohort-series-evaluator.md",
-    "docs/adr/ADR-450-cohort-series-window-mechanics.md",
-)
-RULE_MODULES = (
-    "backend/app/research/cross_sectional/cohort_series_evaluator.py",
-    "backend/app/research/cross_sectional/cohort_sources.py",
-    CUSTODY_MODULE,
-    "backend/app/research/cross_sectional/cohort_series_stats.py",
-)
-
-
 def rules_in_force(repo_root: Path) -> dict[str, dict[str, str]]:
     """ADR-450 §2: the rule documents and code blobs a cohort was evaluated under."""
     return {
@@ -727,12 +778,21 @@ def rules_in_force(repo_root: Path) -> dict[str, dict[str, str]]:
     }
 
 
-def archive(root: Path, dest: Path, usable: Sequence[Mapping[str, Any]]) -> None:
-    """Copy the evaluation root and the custody payloads it could use into the repo."""
+def archive(root: Path, dest: Path) -> None:
+    """Copy the evaluation root into the repo; never overwrites."""
     shutil.copytree(root, dest)
-    custody = dest / "custody"
-    custody.mkdir()
-    for entry in usable:
-        source = Path(str(entry["path"]))
-        if source.exists():
-            shutil.copy2(source, custody / f"{entry['week']}.json.gz")
+
+
+def archive_custody(dest: Path, cohort: Mapping[str, Any], store_root: Path, now: datetime) -> None:
+    """After the window closes, copy the custody payloads the candidate used, hash-verified."""
+    if now < window_open(cohort) + timedelta(days=1):
+        raise ValueError("custody payloads are archived only after the evaluation window")
+    used = json.loads((dest / "candidate.json").read_bytes())["custody_used"]
+    store = store_root / f"cohort-{int(cohort['series_index'])}"
+    target = dest / "custody"
+    target.mkdir()
+    for entry in used:
+        data = (store / f"{entry['week']}.json.gz").read_bytes()
+        if sha(data) != entry["sha256"]:
+            raise ValueError(f"custody payload {entry['week']} no longer matches its hash")
+        (target / f"{entry['week']}.json.gz").write_bytes(data)
