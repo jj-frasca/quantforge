@@ -2432,6 +2432,10 @@ The only live quality-value test. Eight sealed quarterly cohorts, 2026-12-14 to 
     report must print that estimated size next to the p-value. Book-to-market and the combined
     tilt are positively skewed and conservative (0.027–0.031). UMD (skew −0.62, 1963 onward) reaches
     0.055, below the 0.075 reporting trigger.
+  - FINDING-374: power is POWER_INADEQUATE. The large-cap QV tilt (Ken French 5×5 BIG row) earned
+    0.41% per quarter after 2000, with measured σ_cohort 2.9% and an n = 8 MDE of 2.8%, so the
+    power is 0.085. The report prints the power and MDE; a FAIL is "not informative", never
+    "no premium". The 95% upper bound is the series' real output.
 - **Per-cohort reporting floor.** FINDING-370's critical excess (1.98%) and MDE (3.00%) are scaled
   by √((1/k−1/N)/(1/94−1/468)) to the sealed counts. For cohort 1 (77/382) this gives 2.19% and
   3.31%. An |excess| below the critical value is reported as "indistinguishable from a random

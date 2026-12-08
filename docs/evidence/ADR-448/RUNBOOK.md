@@ -72,3 +72,8 @@ INCONCLUSIVE if n < 6. FINDING-372: the test is conservative under positive skew
 (FINDING-373); 0.028–0.039 under positively skewed value/profitability factors (FINDING-372)".
 Also print the sample skewness of the n excesses (descriptive). This changes no PASS/FAIL reading.
 `cohort_series_stats.size_disclosure(excesses)` returns all four numbers to print.
+**FINDING-374 (binding, POWER_INADEQUATE):** also print "power against a premium of the
+post-2000 historical large-cap size (0.41% per quarter): 0.085 (0.084 without selection noise;
+0.079 since 2010); MDE at 80% power 2.8%". Write a FAIL as "not informative against a premium
+of the post-2000 historical size (power 0.085)", never as evidence that the premium is absent.
+Report the 95% upper bound as the series' main contribution.

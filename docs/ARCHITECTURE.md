@@ -1378,6 +1378,10 @@ reads a pinned blob.
   - Under the negatively skewed long-only profitability tilt, it is marginally oversized: 0.061.
   - The 2028 report therefore prints `cohort_series_stats.size_disclosure` next to the p-value.
     The PASS/FAIL rule is unchanged.
+- **Power of the aggregate test (FINDING-374, POWER_INADEQUATE).** The large-cap QV tilt earned
+  about 0.4% per quarter after 2000. The measured σ_cohort is 2.9% and the n = 8 MDE is 2.8%, so
+  the power is 0.085. A 2028 FAIL is reported as not informative; the 95% upper bound is the
+  series' main output.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
