@@ -1,6 +1,6 @@
 # ADR-447: Exclude financial firms (SIC 6) from the quality and value scores
 
-- **Status:** Accepted (pre-review APPROVE WITH CHANGES, applied); implemented in the commit that adds this line
+- **Status:** Accepted (pre-review APPROVE WITH CHANGES, applied); implemented `a34d9ee78`, deployed `12073aeb8`
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous session 374 under standing autonomy
 - **Trigger:** FINDING-368 and FINDING-369 (SIC-6 scope), checked against the literature prior
@@ -146,3 +146,28 @@ Pre-implementation review by research-expert: **APPROVE WITH CHANGES**, all appl
    already-withheld row, and consolidation order.
 
 The tests were written before the implementation and failed at collection.
+
+## Observed after deployment
+
+Sweep run 48011231616 (dispatched at `a34d9ee78`) produced pool commit `12073aeb8`; the pre pool
+is `8cf0ea205`. The consolidation log reads "financial SIC division 6 (ADR-447): value withheld on
+755 row(s)".
+
+1. Every SIC-6 row is fully withheld and flagged: 0 exceptions.
+2. No non-SIC-6 row or unknown-SIC row carries the flag.
+3. **Same-input A/B:** consolidating the run's 10 shards onto `8cf0ea205` with ADR-436, ADR-439
+   and ADR-446 applied, then with ADR-447 off and on, changed 756 rows. Each change touched only
+   the quality, value and combined scores and the flags, so there were 0 violations. The
+   guard-on output equals the committed pool row for row, except ZSTK, which the workflow
+   retired (ADR-435) and the local run did not.
+4. **Equalities hold.** 620 combined scores were lost, equal to the SIC-6 combined-scored rows of
+   the guard-off output. 756 quality scores were lost, equal to the SIC-6 quality-scored rows. In
+   the committed pool, which excludes ZSTK:
+   - combined-scored rows went from 3,673 to 3,054;
+   - quality-scored rows went from 4,208 to 3,453.
+
+   Both match the dry run exactly.
+5. **Report:** 3 rows have an unknown SIC. The top 25 contain no SIC-6 name; MSB and SITC are
+   gone.
+6. All 24 files of the ADR-442 policy manifest match their pinned hashes. No `POLICY_PATHS` file
+   has changed since the ADR-442 seal commit `9ccb80854`.

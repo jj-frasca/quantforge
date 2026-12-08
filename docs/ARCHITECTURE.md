@@ -1325,7 +1325,25 @@ reads a pinned blob.
   - There is one evaluation window, 2027-03-18.
   - Artifact: `docs/evidence/ADR-442/`.
   - It is never pooled with ADR-418, and no interim looks are allowed.
-  - Its evaluator still needs its own ADR, tests and reviews before the window opens.
+  - Its evaluator is ADR-444 (`second_cohort_evaluator.py`, research and data reviews, 2 s
+    request pacing). The peer's ADR-445 fixes a terminal-write timing boundary in it.
+
+**Non-operating income and financial firms (FINDING-367–369, ADR-446–447, 2026-12-08).**
+- **FINDING-368** (pre-registered): among non-SIC-6 rows with NI/revenue > 0.5, 35 of 47 have
+  NI > 1.5 × max(operating income, 0), and 23 of them have negative OI.
+- **ADR-446:** the parser now stores `OperatingIncomeLoss` as
+  `SelectedFlowFacts.operating_income`. Consolidation withholds value and combined on that class
+  (flag `non_operating_net_income`). Deployed in `8cf0ea205`: 43 rows withheld, and census parity
+  was exact (49/49).
+- The three withhold-value guards (ADR-436/439/446) now share `pool_guards.withhold_value`. A new
+  guard of the same shape adds a predicate there.
+- **FINDING-369** (pre-registered): a global "prefer `Revenues` over contract revenue" reorder is
+  NOT warranted. 409 of 500 filers file no same-year `Revenues`, and 5 of 91 comparable rows are
+  *smaller*. 14 of the 19 materially narrow rows are SIC 6.
+- **ADR-447:** financial firms (normalized SIC starting "6") are excluded from the quality, value
+  and combined scores (flag `financial_sic_scope`; deployed `12073aeb8`: combined 3,673 → 3,054). The basis is Novy-Marx’s gross-profitability
+  sample screen; the findings above set the timing. This is a new score vintage, so later hunts
+  and cohorts count as new trials. ADR-418 and ADR-442 keep the financials they sealed.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
