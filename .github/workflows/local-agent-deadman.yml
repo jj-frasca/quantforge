@@ -20,13 +20,18 @@ name: Local agent deadman switch
 
 on:
   schedule:
-    - cron: "0 17 * * *" # 17:00 UTC daily — after the US-morning local slots have had their chance
+    # Every 6h, not daily. The pmset standby fix (cron/fix-sleep.sh in claude-setup) needs a
+    # human password an agent cannot supply, so the Mac CAN still sleep; this is the backstop
+    # that holds regardless, and detection latency is the only part of it under our control.
+    # 6h is the floor worth using: the local slots run every ~5h, so a shorter window would
+    # alarm on an ordinary quiet gap between sessions.
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       threshold_hours:
         description: "Alert if no local-agent commit within this many hours"
         required: false
-        default: "36"
+        default: "30"
 
 permissions:
   contents: read
