@@ -2452,3 +2452,20 @@ The only live quality-value test. Eight sealed quarterly cohorts, 2026-12-14 to 
   - The window run is `cohort_series_evaluator.py` via `scripts/evaluate_cohort_series.py <i>`, on
     the evaluation UTC day only, once, with ADR-445 completion semantics.
   - The seal is proven from git history plus push-CI time.
+
+## Author blindness for a pending pre-registration (FINDING-376 step 2)
+
+A pre-registration is only as blind as its author. FINDING-376's step 2 (one literature rule, N=1)
+requires an author who has not seen FINDING-377/378's outcomes. Outcome text reaches a session
+through more channels than the finding files, and session #380 was contaminated by two of them:
+- **Commit subjects.** The harness shows every session the last five subjects at start. While a
+  pre-registration is pending, write findings' commit subjects without the verdict (for example
+  "FINDING-NNN published", not the class name or the number). Verdicts go in the commit body.
+- **Peer FYIs** in `~/claude-work/CODEX_SESSION_HANDOFF.md`. Point to the finding; do not quote it.
+- Also `RUNNING_STATE.md`, `docs/ARCHITECTURE.md` §0.6.1, and `docs/findings/` file names (some
+  include a verdict word). Session #379 blinded the first two.
+
+An eligible author reads `git log` only as `HEAD..origin/master`. It does not `git show` finding
+commits, and it tells every reviewer subagent the same rules. If a session sees an outcome anyway,
+it records that it is contaminated and does not write the rule. Contamination is not a reason to
+proceed.
