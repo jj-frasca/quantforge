@@ -16,8 +16,9 @@ What this exists for (FINDING-378): ``GraduationGate`` compares the holdout agai
 **equal-weight long-only universe** (ADR-024's "why not just hold it?"), but the only weighting
 reachable from the graduating path was dollar-neutral. Asking a market-neutral book to out-Sharpe
 long-only equity pits a hedged return stream against one collecting the equity risk premium;
-FINDING-378 measured ``P(beats_buy_and_hold)`` at 0.352, BINDING_HARD in all 12 cells. ADR-024's
-benchmark asks the right economic question, so this adds the construction that can answer it.
+FINDING-378 measured how often that comparison can pass (outcome kept out of code; see the
+finding, unless you are a blind step-2 author). ADR-024's benchmark asks the right economic
+question, so this adds the construction that can answer it.
 """
 
 import numpy as np

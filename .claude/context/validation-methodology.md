@@ -2464,6 +2464,17 @@ through more channels than the finding files, and session #380 was contaminated 
 - **Peer FYIs** in `~/claude-work/CODEX_SESSION_HANDOFF.md`. Point to the finding; do not quote it.
 - Also `RUNNING_STATE.md`, `docs/ARCHITECTURE.md` §0.6.1, and `docs/findings/` file names (some
   include a verdict word). Session #379 blinded the first two.
+- **ADR-452's doc** (`docs/adr/ADR-452-long-only-weighting-…md`) quotes FINDING-377/378 numbers
+  in its header and Context; session #381 was contaminated by its first 12 lines. An eligible
+  author needs only this outcome-free summary of it: ADR-452 adds a long-only top-quantile
+  construction to the cross-sectional graduating path (`cross_sectional/long_only.py`), reachable
+  as `run_cross_sectional_search(..., weighting="long_only")` → the unmodified `GraduationGate`
+  (same thresholds, same equal-weight long-only benchmark) → `freeze_cross_sectional_graduate` /
+  `score_forward` → the API (`weighting` on the record). Default stays `long_short`; nothing has
+  been run with `long_only`, so a run is a new trial that its own ADR must count. Do not
+  `git show`/`git log` 08d1ecec3: its body quotes outcomes (the subject line is clean).
+  `long_only.py`'s docstring did too; session #381 redacted it. Follow-up commits 200baf825, 4f80508bd and ec066ca86 are
+  outcome-free.
 
 An eligible author reads `git log` only as `HEAD..origin/master`. It does not `git show` finding
 commits, and it tells every reviewer subagent the same rules. If a session sees an outcome anyway,
