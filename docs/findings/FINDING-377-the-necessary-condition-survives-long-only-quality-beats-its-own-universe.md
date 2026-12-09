@@ -1,6 +1,10 @@
 # FINDING-377: the necessary condition survives — long-only large-cap quality beats holding its own universe, and the long-only/spread distinction was being conflated
 
 - **Status:** Open — feasibility condition measured and passed; **not** a graduate, **not** a backtest
+- **Corrected by FINDING-378 (2026-12-09):** the unmodified cross-sectional gate scores a
+  dollar-neutral top-minus-bottom book against the long-only equal-weight universe, not the
+  long-only mapping below. The 95.5% / 76.1% pass probabilities apply to a long-only construction
+  only; under the gate as coded, P(beats buy-and-hold) is 0.35 at best (BINDING_HARD).
 - **Date:** 2026-12-09
 - **Discovered by:** Interactive session, executing step 1 of FINDING-376's proposed path
 - **Adds no trial to the pool.** Published third-party portfolio returns only; no `run_search`
