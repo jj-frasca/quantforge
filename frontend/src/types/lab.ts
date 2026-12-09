@@ -233,6 +233,8 @@ export const crossSectionalViewSchema = z.object({
   // z.int() also refuses integers outside JavaScript's safe representable range.
   walk_forward_n_bars: z.int().positive().nullable().optional(),
   walk_forward_n_splits: z.int().positive().nullable().optional(),
+  // ADR-452: legacy records omit it and were all dollar-neutral.
+  weighting: z.enum(['long_short', 'long_only']).optional(),
 }).superRefine((view, ctx) => {
   const pairing = [
     view.walk_forward_hold_sharpe,

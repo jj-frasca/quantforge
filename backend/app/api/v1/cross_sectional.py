@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.research.cross_sectional.purged import PurgedDiagnostic
-from app.research.cross_sectional.search import CrossSectionalExperiment
+from app.research.cross_sectional.search import CrossSectionalExperiment, Weighting
 from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.trial_counts import require_trial_count
 
@@ -67,6 +67,8 @@ class CrossSectionalView(BaseModel):
     walk_forward_hold_sharpe: float | None = Field(default=None, allow_inf_nan=False)
     walk_forward_n_bars: int | None = None
     walk_forward_n_splits: int | None = None
+    # ADR-452: which book produced every number above; legacy records were all long_short.
+    weighting: Weighting = "long_short"
 
     @field_validator("walk_forward_n_bars", "walk_forward_n_splits", mode="before")
     @classmethod
@@ -131,6 +133,7 @@ def _view(experiment: CrossSectionalExperiment) -> CrossSectionalView:
         walk_forward_hold_sharpe=experiment.walk_forward_hold_sharpe,
         walk_forward_n_bars=experiment.walk_forward_n_bars,
         walk_forward_n_splits=experiment.walk_forward_n_splits,
+        weighting=experiment.weighting,
         trials=[
             CrossSectionalTrialView(
                 strategy_name=t.strategy_name,

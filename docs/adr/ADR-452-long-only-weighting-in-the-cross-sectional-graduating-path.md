@@ -155,7 +155,6 @@ nor `prospective_portfolio.POLICY_PATHS`):
    `freeze_cross_sectional_graduate` copies it from the experiment and `score_forward` rebuilds the
    graduated book with it, so a long-only graduate is never forward-scored as a dollar-neutral one.
    The forward benchmark is unchanged (equal-weight long-only universe).
-
-Not done here: the API projection (`api/v1/cross_sectional.py`) and the dashboard do not yet show
-`weighting`. No long-only run exists, so no served record can be mislabelled today; the first ADR
-that runs a long-only search must add the projection before publishing a result.
+3. (third commit) The API view (`CrossSectionalView.weighting`, legacy absent = `long_short`),
+   the frontend schema (unknown value = error state) and the lab panel name the construction, so a
+   served record always says which book produced it.

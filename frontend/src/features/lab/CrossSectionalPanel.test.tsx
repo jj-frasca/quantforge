@@ -292,3 +292,24 @@ test('PCV malformed evidence reaches the error state without rendering a rounded
   expect(await screen.findByRole('alert')).toHaveTextContent(/could not load the cross-sectional hunt/i)
   expect(screen.queryByRole('cell', { name: 'xs_momentum' })).not.toBeInTheDocument()
 })
+
+test('names the construction: dollar-neutral by default, long-only when the record says so (ADR-452)', async () => {
+  server.use(http.get('/api/v1/cross-sectional', () => HttpResponse.json(view)))
+  const { unmount } = renderWithClient(<CrossSectionalPanel />)
+  await screen.findByRole('cell', { name: 'xs_momentum' })
+  expect(screen.getByText(/construction: dollar-neutral top-minus-bottom/i)).toBeInTheDocument()
+  unmount()
+
+  server.use(http.get('/api/v1/cross-sectional', () =>
+    HttpResponse.json({ ...view, weighting: 'long_only' })))
+  renderWithClient(<CrossSectionalPanel />)
+  await screen.findByRole('cell', { name: 'xs_momentum' })
+  expect(screen.getByText(/construction: long-only top quantile/i)).toBeInTheDocument()
+})
+
+test('an unknown construction reaches the error state', async () => {
+  server.use(http.get('/api/v1/cross-sectional', () =>
+    HttpResponse.json({ ...view, weighting: 'short_only' })))
+  renderWithClient(<CrossSectionalPanel />)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+})

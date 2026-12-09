@@ -525,6 +525,8 @@ parameter today. Reading them together is the fastest way to understand what the
   ADR-322 adds nullable trial `walk_forward_oos_sharpe` and experiment
   `walk_forward_method`, `walk_forward_hold_sharpe`, `walk_forward_n_bars` and
   `walk_forward_n_splits`, projected exactly from the stored ADR-321 evidence.
+  ADR-452 adds experiment `weighting` (`long_short` | `long_only`; absent on legacy
+  records, which were all `long_short`): the construction every number in the record used.
   The recognized method is `family-walk-forward-equal-weight-continuation-v1`.
   It requires nonempty trials, every finite family mean, a finite common benchmark
   and positive original nonboolean integral geometry with bars >= splits+1.

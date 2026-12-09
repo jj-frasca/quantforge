@@ -14,7 +14,7 @@ export function CrossSectionalPanel() {
     <section aria-label="cross-sectional section" className="lab-section">
       <h3>Cross-sectional hunt</h3>
       <p className="section-lede">
-        A dollar-neutral long/short rank across the whole universe (ADR-024) — a per-strategy edge,
+        A rank across the whole universe (ADR-024) — a per-strategy edge,
         not a single-name bet. The latest hunt and its graduation verdict. Rank IC (ADR-035)
         summarizes signal/next-return rank association. Current searches compute it on the search
         sample for the family finalist selected by in-sample Sharpe. The IC t-stat assumes independent
@@ -50,6 +50,12 @@ function CrossSectionalView({ view }: { view: CrossSectionalView }) {
         {view.graduated && view.graduate_holdout_sharpe != null && (
           <> · holdout Sharpe {fmt(view.graduate_holdout_sharpe)}</>
         )}
+      </p>
+      <p className="section-lede">
+        Construction:{' '}
+        {view.weighting === 'long_only'
+          ? 'long-only top quantile (ADR-452), benchmarked against the equal-weight universe.'
+          : 'dollar-neutral top-minus-bottom quantiles, benchmarked against the long-only equal-weight universe.'}
       </p>
       {view.walk_forward_method != null && (
         <p className="section-lede">

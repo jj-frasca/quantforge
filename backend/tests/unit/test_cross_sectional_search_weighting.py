@@ -5,12 +5,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from app.api.v1.cross_sectional import CrossSectionalView, _view
 from app.research.backtesting.metrics import sharpe_ratio
 from app.research.cross_sectional.engine import split_panel_holdout
 from app.research.cross_sectional.long_only import long_only_portfolio_returns
 from app.research.cross_sectional.registry import default_strategies
 from app.research.cross_sectional.search import (
     CrossSectionalExperiment,
+    Weighting,
     run_cross_sectional_search,
 )
 from app.research.lab.gate import GateConfig
@@ -86,3 +88,16 @@ def test_unknown_weighting_is_refused() -> None:
             config=_LENIENT,
             weighting="short_only",  # type: ignore[arg-type]
         )
+
+
+def test_api_view_publishes_the_construction() -> None:
+    prices = _drift_panel()
+    weightings: tuple[Weighting, ...] = ("long_short", "long_only")
+    for weighting in weightings:
+        exp = run_cross_sectional_search(
+            prices, strategy_names=["xs_momentum"], config=_LENIENT, weighting=weighting
+        )
+        assert _view(exp).weighting == weighting
+    legacy = _view(exp).model_dump()
+    del legacy["weighting"]
+    assert CrossSectionalView.model_validate(legacy).weighting == "long_short"
