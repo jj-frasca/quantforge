@@ -29,8 +29,9 @@ from app.research.backtesting.metrics import max_drawdown, sharpe_ratio
 from app.research.claim_graph import FrozenClaimList, freeze_claim_model
 from app.research.cross_sectional.engine import asset_returns, portfolio_returns
 from app.research.cross_sectional.hunt import price_panel_from_frames
+from app.research.cross_sectional.long_only import long_only_portfolio_returns
 from app.research.cross_sectional.registry import default_strategies
-from app.research.cross_sectional.search import CrossSectionalExperiment
+from app.research.cross_sectional.search import CrossSectionalExperiment, Weighting
 from app.research.cross_sectional.snapshots import freeze_score_snapshot
 from app.research.dataset import ResearchDataset, ResearchDatasetEvidence
 from app.research.forward_claims import (
@@ -139,6 +140,8 @@ class CrossSectionalPosition(BaseModel):
     status: Literal["open", "retired"] = "open"
     retired_at: datetime | None = None
     exit_reasons: list[str] = []
+    # ADR-452: the construction the graduate was gated on; legacy positions were all long_short.
+    weighting: Weighting = "long_short"
 
     @field_serializer("value_scores", "quality_scores")
     def _serialize_score_snapshot(
@@ -274,6 +277,10 @@ def _factor_returns(position: CrossSectionalPosition, panel: pd.DataFrame) -> pd
     params = {k: v for k, v in position.parameters.items() if k != "quantile"}
     quantile = float(position.parameters["quantile"])
     signal = strategy.build(params)(panel)
+    if position.weighting == "long_only":
+        return long_only_portfolio_returns(
+            signal, panel, quantile=quantile, cost_rate=position.cost_rate
+        )
     return portfolio_returns(signal, panel, quantile=quantile, cost_rate=position.cost_rate)
 
 
@@ -508,6 +515,7 @@ def freeze_cross_sectional_graduate(
         frozen_at=frozen_at,
         value_scores=experiment.value_scores,
         quality_scores=experiment.quality_scores,
+        weighting=experiment.weighting,
     )
 
 

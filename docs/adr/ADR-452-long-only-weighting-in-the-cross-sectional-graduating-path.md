@@ -137,3 +137,25 @@ unsealed `search.py`. Touch no sealed file, no benchmark, no threshold, and no d
 Delete `long_only.py` and the dispatch in `search.py`. No sealed file was touched and no default
 changed, so every existing caller, artifact and calibration behaves identically before and after;
 reversal is a no-op for anything already recorded.
+
+## Implementation record (autonomous session #381, 2026-12-09)
+
+The Decision's `search.py` dispatch was not part of `08d1ecec3` (that commit shipped the module,
+its tests and this ADR). It landed in two follow-up commits, both inside this ADR's scope, touching
+no sealed path (`search.py` and `forward.py` appear in neither the ADR-442 `policy-manifest.json`
+nor `prospective_portfolio.POLICY_PATHS`):
+
+1. `200baf825`: `run_cross_sectional_search(..., weighting="long_short" | "long_only")`. Every per-config
+   series, the walk-forward/purged matrix and the holdout score use the selected construction.
+   Default `long_short`, so every existing caller is unchanged. `CrossSectionalExperiment.weighting`
+   records it (legacy rows without the field read as `long_short`, the only construction that
+   existed). An unknown value is refused. The construction adds no configs, so `lifetime_trials`
+   is identical under either weighting.
+2. (this commit) `CrossSectionalPosition.weighting` (same default and refusal);
+   `freeze_cross_sectional_graduate` copies it from the experiment and `score_forward` rebuilds the
+   graduated book with it, so a long-only graduate is never forward-scored as a dollar-neutral one.
+   The forward benchmark is unchanged (equal-weight long-only universe).
+
+Not done here: the API projection (`api/v1/cross_sectional.py`) and the dashboard do not yet show
+`weighting`. No long-only run exists, so no served record can be mislabelled today; the first ADR
+that runs a long-only search must add the projection before publishing a result.
