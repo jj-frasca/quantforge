@@ -2475,6 +2475,9 @@ through more channels than the finding files, and session #380 was contaminated 
   `git show`/`git log` 08d1ecec3: its body quotes outcomes (the subject line is clean).
   `long_only.py`'s docstring did too; session #381 redacted it. Follow-up commits 200baf825, 4f80508bd and ec066ca86 are
   outcome-free.
+- **FINDING-379 is safe to read and is meant as an input to step 2.** On synthetic nulls, the
+  coded gate conditions at N = 1 (in-sample SR > 0, holdout SR > 0, holdout SR > EW) are not a
+  size-controlled test under either construction. Step 2 must name a test with a known size.
 
 An eligible author reads `git log` only as `HEAD..origin/master`. It does not `git show` finding
 commits, and it tells every reviewer subagent the same rules. If a session sees an outcome anyway,

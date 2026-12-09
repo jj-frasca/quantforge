@@ -1384,11 +1384,17 @@ reads a pinned blob.
   series' main output.
 - **What the cross-sectional gate's buy-and-hold test compares (FINDING-378).**
   `run_cross_sectional_search` and `score_forward` score a dollar-neutral top-minus-bottom book
-  against the long-only equal-weight universe (ADR-024). A long-only top-quintile construction
-  exists in the ADR-417/418 evaluators but not in the search/gate path. FINDING-376's step 2 has to
+  against the long-only equal-weight universe (ADR-024). ADR-452 (2026-12-09) added a long-only
+  top-quantile construction to the search/gate path as an option (`weighting="long_only"`;
+  default unchanged, nothing run with it yet). FINDING-376's step 2 has to
   choose between these constructions on methodology, in its own ADR, and must not change any
   threshold. The outcome numbers in FINDING-377/378 are kept out of this summary on purpose: a
   session that reads them can no longer write step 2 without being informed by the answer.
+- **The N = 1 gate reading has no fixed size (FINDING-379, synthetic nulls).** With one frozen
+  rule and no signal, the conditions the gate can evaluate at N = 1 (in-sample SR > 0, holdout
+  SR > 0, holdout SR > EW) pass 0.08–0.39 of the time long-only and 0.025–0.18 dollar-neutral,
+  depending on drift and turnover (primary long-only cell 0.313). Step 2 must add a test with a
+  known size; this is not a threshold change.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
