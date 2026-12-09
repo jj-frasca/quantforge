@@ -25,6 +25,7 @@ from app.research.cross_sectional.engine import (
     split_panel_holdout,
 )
 from app.research.cross_sectional.ic import ICSummary, rank_ic, summarize_ic
+from app.research.cross_sectional.long_only import long_only_portfolio_returns
 from app.research.cross_sectional.manifest import CrossSectionalManifest
 from app.research.cross_sectional.purged import (
     ALPHA4_PURGED_METHOD,
@@ -68,6 +69,8 @@ _MIN_CONFIGS_FOR_PBO = 2
 _DAYS_PER_YEAR = 365.25
 
 _Config = tuple[Params, float]  # (signal params, quantile)
+Weighting = Literal["long_short", "long_only"]
+_WEIGHTINGS: frozenset[str] = frozenset({"long_short", "long_only"})
 
 
 class CrossSectionalTrial(Trial):
@@ -219,6 +222,8 @@ class CrossSectionalExperiment(BaseModel):
     walk_forward_hold_sharpe: float | None = Field(default=None, allow_inf_nan=False)
     walk_forward_n_bars: int | None = None
     walk_forward_n_splits: int | None = None
+    # ADR-452: which construction produced every return series. Legacy rows had only long_short.
+    weighting: Weighting = "long_short"
 
     @field_validator("walk_forward_n_bars", "walk_forward_n_splits", mode="before")
     @classmethod
@@ -417,8 +422,11 @@ def _config_returns(
     quantile: float,
     prices: pd.DataFrame,
     cost: float,
+    weighting: Weighting = "long_short",
 ) -> pd.Series:
     signal = strategy.build(params)(prices)
+    if weighting == "long_only":
+        return long_only_portfolio_returns(signal, prices, quantile=quantile, cost_rate=cost)
     return portfolio_returns(signal, prices, quantile=quantile, cost_rate=cost)
 
 
@@ -474,12 +482,13 @@ def _score_holdout(
     full_prices: pd.DataFrame,
     holdout: pd.DataFrame,
     cost: float,
+    weighting: Weighting = "long_short",
 ) -> HoldoutScore:
     """Score the finalist on the sealed holdout: run over the FULL panel for warmup, then score only
     the post-split slice (leak-free — weights at t use only prices <= t, and only holdout dates are
     scored, mirroring paper.evaluate_forward). The benchmark is the equal-weight long-only universe
     — the cross-sectional analog of 'why not just hold it?'."""
-    full_port = _config_returns(strategy, params, quantile, full_prices, cost)
+    full_port = _config_returns(strategy, params, quantile, full_prices, cost, weighting)
     sliced = full_port.loc[holdout.index]
     if (sliced <= -1.0).any():
         raise ValueError("holdout returns must preserve positive wealth")
@@ -513,6 +522,7 @@ def run_cross_sectional_search(
     purged_folds: int = 5,
     embargo: int = 2,
     rationale: str = "",
+    weighting: Weighting = "long_short",
 ) -> CrossSectionalExperiment:
     """Search the cross-sectional strategies over a price panel and apply the graduation gate
     (ADR-024). For each strategy: build config = (signal params x quantile), run the engine on the
@@ -523,7 +533,10 @@ def run_cross_sectional_search(
     Family finalists receive one whole-search lifetime DSR haircut before the best strategy overall
     is scored once on the sealed holdout and fed to the unmodified GraduationGate (ADR-046). Their
     shared PBO is likewise computed over every current concrete config (ADR-104).
+    ``weighting`` selects the dollar-neutral (default) or long-only top-quantile book (ADR-452).
     """
+    if weighting not in _WEIGHTINGS:
+        raise ValueError(f"unknown cross-sectional weighting {weighting!r}")
     prior_trials = require_trial_count(prior_trials, minimum=0, parameter="prior_trials")
     embargo = require_trial_count(embargo, minimum=0, parameter="embargo")
     purged_folds = requested_fold_count(purged_folds)
@@ -584,7 +597,7 @@ def run_cross_sectional_search(
         for p, q in configs:
             before_alpha4 = capture_alpha4_runtime() if is_alpha4 else None
             before = capture_high_runtime() if is_high or is_alpha9 else None
-            series.append(_config_returns(strategy, p, q, in_sample, cost_rate))
+            series.append(_config_returns(strategy, p, q, in_sample, cost_rate, weighting))
             if is_alpha4:
                 after_alpha4 = capture_alpha4_runtime()
                 if before_alpha4 != after_alpha4 or (
@@ -731,7 +744,9 @@ def run_cross_sectional_search(
         ):
             raise ValueError("walk-forward families must share evaluated geometry and benchmark")
 
-    holdout_score = _score_holdout(strategy, params, quantile, prices, holdout, cost_rate)
+    holdout_score = _score_holdout(
+        strategy, params, quantile, prices, holdout, cost_rate, weighting
+    )
     gate_result = GraduationGate().evaluate(
         report=best_report,
         track_record_years=_track_record_years(in_sample.index),
@@ -766,4 +781,5 @@ def run_cross_sectional_search(
         walk_forward_hold_sharpe=paired_walk_forward.mean_oos_hold_sharpe,
         walk_forward_n_bars=len(in_sample),
         walk_forward_n_splits=paired_walk_forward.n_splits,
+        weighting=weighting,
     )
