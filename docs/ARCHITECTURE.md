@@ -1382,13 +1382,13 @@ reads a pinned blob.
   about 0.4% per quarter after 2000. The measured σ_cohort is 2.9% and the n = 8 MDE is 2.8%, so
   the power is 0.085. A 2028 FAIL is reported as not informative; the 95% upper bound is the
   series' main output.
-- **What the cross-sectional gate's buy-and-hold test compares (FINDING-378, BINDING_HARD).**
+- **What the cross-sectional gate's buy-and-hold test compares (FINDING-378).**
   `run_cross_sectional_search` and `score_forward` score a dollar-neutral top-minus-bottom book
-  against the long-only equal-weight universe (ADR-024). On French large-cap OP and BE/ME data,
-  gross of cost, P(beats buy-and-hold) over a 71-month holdout is at most 0.35 and is 0.03–0.10
-  after 2010. FINDING-377's 95.5% / 76.1% apply only to a long-only construction. That construction
-  exists in the ADR-417/418 evaluators but not in the search/gate path. A step-2 pre-registration
-  must choose between these on methodology, in its own ADR. No threshold changes.
+  against the long-only equal-weight universe (ADR-024). A long-only top-quintile construction
+  exists in the ADR-417/418 evaluators but not in the search/gate path. FINDING-376's step 2 has to
+  choose between these constructions on methodology, in its own ADR, and must not change any
+  threshold. The outcome numbers in FINDING-377/378 are kept out of this summary on purpose: a
+  session that reads them can no longer write step 2 without being informed by the answer.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
