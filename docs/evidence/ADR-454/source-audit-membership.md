@@ -154,3 +154,20 @@ template, which are the only two templates used in all 15 revisions, and its CIK
 
 **Updated verdict:** route 3 is the membership route to adopt in a data ADR. Prices for
 departed names are the one hard blocker that remains.
+
+## CIK map for 2011–2013 (ADR-455 §5), built on 2026-12-10
+
+`cik-map-2011-2013.json` covers the 60 tickers that appear only in the 2011–2013 snapshots.
+- 40 were matched by normalised name in SEC's `cik-lookup-data.txt` to a single entity that filed
+  10-Ks.
+- 10 matched several entities. Each was resolved to the only candidate that filed a 10-K in
+  2010–2013, or that has older filing pages.
+- 7 had no name match. A candidate was supplied by hand and confirmed by EDGAR's current or
+  successor name and filing history (for example, Kraft Foods Inc is now Mondelez, McGraw-Hill
+  is now S&P Global, and Washington Post Co is now Graham Holdings).
+- **3 are unresolved: El Paso (EP), J. C. Penney (JCP) and JDS Uniphase (JDSU).** Their only
+  name matches are non-filing or subsidiary entities. That is at most 3 of about 500 per
+  formation (≤ 0.6 %), under ADR-455's 2 % limit. Under ADR-455 they are unscorable unless a
+  later session resolves them.
+
+The match used a company-name check and an EDGAR filer check only. No financial field was read.
