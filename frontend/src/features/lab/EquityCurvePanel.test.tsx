@@ -57,9 +57,9 @@ test('renders a positive-return, single-position headline with the "pass" badge 
   )
 })
 
-test('renders alpha vs SPY when the benchmark was measured', async () => {
+test('distinguishes both equity baselines, SPY closes and the stored spread', async () => {
   const withAlpha = [
-    curve[0],
+    { ...curve[0], equity: 90000 },
     {
       timestamp: '2026-09-26T06:36:04.077375Z',
       equity: 86050.87,
@@ -73,8 +73,10 @@ test('renders alpha vs SPY when the benchmark was measured', async () => {
   server.use(http.get('/api/v1/equity-curve', () => HttpResponse.json(withAlpha)))
   renderWithClient(<EquityCurvePanel />)
 
-  expect(await screen.findByText(/-7\.41% vs SPY/)).toBeInTheDocument()
-  expect(screen.getByText(/-7\.41% vs SPY/).closest('.status-badge')).toHaveClass('muted')
+  expect(await screen.findByText('Equity since first snapshot -4.39%')).toBeInTheDocument()
+  expect(screen.getByText('-13.95% since $100k start')).toBeInTheDocument()
+  expect(screen.getByText('SPY completed-close change +0.45%')).toBeInTheDocument()
+  expect(screen.getByText('Recorded spread -7.41 pp').closest('.status-badge')).toHaveClass('muted')
 })
 
 test('omits the alpha badge when the benchmark has not been measured yet', async () => {
@@ -84,7 +86,8 @@ test('omits the alpha badge when the benchmark has not been measured yet', async
   renderWithClient(<EquityCurvePanel />)
 
   await screen.findByText('$92,488.99')
-  expect(screen.queryByText(/vs SPY/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/Recorded spread/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/SPY completed-close change/)).not.toBeInTheDocument()
 })
 
 test('renders the empty state when no snapshot has been recorded', async () => {
