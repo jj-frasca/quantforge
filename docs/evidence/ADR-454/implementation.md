@@ -65,9 +65,16 @@
 13. **Member builder (`cross_sectional/snapshot_members.py`).** The checks run in a fixed order:
     the CIK (the row's own, else the 2011–13 map), then the SIC code (from FSDS `sub.txt` by
     CIK), then a formation-date dollar volume, which also proves the name traded at the
-    formation close. A row that fails a check is dropped and listed under that check.
-    `dropped_share` gives the fraction dropped, which is what ADR-455's 2 % limits read. An
-    unknown SIC is dropped rather than assumed non-financial.
+    formation close. A row that fails a check is dropped and listed under the first check it
+    fails. The dollar volume must be finite and positive; a NaN, infinite, zero or negative
+    value counts as unpriced, exactly like a missing one. ADR-455's two limits are read
+    separately, each against the original snapshot row count: `unresolved_share` (§5) and
+    `unpriced_share` (§4), with `breaches_input_limit` true when either is strictly above 2 %
+    (10 of 500 passes, 11 of 500 stops). An unknown SIC is dropped rather than assumed
+    non-financial. It has no limit in ADR-455 and is reported on its own (`unknown_sic_share`),
+    never added into either limit. (An earlier `dropped_share` summed all three; ops review
+    QF-ADR455-FORMATION-QUOTE-01 / CLOSE-BOUNDARY-01.) The price adapter that supplies the
+    volume must take it from the formation-date bar itself and never substitute an earlier bar.
 
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 

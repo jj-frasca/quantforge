@@ -1,6 +1,6 @@
 import pytest
 
-from app.research.cross_sectional.snapshot_members import members_from_snapshot
+from app.research.cross_sectional.snapshot_members import SnapshotMembers, members_from_snapshot
 
 ROWS: list[dict[str, str | None]] = [
     {"symbol": "AAA", "cik": "0000000001"},
@@ -40,14 +40,63 @@ def test_members_without_sic_or_formation_price_are_dropped_and_counted() -> Non
     assert [m.symbol for m in built.members] == ["AAA"]
     assert built.unknown_sic == ["CCC"]
     assert built.unpriced == ["EEE"]
-    assert built.dropped_share == pytest.approx(2 / 3)
+    assert built.unknown_sic_share == pytest.approx(1 / 3)
+    assert built.unpriced_share == pytest.approx(1 / 3)
 
 
-def test_dropped_share_reports_fraction_of_snapshot() -> None:
+def test_shares_use_the_original_snapshot_denominator() -> None:
     built = members_from_snapshot(ROWS, cik_map={}, sic_by_cik={}, dollar_volume={})
-    assert built.dropped_share == pytest.approx(1.0)
+    assert built.unresolved_share == pytest.approx(0.5)
+    assert built.unknown_sic_share == pytest.approx(0.5)
+    assert built.unpriced_share == 0.0
 
 
 def test_members_reject_duplicate_symbols() -> None:
     with pytest.raises(ValueError):
         members_from_snapshot(ROWS + ROWS[:1], cik_map={}, sic_by_cik={}, dollar_volume={})
+
+
+@pytest.mark.parametrize("volume", [float("nan"), float("inf"), 0.0, -1.0])
+def test_unusable_formation_volume_counts_as_unpriced(volume: float) -> None:
+    built = members_from_snapshot(
+        ROWS[:1],
+        cik_map={},
+        sic_by_cik={"0000000001": 3571},
+        dollar_volume={"AAA": volume},
+    )
+    assert built.members == []
+    assert built.unpriced == ["AAA"]
+
+
+def _build(n: int, unresolved: int, unpriced: int, unknown_sic: int) -> SnapshotMembers:
+    rows: list[dict[str, str | None]] = []
+    sic: dict[str, int] = {}
+    volume: dict[str, float] = {}
+    for i in range(n):
+        symbol, cik = f"S{i:03d}", f"{i + 1:010d}"
+        if i < unresolved:
+            rows.append({"symbol": symbol, "cik": None})
+            continue
+        rows.append({"symbol": symbol, "cik": cik})
+        if i < unresolved + unknown_sic:
+            continue
+        sic[cik] = 2834
+        if i >= unresolved + unknown_sic + unpriced:
+            volume[symbol] = 1.0
+    return members_from_snapshot(rows, cik_map={}, sic_by_cik=sic, dollar_volume=volume)
+
+
+def test_limits_apply_per_category_not_to_the_total() -> None:
+    built = _build(500, unresolved=8, unpriced=8, unknown_sic=3)
+    assert built.unresolved_share + built.unpriced_share + built.unknown_sic_share > 0.02
+    assert not built.breaches_input_limit
+
+
+@pytest.mark.parametrize(
+    ("unresolved", "unpriced", "breach"),
+    [(10, 0, False), (0, 10, False), (11, 0, True), (0, 11, True)],
+)
+def test_two_percent_limit_is_strictly_greater_than(
+    unresolved: int, unpriced: int, breach: bool
+) -> None:
+    assert _build(500, unresolved, unpriced, 0).breaches_input_limit is breach
