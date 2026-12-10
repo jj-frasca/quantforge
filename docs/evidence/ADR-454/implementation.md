@@ -118,6 +118,19 @@
     table is rebuilt by `build_membership.py` from the 15 pinned pages. Unresolved CIKs are 3 in
     2011 (0.6 %), 2 in 2012 and 2013, and none from 2014 on. All are within ADR-455 §5's 2 %.
 
+17. **Input assembly (`cross_sectional/adr454_inputs.py`).** `build_adr454_inputs` turns the
+    membership table, filings, SIC by CIK, daily adjusted closes and share volumes, and EDGAR
+    notices into `Adr454Inputs`. Each formation reads the snapshot of its own calendar year.
+    Every security is keyed `<CIK>:<snapshot ticker>`, because a bare ticker can name two
+    issuers in one window (GAS was NICOR in 2011 and AGL Resources from 2012). The price input
+    must therefore carry each security's whole history under that key, following any later
+    rename. Formation dollar volume is close × volume on the formation date itself. A breach of
+    either ADR-455 limit, or a year with no snapshot, raises, and the run records
+    `NOT_RUN_INPUT`. A series that ends before the window does gets a `TerminalEvent` only if
+    choice 15 finds a notice. Otherwise there is no event, and the account fails closed.
+    `DataQualityEngine` (ADR-454 input requirement 4) is run by the run-once script on the price
+    input before assembly; it is not part of this function.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
@@ -164,8 +177,11 @@ What this means, stated before any data exist:
 
 ## Still to build (blocked on the point-in-time input)
 
-- A price adapter for members. `AnnualFiling` is done (choice 12). `Member` is done
-  (`cross_sectional/snapshot_members.py`, choice 13).
+- A price adapter for members that writes each security's adjusted closes and volumes under
+  its `<CIK>:<ticker>` key (choice 17). It is blocked on a departed-name price source
+  (`source-audit-departed-prices.md`; Joe's decision). Membership (choice 16), filings
+  (choice 12), members (choice 13), terminal events (choice 15) and assembly (choice 17) are
+  done.
 
 - The script around `evaluate_adr454`. It checks both SHA-256s and calls the function with
   default arguments only (overrides exist for tests). It writes its result exclusively and runs

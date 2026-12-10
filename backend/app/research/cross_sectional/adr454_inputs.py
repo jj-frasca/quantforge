@@ -1,0 +1,88 @@
+"""Assemble ``Adr454Inputs`` from the ADR-455 membership table, filings, SIC, prices and EDGAR
+delisting notices (implementation choice 17). Synthetic-tested; reads no data itself.
+
+Each security is keyed ``<CIK>:<snapshot ticker>`` because tickers are reused across issuers
+(GAS was NICOR in 2011 and AGL Resources later). The price input must hold each security's
+full history under that key, following later renames.
+"""
+
+from collections.abc import Mapping, Sequence
+
+import numpy as np
+import pandas as pd
+
+from app.research.cross_sectional.edgar_delisting import (
+    DelistingNotice,
+    terminal_event_from_notices,
+)
+from app.research.cross_sectional.preregistered_account import TerminalEvent
+from app.research.cross_sectional.preregistered_formation import AnnualFiling
+from app.research.cross_sectional.preregistered_runner import Adr454Inputs, formation_dates
+from app.research.cross_sectional.snapshot_members import SnapshotMembers, members_from_snapshot
+
+
+def security_id(cik: str, ticker: str) -> str:
+    return f"{cik}:{ticker}"
+
+
+def _terminal_events(
+    closes: pd.DataFrame, notices: Mapping[str, Sequence[DelistingNotice]]
+) -> dict[str, TerminalEvent]:
+    end = closes.index[-1]
+    events: dict[str, TerminalEvent] = {}
+    for column in closes.columns:
+        last = closes[column].last_valid_index()
+        if last is None or last >= end:
+            continue
+        cik = str(column).split(":", 1)[0]
+        event = terminal_event_from_notices(list(notices.get(cik, [])), pd.Timestamp(last))
+        if event is not None:
+            events[str(column)] = event
+    return events
+
+
+def build_adr454_inputs(
+    *,
+    sessions: pd.DatetimeIndex,
+    membership: Mapping[int, Sequence[tuple[str, str | None]]],
+    filings: list[AnnualFiling],
+    sic_by_cik: Mapping[str, int],
+    closes: pd.DataFrame,
+    volumes: pd.DataFrame,
+    notices: Mapping[str, Sequence[DelistingNotice]],
+) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
+    if not closes.index.equals(volumes.index) or not closes.columns.equals(volumes.columns):
+        raise ValueError("closes and volumes must align")
+    members_by_formation = {}
+    audit: dict[pd.Timestamp, SnapshotMembers] = {}
+    for formation in formation_dates(sessions):
+        if formation.year not in membership:
+            raise ValueError(f"no membership snapshot for {formation.year}")
+        rows: list[dict[str, str | None]] = [
+            {"symbol": security_id(cik, ticker) if cik else ticker, "cik": cik}
+            for ticker, cik in membership[formation.year]
+        ]
+        dollar_volume: dict[str, float] = {}
+        if formation in closes.index:
+            traded = closes.loc[formation] * volumes.loc[formation]
+            dollar_volume = {
+                str(k): float(v) for k, v in traded.items() if np.isfinite(v) and v > 0.0
+            }
+        snapshot = members_from_snapshot(
+            rows, cik_map={}, sic_by_cik=sic_by_cik, dollar_volume=dollar_volume
+        )
+        if snapshot.breaches_input_limit:
+            raise ValueError(
+                f"ADR-455 input limit breached at {formation.date()}: unresolved "
+                f"{snapshot.unresolved_share:.2%}, unpriced {snapshot.unpriced_share:.2%}"
+            )
+        members_by_formation[formation] = snapshot.members
+        audit[formation] = snapshot
+    inputs = Adr454Inputs(
+        sessions=sessions,
+        prices=closes,
+        members_by_formation=members_by_formation,
+        filings=filings,
+        terminal_events=_terminal_events(closes, notices),
+    )
+    return inputs, audit
