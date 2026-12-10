@@ -21,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # The identity-only protection test verifies the sealed ADR-448 input at
+      # its original revision. Fetch that one witness, not the entire history.
+      - name: Fetch frozen identity input witness
+        run: git fetch --no-tags --depth=1 origin 12073aeb83a3dddffc0011f4abc295b62576ffaa
+
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
         with:

@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
+import pytz
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -26,7 +27,9 @@ def test_projection_refuses_unbound_daily_timezone(zone):
 
 def test_projection_preserves_us_eastern_alias():
     frame = constructed_vendor_frame()
-    frame.index = frame.index.tz_convert("US/Eastern")
+    # Minimal IANA installations may omit backward aliases; yfinance already
+    # supplies pytz, whose explicit alias object preserves the same native zone.
+    frame.index = frame.index.tz_convert(pytz.timezone("US/Eastern"))
     result = _convert(frame)
     assert [b.timestamp_utc.hour for b in result.bars] == [5, 4, 5]
 
