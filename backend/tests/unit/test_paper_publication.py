@@ -1,0 +1,157 @@
+"""Exercise both workflow commands against synthetic Git objects, without a remote."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+BOOK = "data/paper_portfolio.json"
+REPO = "jj-frasca/quantforge"
+WORKFLOW = ".github/workflows/paper-forward.yml"
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "published",
+        "unrelated descendant",
+        "rebased",
+        "skip",
+        "no change",
+        "failed",
+        "wrong attempt",
+        "wrong run",
+        "missing proof",
+        "duplicate trailer",
+        "malformed",
+        "duplicate commit",
+        "moved book",
+        "dirty checkout",
+        "fork",
+        "other workflow",
+        "other branch",
+        "unrelated head",
+        "missing attempt",
+    ],
+)
+def test_publication(tmp_path: Path, case: str) -> None:
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    git("init", "-q", "-b", "master")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.invalid")
+    book = tmp_path / BOOK
+    book.parent.mkdir()
+    book.write_text("old")
+    git("add", BOOK)
+    git("commit", "-qm", "base")
+    base = git("rev-parse", "HEAD")
+    if case == "rebased":
+        git("checkout", "-qb", "writer")
+    if case not in ("no change", "skip"):
+        book.write_text("new")
+
+    source = (ROOT / WORKFLOW).read_text()
+    command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+    command = command.split("        run: |\n", 1)[1]
+    # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+    shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+    subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", shim + command],
+        cwd=tmp_path,
+        env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+        check=True,
+    )
+    if case in ("no change", "skip"):
+        assert git("rev-parse", "HEAD") == base
+    if case == "rebased":
+        git("checkout", "-q", "master")
+        git("commit", "--allow-empty", "-qm", "unrelated")
+        git("checkout", "-q", "writer")
+        git("rebase", "master")
+    if case in ("unrelated descendant", "duplicate commit"):
+        msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+        git("commit", "--allow-empty", "-qm", msg)
+    if case in ("missing proof", "duplicate trailer", "malformed"):
+        msg = git("log", "-1", "--format=%B")
+        msg = {
+            "missing proof": "plain",
+            "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+            "malformed": msg + "x",
+        }[case]
+        git("commit", "--amend", "-qm", msg)
+    if case in ("dirty checkout", "moved book"):
+        book.write_text("other")
+        if case == "moved book":
+            git("commit", "-qam", "replacement")
+    workflow = {"id": 7, "path": WORKFLOW}
+    run = {
+        "id": 13 if case == "wrong run" else 12,
+        "run_attempt": 2 if case == "wrong attempt" else 1,
+        "head_sha": "a" * 40 if case == "unrelated head" else base,
+        "workflow_id": 8 if case == "other workflow" else 7,
+        "path": WORKFLOW,
+        "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+        "head_branch": "topic" if case == "other branch" else "master",
+        "event": "schedule",
+        "status": "completed",
+        "conclusion": "failure" if case == "failed" else "success",
+    }
+    if case == "missing attempt":
+        del run["run_attempt"]
+    event = tmp_path / "event.json"
+    event.write_text(
+        json.dumps(
+            {
+                "action": "completed",
+                "workflow": workflow,
+                "workflow_run": run,
+                "repository": {"full_name": REPO, "default_branch": "master"},
+            }
+        )
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_EVENT_PATH": str(event),
+            "GITHUB_EVENT_NAME": "workflow_run",
+            "GITHUB_REPOSITORY": REPO,
+        },
+    )
+    assert (result.returncode == 0) == (case in ("published", "unrelated descendant", "rebased"))
+
+
+def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
+    source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
+    assert (
+        source.index("id: publication")
+        < source.index("Install uv")
+        < source.index("ALPACA_API_KEY")
+    )
+    assert "if: github.event_name == 'workflow_run'" in source
+    assert "workflow_dispatch: {}" in source
+    for name in ("paper-forward", "paper-broker"):
+        workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
+        step = next(step for step in workflow.split("      - ") if " | tee " in step)
+        assert "shell: bash" in step
+        cmd = step.split("run: ", 1)[1].strip()
+        result = subprocess.run(
+            [
+                "bash",
+                "-eo",
+                "pipefail",
+                "-c",
+                "uv() { return 37; }; "
+                + cmd.replace('"$GITHUB_WORKSPACE/paper_out.txt"', "/dev/null").replace(
+                    '"$GITHUB_WORKSPACE/broker_out.txt"', "/dev/null"
+                ),
+            ]
+        )
+        assert result.returncode == 37

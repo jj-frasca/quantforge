@@ -35,6 +35,12 @@ jobs:
         # Read the exact book most recently published on master before placing paper orders.
         with:
           ref: master
+          fetch-depth: 0
+
+      - name: Verify triggering book publication
+        id: publication
+        if: github.event_name == 'workflow_run'
+        run: python3 -I .github/scripts/verify_paper_publication.py
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.2
@@ -48,10 +54,11 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        shell: bash
         run: PYTHONPATH=. uv run python scripts/paper_broker.py | tee "$GITHUB_WORKSPACE/broker_out.txt"
 
       - name: Slack the fills
-        if: ${{ always() && env.SLACK_WEBHOOK_URL != '' }}
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || steps.publication.outcome == 'success') && env.SLACK_WEBHOOK_URL != '' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
@@ -59,7 +66,7 @@ jobs:
             | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
 
       - name: Commit the equity curve (if changed)
-        if: ${{ always() }}
+        if: ${{ always() && (github.event_name == 'workflow_dispatch' || steps.publication.outcome == 'success') }}
         run: |
           git add data/equity_curve.json 2>/dev/null || true
           if git diff --cached --quiet; then
