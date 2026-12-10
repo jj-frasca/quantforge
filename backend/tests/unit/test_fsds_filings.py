@@ -120,3 +120,35 @@ def test_parse_skips_rows_with_an_empty_value() -> None:
     [filing] = parse_fsds_quarter(_sub(SUB_10K), num)
     assert filing.gross_profit is None
     assert filing.total_assets == 5.0
+
+
+def test_parse_admits_only_standard_us_gaap_taxonomy() -> None:
+    num = _num(
+        "0001-21-000001\tGrossProfit\t0001-21-000001\t\t20200930\t4\tUSD\t777\t",
+        "0001-21-000001\tAssets\tifrs/2020\t\t20200930\t0\tUSD\t5\t",
+    )
+    [filing] = parse_fsds_quarter(_sub(SUB_10K), num)
+    assert filing.gross_profit is None
+    assert filing.total_assets is None
+
+
+def test_parse_extension_row_does_not_collide_with_standard_row() -> None:
+    num = _num(
+        "0001-21-000001\tGrossProfit\tus-gaap/2020\t\t20200930\t4\tUSD\t111\t",
+        "0001-21-000001\tGrossProfit\t0001-21-000001\t\t20200930\t4\tUSD\t777\t",
+    )
+    [filing] = parse_fsds_quarter(_sub(SUB_10K), num)
+    assert filing.gross_profit == 111.0
+
+
+@pytest.mark.parametrize("version", ["", "us-gaap", "us-gaap/20x0", "dei/2020"])
+def test_parse_drops_unrecognised_or_missing_taxonomy(version: str) -> None:
+    num = _num(f"0001-21-000001\tGrossProfit\t{version}\t\t20200930\t4\tUSD\t111\t")
+    [filing] = parse_fsds_quarter(_sub(SUB_10K), num)
+    assert filing.gross_profit is None
+
+
+def test_parse_requires_version_column() -> None:
+    num = "adsh\ttag\tcoreg\tddate\tqtrs\tuom\tvalue\n"
+    with pytest.raises(ValueError, match="version"):
+        parse_fsds_quarter(_sub(SUB_10K), num)

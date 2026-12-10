@@ -1,14 +1,16 @@
 """SEC Financial Statement Data Sets -> ADR-454 ``AnnualFiling`` rows (as first filed).
 
 Reads one quarterly ``sub.txt``/``num.txt`` pair. Keeps original 10-Ks only, the parent entity
-(no co-registrant, no segment), USD, and the fiscal-year context: a 4-quarter duration ending on
-the balance-sheet date for flows, the instant at that date for assets. Tag fallbacks are the
+(no co-registrant, no segment), the standard us-gaap taxonomy, USD, and the fiscal-year context:
+a 4-quarter duration ending on the balance-sheet date for flows, the instant at that date for
+assets. Tag fallbacks are the
 project's existing ordered tuples (ADR-017/438/440). Conflicting duplicate values leave a field
 missing rather than choosing one. No financial figure is ranked or combined here.
 """
 
 import csv
 import io
+import re
 import zipfile
 from collections import defaultdict
 from datetime import date, datetime
@@ -23,7 +25,9 @@ from app.data.fundamentals import (
 from app.research.cross_sectional.preregistered_formation import AnnualFiling
 
 _SUB_COLUMNS = {"adsh", "cik", "form", "period", "filed"}
-_NUM_COLUMNS = {"adsh", "tag", "coreg", "ddate", "qtrs", "uom", "value"}
+_NUM_COLUMNS = {"adsh", "tag", "version", "coreg", "ddate", "qtrs", "uom", "value"}
+# Filer extensions carry the accession as ``version`` and can reuse a standard local name.
+_STANDARD_TAXONOMY = re.compile(r"us-gaap/\d{4}")
 _FLOW_TAGS = frozenset(_GROSS_PROFIT_TAGS + _REVENUE_TAGS + _COGS_TAGS)
 _INSTANT_TAGS = frozenset(_TOTAL_ASSETS_TAGS)
 
@@ -55,6 +59,8 @@ def parse_fsds_quarter(sub_text: str, num_text: str) -> list[AnnualFiling]:
         if sub is None or row["coreg"] or row.get("segments") or row["uom"] != "USD":
             continue
         if row["ddate"] != sub["period"] or not row["value"]:
+            continue
+        if not _STANDARD_TAXONOMY.fullmatch(row["version"]):
             continue
         tag = row["tag"]
         if (tag in _FLOW_TAGS and row["qtrs"] == "4") or (

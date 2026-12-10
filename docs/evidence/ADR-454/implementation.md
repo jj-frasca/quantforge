@@ -55,7 +55,12 @@
     are read as concepts through the project's existing ordered tag fallbacks
     (`app/data/fundamentals.py`: revenue, COGS, GrossProfit, Assets). The first tag present wins.
     If one tag has two different values in the same context, the field is left missing rather
-    than choosing between them.
+    than choosing between them. Only rows whose `version` is a standard `us-gaap/<year>`
+    taxonomy are read. A filer extension reuses the local name with the accession as `version`,
+    and before this rule it could be admitted, or could blank a valid standard value as a
+    false conflict (ops review QF-ADR454-FSDS-TAXONOMY-01). `ifrs/*` rows are also dropped. In
+    the four measured quarters, 16 of 228,373 10-K rows for the pinned tags were non-standard (all
+    in 2021q2), so the coverage table below is unchanged to within those rows.
 
 13. **Member builder (`cross_sectional/snapshot_members.py`).** The checks run in a fixed order:
     the CIK (the row's own, else the 2011–13 map), then the SIC code (from FSDS `sub.txt` by
