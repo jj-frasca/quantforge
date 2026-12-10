@@ -47,6 +47,16 @@
 11. **Active beta and alpha** come from an OLS fit of monthly a_m on the EW leg's monthly return.
     They are descriptive only.
 
+12. **Filing source parser (`cross_sectional/fsds_filings.py`).** It reads SEC Financial Statement
+    Data Sets quarters. It keeps form `10-K` only, and drops `10-K/A` and `10-KT`. It keeps parent
+    entity rows only: an empty `coreg`, and no `segments` value where that column exists. It
+    keeps USD values whose `ddate` equals the submission's `period`. For flows it requires
+    `qtrs = 4`; for `Assets` it requires `qtrs = 0`. ADR-454's "Revenues" and "CostOfRevenue"
+    are read as concepts through the project's existing ordered tag fallbacks
+    (`app/data/fundamentals.py`: revenue, COGS, GrossProfit, Assets). The first tag present wins.
+    If one tag has two different values in the same context, the field is left missing rather
+    than choosing between them.
+
 ## Synthetic preview (not the binding calibration; seed 454, 10,000 replicates per cell)
 
 Run on 2026-12-10 to learn, before any data exist, which §6 branch is likely. The binding run
@@ -67,7 +77,7 @@ What this means, stated before any data exist:
 
 ## Still to build (blocked on the point-in-time input)
 
-- Adapters from the eventual point-in-time sources into `Member` / `AnnualFiling` / prices.
+- Adapters from the point-in-time sources into `Member` and prices. `AnnualFiling` is done (choice 12).
 - The script around `evaluate_adr454`. It checks both SHA-256s and calls the function with
   default arguments only (overrides exist for tests). It writes its result exclusively and runs
   once.
