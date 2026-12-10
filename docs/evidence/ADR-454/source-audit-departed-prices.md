@@ -34,3 +34,42 @@ The ADR-454 run is **blocked on a delisted-price source**. Free routes that rema
 
 None of these is adopted here. Creating an account or key is outside autonomous authority, so
 it is raised for Joe in RUNNING_STATE.md.
+
+## Route evaluated in session #383: EODHD ruled out, Tiingo listing metadata measured (2026-12-10)
+
+**EODHD.** Its plans page (eodhd.com/help/plans, cited by the ops review of 2026-12-10) gives
+the free plan one year of end-of-day history. That cannot cover 2011–2024, so the free-key
+request in #382 is withdrawn.
+
+**Tiingo.** Tiingo publishes a keyless ticker list, `supported_tickers.zip` (109,359 rows:
+ticker, exchange, asset type, start and end dates; downloaded 2026-12-10, SHA-256 prefix
+`8f75d385865d4745`). It includes retired listings, some under a `TICKER-RETIRED-n` name (for example
+`CAM-RETIRED-514`, NYSE, 1995-07-05 to 2016-04-01; `FRX`, NYSE, ending 2014-07-01). Only this
+metadata was read. No price was downloaded.
+
+For the 232 departed tickers with zero yfinance bars in their departure year (the raw probe
+count, before the CIK-based rename classification in the table above), a Tiingo stock listing under the same
+ticker (or its retired form) whose start/end span covers the ticker's last formation date:
+
+| Class | Tickers |
+|---|---|
+| Covered by a Tiingo listing span | 142 |
+| Listed, but the span misses the formation date (ticker reuse or class changes) | 24 |
+| Not listed under that ticker | 66 |
+
+The 90 not covered include renames whose issuer trades under a new ticker (for example FB, ANTM,
+ABC), which a CIK-based lookup resolves; the rest are true gaps, spread over 2011–2023 (at most
+13 in a year). A ticker match is not an issuer match: every covered listing still needs the
+same-issuer check (name and dates) before use.
+
+**Terms that decide whether it can be used** (tiingo.com/about/pricing, read 2026-12-10): the
+free Starter plan needs an account and API token, covers "30+ Years" of history, allows 50
+requests an hour, 1,000 a day and 500 unique symbols a month, and is licensed "Internal Use
+Only": the data may not be displayed or shared. So raw prices could never be committed to this
+public repository; only hashes and derived statistics could. Creating the account is outside
+autonomous authority, so this is raised for Joe in RUNNING_STATE.md. Nothing is adopted here.
+
+**Terminal events.** EDGAR's keyless submissions API gives dated, CIK-matched delisting
+notices (Form 25 / 25-NSE, and 15-12B). For Forest Laboratories (CIK 0000038074) it shows a
+25-NSE filed 2014-07-02, consistent with Tiingo's `FRX` end date of 2014-07-01. That is a
+candidate source for the `TerminalEvent` evidence that implementation choice 14 requires.
