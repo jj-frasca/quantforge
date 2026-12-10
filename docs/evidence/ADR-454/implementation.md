@@ -13,6 +13,7 @@
 | §6 test | `hac_one_sided_t`: Bartlett HAC, NW-1994 lag, Student-t(M − 1) | same |
 | §6 branch 2 | `stationary_bootstrap_p`: resamples the centred series, studentises with the observed lag, p = (1 + #{t* ≥ t}) / (1 + B) | same |
 | §6 calibration | `hac_size_calibration`, `bootstrap_size_calibration`, `null_active_series` (AR(1) φ ∈ {0, 0.2, 0.4}; t(5) scaled to unit variance or GARCH(1,1) α₁ = 0.10, β₁ = 0.85; 100-step burn-in) | same |
+| §1, §3 formation | `cross_sectional/preregistered_formation.form_gp_portfolio`: drops financials (SIC 6000–6999), keeps one class per CIK (larger dollar volume, ties to the first symbol alphabetically), takes the latest original 10-K that has five sessions before formation and a fiscal year end no more than 18 months old, scores GP/A, and selects the top quintile through `long_only_weights` over symbols sorted alphabetically | `tests/unit/test_preregistered_formation.py` |
 | §1, §5 account | `cross_sectional/preregistered_account.annual_buy_and_hold_returns`: equal weight at each formation close, drift between formations, delisting return (or 0) on the first missing day, then pro-rata reinvestment charged as a forced sale (2·w one-way turnover), cash if nothing is left | `tests/unit/test_preregistered_account.py` |
 
 ## Implementation choices (made before data, binding once frozen)
@@ -28,6 +29,14 @@
    The first formation day's return is −c (from cash, one-way turnover 1).
 4. **Delisting** (no look-ahead): a held name whose close is missing earns its delisting return
    (0 if none was supplied) on that day. Its value is reinvested at that same close.
+5. **The benchmark is the scorable eligible set.** These are the names the sort ranks, so book
+   minus benchmark measures selection only. Members that cannot be scored are counted
+   (`n_unscorable`) and reported, but they are not held. ADR-454 says "equal-weight universe",
+   and this choice pins that phrase down.
+6. **Five-session lag.** At least five sessions must fall strictly after the filing date and
+   strictly before the formation session. The formation session itself does not count.
+7. **"Latest" 10-K** means the latest filing date, with ties broken by the later fiscal year end.
+   An 18-month-old fiscal year end is still eligible (the cutoff is inclusive).
 
 ## Synthetic preview (not the binding calibration; seed 454, 10,000 replicates per cell)
 
@@ -49,7 +58,6 @@ What this means, stated before any data exist:
 
 ## Still to build (blocked on the point-in-time input)
 
-- A strategy that consumes a dated (formation × symbol) GP panel with the §1 timing, exclusions,
-  share-class and tie rules.
+- Adapters from the eventual point-in-time sources into `Member` / `AnnualFiling` / prices.
 - The runner: it checks both SHA-256s, runs the §6 calibration at the realised M, then the test,
   the §7 gate conditions and the §9 report. It writes its result exclusively and runs once.
