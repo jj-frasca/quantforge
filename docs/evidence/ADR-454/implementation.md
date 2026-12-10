@@ -76,6 +76,18 @@
     QF-ADR455-FORMATION-QUOTE-01 / CLOSE-BOUNDARY-01.) The price adapter that supplies the
     volume must take it from the formation-date bar itself and never substitute an earlier bar.
 
+14. **Delistings need dated evidence (`preregistered_account.TerminalEvent`).** A held name's
+    missing close counts as a delisting only if the input supplies a `TerminalEvent` for it
+    whose `last_close` is the name's last price date. Any other missing close (an intermittent
+    gap, an unexplained truncation, or an event dated on another day) raises, and the
+    evaluator maps that to `NOT_RUN_INPUT`. A price after a name's terminal event also raises.
+    An event without a vendor delisting return keeps ADR-454's last-close fallback, and the
+    evaluator lists those names in `last_close_fallbacks` (the "flagged" in ADR-454's delisting
+    rule). The terminal-event source must be issuer-matched (CIK) and dated independently of
+    the price file, and the price adapter must state its adjustment basis so that an
+    acquisition's consideration is not counted both in adjusted prices and as a delisting
+    return (ops review QF-ADR454-DATED-TERMINAL-01).
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,

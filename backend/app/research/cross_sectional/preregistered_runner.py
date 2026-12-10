@@ -12,7 +12,10 @@ from scipy import stats
 
 from app.research.backtesting.metrics import sharpe_ratio
 from app.research.cross_sectional.engine import split_panel_holdout
-from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
+from app.research.cross_sectional.preregistered_account import (
+    TerminalEvent,
+    annual_buy_and_hold_returns,
+)
 from app.research.cross_sectional.preregistered_active_test import (
     bootstrap_size_calibration,
     hac_one_sided_t,
@@ -42,7 +45,7 @@ class Adr454Inputs:
     prices: pd.DataFrame
     members_by_formation: dict[pd.Timestamp, list[Member]]
     filings: list[AnnualFiling]
-    delisting_returns: dict[str, float]
+    terminal_events: dict[str, TerminalEvent]
 
 
 @dataclass
@@ -66,6 +69,7 @@ class Adr454Result:
     holdings_per_formation: list[int] = field(default_factory=list)
     unscorable_per_formation: list[int] = field(default_factory=list)
     cost_sensitivity: dict[str, float] | None = None
+    last_close_fallbacks: list[str] = field(default_factory=list)
 
 
 def formation_dates(sessions: pd.DatetimeIndex) -> list[pd.Timestamp]:
@@ -81,7 +85,7 @@ def formation_dates(sessions: pd.DatetimeIndex) -> list[pd.Timestamp]:
 
 def _legs(
     inputs: Adr454Inputs, formations: list[pd.Timestamp], cost: float
-) -> tuple[pd.Series, pd.Series, list[int], list[int]]:
+) -> tuple[pd.Series, pd.Series, list[int], list[int], list[str]]:
     book_sched: list[tuple[pd.Timestamp, list[str]]] = []
     bench_sched: list[tuple[pd.Timestamp, list[str]]] = []
     held: list[int] = []
@@ -99,12 +103,18 @@ def _legs(
     end = formations[-1]
     prices = inputs.prices.loc[:end]
     book = annual_buy_and_hold_returns(
-        prices, book_sched, cost_rate=cost, delisting_returns=inputs.delisting_returns
+        prices, book_sched, cost_rate=cost, terminal_events=inputs.terminal_events
     )
     bench = annual_buy_and_hold_returns(
-        prices, bench_sched, cost_rate=cost, delisting_returns=inputs.delisting_returns
+        prices, bench_sched, cost_rate=cost, terminal_events=inputs.terminal_events
     )
-    return book, bench, held, unscorable
+    benchmark_names = {s for _, names in bench_sched for s in names}
+    fallbacks = sorted(
+        s
+        for s, event in inputs.terminal_events.items()
+        if s in benchmark_names and event.delisting_return is None and event.last_close < end
+    )
+    return book, bench, held, unscorable, fallbacks
 
 
 def _cells(grid: dict[tuple[float, str], float]) -> dict[str, float]:
@@ -123,7 +133,7 @@ def evaluate_adr454(
             verdict="NOT_RUN_INPUT", reason=f"no membership for {missing[0].date()}"
         )
     try:
-        book, bench, held, unscorable = _legs(inputs, formations, COST_RATE)
+        book, bench, held, unscorable, fallbacks = _legs(inputs, formations, COST_RATE)
     except ValueError as exc:
         return Adr454Result(verdict="NOT_RUN_INPUT", reason=str(exc))
     active = monthly_active_returns(book, bench, inputs.sessions)
@@ -132,7 +142,11 @@ def evaluate_adr454(
         return Adr454Result(verdict="NOT_RUN_SHORT", reason=f"{m} months", n_months=m)
 
     result = Adr454Result(
-        verdict="", n_months=m, holdings_per_formation=held, unscorable_per_formation=unscorable
+        verdict="",
+        n_months=m,
+        holdings_per_formation=held,
+        unscorable_per_formation=unscorable,
+        last_close_fallbacks=fallbacks,
     )
     hac_grid = hac_size_calibration(m=m, reps=calibration_reps, seed=CALIBRATION_SEED)
     result.hac_calibration = _cells(hac_grid)
@@ -185,7 +199,7 @@ def evaluate_adr454(
     }
     sensitivity: dict[str, float] = {}
     for cost in SENSITIVITY_COSTS:
-        b, e, _, _ = _legs(inputs, formations, cost)
+        b, e, _, _, _ = _legs(inputs, formations, cost)
         sensitivity[str(cost)] = float(monthly_active_returns(b, e, inputs.sessions).mean() * 12.0)
     result.cost_sensitivity = sensitivity
 

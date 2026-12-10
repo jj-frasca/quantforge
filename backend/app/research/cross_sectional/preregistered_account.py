@@ -6,15 +6,26 @@ GP top-quintile book and the equal-weight universe benchmark, so the two legs sh
 
 import itertools
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+
+@dataclass(frozen=True)
+class TerminalEvent:
+    """A dated, issuer-verified end of trading: the security's last close, plus the vendor
+    delisting return if one exists (``None`` = sold at the last close, flagged)."""
+
+    last_close: pd.Timestamp
+    delisting_return: float | None
 
 
 def _validate(
     prices: pd.DataFrame,
     formations: Sequence[tuple[pd.Timestamp, Sequence[str]]],
     cost_rate: float,
+    terminal_events: Mapping[str, TerminalEvent],
 ) -> None:
     if not cost_rate >= 0.0 or not np.isfinite(cost_rate):
         raise ValueError("cost_rate must be finite and >= 0")
@@ -36,6 +47,12 @@ def _validate(
         at_date = prices.loc[date, list(symbols)]
         if at_date.isna().any() or (at_date <= 0).any():
             raise ValueError(f"formation names need a positive price on {date}")
+    for symbol, event in terminal_events.items():
+        if (
+            symbol in prices.columns
+            and prices.loc[prices.index > event.last_close, symbol].notna().any()
+        ):
+            raise ValueError(f"{symbol} has a price after its terminal event")
 
 
 def annual_buy_and_hold_returns(
@@ -43,22 +60,24 @@ def annual_buy_and_hold_returns(
     formations: Sequence[tuple[pd.Timestamp, Sequence[str]]],
     *,
     cost_rate: float,
-    delisting_returns: Mapping[str, float] | None = None,
+    terminal_events: Mapping[str, TerminalEvent] | None = None,
 ) -> pd.Series:
     """Daily net returns from the first formation close to the last price date.
 
     Costs are ``cost_rate`` per unit of one-way turnover, deducted on the day incurred. A held
-    name whose price disappears earns its delisting return that day (0 if none is supplied, i.e.
-    sold at its last close), then its value is reinvested pro rata in the remaining holdings at
-    that close, charged as a forced sale. With nothing left to hold, the account is cash.
+    name whose price disappears must have a ``TerminalEvent`` dated at its last close; any
+    other missing close refuses. It earns its delisting return that day (0 if none, i.e. sold
+    at its last close), then its value is reinvested pro rata in the remaining holdings at that
+    close, charged as a forced sale. With nothing left to hold, the account is cash.
     """
-    _validate(prices, formations, cost_rate)
-    delisting = dict(delisting_returns or {})
+    events = dict(terminal_events or {})
+    _validate(prices, formations, cost_rate, events)
     schedule = {date: list(symbols) for date, symbols in formations}
     start = formations[0][0]
     days = prices.index[prices.index >= start]
     weights: dict[str, float] = {}
     previous: pd.Series | None = None
+    last_day: pd.Timestamp | None = None
     out = np.empty(len(days))
     for n, day in enumerate(days):
         today = prices.loc[day]
@@ -68,7 +87,10 @@ def annual_buy_and_hold_returns(
             asset_returns: dict[str, float] = {}
             for symbol in weights:
                 if np.isnan(today[symbol]):
-                    asset_returns[symbol] = delisting.get(symbol, 0.0)
+                    event = events.get(symbol)
+                    if event is None or event.last_close != last_day:
+                        raise ValueError(f"unexplained missing close for {symbol} on {day}")
+                    asset_returns[symbol] = event.delisting_return or 0.0
                     delisted.append(symbol)
                 else:
                     asset_returns[symbol] = float(today[symbol] / previous[symbol] - 1.0)
@@ -92,4 +114,5 @@ def annual_buy_and_hold_returns(
             weights = target
         out[n] = gross - turnover * cost_rate
         previous = today
+        last_day = day
     return pd.Series(out, index=days, name="net_return")

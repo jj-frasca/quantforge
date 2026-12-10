@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from app.research.cross_sectional import preregistered_runner as runner
+from app.research.cross_sectional.preregistered_account import TerminalEvent
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, Member
 from app.research.cross_sectional.preregistered_runner import (
     Adr454Inputs,
@@ -47,7 +48,7 @@ def _inputs(years: int, alpha: float, seed: int = 0, n: int = 25) -> Adr454Input
         prices=prices,
         members_by_formation=members,
         filings=filings,
-        delisting_returns={},
+        terminal_events={},
     )
 
 
@@ -142,3 +143,31 @@ def test_evaluate_test_pass_with_failed_gate_condition_is_test_only(
     monkeypatch.setattr(runner, "sharpe_ratio", lambda _: -1.0)
     result = evaluate_adr454(_inputs(years=7, alpha=0.30), calibration_reps=10, resamples=99)
     assert result.verdict == "TEST_ONLY"
+
+
+def test_evaluate_unexplained_missing_close_is_not_run_input() -> None:
+    inputs = _inputs(years=7, alpha=0.0)
+    held = inputs.prices.columns[0]
+    gap = inputs.sessions[inputs.sessions > pd.Timestamp("2012-01-01")][0]
+    inputs.prices.loc[gap, held] = np.nan
+    result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert "unexplained missing close" in result.reason
+
+
+def test_evaluate_flags_held_names_sold_at_last_close(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=7, alpha=0.0)
+    gone, priced = "S03", "S04"
+    last = pd.Timestamp("2013-03-15")
+    inputs.prices.loc[inputs.prices.index > last, [gone, priced]] = np.nan
+    for f, roster in inputs.members_by_formation.items():
+        if f > last:
+            inputs.members_by_formation[f] = [m for m in roster if m.symbol not in {gone, priced}]
+    inputs.terminal_events = {
+        gone: TerminalEvent(last_close=last, delisting_return=None),
+        priced: TerminalEvent(last_close=last, delisting_return=-0.2),
+    }
+    result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
+    assert result.verdict != "NOT_RUN_INPUT"
+    assert result.last_close_fallbacks == [gone]

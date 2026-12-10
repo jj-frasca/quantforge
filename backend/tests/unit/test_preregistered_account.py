@@ -4,13 +4,20 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
+from app.research.cross_sectional.preregistered_account import (
+    TerminalEvent,
+    annual_buy_and_hold_returns,
+)
 
 DATES = pd.bdate_range("2020-01-01", periods=6)
 
 
 def _prices(a: list[float], b: list[float]) -> pd.DataFrame:
     return pd.DataFrame({"A": a, "B": b}, index=DATES[: len(a)])
+
+
+def _ended(symbol: str, last: int) -> dict[str, TerminalEvent]:
+    return {symbol: TerminalEvent(last_close=DATES[last], delisting_return=None)}
 
 
 def test_account_formation_day_charges_initial_turnover_only() -> None:
@@ -46,7 +53,9 @@ def test_account_new_formation_replaces_holdings() -> None:
 
 def test_account_delisting_without_return_freezes_value_then_reinvests() -> None:
     prices = pd.DataFrame({"A": [10, 12, np.nan, np.nan], "B": [10, 10, 11, 12.1]}, index=DATES[:4])
-    out = annual_buy_and_hold_returns(prices, [(DATES[0], ["A", "B"])], cost_rate=0.0)
+    out = annual_buy_and_hold_returns(
+        prices, [(DATES[0], ["A", "B"])], cost_rate=0.0, terminal_events=_ended("A", 1)
+    )
     w_a = 12 / 22
     assert out.iloc[2] == pytest.approx((1 - w_a) * 0.1)
     assert out.iloc[3] == pytest.approx(0.1)
@@ -55,21 +64,28 @@ def test_account_delisting_without_return_freezes_value_then_reinvests() -> None
 def test_account_delisting_return_applies_on_day_after_last_close() -> None:
     prices = pd.DataFrame({"A": [10, 10, np.nan], "B": [10, 10, 10]}, index=DATES[:3])
     out = annual_buy_and_hold_returns(
-        prices, [(DATES[0], ["A", "B"])], cost_rate=0.0, delisting_returns={"A": -0.3}
+        prices,
+        [(DATES[0], ["A", "B"])],
+        cost_rate=0.0,
+        terminal_events={"A": TerminalEvent(last_close=DATES[1], delisting_return=-0.3)},
     )
     assert out.iloc[2] == pytest.approx(0.5 * -0.3)
 
 
 def test_account_forced_sale_is_charged() -> None:
     prices = pd.DataFrame({"A": [10, 10, np.nan], "B": [10, 10, 10]}, index=DATES[:3])
-    out = annual_buy_and_hold_returns(prices, [(DATES[0], ["A", "B"])], cost_rate=0.01)
+    out = annual_buy_and_hold_returns(
+        prices, [(DATES[0], ["A", "B"])], cost_rate=0.01, terminal_events=_ended("A", 1)
+    )
     # A (weight 0.5) sold and reinvested: one-way turnover 2 * 0.5.
     assert out.iloc[2] == pytest.approx(-1.0 * 0.01)
 
 
 def test_account_all_holdings_delisted_holds_cash() -> None:
     prices = pd.DataFrame({"A": [10, 10, np.nan, np.nan], "B": [10, 10, 10, 11]}, index=DATES[:4])
-    out = annual_buy_and_hold_returns(prices, [(DATES[0], ["A"])], cost_rate=0.0)
+    out = annual_buy_and_hold_returns(
+        prices, [(DATES[0], ["A"])], cost_rate=0.0, terminal_events=_ended("A", 1)
+    )
     assert out.iloc[2] == 0.0
     assert out.iloc[3] == 0.0
 
@@ -127,5 +143,36 @@ def test_account_total_loss_refuses() -> None:
     prices = pd.DataFrame({"A": [10, np.nan], "B": [10, 10]}, index=DATES[:2])
     with pytest.raises(ValueError):
         annual_buy_and_hold_returns(
-            prices, [(DATES[0], ["A"])], cost_rate=0.0, delisting_returns={"A": -1.0}
+            prices,
+            [(DATES[0], ["A"])],
+            cost_rate=0.0,
+            terminal_events={"A": TerminalEvent(last_close=DATES[0], delisting_return=-1.0)},
+        )
+
+
+def test_account_intermittent_gap_without_terminal_event_refuses() -> None:
+    prices = pd.DataFrame({"A": [10, np.nan, 11], "B": [10, 10, 10]}, index=DATES[:3])
+    with pytest.raises(ValueError, match="unexplained missing close"):
+        annual_buy_and_hold_returns(prices, [(DATES[0], ["A", "B"])], cost_rate=0.0)
+
+
+def test_account_terminal_truncation_without_event_refuses() -> None:
+    prices = pd.DataFrame({"A": [10, 10, np.nan], "B": [10, 10, 10]}, index=DATES[:3])
+    with pytest.raises(ValueError, match="unexplained missing close"):
+        annual_buy_and_hold_returns(prices, [(DATES[0], ["A", "B"])], cost_rate=0.0)
+
+
+def test_account_terminal_event_on_wrong_date_refuses() -> None:
+    prices = pd.DataFrame({"A": [10, 10, np.nan], "B": [10, 10, 10]}, index=DATES[:3])
+    with pytest.raises(ValueError, match="unexplained missing close"):
+        annual_buy_and_hold_returns(
+            prices, [(DATES[0], ["A", "B"])], cost_rate=0.0, terminal_events=_ended("A", 2)
+        )
+
+
+def test_account_price_after_terminal_event_refuses() -> None:
+    prices = pd.DataFrame({"A": [10, 10, np.nan, 11], "B": [10, 10, 10, 10]}, index=DATES[:4])
+    with pytest.raises(ValueError, match="after its terminal event"):
+        annual_buy_and_hold_returns(
+            prices, [(DATES[0], ["A", "B"])], cost_rate=0.0, terminal_events=_ended("A", 1)
         )
