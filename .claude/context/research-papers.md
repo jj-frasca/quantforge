@@ -444,3 +444,19 @@ comparison flows through actual FScore/quality/no-price record:8->7 and quality
 0.6675842309900554->0.6305471939530184. Numerator equivalence, other components,
 source PIT and empirical alpha remain unproved; default same-year scaling stays.
 Evidence and complete offline reproduction: docs/evidence/ADR-423/.
+
+## Pre-registered N = 1 test (ADR-454)
+
+**Newey & West (1987)** — "A Simple, Positive Semi-Definite, Heteroskedasticity and
+Autocorrelation Consistent Covariance Matrix". *Econometrica* 55(3), pp. 703–708. Bartlett-kernel
+HAC variance for ADR-454's one-sided t on monthly active returns.
+**Newey & West (1994)** — "Automatic Lag Selection in Covariance Matrix Estimation". *Review of
+Economic Studies* 61(4), pp. 631–653. Source of the lag rule L = floor(4·(M/100)^(2/9)).
+**McLean & Pontiff (2016)** — "Does Academic Research Destroy Stock Return Predictability?".
+*Journal of Finance* 71(1), pp. 5–32. Anomaly returns are about 58 % lower after publication;
+ADR-454 plans power on a decayed effect for that reason.
+**Harvey, Liu & Zhu (2016)** — "...and the Cross-Section of Expected Returns". *Review of
+Financial Studies* 29(1), pp. 5–68. Literature-level multiple testing (the factor zoo). A
+project-level N = 1 cannot price it; ADR-454 §8 says so.
+**Shumway (1997)** — "The Delisting Bias in CRSP Data". *Journal of Finance* 52(1), pp. 327–340.
+Delisting returns are required in both legs of ADR-454's account.
