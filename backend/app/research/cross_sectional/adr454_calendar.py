@@ -102,3 +102,27 @@ def load_session_calendar(
     calendar = SessionCalendar(sessions=sessions, start=start, end=end, source_sha256=digest)
     validate_calendar(calendar)
     return calendar
+
+
+@dataclass(frozen=True)
+class PinnedCalendar:
+    path: str
+    sha256: str
+    start: pd.Timestamp
+    end: pd.Timestamp
+
+
+PINNED_CALENDAR = PinnedCalendar(
+    path="docs/evidence/ADR-454/calendar/xnys-sessions-2011-06-01_2026-06-30.csv",
+    sha256="4171b19fb07cd09e50cd288ae9aa5728ace345d23b21f2f1b2e72eb2b6b198a5",
+    start=pd.Timestamp("2011-06-01"),
+    end=pd.Timestamp("2026-06-30"),
+)
+
+
+def load_pinned_calendar(repo_root: Path) -> SessionCalendar:
+    """The ADR-457 XNYS calendar, refused unless its bytes match the pinned hash."""
+    pin = PINNED_CALENDAR
+    return load_session_calendar(
+        repo_root / pin.path, sha256=pin.sha256, start=pin.start, end=pin.end
+    )

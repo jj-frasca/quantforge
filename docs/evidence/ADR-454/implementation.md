@@ -163,11 +163,12 @@
     statistics. After the account, the monthly index must equal the preflight months exactly or
     the run is `NOT_RUN_INPUT`. Synthetic tests prove that the short, malformed-calendar,
     absent-row and dual-size-failure cases make no observed accounting or statistic call.
-    **Not yet verified:** no calendar is pinned for the run. The ops packet
-    (`~/claude-work/dot-xnys-session-review-20261210/sessions.csv`, 3,792 XNYS labels 2011-06-01 to
-    2026-06-30, SHA-256 4171b19f…2b6b198a5) loads through this boundary but has not had the
-    independent pre-binding review its REVIEW.md asks for. Calendar labels do not prove that a
-    session's bar exists or carry close times.
+    The run's calendar is pinned by ADR-457: `calendar/xnys-sessions-2011-06-01_2026-06-30.csv`
+    (3,792 XNYS labels, SHA-256 4171b19f…2b6b198a5), loaded only via
+    `adr454_calendar.load_pinned_calendar`. An independent rule-based rebuild
+    (`calendar/xnys_rules.py`) matches it label for label. Calendar labels do not prove that a
+    session's bar exists, and they carry no close times. Roster effective-date provenance is
+    covered by ADR-455/456, not by this check.
 
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 

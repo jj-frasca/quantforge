@@ -9,6 +9,7 @@ from app.research.cross_sectional.adr454_calendar import (
     check_panel_dates,
     expected_months,
     formation_dates_for,
+    load_pinned_calendar,
     load_session_calendar,
     validate_calendar,
 )
@@ -152,3 +153,14 @@ def test_loader_refuses_malformed_file(tmp_path: Path, text: str) -> None:
         load_session_calendar(
             path, sha256=sha, start=pd.Timestamp("2011-06-01"), end=pd.Timestamp("2011-06-01")
         )
+
+
+def test_pinned_calendar_loads_from_the_repository() -> None:
+    cal = load_pinned_calendar(Path(__file__).resolve().parents[3])
+    assert len(cal.sessions) == 3792
+    formations = formation_dates_for(cal)
+    assert formations[0] == pd.Timestamp("2011-06-30")
+    assert pd.Timestamp("2024-06-28") in formations
+    assert len(formations) == 16
+    assert pd.Timestamp("2025-01-09") not in cal.sessions
+    assert len(expected_months(cal, formations[0], formations[-1])) == 180
