@@ -111,3 +111,46 @@ The 2011 snapshot's 497 names look plausible. A data ADR should still spot-check
 snapshot against S&P's own announcement of known changes.
 
 Delisted-name prices remain the hard blocker regardless of the membership route.
+
+## Route 3 measured: contemporaneous Wikipedia revisions, 2011–2025
+
+For each year, this route takes the last revision on or before 30 June 23:59:59 UTC. Revision ids,
+timestamps, byte counts and SHA-256s are in `wikipedia-revisions.json`, next to this file. The raw
+pages are not committed, because they can be refetched by revision id and checked against those
+hashes. The table rows are parsed between the component-stocks heading and the "Recent/Selected
+changes" heading. Each row's ticker comes from its `{{NyseSymbol|X}}` / `{{NasdaqSymbol|X}}`
+template, which are the only two templates used in all 15 revisions, and its CIK from any
+10-digit number in the row.
+
+| Year | Revision | Tickers (distinct) | Rows with a CIK |
+|---|---|---|---|
+| 2011 | 436893107 | 497 | 2 |
+| 2012 | 500104048 | 500 | 4 |
+| 2013 | 560385556 | 500 | 5 |
+| 2014 | 615063327 | 501 | 501 |
+| 2015 | 669156533 | 502 | 502 |
+| 2016 | 727141812 | 504 | 504 |
+| 2017 | 786648328 | 505 | 505 |
+| 2018 | 848091676 | 505 | 505 |
+| 2019 | 903160297 | 504 | 504 |
+| 2020 | 964964792 | 504 | 504 |
+| 2021 | 1030573330 | 504 | 504 |
+| 2022 | 1095558369 | 502 | 502 |
+| 2023 | 1160956732 | 502 | 502 |
+| 2024 | 1231032496 | 502 | 502 |
+| 2025 | 1295035732 | 502 | 502 |
+
+- **Every year passes the count check.** From 2014 on, the page also carries a CIK on every row,
+  so ADR-454's one-line-per-issuer rule can be applied directly. For 2011–2013, 60 tickers never
+  appear in 2014 or later. Those need a CIK found another way, for example EDGAR company search
+  by the row's company name.
+- **The size of the price blocker, measured:** 821 distinct tickers appear across the 15 snapshots,
+  and **319 of them are not in the 2025 list** (231 distinct CIKs among the 2014+ rows). Some still
+  trade after leaving the index. The rest were acquired or delisted, and ADR-454 needs daily
+  prices for them up to their last trading day. That is on the order of 200–300 names.
+- The snapshot dates lag 30 June by up to 19 days (2023: 06-19, 2025: 06-11). A change between
+  the snapshot and the formation date is missed. The data ADR must say whether to fill these from
+  the page's own "changes" table or accept them as a stated limit.
+
+**Updated verdict:** route 3 is the membership route to adopt in a data ADR. Prices for
+departed names are the one hard blocker that remains.
