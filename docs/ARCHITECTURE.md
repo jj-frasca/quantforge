@@ -1446,6 +1446,16 @@ Source: Vasilopoulos (2026) arXiv:2602.20478 — validated across 283 dev sessio
 
 ---
 
+**Original-filing historical pilot (ADR453; original scientific tag452).** Separate
+original-byte/DOM and decoded-vendor binders feed ten causal score cells and two
+independent252-close funded comparisons. Finite two-stage capture, blind claim
+seals and exact after-cost EW/SPY/cash screens are implemented and constructed-
+source verified. FINDING380 routes the registered actual terminal record into
+explicit quarantine; ADR454 authors/builders must not read or reuse it. This
+capability conveys no OOS-alpha, survivor-free-universe or graduation claim.
+Original431, prospective seals/policies, generated records and thresholds remain
+unchanged. Original source root/window/tag452 survive publication renumber453.
+
 ## 1. How This Codebase Is Built (Session Model)
 
 ### 1.1 Each Claude Code Session Is One Vertical Feature Slice

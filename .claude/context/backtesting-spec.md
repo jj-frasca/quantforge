@@ -1812,3 +1812,16 @@ and timestamp-test-first21UTC correction. This is conditional software capabilit
 not source authenticity/inventory/PIT certification, actual market economics or
 alpha. All financial gates NOT MEASURED; real acquisition needs a separate reviewed
 complete protocol. Frozen418 and expired422 remain unchanged.
+
+## Conditional historical portfolio pilot (ADR453 / FINDING380)
+
+The network-free historical_pilot kernel revalidates ten original source claims,
+separate filing-basis valuation quotes and native canonical return-price evidence
+before any account. Five securities rank once at each fixed December cutoff;
+two independent252-close/251-interval top1 accounts reuse unchanged funded_hold
+and exact Fraction screens with matched EW/SPY/cash and10bp per side. Source
+failure yields no subset account. This exploratory screen is not OOS confirmation
+or a financial gate. Its one-attempt capture/phase/clock evidence and actual
+terminal analysis are quarantined from ADR454; exposed roles must abstain from
+that study. Original protocol/root tag452 survives publication renumber453.
+Public FINDING380 routes to the restricted evidence without conveying its sign.

@@ -863,3 +863,18 @@ and all-three strict positivity. Native funded_hold companion reports stay exact
 to their old implementation; rational return/contrast strings retain the new
 authoritative screen evidence. Display net_excess projects exact contrasts and
 may differ from subtracting native report scalars; no epsilon or threshold change.
+
+## Original-filing historical pilot (ADR453; scientific tag452)
+
+Separate historical_original/historical_vendor bind original complete-SGML byte
+slices, original DOM references, fixed US-GAAP precedence and two audited annual
+contexts of350–380days each. Decoder preserves exact binary64/int/tag/timezone
+payloads; only native America/New_York/US-Eastern historical labels are projected
+to the fixed modeled exchange closes. Full-span actions remain separate from
+post-2023 quote content. Private vendor caches and SPY's presealed NY timezone
+avoid known shared-cache/current-SPY-bootstrap requests. No default431 or pinned
+prospective input policy changed. This is conditional source capability, not
+vendor truth or survivor-free PIT certification. Actual pilot evidence, failure
+lessons and exposed roles are permanently quarantined from ADR454; only exact
+pre-target code/fixture versions in ADR453's reviewed registry are reusable.
+See FINDING380's outcome-free pointer, not the actual package, for routing.

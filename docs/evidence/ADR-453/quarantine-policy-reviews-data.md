@@ -1,0 +1,17 @@
+# Exact pre-source quarantine data review
+
+Reviewer:/root/final_data_review, independent nonimplementer/outcome-blind. Exact initially reviewed proposed pilotADR SHA256:49fbadf202b35a63daa108986183d3f854eff0e183106cd2e5acdf11713be392. Decision: **APPROVE WITH ONE REQUIRED PRECISION before adoption**. This does not authorize targets or economics. The scope classification remains the separate-experiment/quarantine-required analysis in `/tmp/qf-w50-s9-pilot-scope-data-review.md`.
+
+The proposed boundary resolves the substantive data-use issue: all actualpilotidentity/claim/price/outcome provenance is barred from454, exposedroles permanentlyabstain, blindbuilderpolicy remainsindependent, public/sharedsummaries carry no leakage, neithercohort changes fordisjointness, and lackofbothmandatoryreviews leads towholepilotNOTRUN/cancellation/originalexpiry. No454waiver/amendment is inferred; originalfullharness/conformance/gate prerequisites remain.
+
+**Required precision:** restrict item1's generic-software exemption to software/whollyconstructedconformance fixed BEFORE any actualtargetexposure and pinned by reviewedhashes. Explicitly exclude target-informed later fixes, tests, schema/domain/source-policy lessons from454 transfer. Unqualified “Generic source-binding software ... remain reusable” could otherwise permit post-target technicalknowledge laundering despite the intended firewall. This is a narrow use/access clarification, not an economic/source-policy change. All20candidate admission identities/dispositions and failed source captures are included by “actual target” prohibition; making that explicit would improve auditability.
+
+Once this phrase is fixed, no further boundary change is required fromdatareview. Exactfinalboundaryapproval still needsresearchagreement; fullactualharness review must verify concrete path/provenance/knowledge exclusions and blindedstartup/recovery/publication handling beforeSTART. A plain directorylabel alone is not mechanicalproof. No actualtarget, financialclaim, sourceoutcome or otherpeerartifact was opened by this review.
+
+## Exact revised boundary — DATA APPROVE
+
+Re-read revised Proposedboundary within pilotADR SHA256 **1a3b251cdf2fa929739ce5f19884af5950afdf94b1e687fc92f31a617642913d**. Item1nowexplicitlycoversall20admissioncandidates/dispositions/failedcaptures and limitsgenericsoftware/conformance reuse to reviewedhashes fixed BEFOREactualtargetexposure; target-informedlaterfixes/tests/schema/source-policylessons arebarred. The requiredprecision is fullyapplied. **APPROVE this exact pre-source scopeboundary forparentadoption; nofurtherdata-boundarychangesrequired.**
+
+This means the earlierpilot can be classified separately withoutwaiving454 ifallstatedquarantineprovenance/access/knowledgeconditionsareactuallyimplementedandverified. It is not an assertion of statisticalindependence or that identical underlying publicfacts become different. Bothmandatoryboundaryreviews mustagree, and freshfullharness/conformance/calendar/protection/gate prerequisites remainbeforetargets. NopeerADR/source-policy/cohort/window/root changesareauthorized. The actualpilot remainsBLOCKED untilthoseprerequisites pass; iftheydo not, usewhole-tasknonexecution/cancellation/originalexpiry, notintegrity-onlycapture.
+
+No actualtargetsource, identity, price, claim or outcome was opened. No implementation or sourceaction was performed. The earlier limitedreviewstatement remains historical for49fb...only and is superseded by this APPROVE for1a3b....
