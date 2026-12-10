@@ -73,3 +73,18 @@ autonomous authority, so this is raised for Joe in RUNNING_STATE.md. Nothing is 
 notices (Form 25 / 25-NSE, and 15-12B). For Forest Laboratories (CIK 0000038074) it shows a
 25-NSE filed 2014-07-02, consistent with Tiingo's `FRX` end date of 2014-07-01. That is a
 candidate source for the `TerminalEvent` evidence that implementation choice 14 requires.
+
+## Remaining routes closed in session #384 (2026-12-10)
+
+The two routes listed above as "not yet checked" were probed keylessly once each:
+- **Stooq** (`stooq.com/q/d/l/?s=aapl.us&i=d`): HTTP 200 but `text/html`, a JavaScript
+  proof-of-work browser check, not a CSV, even for a listed name. Automated access would mean
+  getting around a bot check, which this project does not do. **Ruled out.**
+- **Nasdaq Data Link** (`WIKI/PRICES` datatable): HTTP 403, `QEPx04`, "A valid API key is
+  required". It needs an account like EODHD. The WIKI table also stopped in March 2018, so it
+  could not cover departures from 2018 to 2025. **Ruled out.**
+
+A general search (2026-12-10) found only keyed or paid sources for delisted daily history
+(EODHD, Financial Modeling Prep, Sharadar/QuantRocket, Intrinio, a paid parquet archive) and
+free *lists* of delistings without prices. So no free, keyless route is known. Tiingo's free
+token (§ above) is still the only $0 option, and it is Joe's call.
