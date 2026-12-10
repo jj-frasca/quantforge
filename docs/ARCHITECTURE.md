@@ -1395,6 +1395,19 @@ reads a pinned blob.
   SR > 0, holdout SR > EW) pass 0.08–0.39 of the time long-only and 0.025–0.18 dollar-neutral,
   depending on drift and turnover (primary long-only cell 0.313). Step 2 must add a test with a
   known size; this is not a threshold change.
+- **FINDING-376 step 2 is pre-registered as ADR-454 (2026-12-10). It is unrun and blocked on
+  input.** A blind author picked one rule: Novy-Marx GP/A, a long-only top quintile against the
+  equal-weight S&P 500 ex-financials, with annual June formations from 2011. It is read at N = 1
+  by a one-sided test on monthly active return whose size is fixed by calibration before the data
+  are seen: a HAC t, or the stationary bootstrap if the HAC t is oversized. The gate conditions
+  are kept as necessary conditions only. The code is built and tested on synthetic data
+  (`cross_sectional/preregistered_{active_test,account,formation,runner}.py`; record in
+  `docs/evidence/ADR-454/`). A synthetic preview shows the HAC t is oversized under
+  autocorrelation, and that windows much shorter than 14 years end `NOT_RUN_SIZE`. Inputs:
+  contemporaneous Wikipedia revisions pass the membership audit (two reconstructed histories
+  fail it). About 190 acquired or delisted members have no yfinance prices, so **the run is
+  blocked on a delisted-price source**. Until it runs, nobody may form a portfolio sorted on a
+  fundamental from a point-in-time panel (ADR-454's data-builder rule).
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
