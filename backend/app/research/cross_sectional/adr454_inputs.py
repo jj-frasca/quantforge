@@ -3,7 +3,9 @@ delisting notices (implementation choice 17). Synthetic-tested; reads no data it
 
 Each security is keyed ``<CIK>:<snapshot ticker>`` because tickers are reused across issuers
 (GAS was NICOR in 2011 and AGL Resources later). The price input must hold each security's
-full history under that key, following later renames.
+full history under that key, following later renames. Formation dollar volume is the raw
+(as-traded) close times raw share volume, never the adjusted return panel: a later split or
+dividend rescales adjusted closes and would rank share classes on the wrong basis.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -41,6 +43,22 @@ def _terminal_events(
     return events
 
 
+def _formation_dollar_volume(
+    adjusted: pd.Series, raw: pd.Series, volume: pd.Series
+) -> dict[str, float]:
+    """Raw close x raw volume where all three operands are finite and positive."""
+    out: dict[str, float] = {}
+    for key in adjusted.index:
+        operands = (float(adjusted[key]), float(raw[key]), float(volume[key]))
+        if all(np.isfinite(x) and x > 0.0 for x in operands):
+            out[str(key)] = operands[1] * operands[2]
+    return out
+
+
+def _aligned(a: pd.DataFrame, b: pd.DataFrame) -> bool:
+    return bool(a.index.equals(b.index)) and bool(a.columns.equals(b.columns))
+
+
 def build_adr454_inputs(
     *,
     sessions: pd.DatetimeIndex,
@@ -48,11 +66,12 @@ def build_adr454_inputs(
     filings: list[AnnualFiling],
     sic_as_of: Callable[[pd.Timestamp], Mapping[str, int]],
     closes: pd.DataFrame,
+    raw_closes: pd.DataFrame,
     volumes: pd.DataFrame,
     notices: Mapping[str, Sequence[DelistingNotice]],
 ) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
-    if not closes.index.equals(volumes.index) or not closes.columns.equals(volumes.columns):
-        raise ValueError("closes and volumes must align")
+    if not _aligned(closes, volumes) or not _aligned(closes, raw_closes):
+        raise ValueError("closes, raw closes and volumes must align")
     members_by_formation = {}
     audit: dict[pd.Timestamp, SnapshotMembers] = {}
     for formation in formation_dates(sessions):
@@ -64,10 +83,9 @@ def build_adr454_inputs(
         ]
         dollar_volume: dict[str, float] = {}
         if formation in closes.index:
-            traded = closes.loc[formation] * volumes.loc[formation]
-            dollar_volume = {
-                str(k): float(v) for k, v in traded.items() if np.isfinite(v) and v > 0.0
-            }
+            dollar_volume = _formation_dollar_volume(
+                closes.loc[formation], raw_closes.loc[formation], volumes.loc[formation]
+            )
         snapshot = members_from_snapshot(
             rows, cik_map={}, sic_by_cik=sic_as_of(formation), dollar_volume=dollar_volume
         )

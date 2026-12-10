@@ -127,7 +127,16 @@
     rename. A member's SIC is the `sic` on its latest FSDS submission (any form) filed on or
     before the formation date (`fsds_filings.sic_as_of`), so it is point-in-time, not today's
     code. A counts-only check on the 2021 formation found a SIC for 498 of 499 member CIKs from
-    four FSDS quarters. Formation dollar volume is close × volume on the formation date itself. A breach of
+    four FSDS quarters. Formation dollar volume, which picks one share class per issuer, is the
+    raw (as-traded) close × raw share volume on the formation date itself. It is not computed from
+    the adjusted closes, which are kept for returns only. A later split or dividend rescales
+    adjusted closes. Ranking on them would pick the wrong class: raw 100 × 100 against 70 × 100
+    picks A, but with A adjusted to 50 (a later split) or 60 (dividends) the adjusted product picks B
+    (ops review QF-ADR454-TIINGO-TURNOVER-01). The raw close, the volume and the adjusted close must
+    each be finite and positive on that session, checked before multiplying, so two negative
+    operands cannot make a positive turnover. A row failing any of these is unpriced against the
+    original snapshot denominator, and nothing is forward-filled. The three panels must share one
+    session index and one column set. A breach of
     either ADR-455 limit, or a year with no snapshot, raises, and the run records
     `NOT_RUN_INPUT`. A series that ends before the window does gets a `TerminalEvent` only if
     choice 15 finds a notice. Otherwise there is no event, and the account fails closed.
@@ -180,9 +189,10 @@ What this means, stated before any data exist:
 
 ## Still to build (blocked on the point-in-time input)
 
-- A price adapter for members that writes each security's adjusted closes and volumes under
-  its `<CIK>:<ticker>` key (choice 17). It is blocked on a departed-name price source
-  (`source-audit-departed-prices.md`; Joe's decision). Membership (choice 16), filings
+- A price adapter for members that writes each security's adjusted closes, raw closes and
+  raw volumes under
+  its `<CIK>:<ticker>` key (choice 17). It is blocked: no compatible free departed-name price
+  source has been verified (`source-audit-departed-prices.md`). Membership (choice 16), filings
   (choice 12), members (choice 13), terminal events (choice 15) and assembly (choice 17) are
   done.
 

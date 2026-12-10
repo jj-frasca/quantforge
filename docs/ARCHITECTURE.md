@@ -1413,8 +1413,9 @@ reads a pinned blob.
   2014 rosters. Input checks fail closed. Filings come from standard us-gaap rows only.
   Formation volume must be finite and positive. ADR-455's two 2 % limits are read separately.
   A delisting needs a dated EDGAR Form 25/25-NSE notice (implementation choices 12–15). The
-  only free route found for departed-name prices is a Tiingo free token. Its licence is
-  internal-use only, and the choice is Joe's (`source-audit-departed-prices.md`).
+  Formation dollar volume is raw close × raw volume, not the adjusted panel. No compatible free
+  source of departed-name prices has been verified. Tiingo's Starter terms forbid durable
+  storage of the data and of anything derived from it (`source-audit-departed-prices.md`).
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.

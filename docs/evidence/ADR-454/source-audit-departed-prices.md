@@ -62,12 +62,21 @@ ABC), which a CIK-based lookup resolves; the rest are true gaps, spread over 201
 13 in a year). A ticker match is not an issuer match: every covered listing still needs the
 same-issuer check (name and dates) before use.
 
-**Terms that decide whether it can be used** (tiingo.com/about/pricing, read 2026-12-10): the
-free Starter plan needs an account and API token, covers "30+ Years" of history, allows 50
-requests an hour, 1,000 a day and 500 unique symbols a month, and is licensed "Internal Use
-Only": the data may not be displayed or shared. So raw prices could never be committed to this
-public repository; only hashes and derived statistics could. Creating the account is outside
-autonomous authority, so this is raised for Joe in RUNNING_STATE.md. Nothing is adopted here.
+**Terms that decide whether it can be used.** The pricing page (tiingo.com/about/pricing, read
+2026-12-10) gives the free Starter plan "30+ Years" of history under an "Internal Use Only"
+licence. Session #383 read only that page and concluded that hashes and derived statistics
+could be committed. **That conclusion was wrong and is withdrawn** (ops review
+QF-ADR454-TIINGO-TURNOVER-01; terms re-read in session #385). The terms of service
+(tiingo.com/tos, "Last Updated December 3rd, 2026") forbid it. §1.6(a) says Starter and Trial
+users "may not write, save, archive, back up, or otherwise retain Tiingo Data in any persistent
+or durable storage", private storage included. The same clause applies to any "Derived
+Product", and §1.6(c) repeats that these plans do not permit persistent storage of derived
+products. ADR-454 requires durable evidence: the retained `DataQualityEngine` report, the
+hash-pinned input and a one-shot result. **So the Starter plan is not compatible with ADR-454,
+and no compatible free source has been verified.** §1.7 also limits model building and AI use
+by plan. This audit does not assume that a paid plan would fix retention or AI use, and paid
+plans are outside this project's authority anyway. A matching listing span is not a usable
+price path either: it says a series exists, not that it can lawfully be retained.
 
 **Terminal events.** EDGAR's keyless submissions API gives dated, CIK-matched delisting
 notices (Form 25 / 25-NSE, and 15-12B). For Forest Laboratories (CIK 0000038074) it shows a
@@ -86,5 +95,7 @@ The two routes listed above as "not yet checked" were probed keylessly once each
 
 A general search (2026-12-10) found only keyed or paid sources for delisted daily history
 (EODHD, Financial Modeling Prep, Sharadar/QuantRocket, Intrinio, a paid parquet archive) and
-free *lists* of delistings without prices. So no free, keyless route is known. Tiingo's free
-token (§ above) is still the only $0 option, and it is Joe's call.
+free *lists* of delistings without prices. So no free, keyless route is known, and Tiingo's
+Starter plan is not compatible either (§ above, corrected in session #385). **No compatible free
+source of departed-name prices has been verified.** ADR-454's run stays blocked, and nobody
+should contact a price provider or create an account on this basis.

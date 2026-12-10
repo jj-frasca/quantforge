@@ -6,7 +6,7 @@ import pytest
 
 from app.research.cross_sectional.adr454_inputs import build_adr454_inputs, security_id
 from app.research.cross_sectional.edgar_delisting import DelistingNotice
-from app.research.cross_sectional.preregistered_formation import AnnualFiling
+from app.research.cross_sectional.preregistered_formation import AnnualFiling, form_gp_portfolio
 from app.research.cross_sectional.preregistered_runner import Adr454Inputs, evaluate_adr454
 from app.research.cross_sectional.snapshot_members import SnapshotMembers
 
@@ -34,6 +34,7 @@ def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, Snapsh
         "filings": [],
         "sic_as_of": lambda _: {f"{i + 1:010d}": 2834 for i in range(100)},
         "closes": _frame(_ids()),
+        "raw_closes": _frame(_ids()),
         "volumes": _frame(_ids(), 1000.0),
         "notices": {},
     }
@@ -57,6 +58,7 @@ def test_reused_ticker_maps_to_two_securities() -> None:
     inputs, _ = _build(
         membership=membership,
         closes=_frame(ids),
+        raw_closes=_frame(ids),
         volumes=_frame(ids, 1.0),
         sic_as_of=lambda _: {**{f"{i + 1:010d}": 2834 for i in range(100)}, "0000009999": 2834},
     )
@@ -137,3 +139,82 @@ def test_sic_is_read_as_of_each_formation() -> None:
     _, audit = _build(sic_as_of=sic)
     assert audit[F2011].members[0].sic == 2834
     assert audit[F2012].members[0].sic == 6022
+
+
+def _two_class_build(
+    adjusted: tuple[float, float], raw: tuple[float, float], volume: tuple[float, float]
+) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
+    membership = _membership()
+    b_class = ("T000B", "0000000001")
+    membership = {year: [*rows, b_class] for year, rows in membership.items()}
+    a_id, b_id = _ids()[0], security_id("0000000001", "T000B")
+    ids = [*_ids(), b_id]
+    closes, raw_closes, volumes = _frame(ids), _frame(ids), _frame(ids, 1000.0)
+    for frame, (a, b) in ((closes, adjusted), (raw_closes, raw), (volumes, volume)):
+        frame.loc[F2011, a_id] = a
+        frame.loc[F2011, b_id] = b
+    return _build(membership=membership, closes=closes, raw_closes=raw_closes, volumes=volumes)
+
+
+def _chosen_class(inputs: Adr454Inputs) -> str:
+    filing = AnnualFiling(
+        cik="0000000001",
+        form="10-K",
+        filed=date(2011, 2, 20),
+        fiscal_year_end=date(2010, 12, 31),
+        gross_profit=1.0,
+        revenues=None,
+        cost_of_revenue=None,
+        total_assets=10.0,
+    )
+    formation = form_gp_portfolio(F2011, SESSIONS, inputs.members_by_formation[F2011], [filing])
+    return formation.benchmark[0]
+
+
+@pytest.mark.parametrize(
+    ("label", "adjusted"),
+    [("raw basis", (100.0, 70.0)), ("later split", (50.0, 70.0)), ("dividends", (60.0, 70.0))],
+)
+def test_build_inputs_given_adjusted_basis_ranks_classes_by_raw_turnover(
+    label: str, adjusted: tuple[float, float]
+) -> None:
+    inputs, _ = _two_class_build(adjusted=adjusted, raw=(100.0, 70.0), volume=(100.0, 100.0))
+    dollar = {m.symbol: m.dollar_volume for m in inputs.members_by_formation[F2011][:1]}
+    assert dollar == {"0000000001:T000": pytest.approx(10_000.0)}, label
+    assert _chosen_class(inputs) == "0000000001:T000", label
+
+
+@pytest.mark.parametrize(
+    ("raw", "volume", "adjusted"),
+    [
+        ((-100.0, 70.0), (-100.0, 100.0), (100.0, 70.0)),
+        ((np.nan, 70.0), (100.0, 100.0), (100.0, 70.0)),
+        ((0.0, 70.0), (100.0, 100.0), (100.0, 70.0)),
+        ((100.0, 70.0), (np.inf, 100.0), (100.0, 70.0)),
+        ((100.0, 70.0), (100.0, 100.0), (np.nan, 70.0)),
+        ((100.0, 70.0), (100.0, 100.0), (-1.0, 70.0)),
+    ],
+)
+def test_build_inputs_given_invalid_operand_marks_class_unpriced(
+    raw: tuple[float, float], volume: tuple[float, float], adjusted: tuple[float, float]
+) -> None:
+    inputs, audit = _two_class_build(adjusted=adjusted, raw=raw, volume=volume)
+    assert audit[F2011].unpriced == ["0000000001:T000"]
+    assert audit[F2011].n_rows == 101
+    assert _chosen_class(inputs) == "0000000001:T000B"
+
+
+def test_build_inputs_given_misaligned_raw_closes_raises() -> None:
+    with pytest.raises(ValueError, match="align"):
+        _build(raw_closes=_frame(_ids()[:-1]))
+    shifted = _frame(_ids())
+    shifted.index = shifted.index + pd.Timedelta(days=1)
+    with pytest.raises(ValueError, match="align"):
+        _build(raw_closes=shifted)
+
+
+def test_build_inputs_given_missing_raw_formation_row_marks_all_unpriced() -> None:
+    raw = _frame(_ids())
+    raw.loc[F2011] = np.nan
+    with pytest.raises(ValueError, match=r"unpriced 100\.00%"):
+        _build(raw_closes=raw)
