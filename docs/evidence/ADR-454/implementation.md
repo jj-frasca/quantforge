@@ -88,6 +88,20 @@
     acquisition's consideration is not counted both in adjusted prices and as a delisting
     return (ops review QF-ADR454-DATED-TERMINAL-01).
 
+15. **Terminal-event source (`cross_sectional/edgar_delisting.py`).** A held name's missing
+    close becomes a `TerminalEvent` (with no vendor return, so it is flagged) only if EDGAR's
+    keyless submissions file for the member's CIK lists a Form `25` or `25-NSE` filed from 30
+    days before to 7 days after the name's last price date, both ends inclusive. Amendments are
+    ignored. Only the submissions file's `recent` block is read. A notice that sits only in an
+    older page is missed, and the missing close then fails closed (`NOT_RUN_INPUT`). The window
+    was set from metadata only, before any price was read: for 80 departed members, Tiingo's
+    listing end date was compared with their notice dates. Exchange 25-NSE notices fall 0 to 5
+    days after the end date, issuer Form 25s fall about 6 to 15 days before it, and one notice
+    fell 227 days before. The window keeps the first two groups and excludes the stale one.
+    On real data the parser ran without error on 255 departed issuers, and 199 of them have at
+    least one notice. Issuers with none are mostly names that left the index but kept trading,
+    and those have no missing close to explain.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
