@@ -54,7 +54,7 @@ def parse_fsds_quarter(sub_text: str, num_text: str) -> list[AnnualFiling]:
         sub = subs.get(row["adsh"])
         if sub is None or row["coreg"] or row.get("segments") or row["uom"] != "USD":
             continue
-        if row["ddate"] != sub["period"]:
+        if row["ddate"] != sub["period"] or not row["value"]:
             continue
         tag = row["tag"]
         if (tag in _FLOW_TAGS and row["qtrs"] == "4") or (

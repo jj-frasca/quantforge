@@ -57,6 +57,32 @@
     If one tag has two different values in the same context, the field is left missing rather
     than choosing between them.
 
+## Coverage measurement on real filings (counts only, 2026-12-10)
+
+FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
+7cabec2c9b905119, 6a776a9fa3d97447 and 528b91432896eba7. Each formation input was then joined to
+the 2021 route-3 members by CIK. No GP value was ranked, compared or printed.
+
+| 2021 formation | Count |
+|---|---|
+| Members | 504 |
+| Non-financial (SIC from `sub.txt`) | 410 |
+| Eligible 10-K found | 407 |
+| **Scorable (GrossProfit, or revenue and COGS tags)** | **288 (70 % of non-financials)** |
+| Unscorable: no GrossProfit and no revenue/COGS pair | 119 |
+
+**What this means, stated before any outcome:** as-filed XBRL tags leave about 30 % of
+non-financial members unscorable. They are mostly firms that do not report a cost-of-goods line,
+which is a sector-concentrated group. Compustat, the paper's source, imputes COGS for nearly all
+firms. Under ADR-454 as frozen (§1 "otherwise unscorable") and choice 5, the test therefore
+covers **GP among firms that report gross profit or COGS**, a narrower universe than the paper's.
+Each quintile still holds about 58 names. Widening the tag set would be a definitional change,
+and it would need its own ADR before any outcome is seen. This record does not make that change.
+It is listed as a stated limit.
+
+The real data also exposed a parser bug: FSDS `num.txt` contains rows whose value field is empty.
+The parser now skips them, with a regression test.
+
 ## Synthetic preview (not the binding calibration; seed 454, 10,000 replicates per cell)
 
 Run on 2026-12-10 to learn, before any data exist, which §6 branch is likely. The binding run

@@ -110,3 +110,13 @@ def test_read_zip_parses_both_members(tmp_path: Path) -> None:
         )
     [filing] = read_fsds_zip(path)
     assert filing.total_assets == 8.0
+
+
+def test_parse_skips_rows_with_an_empty_value() -> None:
+    num = _num(
+        "0001-21-000001\tGrossProfit\tus-gaap/2020\t\t20200930\t4\tUSD\t\t",
+        "0001-21-000001\tAssets\tus-gaap/2020\t\t20200930\t0\tUSD\t5\t",
+    )
+    [filing] = parse_fsds_quarter(_sub(SUB_10K), num)
+    assert filing.gross_profit is None
+    assert filing.total_assets == 5.0
