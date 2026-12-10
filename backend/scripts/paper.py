@@ -8,8 +8,9 @@ position on fresh daily bars (scored ONLY on data after its freeze), and EXIT an
 losers cut — automatically. Portfolio persists in-repo. Local-only (live network); never in CI.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from app.config import get_settings
 from app.dependencies import build_data_adapter
@@ -29,10 +30,18 @@ def _fmt(value: float | None) -> str:
 
 
 def main() -> None:
+    now = datetime.now(UTC)
+    if now.utcoffset() is None:
+        raise ValueError("paper accrual requires an aware clock")
+    # Launch buffer after regular close, including on early-close days. Provider bar
+    # finality and session provenance require separate evidence.
+    if now.astimezone(ZoneInfo("America/New_York")).time() < time(16, 15):
+        print("Skipped paper accrual before 16:15 America/New_York.")
+        return
+
     pool = PartitionedExperimentStore(POOL)
     portfolio = JsonFilePaperPortfolio(PORTFOLIO)
     adapter = build_data_adapter(get_settings())
-    now = datetime.now(UTC)
     git_commit_hash = current_git_revision()
 
     def frame_provider(symbol: str) -> ResearchDataset:
