@@ -57,6 +57,13 @@
     If one tag has two different values in the same context, the field is left missing rather
     than choosing between them.
 
+13. **Member builder (`cross_sectional/snapshot_members.py`).** The checks run in a fixed order:
+    the CIK (the row's own, else the 2011–13 map), then the SIC code (from FSDS `sub.txt` by
+    CIK), then a formation-date dollar volume, which also proves the name traded at the
+    formation close. A row that fails a check is dropped and listed under that check.
+    `dropped_share` gives the fraction dropped, which is what ADR-455's 2 % limits read. An
+    unknown SIC is dropped rather than assumed non-financial.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
@@ -103,7 +110,9 @@ What this means, stated before any data exist:
 
 ## Still to build (blocked on the point-in-time input)
 
-- Adapters from the point-in-time sources into `Member` and prices. `AnnualFiling` is done (choice 12).
+- A price adapter for members. `AnnualFiling` is done (choice 12). `Member` is done
+  (`cross_sectional/snapshot_members.py`, choice 13).
+
 - The script around `evaluate_adr454`. It checks both SHA-256s and calls the function with
   default arguments only (overrides exist for tests). It writes its result exclusively and runs
   once.
