@@ -460,3 +460,7 @@ Financial Studies* 29(1), pp. 5–68. Literature-level multiple testing (the fac
 project-level N = 1 cannot price it; ADR-454 §8 says so.
 **Shumway (1997)** — "The Delisting Bias in CRSP Data". *Journal of Finance* 52(1), pp. 327–340.
 Delisting returns are required in both legs of ADR-454's account.
+**Giacomini, Politis & White (2013)** — "A Warp-Speed Method for Conducting Monte Carlo
+Experiments Involving Bootstrap Estimators". *Econometric Theory* 29(3), pp. 567–589. One
+resample per replicate; ADR-454's bootstrap size calibration uses it
+(`preregistered_active_test.bootstrap_size_calibration`).

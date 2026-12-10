@@ -1,0 +1,55 @@
+# ADR-454 implementation record
+
+- **Status:** DRAFT. It is not frozen yet. It is frozen, and its SHA-256 pinned beside ADR-454's,
+  in the commit that adds the runner, before any real point-in-time data are read.
+- **ADR-454 SHA-256 as committed (`ad8d0d5eb`):**
+  `8e909eab06e09a6b80cca26438c75e56f1b5c194efcc66c5bd1878d0b713af22`
+
+## Built (synthetic tests only; no real data read)
+
+| ADR-454 § | Code | Tests |
+|---|---|---|
+| §6 statistic | `cross_sectional/preregistered_active_test.monthly_active_returns`: compounds each leg within a calendar month and drops any month with a missing session | `tests/unit/test_preregistered_active_test.py` |
+| §6 test | `hac_one_sided_t`: Bartlett HAC, NW-1994 lag, Student-t(M − 1) | same |
+| §6 branch 2 | `stationary_bootstrap_p`: resamples the centred series, studentises with the observed lag, p = (1 + #{t* ≥ t}) / (1 + B) | same |
+| §6 calibration | `hac_size_calibration`, `bootstrap_size_calibration`, `null_active_series` (AR(1) φ ∈ {0, 0.2, 0.4}; t(5) scaled to unit variance or GARCH(1,1) α₁ = 0.10, β₁ = 0.85; 100-step burn-in) | same |
+| §1, §5 account | `cross_sectional/preregistered_account.annual_buy_and_hold_returns`: equal weight at each formation close, drift between formations, delisting return (or 0) on the first missing day, then pro-rata reinvestment charged as a forced sale (2·w one-way turnover), cash if nothing is left | `tests/unit/test_preregistered_account.py` |
+
+## Implementation choices (made before data, binding once frozen)
+
+1. **Bootstrap calibration by the warp-speed method** (Giacomini, Politis & White 2013, *Econometric
+   Theory* 29(3)): one bootstrap resample per Monte Carlo replicate, critical value = the 95th
+   percentile of all replicates' t*. ADR-454 fixes 10,000 replicates per cell but not the resamples
+   inside the calibration. A full double loop (10⁴ × 10⁴ per cell) is not computable here. The
+   real-data bootstrap p-value still uses 10,000 resamples, as ADR-454 states.
+2. **Calibration seed is 454** for both calibrations, fixed now so a borderline cell cannot be
+   decided by choosing a seed afterwards.
+3. **Formation-day return** = the old holdings' drift up to that close, minus the rebalancing cost.
+   The first formation day's return is −c (from cash, one-way turnover 1).
+4. **Delisting** (no look-ahead): a held name whose close is missing earns its delisting return
+   (0 if none was supplied) on that day. Its value is reinvested at that same close.
+
+## Synthetic preview (not the binding calibration; seed 454, 10,000 replicates per cell)
+
+Run on 2026-12-10 to learn, before any data exist, which §6 branch is likely. The binding run
+repeats this at the realised M.
+
+| M | test | φ=0 t5 | φ=0 garch | φ=0.2 t5 | φ=0.2 garch | φ=0.4 t5 | φ=0.4 garch |
+|---|---|---|---|---|---|---|---|
+| 60 | HAC t | 0.060 | 0.063 | 0.070 | 0.069 | 0.090 | 0.090 |
+| 60 | bootstrap | 0.060 | 0.064 | 0.067 | 0.062 | 0.069 | 0.064 |
+| 168 | HAC t | 0.055 | 0.057 | 0.062 | 0.062 | 0.078 | 0.077 |
+| 168 | bootstrap | 0.053 | 0.052 | 0.055 | 0.056 | 0.059 | 0.057 |
+
+What this means, stated before any data exist:
+- The HAC t fails the ≤ 0.06 rule at both lengths (φ = 0.4), so branch 1 is unlikely.
+- At M = 168 the bootstrap passes, but only narrowly (0.059 against 0.06; the Monte Carlo SE is
+  about 0.0024). At M = 60 it fails. **A window much shorter than about 14 years is therefore
+  likely to end `NOT_RUN_SIZE`.** That is the rule working as written, not a defect to fix later.
+
+## Still to build (blocked on the point-in-time input)
+
+- A strategy that consumes a dated (formation × symbol) GP panel with the §1 timing, exclusions,
+  share-class and tie rules.
+- The runner: it checks both SHA-256s, runs the §6 calibration at the realised M, then the test,
+  the §7 gate conditions and the §9 report. It writes its result exclusively and runs once.
