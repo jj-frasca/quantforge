@@ -102,6 +102,22 @@
     least one notice. Issuers with none are mostly names that left the index but kept trading,
     and those have no missing close to explain.
 
+16. **Membership table (`cross_sectional/wikipedia_membership.py`,
+    `membership-2011-2025.json`).** `read_pinned` refuses a page whose SHA-256 differs from its
+    pin, then parses it exactly as ADR-455 §2 says: the component section only, the two symbol
+    templates only, and 490 to 510 distinct tickers. `resolve_ciks` applies §5 as written. It
+    takes the row's own CIK first. Otherwise it takes the 2014 snapshot's CIK for the same
+    ticker, but only if the two company names agree once case and punctuation are removed.
+    Otherwise it uses the hand map, and failing that the row is unresolved. Session #382's map
+    had used a looser rule: only tickers absent from every 2014+ snapshot were looked up. That
+    would have let 23 tickers in 2011–13 rows borrow a later CIK without a name check. Session
+    #383 resolved all 23 by EDGAR 10-K filings (`cik-map-2011-2013.json` records why for each).
+    Four would have been wrong under the loose rule. GAS in 2011 is NICOR, not AGL Resources.
+    CEG in 2011 is Constellation Energy Group, not the 2022 spin-off. DELL in 2011 is Dell Inc.,
+    not Dell Technologies. ETN in 2011 is Eaton Corp; Eaton plc did not exist yet. The committed
+    table is rebuilt by `build_membership.py` from the 15 pinned pages. Unresolved CIKs are 3 in
+    2011 (0.6 %), 2 in 2012 and 2013, and none from 2014 on. All are within ADR-455 §5's 2 %.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,

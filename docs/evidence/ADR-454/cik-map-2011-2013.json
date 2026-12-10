@@ -1,17 +1,41 @@
 {
- "purpose": "ADR-455 section 5: CIKs for 2011-2013 Wikipedia snapshot tickers that never appear in the 2014+ snapshots (which carry CIKs).",
+ "purpose": "ADR-455 section 5: CIKs for 2011-2013 Wikipedia snapshot rows that carry no CIK and cannot borrow one from the 2014 snapshot (ticker absent from 2014, or company names disagree after removing case and punctuation). Session #382 built it for tickers absent from all 2014+ snapshots; session #383 added 23 rows that rule had let borrow a later CIK without the name check (3 were ticker reuse, 1 a reorganisation).",
  "sources": {
-  "names": "wikipedia revisions 436893107, 500104048, 560385556 (see wikipedia-revisions.json)",
+  "names": "wikipedia revisions 436893107, 498154602 (2012, per ADR-456; replaced 500104048), 560385556 (see wikipedia-revisions.json)",
   "cik_lookup": "https://www.sec.gov/Archives/edgar/cik-lookup-data.txt (downloaded 2026-12-10)",
   "filer_check": "https://data.sec.gov/submissions/CIK##########.json: a 10-K filed 2010-2013 in recent filings, or older filing pages"
  },
  "unresolved_count": 3,
  "map": {
+  "ACN": {
+   "wiki_name": "Accenture",
+   "cik": "0001467373",
+   "edgar_name_now": "Accenture plc",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
+  "ACT": {
+   "wiki_name": "Actavis Inc",
+   "cik": "0000884629",
+   "edgar_name_now": "Allergan Finance LLC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
+  "AIG": {
+   "wiki_name": "American Intl Group Inc",
+   "cik": "0000005272",
+   "edgar_name_now": "AMERICAN INTERNATIONAL GROUP, INC.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK; two 10-K filers by name; 0001300524 is American International Holdings Corp, an unrelated issuer; 0000005272 is AIG and also the 2014 snapshot's CIK"
+  },
   "AKS": {
    "wiki_name": "AK Steel Hldg Corp",
    "cik": "0000918160",
    "edgar_name_now": "Cleveland-Cliffs Steel Holding Corp",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "AMD": {
+   "wiki_name": "Advanced Micro Devices",
+   "cik": "0000002488",
+   "edgar_name_now": "ADVANCED MICRO DEVICES INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "ANF": {
    "wiki_name": "Abercrombie & Fitch Company A",
@@ -24,6 +48,12 @@
    "cik": "0001301063",
    "edgar_name_now": "Alpha Natural Resources, Inc.",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "AON": {
+   "wiki_name": "Aon Corporation",
+   "cik": "0000315293",
+   "edgar_name_now": "Aon plc",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "APOL": {
    "wiki_name": "Apollo Group Inc",
@@ -61,6 +91,18 @@
    "edgar_name_now": "Cooper Industries plc",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "CBG": {
+   "wiki_name": "CB Richard Ellis Group",
+   "cik": "0001138118",
+   "edgar_name_now": "CBRE GROUP, INC.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
+  "CEG": {
+   "wiki_name": "Constellation Energy Group",
+   "cik": "0001004440",
+   "edgar_name_now": "CONSTELLATION ENERGY GROUP INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK; TICKER REUSE: 2011's Constellation Energy Group (0001004440, acquired by Exelon 2012); CEG in 2022+ is Constellation Energy Corp (0001868275), a different issuer"
+  },
   "CEPH": {
    "wiki_name": "Cephalon Inc",
    "cik": "0000873364",
@@ -73,11 +115,23 @@
    "edgar_name_now": "CLEVELAND-CLIFFS INC.",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "CLX": {
+   "wiki_name": "Clorox Co.",
+   "cik": "0000021076",
+   "edgar_name_now": "CLOROX CO /DE/",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "CPWR": {
    "wiki_name": "Compuware Corp.",
    "cik": "0000859014",
    "edgar_name_now": "COMPUWARE CORP",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "CTL": {
+   "wiki_name": "CenturyTel Inc",
+   "cik": "0000018926",
+   "edgar_name_now": "Lumen Technologies, Inc.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "CVH": {
    "wiki_name": "Coventry Health Care Inc.",
@@ -85,11 +139,23 @@
    "edgar_name_now": "COVENTRY HEALTH CARE INC",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "DELL": {
+   "wiki_name": "Dell Inc.",
+   "cik": "0000826083",
+   "edgar_name_now": "DELL INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK; TICKER REUSE: 2011's Dell Inc (0000826083, taken private 2013); DELL in 2025 is Dell Technologies, a different issuer"
+  },
   "DF": {
    "wiki_name": "Dean Foods",
    "cik": "0000931336",
    "edgar_name_now": "DEAN FOODS CO",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "DIS": {
+   "wiki_name": "Walt Disney Co.",
+   "cik": "0001001039",
+   "edgar_name_now": "TWDC Enterprises 18 Corp.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "DV": {
    "wiki_name": "DeVry, Inc.",
@@ -110,6 +176,12 @@
    "cik": "0000712515",
    "edgar_name_now": "ELECTRONIC ARTS INC.",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "ETN": {
+   "wiki_name": "Eaton Corp.",
+   "cik": "0000031277",
+   "edgar_name_now": "EATON CORP",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK; REORGANISATION: 2011's Eaton Corp (0000031277) filed the 10-Ks; Eaton plc (0001551182, the 2014 snapshot's CIK) was formed in 2012 and has no 10-K in the window"
   },
   "FHN": {
    "wiki_name": "First Horizon National",
@@ -135,17 +207,35 @@
    "edgar_name_now": "Forest Laboratories, LLC",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "GAS": {
+   "wiki_name": "NICOR Inc.",
+   "cik": "0000072020",
+   "edgar_name_now": "NICOR INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK; TICKER REUSE: 2011's GAS is NICOR Inc (acquired by AGL Resources in Dec 2011); the 2014 snapshot's GAS is AGL Resources (0001004155). Both filed 10-Ks; the 2011 row names NICOR"
+  },
   "GR": {
    "wiki_name": "Goodrich Corporation",
    "cik": "0000042542",
    "edgar_name_now": "GOODRICH CORP",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "HCN": {
+   "wiki_name": "Health Care REIT",
+   "cik": "0000766704",
+   "edgar_name_now": "WELLTOWER INC.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "HNZ": {
    "wiki_name": "Heinz (H.J.)",
    "cik": "0000046640",
    "edgar_name_now": "Kraft Heinz Foods Co",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "IFF": {
+   "wiki_name": "International Flav/Frag",
+   "cik": "0000051253",
+   "edgar_name_now": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "IGT": {
    "wiki_name": "International Game Technology",
@@ -193,6 +283,12 @@
    "edgar_name_now": "Mondelez International, Inc.",
    "method": "no name match in cik-lookup-data; candidate supplied by hand, confirmed by EDGAR current name/successor and filing history"
   },
+  "KO": {
+   "wiki_name": "Coca Cola Co.",
+   "cik": "0000021344",
+   "edgar_name_now": "COCA COLA CO",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "LIFE": {
    "wiki_name": "Life Technologies",
    "cik": "0001073431",
@@ -216,6 +312,12 @@
    "cik": "0001001288",
    "edgar_name_now": "LEXMARK INTERNATIONAL INC /KY/",
    "method": "no name match in cik-lookup-data; candidate supplied by hand, confirmed by EDGAR current name/successor and filing history"
+  },
+  "MHFI": {
+   "wiki_name": "McGraw-Hill",
+   "cik": "0000064040",
+   "edgar_name_now": "S&P Global Inc.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "MHP": {
    "wiki_name": "McGraw-Hill",
@@ -241,6 +343,12 @@
    "edgar_name_now": "Motorola Mobility Holdings, Inc",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "MMM": {
+   "wiki_name": "3M Co",
+   "cik": "0000066740",
+   "edgar_name_now": "3M CO",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "MOLX": {
    "wiki_name": "Molex Inc.",
    "cik": "0000067472",
@@ -252,6 +360,12 @@
    "cik": "0001020416",
    "edgar_name_now": "MONSTER WORLDWIDE, INC.",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "NEE": {
+   "wiki_name": "NextEra Energy Resources",
+   "cik": "0000753308",
+   "edgar_name_now": "NEXTERA ENERGY INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "NSM": {
    "wiki_name": "National Semiconductor",
@@ -283,6 +397,12 @@
    "edgar_name_now": "PROGRESS ENERGY INC",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "ROST": {
+   "wiki_name": "Ross Stores Inc.",
+   "cik": "0000745732",
+   "edgar_name_now": "ROSS STORES, INC.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "RRD": {
    "wiki_name": "Donnelley (R.R.) & Sons",
    "cik": "0000029669",
@@ -306,6 +426,12 @@
    "cik": "0001336920",
    "edgar_name_now": "Leidos Holdings, Inc.",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "SCHW": {
+   "wiki_name": "Charles Schwab",
+   "cik": "0000316709",
+   "edgar_name_now": "SCHWAB CHARLES CORP",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "SHLD": {
    "wiki_name": "Sears Holdings Corporation",
@@ -337,6 +463,12 @@
    "edgar_name_now": "SUPERVALU INC",
    "method": "cik-lookup-data name match + 10-K filer check"
   },
+  "TER": {
+   "wiki_name": "Teradyne Inc.",
+   "cik": "0000097210",
+   "edgar_name_now": "TERADYNE, INC",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
+  },
   "TIE": {
    "wiki_name": "Titanium Metals Corp",
    "cik": "0001011657",
@@ -354,6 +486,12 @@
    "cik": "0000945436",
    "edgar_name_now": "SUNEDISON, INC.",
    "method": "cik-lookup-data name match + 10-K filer check"
+  },
+  "WIN": {
+   "wiki_name": "Windstream Corporation",
+   "cik": "0001282266",
+   "edgar_name_now": "WINDSTREAM HOLDINGS, INC.",
+   "method": "session #383, ADR-455 \u00a75 as written: no 2014-snapshot name agreement (or absent from 2014); single 10-K filer in the 18 months before the formation among name-lookup candidates and the 2014 CIK"
   },
   "WPI": {
    "wiki_name": "Watson Pharmaceuticals",
