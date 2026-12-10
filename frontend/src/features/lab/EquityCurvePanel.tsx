@@ -78,8 +78,8 @@ function EquityCurveView({ points }: { points: EquityPoint[] }) {
         )}
       </div>
       <p className="summary">
-        as of {asOf} · cash {fmtCurrency(latest.cash)} · {latest.n_positions} position
-        {latest.n_positions === 1 ? '' : 's'}
+        as of {asOf} · cash {fmtCurrency(latest.cash)} · {latest.n_positions} open research-book{' '}
+        {latest.n_positions === 1 ? 'entry' : 'entries'}
       </p>
       {data.length >= 2 ? (
         <ResponsiveContainer width="100%" height={240}>
