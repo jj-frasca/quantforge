@@ -6,12 +6,13 @@ import pandas as pd
 import pytest
 
 from app.research.cross_sectional import preregistered_runner as runner
+from app.research.cross_sectional.adr454_calendar import SessionCalendar, formation_dates_for
 from app.research.cross_sectional.preregistered_account import TerminalEvent
+from app.research.cross_sectional.preregistered_active_test import monthly_active_returns
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, Member
 from app.research.cross_sectional.preregistered_runner import (
     Adr454Inputs,
     evaluate_adr454,
-    formation_dates,
 )
 
 
@@ -24,7 +25,8 @@ def _inputs(years: int, alpha: float, seed: int = 0, n: int = 25) -> Adr454Input
     rets = market[:, None] + rng.normal(0, 0.01, size=(len(sessions), n))
     rets[:, -5:] += alpha / 252  # the five highest-GP names carry the planted edge
     prices = pd.DataFrame(100 * np.cumprod(1 + rets, axis=0), index=sessions, columns=symbols)
-    formations = formation_dates(sessions)
+    calendar = SessionCalendar(sessions=sessions, start=sessions[0], end=sessions[-1])
+    formations = formation_dates_for(calendar)
     members = {
         f: [Member(cik=s, symbol=s, sic=3570, dollar_volume=1.0) for s in symbols]
         for f in formations
@@ -44,7 +46,7 @@ def _inputs(years: int, alpha: float, seed: int = 0, n: int = 25) -> Adr454Input
         for y in range(2011, 2012 + years)
     ]
     return Adr454Inputs(
-        sessions=sessions,
+        calendar=calendar,
         prices=prices,
         members_by_formation=members,
         filings=filings,
@@ -54,7 +56,9 @@ def _inputs(years: int, alpha: float, seed: int = 0, n: int = 25) -> Adr454Input
 
 def test_formation_dates_are_last_session_on_or_before_june_30_from_2011() -> None:
     sessions = pd.bdate_range("2010-01-01", "2013-12-31")
-    dates = formation_dates(sessions)
+    dates = formation_dates_for(
+        SessionCalendar(sessions=sessions, start=sessions[0], end=sessions[-1])
+    )
     assert dates[0] == pd.Timestamp("2011-06-30")
     assert pd.Timestamp("2012-06-29") in dates
     assert all(d.year >= 2011 for d in dates)
@@ -124,11 +128,13 @@ def test_evaluate_missing_members_is_not_run_input() -> None:
 
 def test_evaluate_needs_two_formations() -> None:
     inputs = _inputs(years=7, alpha=0.0)
-    inputs.sessions = inputs.sessions[inputs.sessions < pd.Timestamp("2012-01-01")]
+    kept = inputs.sessions[inputs.sessions < pd.Timestamp("2012-01-01")]
+    inputs.calendar = SessionCalendar(sessions=kept, start=kept[0], end=kept[-1])
     assert evaluate_adr454(inputs).verdict == "NOT_RUN_SHORT"
 
 
-def test_evaluate_no_scorable_names_is_not_run_input() -> None:
+def test_evaluate_no_scorable_names_is_not_run_input(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
     inputs = _inputs(years=7, alpha=0.0)
     inputs.filings = []
     result = evaluate_adr454(inputs)
@@ -145,7 +151,10 @@ def test_evaluate_test_pass_with_failed_gate_condition_is_test_only(
     assert result.verdict == "TEST_ONLY"
 
 
-def test_evaluate_unexplained_missing_close_is_not_run_input() -> None:
+def test_evaluate_unexplained_missing_close_is_not_run_input(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
     inputs = _inputs(years=7, alpha=0.0)
     held = inputs.prices.columns[0]
     gap = inputs.sessions[inputs.sessions > pd.Timestamp("2012-01-01")][0]
@@ -171,3 +180,112 @@ def test_evaluate_flags_held_names_sold_at_last_close(monkeypatch: pytest.Monkey
     result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
     assert result.verdict != "NOT_RUN_INPUT"
     assert result.last_close_fallbacks == [gone]
+
+
+def _forbid_observed(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*_: object, **__: object) -> None:
+        raise AssertionError("observed accounting or statistic ran before preflight passed")
+
+    monkeypatch.setattr(runner, "_legs", boom)
+    monkeypatch.setattr(runner, "hac_one_sided_t", boom)
+
+
+def test_evaluate_short_preflight_runs_no_observed_accounting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _forbid_observed(monkeypatch)
+    result = evaluate_adr454(_inputs(years=3, alpha=0.0), calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_SHORT"
+    assert result.n_months == 36
+
+
+def test_evaluate_dual_size_failure_runs_no_observed_accounting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _forbid_observed(monkeypatch)
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.08))
+    monkeypatch.setattr(runner, "bootstrap_size_calibration", _sizes(0.07))
+    result = evaluate_adr454(_inputs(years=7, alpha=0.0), calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_SIZE"
+    assert result.n_months == 84
+
+
+def test_evaluate_malformed_calendar_runs_no_observed_accounting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _forbid_observed(monkeypatch)
+    inputs = _inputs(years=7, alpha=0.0)
+    s = inputs.sessions
+    inputs.calendar = SessionCalendar(sessions=s.append(s[-1:]), start=s[0], end=s[-1])
+    result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+
+
+def test_evaluate_absent_price_row_is_refused_not_compounded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 100 -> 110 -> 121 over Apr 29, Apr 30, May 1: without the Apr 30 row, May 1 would be
+    # credited +21% and April silently dropped.
+    _forbid_observed(monkeypatch)
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=7, alpha=0.0)
+    days = [pd.Timestamp(d) for d in ("2013-04-29", "2013-04-30", "2013-05-01")]
+    for day, level in zip(days, (100.0, 110.0, 121.0), strict=True):
+        inputs.prices.loc[day] = level
+    inputs.prices = inputs.prices.drop(days[1])
+    result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert "2013-04-30" in result.reason
+
+
+def test_evaluate_calibrates_before_observed_accounting(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    real_legs = runner._legs
+
+    def fake_sizes(**_: object) -> dict[tuple[float, str], float]:
+        calls.append("calibration")
+        return {(0.0, "t5"): 0.05}
+
+    def legs(*args: object, **kwargs: object) -> object:
+        calls.append("legs")
+        return real_legs(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(runner, "hac_size_calibration", fake_sizes)
+    monkeypatch.setattr(runner, "_legs", legs)
+    evaluate_adr454(_inputs(years=7, alpha=0.30), calibration_reps=10, resamples=99)
+    assert calls[0] == "calibration"
+    assert "legs" in calls
+
+
+def test_evaluate_bootstrap_calibrates_before_observed_accounting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    real_legs = runner._legs
+
+    def legs(*args: object, **kwargs: object) -> object:
+        calls.append("legs")
+        return real_legs(*args, **kwargs)  # type: ignore[arg-type]
+
+    def boot(**_: object) -> dict[tuple[float, str], float]:
+        calls.append("bootstrap")
+        return {(0.0, "t5"): 0.05}
+
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.08))
+    monkeypatch.setattr(runner, "bootstrap_size_calibration", boot)
+    monkeypatch.setattr(runner, "_legs", legs)
+    result = evaluate_adr454(_inputs(years=7, alpha=0.30), calibration_reps=10, resamples=99)
+    assert result.branch == "bootstrap"
+    assert calls[:2] == ["bootstrap", "legs"]
+
+
+def test_evaluate_account_months_must_match_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+
+    def drop_one(book: pd.Series, bench: pd.Series, sessions: pd.DatetimeIndex) -> pd.Series:
+        return monthly_active_returns(book, bench, sessions).iloc[1:]
+
+    monkeypatch.setattr(runner, "monthly_active_returns", drop_one)
+    result = evaluate_adr454(_inputs(years=7, alpha=0.0), calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert "preflight" in result.reason

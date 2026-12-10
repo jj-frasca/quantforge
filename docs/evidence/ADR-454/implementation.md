@@ -143,6 +143,32 @@
     `DataQualityEngine` (ADR-454 input requirement 4) is run by the run-once script on the price
     input before assembly; it is not part of this function.
 
+18. **Exchange-calendar preflight (`cross_sectional/adr454_calendar.py`; ops review
+    QF-ADR454-CALENDAR-PREFLIGHT-01).** The session grid is an independent input,
+    `SessionCalendar(sessions, start, end, source_sha256)`, with declared inclusive bounds. It is
+    never derived from a price file. `load_session_calendar` reads an ASCII/LF `session_date`
+    file only if its SHA-256 matches the pinned value. The calendar must be non-empty,
+    timezone-naive civil dates, strictly increasing and inside its bounds. A formation exists for
+    year Y only if the declared end reaches 30 June Y, so a truncated calendar cannot promote an
+    earlier June session to a formation date. The price panel must carry exactly the calendar's
+    sessions between the first and last formation: an absent whole row, a duplicate, an
+    out-of-order date, or a date that is not a calendar session is refused before any accounting
+    (`NOT_RUN_INPUT`). Without this, a missing 30 April row turned 100 → 110 → 121 into a +21 % 1
+    May return and silently dropped April. A missing cell with dated terminal evidence is still
+    handled by choice 14. The retained months are fixed from the calendar alone: whole months
+    inside the declared bounds whose every session lies between the first and last formation
+    (the partial first formation month drops, as §6 says). `evaluate_adr454` then runs, in this
+    order: calendar checks, formations and membership, panel dates, the 60-month gate, the
+    HAC calibration, the bootstrap calibration if needed, and only then the observed account and
+    statistics. After the account, the monthly index must equal the preflight months exactly or
+    the run is `NOT_RUN_INPUT`. Synthetic tests prove that the short, malformed-calendar,
+    absent-row and dual-size-failure cases make no observed accounting or statistic call.
+    **Not yet verified:** no calendar is pinned for the run. The ops packet
+    (`~/claude-work/dot-xnys-session-review-20261210/sessions.csv`, 3,792 XNYS labels 2011-06-01 to
+    2026-06-30, SHA-256 4171b19f…2b6b198a5) loads through this boundary but has not had the
+    independent pre-binding review its REVIEW.md asks for. Calendar labels do not prove that a
+    session's bar exists or carry close times.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,

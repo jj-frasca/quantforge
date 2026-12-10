@@ -2,6 +2,8 @@
 
 Takes already-assembled point-in-time inputs; the source adapters and the hash-pinned, run-once
 script are separate. Defaults are the pre-registered values; overrides exist for tests only.
+The calendar preflight, length gate and size calibration all run before any observed
+accounting or statistic (implementation choice 18).
 """
 
 from dataclasses import dataclass, field
@@ -11,6 +13,13 @@ import pandas as pd
 from scipy import stats
 
 from app.research.backtesting.metrics import sharpe_ratio
+from app.research.cross_sectional.adr454_calendar import (
+    SessionCalendar,
+    check_panel_dates,
+    expected_months,
+    formation_dates_for,
+    validate_calendar,
+)
 from app.research.cross_sectional.engine import split_panel_holdout
 from app.research.cross_sectional.preregistered_account import (
     TerminalEvent,
@@ -29,7 +38,6 @@ from app.research.cross_sectional.preregistered_formation import (
     form_gp_portfolio,
 )
 
-FIRST_FORMATION_YEAR = 2011
 MIN_MONTHS = 60
 ALPHA = 0.05
 SIZE_LIMIT = 0.06
@@ -41,11 +49,15 @@ MEAN_BLOCK = 6.0
 
 @dataclass
 class Adr454Inputs:
-    sessions: pd.DatetimeIndex
+    calendar: SessionCalendar
     prices: pd.DataFrame
     members_by_formation: dict[pd.Timestamp, list[Member]]
     filings: list[AnnualFiling]
     terminal_events: dict[str, TerminalEvent]
+
+    @property
+    def sessions(self) -> pd.DatetimeIndex:
+        return self.calendar.sessions
 
 
 @dataclass
@@ -70,17 +82,6 @@ class Adr454Result:
     unscorable_per_formation: list[int] = field(default_factory=list)
     cost_sensitivity: dict[str, float] | None = None
     last_close_fallbacks: list[str] = field(default_factory=list)
-
-
-def formation_dates(sessions: pd.DatetimeIndex) -> list[pd.Timestamp]:
-    """Last session on or before 30 June, each year from 2011 (ADR-454 §1, §4)."""
-    out: list[pd.Timestamp] = []
-    for year in sorted({d.year for d in sessions if d.year >= FIRST_FORMATION_YEAR}):
-        eligible = sessions[sessions <= pd.Timestamp(year, 6, 30)]
-        eligible = eligible[eligible.year == year]
-        if len(eligible):
-            out.append(eligible[-1])
-    return out
 
 
 def _legs(
@@ -124,7 +125,11 @@ def _cells(grid: dict[tuple[float, str], float]) -> dict[str, float]:
 def evaluate_adr454(
     inputs: Adr454Inputs, *, calibration_reps: int = 10_000, resamples: int = 10_000
 ) -> Adr454Result:
-    formations = formation_dates(inputs.sessions)
+    try:
+        validate_calendar(inputs.calendar)
+    except ValueError as exc:
+        return Adr454Result(verdict="NOT_RUN_INPUT", reason=str(exc))
+    formations = formation_dates_for(inputs.calendar)
     if len(formations) < 2:
         return Adr454Result(verdict="NOT_RUN_SHORT", reason="fewer than two formations")
     missing = [f for f in formations[:-1] if f not in inputs.members_by_formation]
@@ -132,30 +137,21 @@ def evaluate_adr454(
         return Adr454Result(
             verdict="NOT_RUN_INPUT", reason=f"no membership for {missing[0].date()}"
         )
+    first, last = formations[0], formations[-1]
     try:
-        book, bench, held, unscorable, fallbacks = _legs(inputs, formations, COST_RATE)
+        check_panel_dates(inputs.prices.index, inputs.calendar, first, last)
     except ValueError as exc:
         return Adr454Result(verdict="NOT_RUN_INPUT", reason=str(exc))
-    active = monthly_active_returns(book, bench, inputs.sessions)
-    m = len(active)
+    months = expected_months(inputs.calendar, first, last)
+    m = len(months)
     if m < MIN_MONTHS:
         return Adr454Result(verdict="NOT_RUN_SHORT", reason=f"{m} months", n_months=m)
 
-    result = Adr454Result(
-        verdict="",
-        n_months=m,
-        holdings_per_formation=held,
-        unscorable_per_formation=unscorable,
-        last_close_fallbacks=fallbacks,
-    )
+    result = Adr454Result(verdict="", n_months=m)
     hac_grid = hac_size_calibration(m=m, reps=calibration_reps, seed=CALIBRATION_SEED)
     result.hac_calibration = _cells(hac_grid)
-    values = active.to_numpy()
-    observed = hac_one_sided_t(values)
     if max(hac_grid.values()) <= SIZE_LIMIT:
         result.branch = "hac"
-        result.p_value = observed.p
-        critical = float(stats.t.isf(ALPHA, m - 1))
     else:
         boot_grid = bootstrap_size_calibration(
             m=m, reps=calibration_reps, seed=CALIBRATION_SEED, mean_block=MEAN_BLOCK
@@ -166,6 +162,27 @@ def evaluate_adr454(
             result.reason = "neither test holds size <= 0.06 at this length"
             return result
         result.branch = "bootstrap"
+
+    try:
+        book, bench, held, unscorable, fallbacks = _legs(inputs, formations, COST_RATE)
+    except ValueError as exc:
+        return Adr454Result(verdict="NOT_RUN_INPUT", reason=str(exc), n_months=m)
+    active = monthly_active_returns(book, bench, inputs.sessions)
+    if not active.index.to_period("M").equals(months):
+        return Adr454Result(
+            verdict="NOT_RUN_INPUT",
+            reason="account months differ from the calendar preflight",
+            n_months=m,
+        )
+    result.holdings_per_formation = held
+    result.unscorable_per_formation = unscorable
+    result.last_close_fallbacks = fallbacks
+    values = active.to_numpy()
+    observed = hac_one_sided_t(values)
+    if result.branch == "hac":
+        result.p_value = observed.p
+        critical = float(stats.t.isf(ALPHA, m - 1))
+    else:
         _, t_star = stationary_bootstrap_t(
             values, mean_block=MEAN_BLOCK, n_resamples=resamples, seed=CALIBRATION_SEED
         )

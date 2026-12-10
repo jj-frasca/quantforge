@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr454_inputs import build_adr454_inputs, security_id
 from app.research.cross_sectional.edgar_delisting import DelistingNotice
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, form_gp_portfolio
@@ -11,6 +12,7 @@ from app.research.cross_sectional.preregistered_runner import Adr454Inputs, eval
 from app.research.cross_sectional.snapshot_members import SnapshotMembers
 
 SESSIONS = pd.bdate_range("2011-06-01", "2013-07-31")
+CALENDAR = SessionCalendar(sessions=SESSIONS, start=SESSIONS[0], end=SESSIONS[-1])
 F2011, F2012 = pd.Timestamp("2011-06-30"), pd.Timestamp("2012-06-29")
 
 
@@ -29,7 +31,7 @@ def _ids(n: int = 100) -> list[str]:
 
 def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
     args: dict[str, object] = {
-        "sessions": SESSIONS,
+        "calendar": CALENDAR,
         "membership": _membership(),
         "filings": [],
         "sic_as_of": lambda _: {f"{i + 1:010d}": 2834 for i in range(100)},
@@ -218,3 +220,16 @@ def test_build_inputs_given_missing_raw_formation_row_marks_all_unpriced() -> No
     raw.loc[F2011] = np.nan
     with pytest.raises(ValueError, match=r"unpriced 100\.00%"):
         _build(raw_closes=raw)
+
+
+def test_assembly_refuses_a_price_panel_missing_a_calendar_session() -> None:
+    index = SESSIONS[pd.Timestamp("2012-04-30") != SESSIONS]
+    frame = pd.DataFrame(10.0, index=index, columns=_ids())
+    with pytest.raises(ValueError, match="2012-04-30"):
+        _build(closes=frame, raw_closes=frame, volumes=frame * 100.0)
+
+
+def test_assembly_refuses_a_malformed_calendar() -> None:
+    bad = SessionCalendar(sessions=SESSIONS[::-1], start=SESSIONS[0], end=SESSIONS[-1])
+    with pytest.raises(ValueError, match="strictly increasing"):
+        _build(calendar=bad)

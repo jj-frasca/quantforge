@@ -13,13 +13,19 @@ from collections.abc import Callable, Mapping, Sequence
 import numpy as np
 import pandas as pd
 
+from app.research.cross_sectional.adr454_calendar import (
+    SessionCalendar,
+    check_panel_dates,
+    formation_dates_for,
+    validate_calendar,
+)
 from app.research.cross_sectional.edgar_delisting import (
     DelistingNotice,
     terminal_event_from_notices,
 )
 from app.research.cross_sectional.preregistered_account import TerminalEvent
 from app.research.cross_sectional.preregistered_formation import AnnualFiling
-from app.research.cross_sectional.preregistered_runner import Adr454Inputs, formation_dates
+from app.research.cross_sectional.preregistered_runner import Adr454Inputs
 from app.research.cross_sectional.snapshot_members import SnapshotMembers, members_from_snapshot
 
 
@@ -61,7 +67,7 @@ def _aligned(a: pd.DataFrame, b: pd.DataFrame) -> bool:
 
 def build_adr454_inputs(
     *,
-    sessions: pd.DatetimeIndex,
+    calendar: SessionCalendar,
     membership: Mapping[int, Sequence[tuple[str, str | None]]],
     filings: list[AnnualFiling],
     sic_as_of: Callable[[pd.Timestamp], Mapping[str, int]],
@@ -72,9 +78,13 @@ def build_adr454_inputs(
 ) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
     if not _aligned(closes, volumes) or not _aligned(closes, raw_closes):
         raise ValueError("closes, raw closes and volumes must align")
+    validate_calendar(calendar)
+    formations = formation_dates_for(calendar)
+    if formations:
+        check_panel_dates(closes.index, calendar, formations[0], formations[-1])
     members_by_formation = {}
     audit: dict[pd.Timestamp, SnapshotMembers] = {}
-    for formation in formation_dates(sessions):
+    for formation in formations:
         if formation.year not in membership:
             raise ValueError(f"no membership snapshot for {formation.year}")
         rows: list[dict[str, str | None]] = [
@@ -97,7 +107,7 @@ def build_adr454_inputs(
         members_by_formation[formation] = snapshot.members
         audit[formation] = snapshot
     inputs = Adr454Inputs(
-        sessions=sessions,
+        calendar=calendar,
         prices=closes,
         members_by_formation=members_by_formation,
         filings=filings,
