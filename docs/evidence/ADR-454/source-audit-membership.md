@@ -1,0 +1,113 @@
+# ADR-454 input audit 1: the free S&P 500 membership history fails a count check
+
+- **Date:** 2026-12-10 (session #382)
+- **Scope:** membership integrity only. No price, fundamental or portfolio was computed (ADR-454
+  data-builder rule).
+- **Source:** `hanshof/sp500_constituents`, file `sp_500_historical_components.csv` (MIT; repo last
+  pushed 2025-08-24; rows 1996-01-02 to 2025-08-23). The file was downloaded on 2026-12-10, with
+  SHA-256 `02f37a12c11f82218fce422ecf7d95fae1074bd96e664c262a5ea42c120d5fe9`. It is not committed.
+  The README says it is built from Wikipedia by `sp500.py`.
+
+## Check
+
+The index holds about 500 names (more than 500 lines, because of dual share classes). This table
+gives the number of distinct tickers on the last row on or before each ADR-454 formation date:
+
+| Formation year | Row used | Tickers |
+|---|---|---|
+| 2011 | 2011-06-30 | 447 |
+| 2012 | 2012-06-29 | 455 |
+| 2013 | 2013-06-27 | 459 |
+| 2014 | 2014-06-24 | 464 |
+| 2015 | 2015-06-30 | 465 |
+| 2016 | 2016-06-27 | 479 |
+| 2017 | 2017-06-26 | 489 |
+| 2018 | 2018-06-26 | 496 |
+| 2019 | 2019-06-07 | 496 |
+| 2020 | 2020-06-22 | 501 |
+| 2021 | 2021-06-04 | 501 |
+| 2022 | 2022-06-28 | 498 |
+| 2023 | 2023-06-30 | 503 |
+| 2024 | 2024-06-30 | 503 |
+| 2025 | 2025-06-30 | 503 |
+
+Spot checks passed: TSLA first appears on 2020-12-21 (its announced inclusion date), and FB is
+replaced by META by 2024.
+
+## Reading
+
+The shortfall grows the further back the table goes: about 53 names (≈ 11 %) are missing in 2011,
+and the gap closes around 2020. That is the pattern of a list rebuilt **backwards from today's
+membership through a change log with gaps**. A name that left the index without a logged removal
+never shows up in earlier years. Those are disproportionately acquired, merged and delisted firms,
+**the exact names whose omission causes survivorship bias**, so the gap cannot be treated as random
+missingness.
+
+The file also carries tickers only, with no CIK. Ticker reuse and renames (for example FB → META,
+SQ → XYZ) would need a dated ticker → CIK map before ADR-454's one-line-per-issuer rule can apply.
+
+## Consequence
+
+This source **does not meet ADR-454 §3** ("membership as of each formation date") for 2011–2019.
+Running on it would be a survivorship-conditioned run, and ADR-454 forbids that. Routes still
+open, none evaluated yet: a Wikipedia revision-history rebuild (each year's page snapshot instead
+of the change log), `unliftedq/index-constitution`, and SEC/S&P index-announcement press releases
+to fill the missing changes. Any route needs this same count check, plus a known-change check,
+before a data ADR adopts it.
+
+## Route 2 checked the same day: `unliftedq/index-constitution`
+
+- **Source:** `history/sp500.csv` (symbol, name, opt-in, opt-out; 889 rows) and `latest/sp500.csv`
+  (503 rows), downloaded on 2026-12-10 from the repo (MIT; last pushed 2026-10-23). SHA-256:
+  `6823181de5fbb85cddfdf2484a1cf6b557f44ea01be04bbea7bedeb8a6367dd2` (history) and
+  `ece922bf7973408dbd705d606857f9e11c5ffb66c666cf31b124976a7421c995` (latest). Neither is
+  committed. No code from the package was run; only the CSVs were read.
+- **Count check** (union of history and latest rows whose interval contains 30 June):
+  492, 494, 495, 495, 497, 499, 502, 502, 504, 504, 504, 502, 502, 502, 503 for 2011–2025.
+  **It passes to within about 2 %**, where the first route was short by about 11 %.
+- **Known-change spot checks passed:** Dell out on 2013-10-29 and back on 2024-09-23 as Dell
+  Technologies. Heinz out on 2013-06-06. Meta in on 2013-12-23 (as FB). Netflix in on 2010-12-20.
+  Tesla in on 2020-12-21. Monsanto out on 2018-06-07. Time Warner out on 2018-06-20. Celgene out on
+  2019-11-21. Block (XYZ) in on 2025-07-23.
+- **Defect found:** opt-in dates earlier than the source's horizon are filled with a placeholder,
+  1976-07-01. That date is used even for firms that did not exist then (Monsanto was spun off in
+  2000; Celgene joined in the 2000s). For a 2011+ window this only matters if a placeholder hides
+  a firm that **joined after 2011-06-30**. A data ADR must test that, for example by checking every
+  placeholder name against an independent 2011 constituent snapshot (an archived Wikipedia
+  revision of "List of S&P 500 companies" from mid-2011).
+- **Still missing for ADR-454:** symbols only, with no CIK. Symbols are current or last-used
+  tickers (FB appears as META). A dated ticker → CIK map is needed. SEC's `company_tickers.json`
+  covers only current filers, so delisted names need another route, for example EDGAR full-text
+  or company search by name.
+
+## Route 2 cross-checked against a contemporaneous snapshot: it fails at the name level
+
+The placeholder check was run against Wikipedia's "List of S&P 500 companies" **as of revision
+436893107 (2011-06-29T18:07:52Z)**. The raw wikitext is 94,752 bytes, SHA-256
+`45832527f049248593ce65c8ea53eaafe6e8f0ac2dc62b876870b0382138f60e`, and it lists 497 distinct
+tickers. On 2011-06-29, 452 of route 2's 493 symbols match that snapshot exactly. Most of the
+remaining differences are renames (ABC→COR, BBT→TFC, BK→BNY, PCLN→BKNG, WAG→WBA, and so on).
+Some are not:
+
+- **Long-standing members dropped by wrong opt-in dates.** Route 2 adds Dominion (D) on
+  2016-11-30, Freeport-McMoRan (FCX) on 2011-07-01, Humana (HUM) on 2012-12-10, Sempra (SRE) on
+  2017-03-17 and T. Rowe Price (TROW) on 2019-07-29. All five were already in the 2011 snapshot,
+  so route 2 leaves them out of the early formations.
+- 9 of its 179 placeholder (1976-07-01) members are not in the 2011 snapshot. Some of these are
+  renames, but each needs checking.
+
+The near-500 counts hide these errors, because placeholder rows fill the gap. **Route 2 fails
+ADR-454 §3 for the early years as well.** A count check alone is not enough. Any membership
+source also needs a name-level comparison against a contemporaneous list.
+
+## Verdict and recommended route
+
+Neither free reconstructed history meets ADR-454 §3. The most credible free route is **route 3:
+contemporaneous Wikipedia revisions**. For each formation date, use the last revision of "List of
+S&P 500 companies" on or before it, by revision id and SHA-256. The list is then what the page
+said at the time, not what a later reconstruction assumes. Its limits must be stated in the data
+ADR: the source is crowd-edited, may lag the real index by days, and gives tickers, not CIKs.
+The 2011 snapshot's 497 names look plausible. A data ADR should still spot-check each year's
+snapshot against S&P's own announcement of known changes.
+
+Delisted-name prices remain the hard blocker regardless of the membership route.
