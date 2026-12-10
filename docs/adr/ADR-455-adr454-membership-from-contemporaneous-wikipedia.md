@@ -1,7 +1,8 @@
 # ADR-455: ADR-454's index membership comes from contemporaneous Wikipedia revisions
 
 - **Status:** Accepted (data policy only; no run). It takes effect only if ADR-454's price
-  blocker is resolved.
+  blocker is resolved. §1's cutoff time is superseded by ADR-456 (the last revision at or
+  before the formation close, not 30 June 23:59:59 UTC).
 - **Date:** 2026-12-10
 - **Deciders:** Autonomous session 382 under standing autonomy
 - **Related:** ADR-454 §3 (point-in-time membership), `docs/evidence/ADR-454/source-audit-membership.md`
@@ -33,7 +34,8 @@ were audited on membership alone, without reading any price, fundamental or retu
    formation date (at most 19 days in 2011–2025) are **not** reconstructed from the page's
    changes table, because that table is the same kind of gapped change log that failed route 1.
    Two consequences, both stated limits: a name added in the gap waits a year, and a name removed
-   in the gap stays in.
+   in the gap stays in. (ADR-456 adds the converse: a page edited on announcement can show a change
+   before it takes effect.)
 4. **Members with no formation price.** A member that has stopped trading before the formation
    close (for example, acquired during the snapshot lag) is dropped before formation and
    counted. If more than 2 % of any formation's members are dropped this way, the verdict is

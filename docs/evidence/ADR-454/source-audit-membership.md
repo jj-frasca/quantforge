@@ -114,7 +114,10 @@ Delisted-name prices remain the hard blocker regardless of the membership route.
 
 ## Route 3 measured: contemporaneous Wikipedia revisions, 2011–2025
 
-For each year, this route takes the last revision on or before 30 June 23:59:59 UTC. Revision ids,
+For each year, this route takes the last revision on or before 30 June 23:59:59 UTC. (ADR-456
+later moved the cutoff to the formation close, which re-pinned 2012 and 2014; see that ADR and
+the `superseded` fields in `wikipedia-revisions.json`. The table below is the original
+measurement.) Revision ids,
 timestamps, byte counts and SHA-256s are in `wikipedia-revisions.json`, next to this file. The raw
 pages are not committed, because they can be refetched by revision id and checked against those
 hashes. The table rows are parsed between the component-stocks heading and the "Recent/Selected
