@@ -78,6 +78,17 @@ def stationary_bootstrap_p(
     Resamples the CENTRED series, studentises each resample with the same HAC lag, and returns
     (1 + #{t* >= t_obs}) / (1 + B).
     """
+    observed, t_star = stationary_bootstrap_t(
+        values, mean_block=mean_block, n_resamples=n_resamples, seed=seed
+    )
+    exceed = int((t_star >= observed.t).sum())
+    return (1 + exceed) / (1 + n_resamples)
+
+
+def stationary_bootstrap_t(
+    values: npt.ArrayLike, *, mean_block: float, n_resamples: int, seed: int
+) -> tuple[HacTestResult, npt.NDArray[np.float64]]:
+    """The observed HAC result and the studentised bootstrap t* of the centred series."""
     if not mean_block >= 1.0:
         raise ValueError("mean_block must be >= 1")
     if n_resamples < 1:
@@ -85,13 +96,9 @@ def stationary_bootstrap_p(
     x = _validated(values)
     observed = hac_one_sided_t(x)
     centred = x - x.mean()
-    n = x.size
     rng = np.random.default_rng(seed)
-    t_star = _studentised_rows(
-        centred[stationary_indices(rng, n_resamples, n, mean_block)], observed.lag
-    )
-    exceed = int((t_star >= observed.t).sum())
-    return (1 + exceed) / (1 + n_resamples)
+    idx = stationary_indices(rng, n_resamples, x.size, mean_block)
+    return observed, _studentised_rows(centred[idx], observed.lag)
 
 
 def stationary_indices(
