@@ -32,7 +32,7 @@ def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, Snapsh
         "sessions": SESSIONS,
         "membership": _membership(),
         "filings": [],
-        "sic_by_cik": {f"{i + 1:010d}": 2834 for i in range(100)},
+        "sic_as_of": lambda _: {f"{i + 1:010d}": 2834 for i in range(100)},
         "closes": _frame(_ids()),
         "volumes": _frame(_ids(), 1000.0),
         "notices": {},
@@ -58,7 +58,7 @@ def test_reused_ticker_maps_to_two_securities() -> None:
         membership=membership,
         closes=_frame(ids),
         volumes=_frame(ids, 1.0),
-        sic_by_cik={**{f"{i + 1:010d}": 2834 for i in range(100)}, "0000009999": 2834},
+        sic_as_of=lambda _: {**{f"{i + 1:010d}": 2834 for i in range(100)}, "0000009999": 2834},
     )
     assert inputs.members_by_formation[F2011][0].symbol == "0000000001:T000"
     assert inputs.members_by_formation[F2012][0].symbol == "0000009999:T000"
@@ -127,3 +127,13 @@ def test_assembled_inputs_flow_through_the_evaluator() -> None:
     result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
     assert result.verdict == "NOT_RUN_SHORT"
     assert result.n_months is not None and result.n_months > 0
+
+
+def test_sic_is_read_as_of_each_formation() -> None:
+    def sic(formation: pd.Timestamp) -> dict[str, int]:
+        code = 2834 if formation.year == 2011 else 6022
+        return {f"{i + 1:010d}": (code if i == 0 else 2834) for i in range(100)}
+
+    _, audit = _build(sic_as_of=sic)
+    assert audit[F2011].members[0].sic == 2834
+    assert audit[F2012].members[0].sic == 6022

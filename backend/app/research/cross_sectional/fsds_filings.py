@@ -13,6 +13,8 @@ import io
 import re
 import zipfile
 from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
@@ -86,6 +88,35 @@ def parse_fsds_quarter(sub_text: str, num_text: str) -> list[AnnualFiling]:
             )
         )
     return filings
+
+
+@dataclass(frozen=True)
+class SicRecord:
+    cik: str
+    filed: date
+    sic: int
+
+
+def sic_records(sub_text: str) -> list[SicRecord]:
+    """Every submission's SIC (any form) with its filing date; rows without a SIC are skipped."""
+    rows = _rows(sub_text, _SUB_COLUMNS | {"sic"})
+    return [
+        SicRecord(row["cik"].zfill(10), _ymd(row["filed"]), int(row["sic"]))
+        for row in rows
+        if row["sic"]
+    ]
+
+
+def sic_as_of(records: Iterable[SicRecord], day: date) -> dict[str, int]:
+    """Each CIK's SIC from its latest submission filed on or before ``day``."""
+    latest: dict[str, SicRecord] = {}
+    for record in records:
+        if record.filed > day:
+            continue
+        kept = latest.get(record.cik)
+        if kept is None or record.filed >= kept.filed:
+            latest[record.cik] = record
+    return {cik: record.sic for cik, record in latest.items()}
 
 
 def read_fsds_zip(path: Path) -> list[AnnualFiling]:

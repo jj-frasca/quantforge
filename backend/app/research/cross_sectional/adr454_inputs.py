@@ -6,7 +6,7 @@ Each security is keyed ``<CIK>:<snapshot ticker>`` because tickers are reused ac
 full history under that key, following later renames.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -46,7 +46,7 @@ def build_adr454_inputs(
     sessions: pd.DatetimeIndex,
     membership: Mapping[int, Sequence[tuple[str, str | None]]],
     filings: list[AnnualFiling],
-    sic_by_cik: Mapping[str, int],
+    sic_as_of: Callable[[pd.Timestamp], Mapping[str, int]],
     closes: pd.DataFrame,
     volumes: pd.DataFrame,
     notices: Mapping[str, Sequence[DelistingNotice]],
@@ -69,7 +69,7 @@ def build_adr454_inputs(
                 str(k): float(v) for k, v in traded.items() if np.isfinite(v) and v > 0.0
             }
         snapshot = members_from_snapshot(
-            rows, cik_map={}, sic_by_cik=sic_by_cik, dollar_volume=dollar_volume
+            rows, cik_map={}, sic_by_cik=sic_as_of(formation), dollar_volume=dollar_volume
         )
         if snapshot.breaches_input_limit:
             raise ValueError(

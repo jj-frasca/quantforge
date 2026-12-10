@@ -4,7 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from app.research.cross_sectional.fsds_filings import parse_fsds_quarter, read_fsds_zip
+from app.research.cross_sectional.fsds_filings import (
+    SicRecord,
+    parse_fsds_quarter,
+    read_fsds_zip,
+    sic_as_of,
+    sic_records,
+)
 
 SUB_HEADER = "adsh\tcik\tname\tsic\tform\tperiod\tfy\tfp\tfiled\n"
 NUM_HEADER = "adsh\ttag\tversion\tcoreg\tddate\tqtrs\tuom\tvalue\tfootnote\n"
@@ -152,3 +158,25 @@ def test_parse_requires_version_column() -> None:
     num = "adsh\ttag\tcoreg\tddate\tqtrs\tuom\tvalue\n"
     with pytest.raises(ValueError, match="version"):
         parse_fsds_quarter(_sub(SUB_10K), num)
+
+
+def test_sic_records_read_every_form_with_filed_date() -> None:
+    sub = _sub(
+        SUB_10K,
+        "0002-21-000002\t320193\tAPPLE INC\t3572\t10-Q\t20201231\t2021\tQ1\t20210129",
+        "0003-21-000003\t1\tX\t\t10-K\t20201231\t2020\tFY\t20210301",
+    )
+    assert sic_records(sub) == [
+        SicRecord("0000320193", date(2020, 10, 30), 3571),
+        SicRecord("0000320193", date(2021, 1, 29), 3572),
+    ]
+
+
+def test_sic_as_of_takes_latest_filing_on_or_before_the_date() -> None:
+    records = [
+        SicRecord("0000000001", date(2020, 1, 10), 3571),
+        SicRecord("0000000001", date(2020, 6, 30), 6022),
+        SicRecord("0000000002", date(2020, 7, 1), 2834),
+    ]
+    assert sic_as_of(records, date(2020, 6, 29)) == {"0000000001": 3571}
+    assert sic_as_of(records, date(2020, 6, 30)) == {"0000000001": 6022}
