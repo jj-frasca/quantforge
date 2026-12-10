@@ -1408,6 +1408,13 @@ reads a pinned blob.
   fail it). About 190 acquired or delisted members have no yfinance prices, so **the run is
   blocked on a delisted-price source**. Until it runs, nobody may form a portfolio sorted on a
   fundamental from a point-in-time panel (ADR-454's data-builder rule).
+  Membership policy is ADR-455, with ADR-456 (2026-12-10): each snapshot is the last page
+  revision at or before the formation close, which removes post-close edits from the 2012 and
+  2014 rosters. Input checks fail closed. Filings come from standard us-gaap rows only.
+  Formation volume must be finite and positive. ADR-455's two 2 % limits are read separately.
+  A delisting needs a dated EDGAR Form 25/25-NSE notice (implementation choices 12–15). The
+  only free route found for departed-name prices is a Tiingo free token. Its licence is
+  internal-use only, and the choice is Joe's (`source-audit-departed-prices.md`).
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
