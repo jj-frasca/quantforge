@@ -190,3 +190,37 @@ example BK → BNY and FI → FISV). The rest include the additions announced in
 JNPR, TTD for ANSS, and XYZ for HES. [ASSUMPTION] Those three pairs are checked against this
 session's knowledge of S&P announcements, not a re-fetched notice. Membership only: no price or
 fundamental was read.
+
+## Symbol-cell and CIK-source audit (ADR-459), 2026-12-11
+
+An outcome-free ops review (QF-ADR454-VENUE-MARKUP-01, -LEGACY-SYMBOL-CIK-01) found rows that
+ADR-455 §2's wording dropped. Session #388 reproduced it on the same 16 pinned pages (all
+hashes match) by taking an inventory of every data row's symbol cell:
+
+| Pins | Symbol-cell markup | Dropped before ADR-459 |
+|---|---|---|
+| 2011 | 409 `NyseSymbol`, 91 `NasdaqSymbol` | `BRKb`, `BFb`, `VIAb` (lowercase class letter) |
+| 2012–2018 | `NyseSymbol`/`NasdaqSymbol` only | none |
+| 2019–2026 | plus one `{{BZX link|CBOE}}` each | CBOE |
+
+CIK sources: from 2014 on, every row has a CIK cell. A numeric link CIK appears on 2–5 rows a
+year, and it disagrees with the cell only for EVHC in 2017 (link 0001678531, cell 0000895930).
+EDGAR (`data.sec.gov/submissions`, fetched 2026-12-11) gives 0000895930 = AMSURG CORP, whose last
+10-K was filed on 2016-02-25, and 0001678531 = Envision Healthcare Corp (formerly New Amethyst
+Corp.), whose 10-Ks were filed on 2017-03-01 and 2018-03-01. So 2018's ticker-only link plus the
+cell 0000895930 named the predecessor. Both years are now set by dated override. Same-ticker CIK
+changes between consecutive years (AGN, GOOGL/GOOG, CB, WBA, JCI, KHC, FTI, LLL, WRK, BG,
+NAVI) are real reorganisations and are not treated as conflicts.
+
+The link-only CIKs of 2011–2013 are T (0000732717), BRKb/BRK.B (0001067983), MMI (0001495569),
+MPC (0001510295), TRIP (0001526520) and ZION (0000109380). Five match the 2014 snapshot's cell
+CIK for the same ticker. MMI is absent from 2014, and EDGAR names 0001495569 Motorola Mobility
+Holdings, Inc., the row's company.
+
+Rebuild result (`membership-2011-2026.json`, per-year `diagnostics`): it adds 3 rows in 2011
+(500 rows, unresolved still EP/JDSU/JCP at 0.6 %) and CBOE (0001374310, the same CIK as 2018's
+Nasdaq row) in each of 2019–2026, and it changes EVHC 2018's CIK. Nothing else changed, and
+row order is preserved. The first rebuild stopped on an unexpected diff: editor comments
+(`<!-- DO NOT CHANGE THIS TICKER TO BRK-B … -->`) in the 2021–2026 BRK.B/BF.B symbol cells.
+Comments do not render, and they are now removed before parsing (ADR-459 decision 1).
+Membership only: no price, fundamental or return was read.

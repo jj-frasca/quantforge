@@ -191,6 +191,20 @@
     leg. Holdings are marked to its close with no cost. The 2026 roster is pinned (revision
     1361794875; `source-audit-membership.md`).
 
+20. **Symbol-cell parsing, CIK sources and dated overrides (ADR-459; ops reviews
+    QF-ADR454-VENUE-MARKUP-01, QF-ADR454-LEGACY-SYMBOL-CIK-01).** `parse_snapshot` splits the
+    table on whole separator lines, skips header rows, removes wikitext comments, and reads the
+    ticker from the symbol cell only (`NyseSymbol`, `NasdaqSymbol`, `BZX link`). Unknown markup
+    or a token outside `[A-Z][A-Z0-9.-]*` becomes an `UNPARSED:` row with a `problem`, which
+    counts as unresolved under ADR-455 §5. It is never dropped and never uppercased. The link
+    CIK and the cell CIK are both kept, and a disagreement is a `cik conflict` (unresolved).
+    `apply_overrides` maps a raw token to a ticker and CIK only for the named year's pinned
+    revision, and only if exactly one row matches (`membership-overrides.json`). `resolve_ciks`
+    never fills a problem row from the 2014 snapshot or the hand map. The rebuilt table adds
+    BRK.B, BF.B and VIA.B in 2011 and CBOE in 2019–2026, and moves EVHC 2018 from AmSurg
+    (0000895930) to Envision (0001678531). Each year also lists diagnostics. Nothing else
+    changed (`source-audit-membership.md`).
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,

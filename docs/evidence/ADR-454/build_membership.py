@@ -1,4 +1,4 @@
-"""Rebuild membership-2011-2026.json (ADR-455 §6, ADR-456 cutoff) from the pinned pages.
+"""Rebuild membership-2011-2026.json (ADR-455 §6, ADR-456 cutoff, ADR-459 parsing) from the pins.
 
 From backend/: ``PYTHONPATH=. uv run python ../docs/evidence/ADR-454/build_membership.py <dir>``
 where <dir> holds ``w<year>.txt``, each the raw page of that year's pinned revision
@@ -10,9 +10,23 @@ import json
 import pathlib
 import sys
 
-from app.research.cross_sectional.wikipedia_membership import read_pinned, resolve_ciks
+from app.research.cross_sectional.wikipedia_membership import (
+    apply_overrides,
+    read_pinned,
+    resolve_ciks,
+)
 
 EVIDENCE = pathlib.Path(__file__).resolve().parent
+DIAGNOSTIC_FIELDS = (
+    "symbol",
+    "token",
+    "venue",
+    "link_cik",
+    "cell_cik",
+    "cik",
+    "problem",
+    "override",
+)
 
 
 def main(pages: pathlib.Path) -> None:
@@ -22,8 +36,15 @@ def main(pages: pathlib.Path) -> None:
     }
     cik_map = json.loads((EVIDENCE / "cik-map-2011-2013.json").read_text())["map"]
     hand = {t: v["cik"] for t, v in cik_map.items() if v.get("cik")}
+    overrides = json.loads((EVIDENCE / "membership-overrides.json").read_text())[
+        "overrides"
+    ]
     snap = {
-        y: read_pinned((pages / f"w{y}.txt").read_bytes(), pins[y]["sha256"])
+        y: apply_overrides(
+            read_pinned((pages / f"w{y}.txt").read_bytes(), pins[y]["sha256"]),
+            revid=pins[y]["revid"],
+            overrides=[o for o in overrides if o["year"] == y],
+        )
         for y in pins
     }
     years = {}
@@ -36,9 +57,17 @@ def main(pages: pathlib.Path) -> None:
             "n": len(rows),
             "unresolved": [s for s, cik, _ in rows if cik is None],
             "rows": rows,
+            "diagnostics": [
+                {k: r.get(k) for k in DIAGNOSTIC_FIELDS}
+                for r in snap[y]
+                if r["problem"]
+                or r.get("override")
+                or r["venue"] not in ("NyseSymbol", "NasdaqSymbol")
+                or (r["link_cik"] and r["cell_cik"] and r["link_cik"] != r["cell_cik"])
+            ],
         }
     out = {
-        "adr": "ADR-455 section 6 (with ADR-456 cutoff)",
+        "adr": "ADR-455 section 6 (with ADR-456 cutoff and ADR-459 parsing)",
         "built_by": "docs/evidence/ADR-454/build_membership.py",
         "years": years,
     }

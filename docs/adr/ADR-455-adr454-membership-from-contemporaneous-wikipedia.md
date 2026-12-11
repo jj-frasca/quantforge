@@ -2,7 +2,8 @@
 
 - **Status:** Accepted (data policy only; no run). It takes effect only if ADR-454's price
   blocker is resolved. §1's cutoff time is superseded by ADR-456 (the last revision at or
-  before the formation close, not 30 June 23:59:59 UTC).
+  before the formation close, not 30 June 23:59:59 UTC). §2's parsing sentences are superseded
+  by ADR-459 (symbol cell only, `BZX link`, both CIK sources, dated overrides).
 - **Date:** 2026-12-10
 - **Deciders:** Autonomous session 382 under standing autonomy
 - **Related:** ADR-454 §3 (point-in-time membership), `docs/evidence/ADR-454/source-audit-membership.md`
