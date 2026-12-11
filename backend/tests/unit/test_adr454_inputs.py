@@ -6,8 +6,9 @@ import pytest
 
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr454_inputs import build_adr454_inputs, security_id
-from app.research.cross_sectional.edgar_delisting import DelistingNotice
+from app.research.cross_sectional.edgar_delisting import DelistingNotice, NoticeReview
 from app.research.cross_sectional.fsds_filings import SicRecord
+from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, form_gp_portfolio
 from app.research.cross_sectional.preregistered_runner import Adr454Inputs, evaluate_adr454
 from app.research.cross_sectional.snapshot_members import SnapshotMembers
@@ -47,6 +48,7 @@ def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, Snapsh
         "raw_closes": _frame(_ids()),
         "volumes": _frame(_ids(), 1000.0),
         "notices": {},
+        "notice_reviews": {},
     }
     args.update(overrides)
     return build_adr454_inputs(**args)  # type: ignore[arg-type]
@@ -81,9 +83,47 @@ def test_series_ending_early_gets_terminal_event_only_with_a_notice() -> None:
     last = pd.Timestamp("2012-03-15")
     closes.loc[closes.index > last, _ids()[:2]] = np.nan
     notices = {"0000000001": [DelistingNotice("0000000001", "25-NSE", date(2012, 3, 16), "a")]}
-    inputs, _ = _build(closes=closes, notices=notices)
+    review = NoticeReview("a", "0000000001:T000", "terminal", date(2012, 3, 15), ("form25",))
+    inputs, _ = _build(
+        closes=closes, notices=notices, notice_reviews={("a", "0000000001:T000"): review}
+    )
     assert set(inputs.terminal_events) == {"0000000001:T000"}
     assert inputs.terminal_events["0000000001:T000"].last_close == last
+
+
+def test_build_inputs_given_unreviewed_notice_for_truncated_series_raises() -> None:
+    closes = _frame(_ids())
+    closes.loc[closes.index > pd.Timestamp("2012-03-15"), _ids()[0]] = np.nan
+    notices = {"0000000001": [DelistingNotice("0000000001", "25-NSE", date(2012, 3, 16), "a")]}
+    with pytest.raises(ValueError, match="unreviewed"):
+        _build(closes=closes, notices=notices)
+
+
+def test_build_inputs_given_venue_transfer_with_truncated_series_is_not_run_input() -> None:
+    closes = _frame(_ids())
+    closes.loc[closes.index > pd.Timestamp("2012-03-15"), _ids()[0]] = np.nan
+    notices = {"0000000001": [DelistingNotice("0000000001", "25", date(2012, 3, 5), "a")]}
+    transfer = NoticeReview(
+        "a", "0000000001:T000", "transfer", date(2012, 3, 16), ("form25",), successor="NASDAQ:T000"
+    )
+    inputs, _ = _build(
+        closes=closes, notices=notices, notice_reviews={("a", "0000000001:T000"): transfer}
+    )
+    assert inputs.terminal_events == {}
+    held = ["0000000001:T000", "0000000002:T001"]
+    with pytest.raises(ValueError, match="unexplained missing close"):
+        annual_buy_and_hold_returns(
+            inputs.prices[held],
+            [(F2011, held)],
+            cost_rate=0.001,
+            terminal_events=inputs.terminal_events,
+        )
+
+
+def test_build_inputs_given_venue_transfer_with_continuous_series_has_no_terminal() -> None:
+    notices = {"0000000001": [DelistingNotice("0000000001", "25", date(2012, 3, 5), "a")]}
+    inputs, _ = _build(notices=notices)
+    assert inputs.terminal_events == {}
 
 
 def test_unpriced_at_formation_is_counted_not_held() -> None:

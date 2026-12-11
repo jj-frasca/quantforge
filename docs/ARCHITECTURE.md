@@ -1423,7 +1423,11 @@ reads a pinned blob.
   ticker from the symbol cell only and recognises `BZX link`. Unknown markup becomes an
   unresolved row, never a silent drop. Both CIK sources are kept, and a disagreement between
   them is unresolved. Dated overrides restore the 2011 class-B shares and CBOE (2019–2026), and
-  key EVHC 2017–18 to Envision rather than its predecessor, AmSurg.
+  key EVHC 2017–18 to Envision rather than its predecessor, AmSurg. ADR-460 stops treating a
+  Form 25 as a delisting by itself, because venue transfers (Viacom class B, Cboe) and sibling
+  classes also file one. Each in-window notice needs a reviewed, per-security classification.
+  Only a `terminal` review whose last trading day equals the last close ends a series. Anything
+  unreviewed refuses, and a transferred class must continue under its key or the run refuses.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.

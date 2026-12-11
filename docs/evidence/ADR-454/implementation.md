@@ -205,6 +205,20 @@
     (0000895930) to Envision (0001678531). Each year also lists diagnostics. Nothing else
     changed (`source-audit-membership.md`).
 
+21. **Reviewed terminal notices (ADR-460; ops review QF-ADR454-TRANSFER-CONTINUITY-01).**
+    Supersedes choice 15's "a notice in the window makes a terminal event". A Form 25 removes a
+    class from one exchange and can be a venue transfer (Viacom class B, NYSE → Nasdaq,
+    2011-12-01; Cboe, Nasdaq → Cboe BZX, 2018) or concern a sibling class. Every in-window
+    notice of a security whose series ends early needs a `NoticeReview` keyed by (accession,
+    `<CIK>:<ticker>`): `terminal` (last trading day), `transfer` (successor listing, first
+    successor session) or `other_class`, each with at least one evidence reference. Only a
+    `terminal` review whose last trading day equals the series' last close makes a terminal
+    event. An unreviewed notice, a date mismatch, or a terminal plus a transfer review refuses
+    (`NOT_RUN_INPUT`). A transfer or other-class review makes no event, so a missing successor
+    bar stays an unexplained missing close, which the account refuses: no forced sale, no
+    synthetic price. `build_adr454_inputs` takes a required `notice_reviews`. The review table
+    is not built yet; it comes from filing documents, before any price is read.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
@@ -255,8 +269,13 @@ What this means, stated before any data exist:
   raw volumes under
   its `<CIK>:<ticker>` key (choice 17). It is blocked: no compatible free departed-name price
   source has been verified (`source-audit-departed-prices.md`). Membership (choice 16), filings
-  (choice 12), members (choice 13), terminal events (choice 15) and assembly (choice 17) are
-  done.
+  (choice 12), members (choice 13), terminal-event matching (choices 15 and 21) and assembly
+  (choice 17) are done.
+
+- The reviewed notice table (choice 21, ADR-460): one row per in-window Form 25/25-NSE and
+  departed security, classified from the filing and issuer documents. It can be built without
+  reading any price (the last trading day comes from issuer documents), but it is useful only
+  once a departed-name price source exists.
 
 - The script around `evaluate_adr454`. It checks both SHA-256s and calls the function with
   default arguments only (overrides exist for tests). It writes its result exclusively and runs

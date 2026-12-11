@@ -21,6 +21,7 @@ from app.research.cross_sectional.adr454_calendar import (
 )
 from app.research.cross_sectional.edgar_delisting import (
     DelistingNotice,
+    NoticeReview,
     terminal_event_from_notices,
 )
 from app.research.cross_sectional.fsds_filings import SicRecord, sic_as_of
@@ -35,7 +36,9 @@ def security_id(cik: str, ticker: str) -> str:
 
 
 def _terminal_events(
-    closes: pd.DataFrame, notices: Mapping[str, Sequence[DelistingNotice]]
+    closes: pd.DataFrame,
+    notices: Mapping[str, Sequence[DelistingNotice]],
+    reviews: Mapping[tuple[str, str], NoticeReview],
 ) -> dict[str, TerminalEvent]:
     end = closes.index[-1]
     events: dict[str, TerminalEvent] = {}
@@ -44,7 +47,9 @@ def _terminal_events(
         if last is None or last >= end:
             continue
         cik = str(column).split(":", 1)[0]
-        event = terminal_event_from_notices(list(notices.get(cik, [])), pd.Timestamp(last))
+        event = terminal_event_from_notices(
+            list(notices.get(cik, [])), pd.Timestamp(last), security=str(column), reviews=reviews
+        )
         if event is not None:
             events[str(column)] = event
     return events
@@ -76,6 +81,7 @@ def build_adr454_inputs(
     raw_closes: pd.DataFrame,
     volumes: pd.DataFrame,
     notices: Mapping[str, Sequence[DelistingNotice]],
+    notice_reviews: Mapping[tuple[str, str], NoticeReview],
 ) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
     if not _aligned(closes, volumes) or not _aligned(closes, raw_closes):
         raise ValueError("closes, raw closes and volumes must align")
@@ -118,6 +124,6 @@ def build_adr454_inputs(
         prices=closes,
         members_by_formation=members_by_formation,
         filings=filings,
-        terminal_events=_terminal_events(closes, notices),
+        terminal_events=_terminal_events(closes, notices, notice_reviews),
     )
     return inputs, audit
