@@ -1419,7 +1419,11 @@ reads a pinned blob.
   ADR-457 pins the session grid (XNYS labels through 2026-06-30). ADR-458 (2026-12-11) admits a
   SIC code only after the same five-session lag as the score, with no intraday clock. Conflicting
   same-date codes are unknown, and unknown SIC has its own 2 % limit. The last formation
-  (2026-06-30) needs its own roster and is never traded. Its roster is pinned.
+  (2026-06-30) needs its own roster and is never traded. Its roster is pinned. ADR-459 reads the
+  ticker from the symbol cell only and recognises `BZX link`. Unknown markup becomes an
+  unresolved row, never a silent drop. Both CIK sources are kept, and a disagreement between
+  them is unresolved. Dated overrides restore the 2011 class-B shares and CBOE (2019–2026), and
+  key EVHC 2017–18 to Envision rather than its predecessor, AmSurg.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
