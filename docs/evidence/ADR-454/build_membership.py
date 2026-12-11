@@ -1,4 +1,4 @@
-"""Rebuild membership-2011-2025.json (ADR-455 §6, ADR-456 cutoff) from the pinned pages.
+"""Rebuild membership-2011-2026.json (ADR-455 §6, ADR-456 cutoff) from the pinned pages.
 
 From backend/: ``PYTHONPATH=. uv run python ../docs/evidence/ADR-454/build_membership.py <dir>``
 where <dir> holds ``w<year>.txt``, each the raw page of that year's pinned revision
@@ -42,7 +42,7 @@ def main(pages: pathlib.Path) -> None:
         "built_by": "docs/evidence/ADR-454/build_membership.py",
         "years": years,
     }
-    (EVIDENCE / "membership-2011-2025.json").write_text(
+    (EVIDENCE / "membership-2011-2026.json").write_text(
         json.dumps(out, separators=(",", ":")) + "\n"
     )
 

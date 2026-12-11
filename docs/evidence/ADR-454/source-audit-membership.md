@@ -174,3 +174,19 @@ departed names are the one hard blocker that remains.
   later session resolves them.
 
 The match used a company-name check and an EDGAR filer check only. No financial field was read.
+
+## 2026 snapshot (terminal formation), pinned on 2026-12-11
+
+ADR-458 rule 6 makes the last pinned calendar formation (2026-06-30) a required snapshot. Under the
+ADR-456 cutoff (the last revision at or before the 16:00 New York close, 20:00Z), it is revision
+**1361794875** (2026-06-30T03:37:58Z, 218,052 bytes, SHA-256 `a41ed18a…4bd845dd`). The next
+revision is 1363301600 (2026-07-09), whose parent is 1361794875, so no revision falls between the
+pin and the close. The page has 502 distinct tickers, inside the 490–510 count check, and every
+row carries a CIK. It is in `wikipedia-revisions.json` and `membership-2011-2026.json` (renamed
+from `membership-2011-2025.json`; the 2011–2025 entries are byte-identical to the old file).
+
+Against 2025 there are 28 tickers added and 28 dropped. Some are renames of the same issuer (for
+example BK → BNY and FI → FISV). The rest include the additions announced in July 2025: DDOG for
+JNPR, TTD for ANSS, and XYZ for HES. [ASSUMPTION] Those three pairs are checked against this
+session's knowledge of S&P announcements, not a re-fetched notice. Membership only: no price or
+fundamental was read.

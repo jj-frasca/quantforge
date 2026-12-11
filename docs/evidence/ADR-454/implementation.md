@@ -104,7 +104,7 @@
     and those have no missing close to explain.
 
 16. **Membership table (`cross_sectional/wikipedia_membership.py`,
-    `membership-2011-2025.json`).** `read_pinned` refuses a page whose SHA-256 differs from its
+    `membership-2011-2026.json`).** `read_pinned` refuses a page whose SHA-256 differs from its
     pin, then parses it exactly as ADR-455 §2 says: the component section only, the two symbol
     templates only, and 490 to 510 distinct tickers. `resolve_ciks` applies §5 as written. It
     takes the row's own CIK first. Otherwise it takes the 2014 snapshot's CIK for the same
@@ -188,7 +188,8 @@
     (2026-06-30 under ADR-457) is admitted like the others: `evaluate_adr454` requires its
     membership (`NOT_RUN_INPUT` otherwise), and the assembler applies its SIC and price limits.
     It is never traded: `_legs` forms no portfolio there, and changing its roster changes neither
-    leg. Holdings are marked to its close with no cost. The 2026 roster pin does not exist yet.
+    leg. Holdings are marked to its close with no cost. The 2026 roster is pinned (revision
+    1361794875; `source-audit-membership.md`).
 
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
