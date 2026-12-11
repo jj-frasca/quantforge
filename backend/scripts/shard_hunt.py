@@ -19,12 +19,16 @@ MIN_YIELD — a green-but-empty run is worse than a red one.
 """
 
 import sys
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from traceback import walk_tb
 
 from pydantic import ValidationError
 
 from app.data.fundamentals import FundamentalCriteria, FundamentalSnapshot
+from app.data.models import PriceBar
+from app.data.normalizers.ohlcv import OHLCVNormalizer
 from app.data.sources.edgar import SecEdgarFundamentalsSource
 from app.data.sources.retry import CLOUD
 from app.data.sources.yfinance import YFinanceAdapter
@@ -47,6 +51,55 @@ USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
 MIN_YIELD = 0.25
 
 
+class DiscoveryPriceAdapter(YFinanceAdapter):
+    def __init__(self) -> None:
+        super().__init__(retry=CLOUD)
+        self.failures: Counter[tuple[str, str]] = Counter()
+
+    def _fetch_once(self, symbol: str, start: datetime, end: datetime) -> list[PriceBar]:
+        try:
+            return super()._fetch_once(symbol, start, end)
+        except Exception as exc:
+            observed: BaseException = exc
+            # Unwrap only the shared adapter's own OSError wrapper. Vendor exceptions
+            # can have causes of their own that were raised outside the observed stage.
+            tb = exc.__traceback__
+            while tb is not None and tb.tb_next is not None:
+                tb = tb.tb_next
+            if (
+                type(exc) is OSError
+                and exc.__cause__ is not None
+                and tb is not None
+                and tb.tb_frame.f_code is YFinanceAdapter._fetch_once.__code__
+            ):
+                observed = exc.__cause__
+
+            stage = "unknown"
+            for frame, _ in walk_tb(observed.__traceback__):
+                if frame.f_code is YFinanceAdapter._download_yf.__code__:
+                    stage = "source_or_decode"
+                    break
+                if frame.f_code is OHLCVNormalizer.normalize.__code__:
+                    stage = "normalize"
+                    break
+            name = type(observed).__name__
+            if name not in {
+                "InvalidOperation",
+                "OSError",
+                "TimeoutError",
+                "ConnectionError",
+                "ValueError",
+                "KeyError",
+                "TypeError",
+                "OverflowError",
+                "ValidationError",
+                "YFRateLimitError",
+            }:
+                name = "OtherError"
+            self.failures[stage, name] += 1
+            raise
+
+
 def main() -> None:
     shard_index = int(sys.argv[1])
     n_shards = int(sys.argv[2])
@@ -55,7 +108,7 @@ def main() -> None:
 
     symbols = shard_universe(load_universe(universe_file), n_shards, shard_index)
     names = [entry.name for entry in STRATEGY_CATALOG]
-    adapter = YFinanceAdapter(retry=CLOUD)  # forced: the hunt searches from 1990 (ADR-063).
+    adapter = DiscoveryPriceAdapter()
     edgar = SecEdgarFundamentalsSource(user_agent=USER_AGENT)
     # ADR-062: write only this shard's file, but count the trials the committed pool already
     # records for these symbols — otherwise the DSR/MinTRL denominator resets on every run.
@@ -104,12 +157,13 @@ def main() -> None:
         f"{len(result.errors)} error(s), yield {result.yield_rate:.0%} -> {out_pool}"
     )
     if result.yield_rate < MIN_YIELD:
-        # The vendor throttled us. Say so — a shard that silently hunts nothing rots the whole
-        # discovery loop while every dashboard stays green (ADR-031).
-        sample = "; ".join(f"{s}: {e}" for s, e in list(result.errors.items())[:3])
+        counts = ", ".join(
+            f"{stage}/{name}={count}" for (stage, name), count in sorted(adapter.failures.items())
+        )
         print(
             f"FAILED: yield {result.yield_rate:.0%} < {MIN_YIELD:.0%} floor — "
-            f"{len(result.errors)}/{len(symbols)} symbols unfetchable. First errors: {sample}",
+            f"{len(result.errors)}/{len(symbols)} symbols failed. "
+            f"Observed price adapter failed attempts: {counts or 'none'}",
             file=sys.stderr,
         )
         sys.exit(1)
