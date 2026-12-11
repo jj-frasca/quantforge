@@ -99,3 +99,21 @@ free *lists* of delistings without prices. So no free, keyless route is known, a
 Starter plan is not compatible either (§ above, corrected in session #385). **No compatible free
 source of departed-name prices has been verified.** ADR-454's run stays blocked, and nobody
 should contact a price provider or create an account on this basis.
+
+## Open-data repositories checked in session #389 (2026-12-11)
+
+One search covered open research repositories (Zenodo, Harvard Dataverse, figshare, Hugging
+Face, GitHub), a class the earlier searches did not target. It found no openly licensed dataset
+of daily prices for departed S&P 500 members that covers 2011–2026. The candidates, read from
+their metadata only (no prices downloaded):
+- **`github.com/Johnbrick123/sp500-data`** (survivorship-free S&P 500 daily prices, created
+  2026-09). **Ruled out.** The repository has no licence (GitHub reports none, so all rights are
+  reserved). Its README says that departed names were "recovered from Tiingo, Quandl's WIKI
+  file, archives and, for most of them, CRSP". Tiingo's Starter terms forbid redistribution and
+  derived products (§ above), and CRSP is licensed data. Using it would launder those terms.
+- **Hugging Face `paperswithbacktest/Stocks-Daily-Price`.** Gated download under an "other"
+  licence. **Ruled out** on the same grounds as an account.
+- **Quandl WIKI derivatives** (for example, the 2019 Koker survivorship-free build). They end in
+  March 2018 with WIKI, so they cannot cover departures from 2018 to 2025. **Ruled out.**
+
+No compatible free source has been verified, and the ADR-454 run stays blocked.
