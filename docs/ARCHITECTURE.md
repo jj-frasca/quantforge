@@ -1416,6 +1416,10 @@ reads a pinned blob.
   Formation dollar volume is raw close × raw volume, not the adjusted panel. No compatible free
   source of departed-name prices has been verified. Tiingo's Starter terms forbid durable
   storage of the data and of anything derived from it (`source-audit-departed-prices.md`).
+  ADR-457 pins the session grid (XNYS labels through 2026-06-30). ADR-458 (2026-12-11) admits a
+  SIC code only after the same five-session lag as the score, with no intraday clock. Conflicting
+  same-date codes are unknown, and unknown SIC has its own 2 % limit. The last formation
+  (2026-06-30) needs its own roster and is never traded. Its roster is pinned.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
