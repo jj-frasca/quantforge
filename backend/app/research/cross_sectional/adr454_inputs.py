@@ -8,7 +8,7 @@ full history under that key, following later renames. Formation dollar volume is
 dividend rescales adjusted closes and would rank share classes on the wrong basis.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -23,6 +23,7 @@ from app.research.cross_sectional.edgar_delisting import (
     DelistingNotice,
     terminal_event_from_notices,
 )
+from app.research.cross_sectional.fsds_filings import SicRecord, sic_as_of
 from app.research.cross_sectional.preregistered_account import TerminalEvent
 from app.research.cross_sectional.preregistered_formation import AnnualFiling
 from app.research.cross_sectional.preregistered_runner import Adr454Inputs
@@ -70,7 +71,7 @@ def build_adr454_inputs(
     calendar: SessionCalendar,
     membership: Mapping[int, Sequence[tuple[str, str | None]]],
     filings: list[AnnualFiling],
-    sic_as_of: Callable[[pd.Timestamp], Mapping[str, int]],
+    sic_records: Sequence[SicRecord],
     closes: pd.DataFrame,
     raw_closes: pd.DataFrame,
     volumes: pd.DataFrame,
@@ -96,13 +97,19 @@ def build_adr454_inputs(
             dollar_volume = _formation_dollar_volume(
                 closes.loc[formation], raw_closes.loc[formation], volumes.loc[formation]
             )
+        sic = sic_as_of(sic_records, formation, calendar.sessions)
         snapshot = members_from_snapshot(
-            rows, cik_map={}, sic_by_cik=sic_as_of(formation), dollar_volume=dollar_volume
+            rows,
+            cik_map={},
+            sic_by_cik=sic.sic,
+            dollar_volume=dollar_volume,
+            sic_unknown_reason=sic.unknown,
         )
         if snapshot.breaches_input_limit:
             raise ValueError(
                 f"ADR-455 input limit breached at {formation.date()}: unresolved "
-                f"{snapshot.unresolved_share:.2%}, unpriced {snapshot.unpriced_share:.2%}"
+                f"{snapshot.unresolved_share:.2%}, unpriced {snapshot.unpriced_share:.2%}, "
+                f"unknown SIC {snapshot.unknown_sic_share:.2%}"
             )
         members_by_formation[formation] = snapshot.members
         audit[formation] = snapshot

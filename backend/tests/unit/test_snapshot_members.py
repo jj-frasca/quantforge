@@ -100,3 +100,24 @@ def test_two_percent_limit_is_strictly_greater_than(
     unresolved: int, unpriced: int, breach: bool
 ) -> None:
     assert _build(500, unresolved, unpriced, 0).breaches_input_limit is breach
+
+
+@pytest.mark.parametrize(("unknown_sic", "breach"), [(10, False), (11, True)])
+def test_unknown_sic_has_its_own_two_percent_limit(unknown_sic: int, breach: bool) -> None:
+    # ADR-458 rule 4: stricter SIC timing must not silently enlarge the exclusion.
+    assert _build(500, 0, 0, unknown_sic).breaches_input_limit is breach
+
+
+def test_unknown_sic_reasons_default_to_no_record() -> None:
+    built = members_from_snapshot(
+        [*ROWS[:1], *ROWS[2:3], EXTRA],
+        cik_map={},
+        sic_by_cik={},
+        dollar_volume={},
+        sic_unknown_reason={"0000000003": "conflict", "0000000005": "lag_only"},
+    )
+    assert built.unknown_sic_reasons == {
+        "AAA": "no_record",
+        "CCC": "conflict",
+        "EEE": "lag_only",
+    }

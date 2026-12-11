@@ -289,3 +289,32 @@ def test_evaluate_account_months_must_match_preflight(monkeypatch: pytest.Monkey
     result = evaluate_adr454(_inputs(years=7, alpha=0.0), calibration_reps=10, resamples=99)
     assert result.verdict == "NOT_RUN_INPUT"
     assert "preflight" in result.reason
+
+
+def test_evaluate_missing_terminal_roster_is_not_run_input(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # ADR-458 rule 6 / QF-ADR454-TERMINAL-ROSTER-01: the endpoint is a formation for admission.
+    _forbid_observed(monkeypatch)
+    inputs = _inputs(years=7, alpha=0.0)
+    last = max(inputs.members_by_formation)
+    del inputs.members_by_formation[last]
+    result = evaluate_adr454(inputs, calibration_reps=10, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert str(last.date()) in result.reason
+
+
+def test_legs_terminal_formation_is_marked_not_rebalanced() -> None:
+    inputs = _inputs(years=3, alpha=0.0)
+    formations = formation_dates_for(inputs.calendar)
+    last = formations[-1]
+    book, bench, held, _, _ = runner._legs(inputs, formations, 0.01)
+    inputs.members_by_formation[last] = []
+    book2, bench2, held2, _, _ = runner._legs(inputs, formations, 0.01)
+    pd.testing.assert_series_equal(book, book2)
+    pd.testing.assert_series_equal(bench, bench2)
+    assert held == held2 and len(held) == len(formations) - 1
+    assert book.index[-1] == last
+    free_book, _, _, _, _ = runner._legs(inputs, formations, 0.0)
+    # No cost is charged on the terminal label: only formation days before it differ.
+    assert book.loc[last] == pytest.approx(free_book.loc[last])

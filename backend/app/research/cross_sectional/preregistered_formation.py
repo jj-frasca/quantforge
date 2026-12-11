@@ -55,6 +55,12 @@ def gross_profitability_of(filing: AnnualFiling) -> float | None:
     return None if gross is None else gross / filing.total_assets
 
 
+def lag_satisfied(filed: date, formation: pd.Timestamp, sessions: pd.DatetimeIndex) -> bool:
+    """ADR-454 §1: at least five sessions strictly after the filing date and before formation."""
+    between = sessions[(sessions > pd.Timestamp(filed)) & (sessions < formation)]
+    return len(between) >= _LAG_SESSIONS
+
+
 def _eligible_filing(
     filings: Sequence[AnnualFiling], formation: pd.Timestamp, sessions: pd.DatetimeIndex
 ) -> AnnualFiling | None:
@@ -64,8 +70,7 @@ def _eligible_filing(
     for filing in filings:
         if filing.form != "10-K" or filing.fiscal_year_end < oldest_fye:
             continue
-        between = sessions[(sessions > pd.Timestamp(filing.filed)) & (sessions < formation)]
-        if len(between) < _LAG_SESSIONS:
+        if not lag_satisfied(filing.filed, formation, sessions):
             continue
         if best is None or (filing.filed, filing.fiscal_year_end) > (
             best.filed,

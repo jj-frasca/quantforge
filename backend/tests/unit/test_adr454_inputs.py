@@ -7,6 +7,7 @@ import pytest
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr454_inputs import build_adr454_inputs, security_id
 from app.research.cross_sectional.edgar_delisting import DelistingNotice
+from app.research.cross_sectional.fsds_filings import SicRecord
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, form_gp_portfolio
 from app.research.cross_sectional.preregistered_runner import Adr454Inputs, evaluate_adr454
 from app.research.cross_sectional.snapshot_members import SnapshotMembers
@@ -29,12 +30,19 @@ def _ids(n: int = 100) -> list[str]:
     return [security_id(f"{i + 1:010d}", f"T{i:03d}") for i in range(n)]
 
 
+def _sic(ciks: list[str], code: int = 2834, filed: date = date(2011, 3, 1)) -> list[SicRecord]:
+    return [SicRecord(f"{cik}-{filed}", cik, filed, code) for cik in ciks]
+
+
+ALL_CIKS = [f"{i + 1:010d}" for i in range(100)]
+
+
 def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, SnapshotMembers]]:
     args: dict[str, object] = {
         "calendar": CALENDAR,
         "membership": _membership(),
         "filings": [],
-        "sic_as_of": lambda _: {f"{i + 1:010d}": 2834 for i in range(100)},
+        "sic_records": _sic(ALL_CIKS),
         "closes": _frame(_ids()),
         "raw_closes": _frame(_ids()),
         "volumes": _frame(_ids(), 1000.0),
@@ -62,7 +70,7 @@ def test_reused_ticker_maps_to_two_securities() -> None:
         closes=_frame(ids),
         raw_closes=_frame(ids),
         volumes=_frame(ids, 1.0),
-        sic_as_of=lambda _: {**{f"{i + 1:010d}": 2834 for i in range(100)}, "0000009999": 2834},
+        sic_records=_sic([*ALL_CIKS, "0000009999"]),
     )
     assert inputs.members_by_formation[F2011][0].symbol == "0000000001:T000"
     assert inputs.members_by_formation[F2012][0].symbol == "0000009999:T000"
@@ -133,14 +141,37 @@ def test_assembled_inputs_flow_through_the_evaluator() -> None:
     assert result.n_months is not None and result.n_months > 0
 
 
-def test_sic_is_read_as_of_each_formation() -> None:
-    def sic(formation: pd.Timestamp) -> dict[str, int]:
-        code = 2834 if formation.year == 2011 else 6022
-        return {f"{i + 1:010d}": (code if i == 0 else 2834) for i in range(100)}
-
-    _, audit = _build(sic_as_of=sic)
+def test_sic_is_read_as_of_each_formation_with_the_five_session_lag() -> None:
+    records = [*_sic(ALL_CIKS), *_sic(["0000000001"], 6022, date(2012, 3, 1))]
+    _, audit = _build(sic_records=records)
     assert audit[F2011].members[0].sic == 2834
     assert audit[F2012].members[0].sic == 6022
+
+
+def test_sic_filed_on_formation_day_is_not_admissible() -> None:
+    # QF-ADR454-SIC-CUTOFF-01: a same-day change never decides the formation.
+    records = [*_sic(ALL_CIKS), *_sic(["0000000001"], 6022, F2012.date())]
+    _, audit = _build(sic_records=records)
+    assert audit[F2012].members[0].sic == 2834
+
+
+def test_unknown_sic_is_reported_by_reason() -> None:
+    records = [
+        *_sic(ALL_CIKS[2:]),
+        *_sic(["0000000001"], 2834, date(2011, 6, 29)),
+        SicRecord("c1", "0000000002", date(2011, 3, 1), 2834),
+        SicRecord("c2", "0000000002", date(2011, 3, 1), 6022),
+    ]
+    _, audit = _build(sic_records=records)
+    assert audit[F2011].unknown_sic_reasons == {
+        "0000000001:T000": "lag_only",
+        "0000000002:T001": "conflict",
+    }
+
+
+def test_unknown_sic_above_two_percent_refuses() -> None:
+    with pytest.raises(ValueError, match="unknown SIC"):
+        _build(sic_records=_sic(ALL_CIKS[3:]))
 
 
 def _two_class_build(

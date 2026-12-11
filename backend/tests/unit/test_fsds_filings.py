@@ -1,10 +1,13 @@
+import itertools
 import zipfile
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from app.research.cross_sectional.fsds_filings import (
+    SicLookup,
     SicRecord,
     parse_fsds_quarter,
     read_fsds_zip,
@@ -167,16 +170,110 @@ def test_sic_records_read_every_form_with_filed_date() -> None:
         "0003-21-000003\t1\tX\t\t10-K\t20201231\t2020\tFY\t20210301",
     )
     assert sic_records(sub) == [
-        SicRecord("0000320193", date(2020, 10, 30), 3571),
-        SicRecord("0000320193", date(2021, 1, 29), 3572),
+        SicRecord("0001-21-000001", "0000320193", date(2020, 10, 30), 3571),
+        SicRecord("0002-21-000002", "0000320193", date(2021, 1, 29), 3572),
     ]
 
 
-def test_sic_as_of_takes_latest_filing_on_or_before_the_date() -> None:
+SESSIONS = pd.bdate_range("2025-01-02", "2025-07-31")
+F2025 = pd.Timestamp("2025-06-30")
+CIK = "0000000001"
+
+
+def _rec(adsh: str, filed: str, sic: int, cik: str = CIK) -> SicRecord:
+    return SicRecord(adsh, cik, date.fromisoformat(filed), sic)
+
+
+def _lookup(records: list[SicRecord]) -> SicLookup:
+    return sic_as_of(records, F2025, SESSIONS)
+
+
+def test_sic_as_of_given_same_day_rows_either_order_keeps_lagged_predecessor() -> None:
+    # QF-ADR454-SIC-CUTOFF-01 witness: 3571 at 15:30 and 6021 at 16:40, both filed on F.
+    earlier = _rec("a0", "2025-03-03", 2834)
+    same_day = [_rec("a1", "2025-06-30", 3571), _rec("a2", "2025-06-30", 6021)]
+    forward = _lookup([earlier, *same_day])
+    reverse = _lookup([*reversed(same_day), earlier])
+    assert forward == reverse == SicLookup(sic={CIK: 2834}, unknown={})
+
+
+def test_sic_as_of_given_only_same_day_rows_reports_lag_only() -> None:
+    lookup = _lookup([_rec("a1", "2025-06-30", 3571), _rec("a2", "2025-06-30", 6021)])
+    assert lookup == SicLookup(sic={}, unknown={CIK: "lag_only"})
+
+
+def test_sic_as_of_requires_five_sessions_strictly_between_filing_and_formation() -> None:
+    # Sessions strictly between 2025-06-23 and 2025-06-30: 24, 25, 26, 27 (four).
+    assert _lookup([_rec("a", "2025-06-23", 3571)]).unknown == {CIK: "lag_only"}
+    # 2025-06-20 leaves 23..27: five sessions.
+    assert _lookup([_rec("a", "2025-06-20", 3571)]).sic == {CIK: 3571}
+
+
+def test_sic_as_of_given_inadmissible_later_row_never_displaces_admissible_one() -> None:
+    lookup = _lookup([_rec("a", "2025-03-03", 3571), _rec("b", "2025-06-25", 6021)])
+    assert lookup.sic == {CIK: 3571}
+
+
+def test_sic_as_of_given_conflict_on_latest_admissible_date_is_unknown_without_fallback() -> None:
     records = [
-        SicRecord("0000000001", date(2020, 1, 10), 3571),
-        SicRecord("0000000001", date(2020, 6, 30), 6022),
-        SicRecord("0000000002", date(2020, 7, 1), 2834),
+        _rec("a0", "2025-01-10", 2834),
+        _rec("a1", "2025-03-03", 3571),
+        _rec("a2", "2025-03-03", 6021),
     ]
-    assert sic_as_of(records, date(2020, 6, 29)) == {"0000000001": 3571}
-    assert sic_as_of(records, date(2020, 6, 30)) == {"0000000001": 6022}
+    for order in itertools.permutations(records):
+        assert _lookup(list(order)) == SicLookup(sic={}, unknown={CIK: "conflict"})
+
+
+def test_sic_as_of_given_identical_codes_on_one_date_collapses() -> None:
+    lookup = _lookup([_rec("a1", "2025-03-03", 3571), _rec("a2", "2025-03-03", 3571)])
+    assert lookup.sic == {CIK: 3571}
+
+
+def test_sic_as_of_given_repeated_identical_accession_collapses() -> None:
+    record = _rec("a1", "2025-03-03", 3571)
+    assert _lookup([record, record]).sic == {CIK: 3571}
+
+
+@pytest.mark.parametrize(
+    "twin",
+    [
+        SicRecord("a1", "0000000002", date(2025, 3, 3), 3571),
+        SicRecord("a1", CIK, date(2025, 3, 4), 3571),
+        SicRecord("a1", CIK, date(2025, 3, 3), 6021),
+    ],
+)
+def test_sic_as_of_given_inconsistent_accession_refuses(twin: SicRecord) -> None:
+    with pytest.raises(ValueError, match="accession"):
+        _lookup([_rec("a1", "2025-03-03", 3571), twin])
+
+
+def test_sic_as_of_is_invariant_to_record_order_across_issuers() -> None:
+    records = [
+        _rec("a", "2025-02-03", 3571),
+        _rec("b", "2025-04-01", 3572),
+        _rec("c", "2025-06-30", 6021),
+        _rec("d", "2025-02-03", 6022, cik="0000000002"),
+        _rec("e", "2025-02-03", 2834, cik="0000000002"),
+        _rec("f", "2025-06-27", 2834, cik="0000000003"),
+    ]
+    expected = SicLookup(
+        sic={CIK: 3572}, unknown={"0000000002": "conflict", "0000000003": "lag_only"}
+    )
+    for order in itertools.permutations(records):
+        assert _lookup(list(order)) == expected
+
+
+def test_sic_records_ignore_acceptance_clock() -> None:
+    # SIC-METADATA-01: accepted 500 s before vs 1,004 s after the 2025-06-30 close; same filed date.
+    header = "adsh\tcik\tname\tsic\tform\tperiod\tfy\tfp\tfiled\taccepted\n"
+    before = "x1\t1\tA\t2834\t10-K\t20250331\t2025\tFY\t20250630\t2025-06-30 19:51:40.0\n"
+    after = "x1\t1\tA\t2834\t10-K\t20250331\t2025\tFY\t20250630\t2025-06-30 20:16:44.0\n"
+    assert sic_records(header + before) == sic_records(header + after)
+    assert _lookup(sic_records(header + before)).unknown == {CIK: "lag_only"}
+
+
+@pytest.mark.parametrize("filed", ["", "2025-06-30", "20250631"])
+def test_sic_records_refuse_malformed_filing_date(filed: str) -> None:
+    row = f"x1\t1\tA\t2834\t10-K\t20250331\t2025\tFY\t{filed}"
+    with pytest.raises(ValueError):
+        sic_records(_sub(row))

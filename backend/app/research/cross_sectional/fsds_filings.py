@@ -18,13 +18,15 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
+import pandas as pd
+
 from app.data.fundamentals import (
     _COGS_TAGS,
     _GROSS_PROFIT_TAGS,
     _REVENUE_TAGS,
     _TOTAL_ASSETS_TAGS,
 )
-from app.research.cross_sectional.preregistered_formation import AnnualFiling
+from app.research.cross_sectional.preregistered_formation import AnnualFiling, lag_satisfied
 
 _SUB_COLUMNS = {"adsh", "cik", "form", "period", "filed"}
 _NUM_COLUMNS = {"adsh", "tag", "version", "coreg", "ddate", "qtrs", "uom", "value"}
@@ -92,31 +94,63 @@ def parse_fsds_quarter(sub_text: str, num_text: str) -> list[AnnualFiling]:
 
 @dataclass(frozen=True)
 class SicRecord:
+    adsh: str
     cik: str
     filed: date
     sic: int
+
+
+@dataclass(frozen=True)
+class SicLookup:
+    sic: dict[str, int]
+    unknown: dict[str, str]
 
 
 def sic_records(sub_text: str) -> list[SicRecord]:
     """Every submission's SIC (any form) with its filing date; rows without a SIC are skipped."""
     rows = _rows(sub_text, _SUB_COLUMNS | {"sic"})
     return [
-        SicRecord(row["cik"].zfill(10), _ymd(row["filed"]), int(row["sic"]))
+        SicRecord(row["adsh"], row["cik"].zfill(10), _ymd(row["filed"]), int(row["sic"]))
         for row in rows
         if row["sic"]
     ]
 
 
-def sic_as_of(records: Iterable[SicRecord], day: date) -> dict[str, int]:
-    """Each CIK's SIC from its latest submission filed on or before ``day``."""
-    latest: dict[str, SicRecord] = {}
+def sic_as_of(
+    records: Iterable[SicRecord], formation: pd.Timestamp, sessions: pd.DatetimeIndex
+) -> SicLookup:
+    """ADR-458: SIC from the latest filing date with the five-session lag; conflicts are unknown.
+
+    No intraday clock is read. Records inside the lag never displace an admissible one, and
+    distinct codes on the latest admissible date are a conflict, never resolved by order.
+    """
+    by_adsh: dict[str, SicRecord] = {}
     for record in records:
-        if record.filed > day:
+        kept = by_adsh.setdefault(record.adsh, record)
+        if kept != record:
+            raise ValueError(f"accession {record.adsh} carries inconsistent SIC records")
+    latest: dict[str, date] = {}
+    codes: dict[tuple[str, date], set[int]] = defaultdict(set)
+    seen: set[str] = set()
+    for record in by_adsh.values():
+        seen.add(record.cik)
+        if not lag_satisfied(record.filed, formation, sessions):
             continue
-        kept = latest.get(record.cik)
-        if kept is None or record.filed >= kept.filed:
-            latest[record.cik] = record
-    return {cik: record.sic for cik, record in latest.items()}
+        codes[(record.cik, record.filed)].add(record.sic)
+        if record.filed > latest.get(record.cik, date.min):
+            latest[record.cik] = record.filed
+    sic: dict[str, int] = {}
+    unknown: dict[str, str] = {}
+    for cik in sorted(seen):
+        if cik not in latest:
+            unknown[cik] = "lag_only"
+            continue
+        found = codes[(cik, latest[cik])]
+        if len(found) == 1:
+            sic[cik] = next(iter(found))
+        else:
+            unknown[cik] = "conflict"
+    return SicLookup(sic=sic, unknown=unknown)
 
 
 def read_fsds_zip(path: Path) -> list[AnnualFiling]:

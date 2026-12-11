@@ -71,8 +71,9 @@
     separately, each against the original snapshot row count: `unresolved_share` (§5) and
     `unpriced_share` (§4), with `breaches_input_limit` true when either is strictly above 2 %
     (10 of 500 passes, 11 of 500 stops). An unknown SIC is dropped rather than assumed
-    non-financial. It has no limit in ADR-455 and is reported on its own (`unknown_sic_share`),
-    never added into either limit. (An earlier `dropped_share` summed all three; ops review
+    non-financial. It is reported on its own (`unknown_sic_share`, with a reason per row:
+    `no_record`, `lag_only` or `conflict`), never added into either limit; since ADR-458 it has
+    its own 2 % limit (choice 19). (An earlier `dropped_share` summed all three; ops review
     QF-ADR455-FORMATION-QUOTE-01 / CLOSE-BOUNDARY-01.) The price adapter that supplies the
     volume must take it from the formation-date bar itself and never substitute an earlier bar.
 
@@ -124,9 +125,9 @@
     Every security is keyed `<CIK>:<snapshot ticker>`, because a bare ticker can name two
     issuers in one window (GAS was NICOR in 2011 and AGL Resources from 2012). The price input
     must therefore carry each security's whole history under that key, following any later
-    rename. A member's SIC is the `sic` on its latest FSDS submission (any form) filed on or
-    before the formation date (`fsds_filings.sic_as_of`), so it is point-in-time, not today's
-    code. A counts-only check on the 2021 formation found a SIC for 498 of 499 member CIKs from
+    rename. A member's SIC is the `sic` on its latest FSDS submission (any form) that meets the
+    five-session lag (`fsds_filings.sic_as_of`, ADR-458; choice 19), so it is point-in-time, not
+    today's code. A counts-only check on the 2021 formation found a SIC for 498 of 499 member CIKs from
     four FSDS quarters. Formation dollar volume, which picks one share class per issuer, is the
     raw (as-traded) close × raw share volume on the formation date itself. It is not computed from
     the adjusted closes, which are kept for returns only. A later split or dividend rescales
@@ -169,6 +170,25 @@
     (`calendar/xnys_rules.py`) matches it label for label. Calendar labels do not prove that a
     session's bar exists, and they carry no close times. Roster effective-date provenance is
     covered by ADR-455/456, not by this check.
+
+19. **SIC timing and the terminal formation (ADR-458; ops reviews QF-ADR454-SIC-CUTOFF-01,
+    SIC-METADATA-01, TERMINAL-ROSTER-01).** `fsds_filings.sic_as_of(records, formation,
+    sessions)` admits a SIC record only when at least five pinned sessions fall strictly between
+    its filing date and the formation (`preregistered_formation.lag_satisfied`, the same test as
+    the score's choice 6). No acceptance, header or close time is read, so a row filed on the
+    formation day is inadmissible before or after the close, in EDT or EST, on a full or early
+    close. Among admissible rows the latest filing date wins. One distinct code there collapses;
+    two or more are a `conflict` (unknown, no fallback, never by order or accession). An
+    accession seen twice with a different CIK, date or SIC refuses the input. A CIK with records
+    only inside the lag is `lag_only`. `build_adr454_inputs` takes the `SicRecord` list and
+    applies this with the pinned calendar itself. Unknown SIC above 2 % of snapshot rows at any
+    formation refuses (`SnapshotMembers.breaches_input_limit`). The reviewer's witness (3571 at
+    15:30 and 6021 at 16:40, both filed on the 2025-06-30 formation) now gives the predecessor's
+    code in every input order, or `lag_only` without one. The last calendar formation
+    (2026-06-30 under ADR-457) is admitted like the others: `evaluate_adr454` requires its
+    membership (`NOT_RUN_INPUT` otherwise), and the assembler applies its SIC and price limits.
+    It is never traded: `_legs` forms no portfolio there, and changing its roster changes neither
+    leg. Holdings are marked to its close with no cost. The 2026 roster pin does not exist yet.
 
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 

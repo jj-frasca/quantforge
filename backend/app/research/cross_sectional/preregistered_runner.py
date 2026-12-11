@@ -132,7 +132,8 @@ def evaluate_adr454(
     formations = formation_dates_for(inputs.calendar)
     if len(formations) < 2:
         return Adr454Result(verdict="NOT_RUN_SHORT", reason="fewer than two formations")
-    missing = [f for f in formations[:-1] if f not in inputs.members_by_formation]
+    # ADR-458 rule 6: the terminal label is admitted like any formation, though never traded.
+    missing = [f for f in formations if f not in inputs.members_by_formation]
     if missing:
         return Adr454Result(
             verdict="NOT_RUN_INPUT", reason=f"no membership for {missing[0].date()}"

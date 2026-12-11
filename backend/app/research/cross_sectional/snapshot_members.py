@@ -3,8 +3,9 @@
 A row needs a CIK (its own, else the 2011-13 map), a SIC code, and a finite positive
 formation-date dollar volume (which doubles as proof it traded at the formation close). Rows
 failing a check are dropped and listed under the first check they fail. ADR-455 sets separate
-2 % limits on unresolved CIKs (§5) and unpriced members (§4); unknown SIC has no limit and is
-reported on its own. Every share uses the original snapshot row count as its denominator.
+2 % limits on unresolved CIKs (§5) and unpriced members (§4); ADR-458 adds the same limit for
+unknown SIC, reported by reason. Every share uses the original snapshot row count as its
+denominator.
 """
 
 import math
@@ -23,6 +24,7 @@ class SnapshotMembers:
     unresolved_cik: list[str] = field(default_factory=list)
     unknown_sic: list[str] = field(default_factory=list)
     unpriced: list[str] = field(default_factory=list)
+    unknown_sic_reasons: dict[str, str] = field(default_factory=dict)
 
     def _share(self, dropped: list[str]) -> float:
         return len(dropped) / self.n_rows if self.n_rows else 0.0
@@ -41,7 +43,10 @@ class SnapshotMembers:
 
     @property
     def breaches_input_limit(self) -> bool:
-        return self.unresolved_share > INPUT_LIMIT or self.unpriced_share > INPUT_LIMIT
+        return any(
+            share > INPUT_LIMIT
+            for share in (self.unresolved_share, self.unpriced_share, self.unknown_sic_share)
+        )
 
 
 def _usable(volume: float | None) -> bool:
@@ -54,6 +59,7 @@ def members_from_snapshot(
     cik_map: Mapping[str, str],
     sic_by_cik: Mapping[str, int],
     dollar_volume: Mapping[str, float],
+    sic_unknown_reason: Mapping[str, str] | None = None,
 ) -> SnapshotMembers:
     symbols = [str(row["symbol"]) for row in rows]
     if len(set(symbols)) != len(symbols):
@@ -61,6 +67,7 @@ def members_from_snapshot(
     members: list[Member] = []
     unresolved: list[str] = []
     unknown_sic: list[str] = []
+    reasons: dict[str, str] = {}
     unpriced: list[str] = []
     for row in rows:
         symbol = str(row["symbol"])
@@ -69,6 +76,7 @@ def members_from_snapshot(
             unresolved.append(symbol)
         elif cik not in sic_by_cik:
             unknown_sic.append(symbol)
+            reasons[symbol] = (sic_unknown_reason or {}).get(cik, "no_record")
         elif not _usable(dollar_volume.get(symbol)):
             unpriced.append(symbol)
         else:
@@ -86,4 +94,5 @@ def members_from_snapshot(
         unresolved_cik=unresolved,
         unknown_sic=unknown_sic,
         unpriced=unpriced,
+        unknown_sic_reasons=reasons,
     )
