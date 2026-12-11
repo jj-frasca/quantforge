@@ -13,6 +13,7 @@ The pure orchestration (`compute_targets`) is network-free and unit-tested; `mai
 wiring (broker + adapter), smoke-covered by the `@pytest.mark.live` test.
 """
 
+import json
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from math import isfinite
@@ -27,7 +28,7 @@ from app.execution.equity_curve import JsonFileEquityCurve, append_equity_point
 from app.execution.sizing import TargetPosition, equal_weight_targets, quote_position
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.history import RECENT_HISTORY_START
-from app.research.lab.paper import JsonFilePaperPortfolio, PaperPosition
+from app.research.lab.paper import PaperPosition
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 PORTFOLIO = DATA / "paper_portfolio.json"
@@ -98,31 +99,37 @@ def compute_targets(
     frame_provider: Callable[[str], ResearchDataset],
     equity: float,
 ) -> list[TargetPosition]:
-    """Pure orchestration: resolve each OPEN position over its fresh frame into a signed,
-    equal-weight whole-share target. A name with no fresh bars is skipped (no quote — its slice
-    frees for the active names). Deterministic given `frame_provider`; this is the unit-tested core.
-    """
+    """Size the complete open book. Reconciliation treats every absent target as flat."""
     quotes = []
     for position in open_positions:
         try:
             dataset = frame_provider(position.symbol)
-            if not isinstance(dataset, ResearchDataset):
-                raise TypeError("paper target provider must return ResearchDataset")
-            if dataset.quality_report.symbol != position.symbol.strip().upper():
-                raise ValueError("paper target dataset symbol does not match position")
-        except (ValueError, KeyError, OSError, ArithmeticError):
-            continue
+        except (ValueError, KeyError, OSError, ArithmeticError) as exc:
+            raise ValueError(
+                f"Paper quote unavailable for {position.symbol}; batch aborted"
+            ) from exc
+        if not isinstance(dataset, ResearchDataset):
+            raise TypeError("paper target provider must return ResearchDataset")
+        if dataset.quality_report.symbol != position.symbol.strip().upper():
+            raise ValueError(f"Paper quote identity mismatch for {position.symbol}; batch aborted")
         frame = dataset.frame
         if frame.empty:
-            continue
+            raise ValueError(f"Empty paper quote frame for {position.symbol}; batch aborted")
         quotes.append(quote_position(position, frame))
     return equal_weight_targets(quotes, equity)
 
 
+def _read_required_book(path: Path) -> list[PaperPosition]:
+    """Only an explicitly stored book may authorize paper reconciliation."""
+    entries = json.loads(path.read_bytes())
+    if not isinstance(entries, list):
+        raise ValueError("Paper broker requires a JSON array of research-book entries")
+    return [PaperPosition.model_validate(entry) for entry in entries]
+
+
 def main() -> None:  # pragma: no cover - live wiring, exercised by the @live smoke
+    open_positions = [p for p in _read_required_book(PORTFOLIO) if p.status == "open"]
     settings = get_settings()
-    portfolio = JsonFilePaperPortfolio(PORTFOLIO)
-    open_positions = [p for p in portfolio.positions() if p.status == "open"]
     adapter = build_data_adapter(settings)
     now = datetime.now(UTC)
     git_commit_hash = current_git_revision()

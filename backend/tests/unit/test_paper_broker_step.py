@@ -5,11 +5,16 @@ is network-free and unit-tested at 100% over synthetic frames. The real HTTP rou
 reconcile against the free paper account) is a @pytest.mark.live smoke that SKIPS without keys.
 Paper only (rule 7)."""
 
+import json
 import os
+from contextlib import ExitStack
 from datetime import UTC, datetime
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 import pandas as pd
 import pytest
+from scripts import paper_broker
 from scripts.paper_broker import PAPER_URL, compute_targets
 
 from app.data.models import DataQualityReport
@@ -82,15 +87,14 @@ def test_compute_targets_signs_short_positions() -> None:
     assert targets[0].target_qty == -100_000
 
 
-def test_compute_targets_skips_positions_with_no_bars() -> None:
+def test_compute_targets_requires_bars_for_every_entry() -> None:
     def provider(symbol: str) -> ResearchDataset:
         if symbol == "MSFT":
             raise ValueError("quality report failed for MSFT: insufficient_data")
         return _dataset(symbol, _uptrend_frame())
 
-    targets = compute_targets([_position("AAPL"), _position("MSFT")], provider, equity=100_000.0)
-    # MSFT has no fresh bars → no quote; AAPL takes the whole book (100k / 8 = 12500).
-    assert {t.symbol: t.target_qty for t in targets} == {"AAPL": 12500}
+    with pytest.raises(ValueError, match="Paper quote unavailable for MSFT"):
+        compute_targets([_position("AAPL"), _position("MSFT")], provider, equity=100_000.0)
 
 
 def test_compute_targets_empty_book_is_no_targets() -> None:
@@ -124,29 +128,139 @@ def test_compute_targets_sizes_from_quality_checked_dataset_frame() -> None:
     assert targets[0].target_qty == 125
 
 
-def test_compute_targets_skips_a_dataset_fetch_or_quality_failure() -> None:
-    def provider(symbol: str) -> ResearchDataset:
-        if symbol == "MSFT":
-            raise ValueError("quality report failed for MSFT: source_mismatch")
-        return _dataset(symbol, _uptrend_frame())
-
-    targets = compute_targets([_position("AAPL"), _position("MSFT")], provider, equity=1_000.0)
-
-    assert [target.symbol for target in targets] == ["AAPL"]
-
-
-def test_compute_targets_skips_dataset_for_a_different_symbol() -> None:
-    targets = compute_targets(
-        [_position("AAPL")],
-        lambda _symbol: _dataset("MSFT", _uptrend_frame()),
-        equity=1_000.0,
-    )
-
-    assert targets == []
+def test_compute_targets_rejects_dataset_for_a_different_symbol() -> None:
+    with pytest.raises(ValueError, match="Paper quote identity mismatch for AAPL"):
+        compute_targets(
+            [_position("AAPL")], lambda _symbol: _dataset("MSFT", _uptrend_frame()), equity=1_000.0
+        )
 
 
 def test_paper_url_is_the_paper_host() -> None:
     assert PAPER_URL == "https://paper-api.alpaca.markets"
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "complete",
+        "missing one",
+        "missing all",
+        "wrong identity",
+        "empty frame",
+        "invalid close",
+        "flat",
+        "closed",
+        "empty book",
+        "second entry missing",
+        "absent file",
+        "mapping",
+        "string",
+        "malformed",
+        "bad entry",
+        "null",
+    ],
+)
+def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) -> None:
+    entries = [_position("AAA"), _position("BBB")]
+    if case == "empty book":
+        entries = []
+    elif case == "closed":
+        entries = [
+            p.model_copy(
+                update={
+                    "status": "closed",
+                    "closed_at": datetime(2024, 1, 9, tzinfo=UTC),
+                    "exit_reasons": ["fixture"],
+                }
+            )
+            for p in entries
+        ]
+    elif case == "second entry missing":
+        entries[1] = entries[0].model_copy(update={"parameters": {"fast": 2, "slow": 5}})
+
+    fetched: list[str] = []
+
+    def fetch(adapter: object, symbol: str, *args: object, **kwargs: object) -> ResearchDataset:
+        fetched.append(symbol)
+        if (
+            case == "missing all"
+            or (case == "missing one" and symbol == "BBB")
+            or (case == "second entry missing" and len(fetched) == 2)
+        ):
+            raise OSError("synthetic missing quote")
+        frame = _uptrend_frame() + 92  # Last close $100, signal +1.
+        if symbol == "BBB":
+            if case == "wrong identity":
+                symbol = "OTHER"
+            elif case == "flat":
+                frame["close"] = 100.0  # Dated, fully warmed SMA with equal averages.
+            elif case == "empty frame":
+                frame = _empty_frame()
+            elif case == "invalid close":
+                frame.iloc[-1, 0] = float("nan")
+        return _dataset(symbol, frame)
+
+    fake = Mock()
+    fake.account.return_value.equity = 10_000
+    fake.positions.return_value = [Mock(symbol=s, qty=50) for s in ("AAA", "BBB")]
+    blocked = case not in {"complete", "flat", "closed", "empty book"}
+    with ExitStack() as stack:
+        for name in (
+            "get_settings",
+            "build_data_adapter",
+            "current_git_revision",
+            "JsonFileEquityCurve",
+            "append_equity_point",
+            "_print_summary",
+        ):
+            stub = stack.enter_context(patch.object(paper_broker, name))
+            if name == "build_data_adapter":
+                adapter_factory = stub
+            if name == "JsonFileEquityCurve":
+                stub.return_value.all.side_effect = [
+                    [],
+                    [Mock(equity=10_000, return_since_start=0, alpha_since_start=None)],
+                ]
+        path = tmp_path / "book.json"
+        invalid_books = {
+            "mapping": "{}",
+            "string": '""',
+            "malformed": "[",
+            "bad entry": "[{}]",
+            "null": "null",
+        }
+        if case != "absent file":
+            path.write_text(
+                invalid_books.get(case, json.dumps([p.model_dump(mode="json") for p in entries]))
+            )
+        stack.enter_context(patch.object(paper_broker, "PORTFOLIO", path))
+        stack.enter_context(patch.object(paper_broker, "AlpacaBroker", return_value=fake))
+        stack.enter_context(patch.object(paper_broker, "fetch_research_dataset", side_effect=fetch))
+        reconcile_call = stack.enter_context(
+            patch.object(paper_broker, "reconcile", wraps=reconcile)
+        )
+        try:
+            paper_broker.main()
+        except (ValueError, FileNotFoundError):
+            if not blocked:
+                raise
+        orders = [c.args for c in fake.submit_order.call_args_list]
+        if blocked:
+            assert not reconcile_call.called, (case, orders)
+            if case in invalid_books or case == "absent file":
+                fake.account.assert_not_called()
+                adapter_factory.assert_not_called()
+            fake.positions.assert_not_called()
+            fake.submit_order.assert_not_called()
+            return
+        reconcile_call.assert_called_once()
+        expected = {
+            "complete": [],
+            "flat": [("AAA", 50, "buy"), ("BBB", 50, "sell")],
+            "closed": [("AAA", 50, "sell"), ("BBB", 50, "sell")],
+            "empty book": [("AAA", 50, "sell"), ("BBB", 50, "sell")],
+        }
+        assert orders == expected[case]
 
 
 @pytest.mark.live

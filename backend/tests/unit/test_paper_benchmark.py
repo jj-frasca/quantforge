@@ -275,9 +275,9 @@ def test_broker_wires_benchmark_only_with_existing_inception(
         "get_settings",
         lambda: SimpleNamespace(alpaca_api_key="", alpaca_secret_key=""),
     )
-    monkeypatch.setattr(
-        paper_broker, "JsonFilePaperPortfolio", lambda _p: SimpleNamespace(positions=lambda: [])
-    )
+    book = tmp_path / "paper_portfolio.json"
+    book.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(paper_broker, "PORTFOLIO", book)
     monkeypatch.setattr(paper_broker, "build_data_adapter", lambda _s: adapter)
     monkeypatch.setattr(
         paper_broker, "AlpacaBroker", lambda *_args: SimpleNamespace(account=lambda: account)
