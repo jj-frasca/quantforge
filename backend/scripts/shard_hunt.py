@@ -18,17 +18,22 @@ backoff and paces its fetches, and this script EXITS NON-ZERO when the shard's y
 MIN_YIELD — a green-but-empty run is worse than a red one.
 """
 
+import hashlib
+import math
 import sys
 from collections import Counter
+from contextlib import suppress
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
-from traceback import walk_tb
+from types import CodeType, TracebackType
 
 from pydantic import ValidationError
 
 from app.data.fundamentals import FundamentalCriteria, FundamentalSnapshot
 from app.data.models import PriceBar
-from app.data.normalizers.ohlcv import OHLCVNormalizer
+from app.data.normalizers import ohlcv
+from app.data.normalizers.ohlcv import OHLCVNormalizer, RawBar
 from app.data.sources.edgar import SecEdgarFundamentalsSource
 from app.data.sources.retry import CLOUD
 from app.data.sources.yfinance import YFinanceAdapter
@@ -51,53 +56,137 @@ USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
 MIN_YIELD = 0.25
 
 
+# This mapping describes call sites in one reviewed source version. Bind it to
+# both the file digest and the loaded code before interpreting traceback lines.
+_NORMALIZER_SHA256 = "bd6784bb58cc66360e967ba6936142a4f681e9af3f8674a960c64e99bec04216"
+
+
+@cache
+def _verified_codes() -> tuple[CodeType, CodeType] | None:
+    path = Path(ohlcv.__file__)
+    source = path.read_bytes()
+    if hashlib.sha256(source).hexdigest() != _NORMALIZER_SHA256:
+        return None
+    module = compile(source, str(path), "exec", dont_inherit=True)
+
+    def child(code: CodeType, name: str) -> CodeType:
+        return next(c for c in code.co_consts if isinstance(c, CodeType) and c.co_name == name)
+
+    normalize = OHLCVNormalizer.normalize.__code__
+    scaled = ohlcv._scaled.__code__
+    if normalize == child(child(module, "OHLCVNormalizer"), "normalize") and scaled == child(
+        module, "_scaled"
+    ):
+        return normalize, scaled
+    return None
+
+
+def _row_detail(tb: TracebackType) -> tuple[str, list[str]]:
+    codes = _verified_codes()
+    if codes is None or tb.tb_frame.f_code is not codes[0]:
+        return "unknown", []
+    inner = tb.tb_next
+    if (
+        inner is not None
+        and inner.tb_frame.f_code is codes[1]
+        and inner.tb_lineno == 34
+        and inner.tb_next is None
+    ):
+        operation = "scale_quantize" if tb.tb_lineno in (52, 57, 58) else "unknown"
+    elif inner is None:
+        operation = {
+            50: "close_guard",
+            51: "adjustment_factor",
+            53: "adjusted_close_quantize",
+            57: "high_comparison",
+            58: "low_comparison",
+        }.get(tb.tb_lineno, "unknown")
+    else:
+        operation = "bar_construction" if tb.tb_lineno == 60 else "unknown"
+
+    row = tb.tb_frame.f_locals.get("row")
+    if operation == "unknown" or type(row) is not RawBar:
+        return operation, []
+    values = vars(row)
+    if type(values) is not dict or not all(type(key) is str for key in values):
+        return operation, []
+    fields = []
+    for name in ("open", "high", "low", "close", "adj_close", "volume"):
+        value = values.get(name)
+        if type(value) is int:
+            kind = "finite"
+        elif type(value) is float:
+            kind = "finite" if math.isfinite(value) else "nonfinite"
+        else:
+            kind = "unknown"
+        fields.append(f"{name}/{kind}")
+    return operation, fields
+
+
 class DiscoveryPriceAdapter(YFinanceAdapter):
     def __init__(self) -> None:
         super().__init__(retry=CLOUD)
+        self.operations: Counter[str] = Counter()
+        self.row_fields: Counter[str] = Counter()
         self.failures: Counter[tuple[str, str]] = Counter()
 
     def _fetch_once(self, symbol: str, start: datetime, end: datetime) -> list[PriceBar]:
         try:
             return super()._fetch_once(symbol, start, end)
         except Exception as exc:
-            observed: BaseException = exc
-            # Unwrap only the shared adapter's own OSError wrapper. Vendor exceptions
-            # can have causes of their own that were raised outside the observed stage.
-            tb = exc.__traceback__
-            while tb is not None and tb.tb_next is not None:
-                tb = tb.tb_next
-            if (
-                type(exc) is OSError
-                and exc.__cause__ is not None
-                and tb is not None
-                and tb.tb_frame.f_code is YFinanceAdapter._fetch_once.__code__
-            ):
-                observed = exc.__cause__
-
-            stage = "unknown"
-            for frame, _ in walk_tb(observed.__traceback__):
-                if frame.f_code is YFinanceAdapter._download_yf.__code__:
-                    stage = "source_or_decode"
-                    break
-                if frame.f_code is OHLCVNormalizer.normalize.__code__:
-                    stage = "normalize"
-                    break
-            name = type(observed).__name__
-            if name not in {
-                "InvalidOperation",
-                "OSError",
-                "TimeoutError",
-                "ConnectionError",
-                "ValueError",
-                "KeyError",
-                "TypeError",
-                "OverflowError",
-                "ValidationError",
-                "YFRateLimitError",
-            }:
-                name = "OtherError"
-            self.failures[stage, name] += 1
+            # Observation must never replace the adapter's original exception.
+            with suppress(Exception):
+                self._record_failure(exc)
             raise
+
+    def _record_failure(self, exc: Exception) -> None:
+        observed: BaseException = exc
+        # Unwrap only the shared adapter's own OSError wrapper. Vendor exceptions
+        # can have causes of their own that were raised outside the observed stage.
+        tb = exc.__traceback__
+        while tb is not None and tb.tb_next is not None:
+            tb = tb.tb_next
+        if (
+            type(exc) is OSError
+            and exc.__cause__ is not None
+            and tb is not None
+            and tb.tb_frame.f_code is YFinanceAdapter._fetch_once.__code__
+        ):
+            observed = exc.__cause__
+
+        stage = "unknown"
+        current = observed.__traceback__
+        while current is not None:
+            frame = current.tb_frame
+            if frame.f_code is YFinanceAdapter._download_yf.__code__:
+                stage = "source_or_decode"
+                break
+            if frame.f_code is OHLCVNormalizer.normalize.__code__:
+                stage = "normalize"
+                break
+            current = current.tb_next
+        name = type(observed).__name__
+        if name not in {
+            "InvalidOperation",
+            "OSError",
+            "TimeoutError",
+            "ConnectionError",
+            "ValueError",
+            "KeyError",
+            "TypeError",
+            "OverflowError",
+            "ValidationError",
+            "YFRateLimitError",
+        }:
+            name = "OtherError"
+        self.failures[stage, name] += 1
+        if stage == "normalize" and current is not None:
+            operation = "unknown"
+            fields: list[str] = []
+            with suppress(Exception):
+                operation, fields = _row_detail(current)
+            self.operations[operation] += 1
+            self.row_fields.update(fields)
 
 
 def main() -> None:
@@ -157,6 +246,13 @@ def main() -> None:
         f"{len(result.errors)} error(s), yield {result.yield_rate:.0%} -> {out_pool}"
     )
     if result.yield_rate < MIN_YIELD:
+        if adapter.operations:
+            operations = ", ".join(f"{k}={v}" for k, v in sorted(adapter.operations.items()))
+            fields = ", ".join(f"{k}={v}" for k, v in sorted(adapter.row_fields.items()))
+            print(
+                f"Normalization operations: {operations}; row field classes: {fields or 'none'}",
+                file=sys.stderr,
+            )
         counts = ", ".join(
             f"{stage}/{name}={count}" for (stage, name), count in sorted(adapter.failures.items())
         )
