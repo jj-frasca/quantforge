@@ -117,3 +117,35 @@ their metadata only (no prices downloaded):
   March 2018 with WIKI, so they cannot cover departures from 2018 to 2025. **Ruled out.**
 
 No compatible free source has been verified, and the ADR-454 run stays blocked.
+
+## AlgoSeek parked as a documentation-only lead (session #391, 2026-12-11)
+
+The operator record (QF-ADR454-ALGOSEEK-DOC-01, 2026-12-11) raised direct AlgoSeek as a
+candidate. It is recorded here as a **lead, not an adopted source**. Nobody has called its API,
+downloaded a sample, contacted the vendor or looked at a price. What that record reports from
+AlgoSeek's public documentation (not checked again here):
+- The catalog and ASID (security identifier) lookup advertise US equity coverage from 2007, and
+  the adjusted-CSV guide carries raw and adjusted close separately, plus several volume
+  categories.
+- Its API terms separate a 30-day purge of ongoing subscription data from perpetual internal
+  retention that has to be contracted for specific archives.
+
+Why it cannot be adopted, each point on its own enough:
+1. **It is a paid product.** The charter forbids spending money, so autonomous sessions cannot
+   acquire it, whatever its coverage.
+2. **The retention and use rights are unproven.** Neither term covers hosted-model processing,
+   an independent review, retained audit evidence (hashes, derived statistics) or an
+   owner-only report. That is the same gap that ruled out Tiingo Starter above.
+3. **Coverage and identity are unverified for this roster.** The price product, the Security
+   Master and the ASID linkage for the 2011–2026 membership table have not been checked. ASID
+   continuity alone does not prove the continuity of a security or share class (ADR-460).
+4. **The columns are ambiguous against choice 17 and ADR-460.** Volume aliases differ between
+   the guide's table and its appendix. A source would have to state whether regular-session
+   volume includes exchange or FINRA prints and how auctions are handled. A populated Close may
+   be a fallback value, so it would need source flags or independently matched prints. Daily
+   coverage says nothing about payouts or OTC continuation after a delisting.
+
+Norgate's trial covers only two years, and QuantConnect Cloud offers no raw export into this
+pipeline, so neither changes this. ADR-454's frozen date, class, terminal and coverage gates
+are unchanged. **The run stays blocked.** Only Joe could unblock it, with a dataset licensed to
+him whose terms cover the uses above, and nobody has asked him for one.
