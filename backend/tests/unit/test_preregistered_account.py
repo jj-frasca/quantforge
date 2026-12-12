@@ -72,6 +72,21 @@ def test_account_delisting_return_applies_on_day_after_last_close() -> None:
     assert out.iloc[2] == pytest.approx(0.5 * -0.3)
 
 
+def test_account_delisting_return_after_ordinary_move_compounds_once() -> None:
+    # QF-ADR454-ONE-PAYOUT-01: last traded +10%, then a separate +25% payout = +37.5% at the
+    # security, and the payout is never applied again on later missing sessions.
+    prices = pd.DataFrame({"A": [10, 11, np.nan, np.nan], "B": [10, 10, 10, 11]}, index=DATES[:4])
+    out = annual_buy_and_hold_returns(
+        prices,
+        [(DATES[0], ["A", "B"])],
+        cost_rate=0.0,
+        terminal_events={"A": TerminalEvent(last_close=DATES[1], delisting_return=0.25)},
+    )
+    wealth_after_payout = float((1.0 + out.iloc[:3]).prod())
+    assert wealth_after_payout == pytest.approx(0.5 * 1.1 * 1.25 + 0.5 * 1.0)
+    assert out.iloc[3] == pytest.approx(0.1)
+
+
 def test_account_forced_sale_is_charged() -> None:
     prices = pd.DataFrame({"A": [10, 10, np.nan], "B": [10, 10, 10]}, index=DATES[:3])
     out = annual_buy_and_hold_returns(

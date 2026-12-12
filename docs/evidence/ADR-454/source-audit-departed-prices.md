@@ -149,3 +149,36 @@ Norgate's trial covers only two years, and QuantConnect Cloud offers no raw expo
 pipeline, so neither changes this. ADR-454's frozen date, class, terminal and coverage gates
 are unchanged. **The run stays blocked.** Only Joe could unblock it, with a dataset licensed to
 him whose terms cover the uses above, and nobody has asked him for one.
+
+## Source acceptance checklist: one economic payout per terminal event (session #395, 2026-12-12)
+
+The operator record (QF-ADR454-ONE-PAYOUT-01) adds this to the acceptance checklist for any
+future departed-name price source. It changes no frozen method. Nothing was downloaded and no
+source was contacted.
+
+A source is admissible only if, for each same-class terminal event (or component of one), it
+records exactly one economic payout, together with the source and revision, the last close that
+genuinely traded, the basis and currency, and the row IDs it came from. Exactly one of these
+three representations has to hold:
+1. **Already included** in the price path. In that case `TerminalEvent.delisting_return` must be
+   `None`, because a separate return would count the payout twice.
+2. **Supplied separately**, with evidence that the price path does not include it. It goes into
+   `delisting_return` once.
+3. **Unknown or conflicting.** The source is refused until this is resolved.
+
+A daily row that carries a delisting return (for example a CRSP `DlyDelFlg = Y` row) is not a
+traded close, and neither is a quote or an action row. None of them may be serialised as a
+close. A verified true terminal event whose return is genuinely missing keeps the frozen,
+flagged last-close fallback. That fallback is neither a zero cash payout nor a known −100 %
+loss. Explicit zero, missing, transfer and no-eligible-close are four different states. When
+the cash became available, and in which session it was reinvested, are separate questions from
+the payout itself.
+
+**Already covered by synthetic tests:** `annual_buy_and_hold_returns` applies a supplied
+`delisting_return` once, on the first missing session after the last close. It compounds the
+payout with the last ordinary move (+10 % then +25 % gives +37.5 % at the security) and never
+applies it again (`test_account_delisting_return_after_ordinary_move_compounds_once`,
+`test_account_delisting_return_applies_on_day_after_last_close`). **Checklist only, because
+the source does not exist yet:** choosing between representations 1, 2 and 3 for each event.
+The current input builder (`build_adr454_inputs`) never joins a vendor payout. It always
+derives `delisting_return=None` from Form 25 notices.
