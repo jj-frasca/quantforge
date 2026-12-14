@@ -111,6 +111,16 @@ def _sic_classification(edgar: SecEdgarFundamentalsSource, symbol: str) -> SicCl
         return SicClassification(code=None, description=None)
 
 
+def _identity_fault(requested_cik: int, history: FundamentalsHistory) -> str | None:
+    """Why EDGAR's response cannot be scored as the requested issuer, or None (ADR-461). The
+    parser maps an absent `cik` to 0, so absent and zero share one class."""
+    if requested_cik <= 0 or history.cik <= 0:
+        return "missing_or_zero"
+    if history.cik != requested_cik:
+        return "mismatch"
+    return None
+
+
 def _needs_price(record: FundamentalRecord) -> bool:
     return UNPRICED_FLAG in record.flags
 
@@ -149,6 +159,8 @@ def main() -> None:
     records: list[FundamentalRecord] = []
     pending: list[tuple[int, str, FundamentalsHistory, SicClassification]] = []
     errors = 0
+    no_annual = 0
+    identity_faults = {"missing_or_zero": 0, "mismatch": 0}
     for symbol in symbols:
         try:
             history = edgar.fetch_history(symbol)
@@ -158,7 +170,12 @@ def main() -> None:
         finally:
             time.sleep(_EDGAR_MIN_INTERVAL_S)
         if not history.years:
+            no_annual += 1
             continue  # no annual fundamentals (ETF/index) -> nothing to score
+        fault = _identity_fault(edgar.cik_for(symbol), history)
+        if fault is not None:
+            identity_faults[fault] += 1
+            continue
         joined_history, price = _join_prices(adapter, symbol, history, now)
         try:
             sic = _sic_classification(edgar, symbol)
@@ -170,6 +187,11 @@ def main() -> None:
         records.append(record)
 
     recovered = _retry_unpriced(adapter, records, pending, now)
+    print(
+        f"identity faults: {sum(identity_faults.values())} "
+        f"(missing_or_zero {identity_faults['missing_or_zero']}, "
+        f"mismatch {identity_faults['mismatch']}); no annual facts: {no_annual}"
+    )
     print(f"unpriced after first pass: {len(pending)}; recovered by second pass: {recovered}")
 
     out_dir.mkdir(parents=True, exist_ok=True)

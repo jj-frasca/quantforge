@@ -199,7 +199,11 @@ def test_piotroski_zero_underflow_aborts_real_mocked_sweep_before_output(
         events.append(f"sic:{symbol}")
         return SicClassification(code=None, description=None)
 
-    source = SimpleNamespace(primary_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch_history)
+    source = SimpleNamespace(
+        primary_tickers=lambda: ["BAD", "GOOD"],
+        fetch_history=fetch_history,
+        cik_for=lambda s: bad.cik,
+    )
     monkeypatch.setattr(sweep, "SecEdgarFundamentalsSource", lambda **kwargs: source)
     monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(sweep, "_join_prices", join_prices)

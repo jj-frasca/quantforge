@@ -66,6 +66,12 @@ carries the flag `stale_latest_fiscal_year`. Its quality is kept. The rule is
 `consolidate_fundamentals.py`. FINDING-361 found that revenue-tag switching explains only a
 minority of stale rows, and that a cross-tag merge is unsafe.
 
+**Response identity (ADR-461)**: `fundamental_sweep.py` scores a company only when the
+companyfacts response's `cik` is positive and equals the CIK SEC's ticker map assigned the
+requested symbol (`SecEdgarFundamentalsSource.cik_for`). Faults are counted as
+`missing_or_zero` / `mismatch`, separately from fetch errors and "no annual facts", and never
+reach a shard file. Existing zero-key rows are not relabelled.
+
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
 2. all four prices finite and > 0 (§8 invariant #1).

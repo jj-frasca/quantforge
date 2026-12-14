@@ -236,7 +236,9 @@ def test_multiple_refusal_aborts_real_mocked_sweep_before_output(
         sweep,
         "SecEdgarFundamentalsSource",
         lambda **kwargs: SimpleNamespace(
-            primary_tickers=lambda: ["BAD", "GOOD"], fetch_history=fetch
+            primary_tickers=lambda: ["BAD", "GOOD"],
+            fetch_history=fetch,
+            cik_for=lambda s: _bad_history().cik,
         ),
     )
     monkeypatch.setattr(sweep, "SplitAwareYFinanceAdapter", lambda **kwargs: object())

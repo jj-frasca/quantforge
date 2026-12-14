@@ -97,6 +97,10 @@ class SecEdgarFundamentalsSource:
                 first.setdefault(int(entry["cik_str"]), str(entry["ticker"]).upper())
             self._primary_tickers = list(first.values())
 
+    def cik_for(self, symbol: str) -> int:
+        """The CIK SEC's ticker map assigns `symbol` -- the identity a response must echo (ADR-461)."""
+        return self._cik_for(symbol)
+
     def _cik_for(self, symbol: str) -> int:
         self._ensure_ticker_map()
         assert self._ticker_to_cik is not None  # populated by _ensure_ticker_map
