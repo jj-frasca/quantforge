@@ -1428,6 +1428,8 @@ reads a pinned blob.
   classes also file one. Each in-window notice needs a reviewed, per-security classification.
   Only a `terminal` review whose last trading day equals the last close ends a series. Anything
   unreviewed refuses, and a transferred class must continue under its key or the run refuses.
+  ADR-466 (2026-12-15) corrects 45 member-years whose CIK named a dead predecessor or another
+  company, which made members silently unscorable. An EDGAR filing-date audit now checks this.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.

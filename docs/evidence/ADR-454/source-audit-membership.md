@@ -224,3 +224,24 @@ row order is preserved. The first rebuild stopped on an unexpected diff: editor 
 (`<!-- DO NOT CHANGE THIS TICKER TO BRK-B … -->`) in the 2021–2026 BRK.B/BF.B symbol cells.
 Comments do not render, and they are now removed before parsing (ADR-459 decision 1).
 Membership only: no price, fundamental or return was read.
+
+## Registrant audit (ADR-466), 2026-12-15
+
+The section above says that the same-ticker CIK changes between years "are real reorganisations".
+That is true of the reorganisations, but not of the **years** in which the pages changed the CIK. EDGAR
+submissions metadata (form type, filing date and period date only) for all 803 issuers in the table
+showed 45 member-years on the wrong registrant:
+
+| Cause | Rows |
+|---|---|
+| Page kept the dead predecessor | ACT 2014; AGN 2015-17; APA 2022; AVGO 2017-18; CI 2019-20; DIS 2020; ENDP 2015-16; ETN 2013; GGP 2014-17; KHC 2016; LLL 2017-18; MDT 2016-18; MYL 2016-18; WRK 2019-20 |
+| Borrowed 2014 CIK had no eligible 10-K yet | ESRX 2011-12; ICE 2011-13; PRGO 2012-13 |
+| Row named a successor with no eligible 10-K yet | PRGO 2014 |
+| CIK of another company | FOX and FOXA 2019-20; NAVI 2014; NWSA 2011-13; VIAC 2020 |
+
+- **How they were found.** Rows without an eligible 10-K (53 before, 21 after), rows whose registrant
+  never files another 10-K although the member continues, and every same-ticker CIK change.
+- **Cross-check.** The company name on each of the 16 pinned pages (refetched, all hashes match) was
+  compared with the registrant's current and former EDGAR names. It found no further wrong row.
+- **Result.** `registrant-audit.json`. The rebuilt table changes those 45 CIKs and nothing else.
+- **Limit.** A subsidiary that files under its parent's name in every year would not be found.

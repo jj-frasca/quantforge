@@ -219,6 +219,13 @@
     synthetic price. `build_adr454_inputs` takes a required `notice_reviews`. The review table
     is not built yet; it comes from filing documents, before any price is read.
 
+22. **Registrant CIKs (ADR-466).** A row's CIK is the registrant that filed the latest eligible 10-K
+    of the listed issuer, or of the index member it succeeded if it has none yet. 45 member-years
+    named a dead predecessor, a successor that had not filed, or another company. They are dated
+    overrides now. `audit_registrants.py` recomputes the check from EDGAR form types and dates;
+    its output is `registrant-audit.json`. 21 member-years still have no eligible 10-K: 16 new
+    issuers, and 5 rows for two banks that do not file with the SEC. They are unscorable.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
