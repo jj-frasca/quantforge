@@ -1,0 +1,508 @@
+{
+  "scope": "Read-only new ordinary production receipt, no new experiment or portfolio formed",
+  "parent_rows": 46,
+  "published_rows": 47,
+  "removed": 0,
+  "changed": 0,
+  "added": 1,
+  "experiment_id": "6de90930-5b9a-4b8d-890e-dcd059d29d32",
+  "weighting": "long_short",
+  "panel_symbols": 51,
+  "retained_quality_reports": 51,
+  "maps_exact_checkout_pool": true,
+  "quality_scores": 43,
+  "value_scores": 42,
+  "prior_lifetime_max": 5562,
+  "lifetime_trials": 5697,
+  "current_evaluations": 135,
+  "family_summaries": 16,
+  "all_retained_family_summaries": 668,
+  "all_retained_graduates": 0,
+  "best_strategy_name": "xs_quality",
+  "gate": {
+    "passed": false,
+    "dsr_ok": false,
+    "pbo_ok": true,
+    "stability_ok": true,
+    "mintrl_ok": false,
+    "holdout_ok": true,
+    "beats_buy_and_hold_ok": false,
+    "required_track_record_years": 13.802923562004501,
+    "gate_config_version": "250856983fb58b7f0392157eef5c96960a26d0b2b3f81d063281bf6b18eeb493",
+    "reasons": [
+      "deflated Sharpe -3.015 <= 0.0 (edge vanishes once selection bias is priced in)",
+      "track record 11.2y < MinTRL 13.8y for 5697 trials at Sharpe 1.12 (not enough data to justify this claim given the search effort)",
+      "holdout Sharpe 0.332 <= buy-and-hold Sharpe 1.072 (no edge over simply holding the name \u2014 the 'edge' is just beta on a name that went up)"
+    ],
+    "holdout_sharpe": 0.3323667867009447,
+    "holdout_n_bars": 701
+  },
+  "walk_forward": {
+    "walk_forward_method": "family-walk-forward-equal-weight-continuation-v1",
+    "walk_forward_hold_sharpe": 1.2419863874639259,
+    "walk_forward_n_bars": 2807,
+    "walk_forward_n_splits": 5
+  },
+  "trials": [
+    {
+      "strategy_name": "xs_52w_high",
+      "parameters": {
+        "window": 252,
+        "quantile": 0.3
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.7496893766761465,
+      "deflated_sharpe": -4.884462093403667,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -0.8490029279165257,
+      "purged_diagnostic": {
+        "method": "restricted-pandas-3.0.6-cython-high-purged-equal-weight-continuation-v2",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "rolling-high-v1",
+        "max_price_lag": 252,
+        "embargo": 252,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": -1.1582085736810255,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_alpha19",
+      "parameters": {
+        "change_lag": 14,
+        "quantile": 0.3
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.9224363325900123,
+      "deflated_sharpe": -5.0572090493175335,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -1.4422874922759252,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_alpha34",
+      "parameters": {
+        "short_window": 5,
+        "long_window": 20,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -3.2839183494700848,
+      "deflated_sharpe": -7.4186910661976055,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -3.866358416586736,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_alpha4",
+      "parameters": {
+        "window": 21,
+        "quantile": 0.3
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -1.9261285820716691,
+      "deflated_sharpe": -6.06090129879919,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -2.2137054206363564,
+      "purged_diagnostic": {
+        "method": "restricted-pandas-3.0.6-numpy-2.5.4-cython-alpha4-purged-equal-weight-continuation-v4",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "rolling-alpha4-percentile-v1",
+        "max_price_lag": 21,
+        "embargo": 21,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": -2.0616096051834694,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_alpha9",
+      "parameters": {
+        "window": 10,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -4.026198937397291,
+      "deflated_sharpe": -8.160971654124811,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -4.184425216269979,
+      "purged_diagnostic": {
+        "method": "restricted-pandas-3.0.6-cython-alpha9-purged-equal-weight-continuation-v3",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "rolling-alpha9-v1",
+        "max_price_lag": 11,
+        "embargo": 11,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": -4.440630218417799,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_composite",
+      "parameters": {
+        "lookback": 126,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.7263751350253971,
+      "deflated_sharpe": -4.861147851752918,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -1.2004144709753017,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_decay_reversal",
+      "parameters": {
+        "window": 10,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -1.0988754231980038,
+      "deflated_sharpe": -5.233648139925524,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -1.2996853432944948,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_low_volatility",
+      "parameters": {
+        "vol_window": 63,
+        "quantile": 0.3
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.9661280827793433,
+      "deflated_sharpe": -5.100900799506864,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -1.1193113225449522,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_momentum",
+      "parameters": {
+        "lookback": 252,
+        "skip": 0,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 18,
+      "observed_sharpe": 0.21768312622419306,
+      "deflated_sharpe": -3.917089590503328,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": 0.18319102458462844,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "shifted-momentum-v1",
+        "max_price_lag": 274,
+        "embargo": 274,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": 0.02890826076085039,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_quality",
+      "parameters": {
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 3,
+      "observed_sharpe": 1.119385400292539,
+      "deflated_sharpe": -3.015387316434982,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": 1.1971590582628233,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_quality_value",
+      "parameters": {
+        "quantile": 0.2
+      },
+      "n_evaluated_configs": 3,
+      "observed_sharpe": 0.45820847091278494,
+      "deflated_sharpe": -3.6765642458147356,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": 0.4430396495604886,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_residual_momentum",
+      "parameters": {
+        "lookback": 189,
+        "skip": 21,
+        "mean_window": 60,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.46710641906386624,
+      "deflated_sharpe": -4.601879135791387,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -0.5651316450618157,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_reversal",
+      "parameters": {
+        "lookback": 10,
+        "quantile": 0.3
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -1.117133170441465,
+      "deflated_sharpe": -5.251905887168986,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -1.4585047524749075,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "shifted-reversal-v1",
+        "max_price_lag": 11,
+        "embargo": 11,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": -1.3939627245474693,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_risk_adjusted_momentum",
+      "parameters": {
+        "lookback": 252,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.06541793448836919,
+      "deflated_sharpe": -4.20019065121589,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -0.18524643091834658,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    },
+    {
+      "strategy_name": "xs_short_term_reversal_1m",
+      "parameters": {
+        "lookback": 42,
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 9,
+      "observed_sharpe": -0.4111047815555278,
+      "deflated_sharpe": -4.5458774982830485,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -0.518095082866611,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "measured",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": null,
+        "dependency_rule": "shifted-reversal-v1",
+        "max_price_lag": 64,
+        "embargo": 64,
+        "kept_fold_ordinals": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "mean_oos_sharpe": -0.3879106765506159,
+        "mean_oos_hold_sharpe": 1.292899268439518
+      }
+    },
+    {
+      "strategy_name": "xs_value",
+      "parameters": {
+        "quantile": 0.1
+      },
+      "n_evaluated_configs": 3,
+      "observed_sharpe": 0.15357942704689695,
+      "deflated_sharpe": -3.9811932896806237,
+      "pbo": 0.0,
+      "walk_forward_oos_sharpe": -0.007756399056012919,
+      "purged_diagnostic": {
+        "method": "restricted-shift-family-purged-equal-weight-continuation-v1",
+        "status": "unsupported",
+        "n_bars": 2807,
+        "requested_folds": 5,
+        "floor": 2,
+        "reason": "unsupported_factory",
+        "dependency_rule": null,
+        "max_price_lag": null,
+        "embargo": null,
+        "kept_fold_ordinals": null,
+        "mean_oos_sharpe": null,
+        "mean_oos_hold_sharpe": null
+      }
+    }
+  ],
+  "new_pool_sha256": "4f4578382fccf35f61a0c7b0a509dfe00b2ca3aa1ccf3f20697f93d78c1d7ef8",
+  "parent_pool_sha256": "1e18760eb7bcdf6161359a30cdb241508eb832f5e0d1505a684c390a8a266629",
+  "fundamental_pool_sha256": "d4de7d6b8e3177305fa011069794e3a44c4174e5ce6a43dc33efaf07801ad326",
+  "runtime_log_sha256": "5f55cac0d307b2074a43848d34bd147dbc6a05d90497e425be2767888f6e7a78",
+  "runtime_run_url": "https://github.com/jj-frasca/quantforge/actions/runs/49191898010",
+  "publication": "523d2ef5a93580c037c297d24f414ae2d61c9488",
+  "checkout": "123edcf51a4917734eccedfa764c31a48503276d"
+}
