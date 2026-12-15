@@ -31,7 +31,7 @@ NoticeKind = Literal["terminal", "transfer", "other_class"]
 
 @dataclass(frozen=True)
 class NoticeReview:
-    """Reviewed reading of one notice for one ``<CIK>:<ticker>`` security (ADR-460).
+    """Reviewed reading of one notice for one share class, by ADR-467 key (ADR-460).
 
     ``event_date`` is the class's last trading day (terminal), first successor session
     (transfer) or the notice's effective date (other_class).

@@ -226,6 +226,13 @@
     its output is `registrant-audit.json`. 21 member-years still have no eligible 10-K: 16 new
     issuers, and 5 rows for two banks that do not file with the SEC. They are unscorable.
 
+23. **Share-class keys (ADR-467).** Replaces the `<CIK>:<snapshot ticker>` key of choices 17 and 21.
+    Each share class has one key for the whole window, from `adr454_classes.class_keys` and the
+    evidenced links in `class-links.json`. The old key booked 88 false sales and repurchases
+    in 7,238 year-to-year continuations, and gave `GOOG` and `UA` one key for two classes. The
+    score and SIC still use each year's own CIK. Delisting notices are looked up under every
+    CIK the class has had. A price column for an unknown key is refused.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
@@ -274,7 +281,7 @@ What this means, stated before any data exist:
 
 - A price adapter for members that writes each security's adjusted closes, raw closes and
   raw volumes under
-  its `<CIK>:<ticker>` key (choice 17). It is blocked: no compatible free departed-name price
+  its share-class key (choice 23). It is blocked: no compatible free departed-name price
   source has been verified (`source-audit-departed-prices.md`). Membership (choice 16), filings
   (choice 12), members (choice 13), terminal-event matching (choices 15 and 21) and assembly
   (choice 17) are done.

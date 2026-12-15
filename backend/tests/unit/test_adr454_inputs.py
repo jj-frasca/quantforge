@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
-from app.research.cross_sectional.adr454_inputs import build_adr454_inputs, security_id
+from app.research.cross_sectional.adr454_classes import ClassLink
+from app.research.cross_sectional.adr454_inputs import build_adr454_inputs
 from app.research.cross_sectional.edgar_delisting import DelistingNotice, NoticeReview
 from app.research.cross_sectional.fsds_filings import SicRecord
 from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
@@ -16,6 +17,10 @@ from app.research.cross_sectional.snapshot_members import SnapshotMembers
 SESSIONS = pd.bdate_range("2011-06-01", "2013-07-31")
 CALENDAR = SessionCalendar(sessions=SESSIONS, start=SESSIONS[0], end=SESSIONS[-1])
 F2011, F2012 = pd.Timestamp("2011-06-30"), pd.Timestamp("2012-06-29")
+
+
+def security_id(cik: str, ticker: str) -> str:
+    return f"{cik}:{ticker}"
 
 
 def _frame(ids: list[str], value: float = 10.0) -> pd.DataFrame:
@@ -42,6 +47,7 @@ def _build(**overrides: object) -> tuple[Adr454Inputs, dict[pd.Timestamp, Snapsh
     args: dict[str, object] = {
         "calendar": CALENDAR,
         "membership": _membership(),
+        "class_links": [],
         "filings": [],
         "sic_records": _sic(ALL_CIKS),
         "closes": _frame(_ids()),
@@ -76,6 +82,58 @@ def test_reused_ticker_maps_to_two_securities() -> None:
     )
     assert inputs.members_by_formation[F2011][0].symbol == "0000000001:T000"
     assert inputs.members_by_formation[F2012][0].symbol == "0000009999:T000"
+
+
+def _renamed(new_cik: str, new_ticker: str) -> dict[int, list[tuple[str, str | None]]]:
+    membership = _membership()
+    for year in (2012, 2013):
+        membership[year] = [(new_ticker, new_cik), *membership[year][1:]]
+    return membership
+
+
+def test_a_renamed_class_is_held_without_a_trade() -> None:
+    inputs, _ = _build(membership=_renamed("0000000001", "NEW"))
+    held = {f: inputs.members_by_formation[f][0].symbol for f in (F2011, F2012)}
+    assert held == {F2011: "0000000001:T000", F2012: "0000000001:T000"}
+    returns = annual_buy_and_hold_returns(
+        inputs.prices[[held[F2011]]], [(f, [s]) for f, s in held.items()], cost_rate=0.001
+    )
+    assert returns.loc[F2011] == pytest.approx(-0.001)
+    assert (returns.loc[returns.index > F2011] == 0.0).all()
+
+
+def test_a_successor_registrant_is_one_class_scored_under_its_own_cik() -> None:
+    new = "0000009999"
+    link = ClassLink(2012, ("0000000001", "T000"), (new, "T000"), "https://sec.gov/x")
+    inputs, _ = _build(
+        membership=_renamed(new, "T000"), class_links=[link], sic_records=_sic([*ALL_CIKS, new])
+    )
+    before, after = (inputs.members_by_formation[f][0] for f in (F2011, F2012))
+    assert (before.symbol, after.symbol) == ("0000000001:T000", "0000000001:T000")
+    assert (before.cik, after.cik) == ("0000000001", new)
+
+
+def test_a_terminal_notice_filed_by_the_successor_ends_the_class() -> None:
+    new, key, last = "0000009999", "0000000001:T000", pd.Timestamp("2013-03-15")
+    closes = _frame(_ids())
+    closes.loc[closes.index > last, key] = np.nan
+    membership = _renamed(new, "T000")
+    membership[2013] = _membership()[2013][1:]
+    inputs, _ = _build(
+        membership=membership,
+        class_links=[ClassLink(2012, ("0000000001", "T000"), (new, "T000"), "https://sec.gov/x")],
+        sic_records=_sic([*ALL_CIKS, new]),
+        closes=closes,
+        notices={new: [DelistingNotice(new, "25-NSE", date(2013, 3, 18), "z")]},
+        notice_reviews={("z", key): NoticeReview("z", key, "terminal", last.date(), ("form25",))},
+    )
+    assert inputs.terminal_events[key].last_close == last
+
+
+def test_a_price_column_for_no_known_class_refuses() -> None:
+    ids = [*_ids(), "0000000001:NEW"]
+    with pytest.raises(ValueError, match="no known class"):
+        _build(closes=_frame(ids), raw_closes=_frame(ids), volumes=_frame(ids))
 
 
 def test_series_ending_early_gets_terminal_event_only_with_a_notice() -> None:

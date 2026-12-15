@@ -182,3 +182,27 @@ applies it again (`test_account_delisting_return_after_ordinary_move_compounds_o
 the source does not exist yet:** choosing between representations 1, 2 and 3 for each event.
 The current input builder (`build_adr454_inputs`) never joins a vendor payout. It always
 derives `delisting_return=None` from Form 25 notices.
+
+## Source acceptance checklist: three identity controls (session #406, 2026-12-15)
+
+The operator record (QF-ADR454-TICKER-IDENTITY-01) adds three controls that any future price source
+has to pass. They are independent, so passing one says nothing about the others. The cited SEC filings
+were read again here and support the facts below. No price source was contacted.
+
+| Control | What the source must show | Evidence |
+|---|---|---|
+| Ticker reused after days: `GAS` | Nicor's series ends and AGL Resources' is separate, with no return or adjustment across the boundary | Nicor's shares stopped trading on 2011-12-12 ([8-K](https://www.sec.gov/Archives/edgar/data/72020/000011010411000028/form_8-k.htm)); AGL changed its ticker to `GAS` on 2011-12-16 ([8-K](https://www.sec.gov/Archives/edgar/data/1004155/000100415511000275/form_8-k.htm)) |
+| Ticker reused after years: `FRX` | Forest Laboratories is separate from the later user of the ticker | NYSE suspended trading before the open on 2014-07-01 ([8-K](https://www.sec.gov/Archives/edgar/data/38074/000119312514259565/d749194d8k.htm)) |
+| One class under two tickers: `VIA.B` and `VIAB` | Viacom class B is one continuous series | It moved from NYSE to Nasdaq on 2011-12-01 ([10-K](https://www.sec.gov/Archives/edgar/data/1339947/000119312512471870/d435374d10k.htm)) |
+
+- **`GAS` is the hard one.** A source that splits a ticker only after a long gap would join the two
+  companies. Passing `FRX` does not show that it handles `GAS`.
+- **A filing is not a price.** Nicor's merger terms ($21.20 and 0.8382 of an AGL share) do not give its last
+  close, what a holder received, or when. Forest's suspension notice does not give its last eligible
+  trade. A terminal value needs its own evidence and is counted once (see the one-payout checklist).
+- **On our side,** ADR-467 gives each class one key, so all three controls hold for the membership
+  table. They remain open for prices, because there is no source to test.
+- **Also required:** coverage of the 2011 formation, raw close and volume, and terms that permit
+  retained evidence and independent review. A join that cannot be shown stays unavailable.
+
+No source is adopted, and the ADR-454 run stays blocked.
