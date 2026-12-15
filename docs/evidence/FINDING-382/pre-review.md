@@ -1,0 +1,28 @@
+# Independent pre-outcome research scope review — W51 session 3
+
+Decision: APPROVE a bounded, read-only delta reconciliation of ordinary discovery publication `839d7d9e2` against its actual parent `d2cb5989e`. This is a production evaluation of whether recovered search supplies distinct paper-evaluable configurations, not a new economic experiment. Dot has already established runtime recovery (595 completed / 16 errors, all ten shards first-pass green); do not publish a second recovery report as the result.
+
+## Question and comparison fixed before inspecting new rows
+
+Hypothesis under evaluation: the newly published ordinary search contributes a genuinely new graduate configuration and an unseen paper admission key rather than only more IDs for already examined or closed configurations. Compare every incoming new experiment ID with parent pool IDs, and every new graduate's exact `(symbol, strategy, canonical parameters)` with ALL retained parent graduate configurations. Independently compare `(symbol, strategy)` against all parent paper keys, including closed rows. A different parameter vector under an already-held/closed key is scientifically distinct from an identical configuration but is NOT eligible for current automatic promotion. Report these categories separately; never infer independence from a new UUID.
+
+## Acceptance envelope
+
+1. Prove actual parent/publication identities and exact checkout linkage; preserve unknown runtime/artifact linkage. Prefer existing ordinary log/artifact receipts, no dispatch/retry/provider.
+2. Validate all added rows through `Experiment`, count added/removed/changed IDs, and preserve graduate records lost or retained through pruning explicitly. Reconcile no silently modified existing IDs.
+3. Count concrete evaluated configurations as sums of `n_evaluated_configs` within new rows. Programme-wide represented lifetime is sum of per-symbol maxima, not sum of cumulative rows. Check each incoming row's lifetime against its checkout's prior maximum plus current evaluations; missing prior or legacy counts stay qualified. These are repeated evaluation counts/conservative breadth accounting, not independent hypotheses.
+4. Report all new graduate IDs and exact configuration novelty, parent retained matches and paper-key classes. Read only bounded metadata necessary for those comparisons; do not select the most attractive statistic, rank newly inspected families, run a search, form a portfolio, or inspect ADR454 panels/inputs. A parent-only novelty claim concerns retained history; do not call it never-ever evaluated. Stop once the delta is reconciled; no historical lineage recreation is required.
+5. ADR018 remains unchanged. For any new graduate, report its stored holdout geometry/Sharpe and exact universe annotation under the current reporting convention, keeping annotation separate from the per-symbol gate. Do not invent a frozen promotion verdict when no promotion occurred. No full-gate or alpha claim follows from a per-symbol pass.
+6. Paper eligibility is code-level potential only until a later ordinary accrual proves actual consumed pool and book admission. Discovery is not the paper writer. Compare book bytes across the new publication; no provider/broker, account, holdings, fills or orders are authorized. If no new eligible configuration exists, that bounded negative production result is valid; do not create another experiment to compensate.
+
+## Economics and evaluation geometry
+
+No fresh holdout or untouched return window is created. Existing stored search/holdout/WF geometry remains fixed and can only be described, not rerun. Future post-freeze data would supply new evidence only after an actual new freeze and eligible ordinary forward publication. Search costs use the production BacktestEngine convention: 0.001 (10 bp) per unit absolute signal turnover, previous signal earning current return; supplied historical cost provenance must be distinguished from current defaults. Gross same-name holding controls, account switching/entry/exit, borrow, financing and execution are not automatically cost-matched or established. This reconciliation computes no economic account or new statistics and authorizes zero economic trials.
+
+## Success and stopping rule
+
+Success is complete attribution, novelty/admission classification and honest accounting for this one new batch. It improves the alpha case only if new independently evaluable after-cost OOS evidence actually exists; a new UUID, green run, selected backtest or potential admission alone does not. If all additions duplicate existing configs or blocked paper keys, state that recovery has not expanded evaluable strategy evidence. No unchanged full scorecard rerender or generic hardening follows. The missing complete retainable PIT departed-name route and root's permanent ADR454 abstention remain scoped blocks, not universal scientific impossibility.
+
+## Review basis and exposure
+
+Read `.claude/agents/research-expert.md`; inherited governing charter/mission/architecture and earlier F381 review boundaries; ADR018, 019, 020, 033, 046, 062, 066, 152, 154, 303; cold-memory `backtesting-spec.md` §3 engine and §7 lineage/paper plus retained-paper evidence; `validation-methodology.md` §1 selection-adjusted margin. Inspected current `portfolio_manager.manage_portfolio`, `freeze_graduate` and `evaluate_forward` code only to establish key/clock/cost semantics. No new pool rows, actual prices, paper score payloads, quarantined pilot, F377/378, ADR454 inputs or sealed interim economics were read. No new source/protocol or economic experiment is adopted.
