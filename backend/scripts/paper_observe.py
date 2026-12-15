@@ -3,7 +3,8 @@
 Usage: PYTHONPATH=. uv run python scripts/paper_observe.py --session YYYY-MM-DD --output NEW_DIR
 
 Local only: no hosted workflow may run this, and it uses no credentials. Exits 0 when every active
-row reached the session and 3 when any row is stale, carried forward or missing history.
+row measured the session and kept its dated history intact, and 3 otherwise. Neither status checks the
+exchange calendar or whether the vendor's bars are final.
 """
 
 import argparse
@@ -14,6 +15,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 from hashlib import sha256
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -26,15 +28,15 @@ from app.research.lab.paper import JsonFilePaperPortfolio
 from app.research.lab.paper_observation import (
     NEW_YORK,
     ObservedRow,
+    accrual_shown,
     compare_books,
-    is_complete,
     session_window,
 )
 from app.research.lab.portfolio_manager import manage_portfolio
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOK = "data/paper_portfolio.json"
-INCOMPLETE = 3
+NOT_SHOWN = 3
 
 
 class ObservedInput(BaseModel):
@@ -48,7 +50,9 @@ class ObservedInput(BaseModel):
 
 class Receipt(BaseModel):
     session: date
-    complete: bool
+    accrual_shown: bool
+    session_sequence: Literal["unknown"] = "unknown"
+    vendor_finality: Literal["unknown"] = "unknown"
     started_at: datetime
     finished_at: datetime
     data_end: datetime
@@ -74,6 +78,14 @@ def _state(root: Path) -> tuple[str, str]:
         _git(root, "rev-parse", "HEAD"),
         _git(root, "status", "--porcelain", "--untracked-files=all", "--", "backend", "data"),
     )
+
+
+def _counts(values: Sequence[str]) -> str:
+    return ", ".join(f"{n} {value}" for value, n in sorted(Counter(values).items())) or "none"
+
+
+def _days(gaps: Counter[date]) -> str:
+    return ", ".join(f"{day} ({n})" for day, n in sorted(gaps.items())) or "none"
 
 
 def observe(
@@ -136,7 +148,12 @@ def observe(
         universe_n_symbols=len({e.symbol for e in experiments}),
     )
     JsonFilePaperPortfolio(output / "book_after.json").save(after)
-    rows = compare_books(before, after, session)
+    rows = compare_books(
+        before,
+        after,
+        session,
+        {i.symbol: i.last_session for i in inputs.values() if i.last_session is not None},
+    )
     if _state(root) != (revision, ""):
         raise ValueError("the checkout changed during the observation")
 
@@ -150,7 +167,7 @@ def observe(
     ).partition(" ")
     receipt = Receipt(
         session=session,
-        complete=is_complete(rows),
+        accrual_shown=accrual_shown(rows),
         started_at=started_at,
         finished_at=clock(),
         data_end=data_end,
@@ -167,11 +184,18 @@ def observe(
     (output / "receipt.json").write_text(
         json.dumps(receipt.model_dump(mode="json"), indent=2) + "\n"
     )
-    labels = ", ".join(f"{kind} {n}" for kind, n in sorted(Counter(r.kind for r in rows).items()))
-    reached = sum(row.reached_session for row in rows)
-    print(f"{session}: {reached}/{len(rows)} active rows reached the session ({labels or 'none'})")
-    print("COMPLETE" if receipt.complete else "INCOMPLETE: not a clean baseline")
-    return receipt.complete
+    print(f"{session}: {len(rows)} active rows")
+    print(f"  source reached the session: {sum(row.source_reached for row in rows)}")
+    print(f"  session measured: {_counts([row.measurement for row in rows])}")
+    print(f"  dated history: {_counts([row.history for row in rows])}")
+    inserted = sum(bool(row.inserted_sessions) for row in rows)
+    gaps = Counter(day for row in rows for day in row.weekdays_without_bars)
+    print(f"  rows with sessions inserted into known history: {inserted}")
+    print(f"  weekdays without a bar (rows): {_days(gaps)}")
+    print(f"  labels: {_counts([row.kind for row in rows])}")
+    print("  expected session sequence: unknown; vendor finality: unknown")
+    print("ACCRUAL SHOWN" if receipt.accrual_shown else "ACCRUAL NOT SHOWN")
+    return receipt.accrual_shown
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -179,10 +203,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--session", type=date.fromisoformat, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    complete = observe(
+    shown = observe(
         args.session, args.output, adapter=YFinanceAdapter(), clock=lambda: datetime.now(UTC)
     )
-    return 0 if complete else INCOMPLETE
+    return 0 if shown else NOT_SHOWN
 
 
 if __name__ == "__main__":
