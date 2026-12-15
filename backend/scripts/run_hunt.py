@@ -40,7 +40,7 @@ from app.research.strategies.catalog import STRATEGY_CATALOG
 
 # In-repo research pool so findings survive and are reviewable in git.
 POOL = Path(__file__).resolve().parents[2] / "data" / "research_pool"  # ADR-032
-USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
+USER_AGENT = "QuantForge-research-bot"
 
 # A liquid large-cap universe across sectors — more independent shots on goal.
 DEFAULT_UNIVERSE = [

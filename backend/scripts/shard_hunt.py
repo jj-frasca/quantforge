@@ -52,7 +52,7 @@ from app.research.strategies.catalog import STRATEGY_CATALOG
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 POOL = DATA / "research_pool"  # ADR-032 partitions — this shard's READ-ONLY prior (ADR-062)
-USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
+USER_AGENT = "QuantForge-research-bot"
 MIN_YIELD = 0.25
 
 

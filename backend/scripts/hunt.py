@@ -44,7 +44,7 @@ DATA = Path(__file__).resolve().parents[2] / "data"
 POOL = DATA / "research_pool"  # per-symbol partitions (ADR-032)
 FUNDAMENTALS_POOL = DATA / "fundamentals_pool.json"
 DEFAULT_UNIVERSE = DATA / "universes" / "sp500.txt"
-USER_AGENT = "QuantForge research jjfrasca10@gmail.com"
+USER_AGENT = "QuantForge-research-bot"
 
 
 def _resolve_symbols(args: list[str]) -> list[str]:

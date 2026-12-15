@@ -201,7 +201,7 @@ def test_fetch_sic_returns_none_code_when_the_response_omits_it() -> None:
 
 @pytest.mark.live
 def test_live_edgar_fetch_sic_for_a_real_symbol() -> None:
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     result = source.fetch_sic("AAPL")
     assert result.description == "Electronic Computers"
     assert result.code == "3571"
@@ -209,7 +209,7 @@ def test_live_edgar_fetch_sic_for_a_real_symbol() -> None:
 
 @pytest.mark.live
 def test_live_edgar_fetch_for_a_real_symbol() -> None:
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     snap = source.fetch("AAPL")
     assert snap.cik == 320193
     assert snap.revenue > 0
@@ -219,7 +219,7 @@ def test_live_edgar_fetch_for_a_real_symbol() -> None:
 
 @pytest.mark.live
 def test_live_edgar_fetch_history_for_a_real_symbol() -> None:
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     hist = source.fetch_history("AAPL")
     assert hist.cik == 320193
     assert len(hist.years) >= 3  # EDGAR carries many years of 10-K facts
@@ -230,7 +230,7 @@ def test_live_edgar_fetch_history_for_a_real_symbol() -> None:
 @pytest.mark.live
 def test_live_edgar_history_populates_balance_sheet_line_items() -> None:
     # ADR-029 Layer 1: the new quality-factor line items must populate for a real large-cap.
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     latest = source.fetch_history("AAPL").years[-1]
     assert latest.total_assets is not None and latest.total_assets > 0
     assert latest.total_current_assets is not None and latest.total_current_assets > 0

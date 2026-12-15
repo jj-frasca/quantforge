@@ -178,7 +178,7 @@ def test_live_value_provider_scores_a_real_symbol_from_edgar() -> None:
     # Real EDGAR history + a plausible recent price series -> a cited UndervaluationScore.
     from app.data.sources.edgar import SecEdgarFundamentalsSource
 
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     provider = make_value_provider(
         source.fetch_history,
         lambda s: [(date(y, 12, 31), 150.0 + y) for y in range(2015, 2025)],

@@ -171,7 +171,7 @@ def test_parse_value_screen_preserves_universe_txt_path() -> None:
 def test_live_hunt_value_provider_scores_a_real_symbol() -> None:
     from app.data.sources.edgar import SecEdgarFundamentalsSource
 
-    source = SecEdgarFundamentalsSource(user_agent="QuantForge research jjfrasca10@gmail.com")
+    source = SecEdgarFundamentalsSource(user_agent="QuantForge-research-bot")
     frames = {"AAPL": _frame([(f"{y}-12-31", 150.0 + y) for y in range(2015, 2025)])}
     provider = make_hunt_value_provider(source.fetch_history, lambda s: frames[s])
     result = provider("AAPL")
