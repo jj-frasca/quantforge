@@ -1146,6 +1146,18 @@ it was measured, and whether earlier dated history was preserved; session sequen
 finality stay `unknown`. Never infer measurement from `as_of` or preservation from a bar count. Dot
 decides when it runs. Its scores are not comparable with the Alpaca scores in the production book.
 
+## Ordinary discovery fundamentals coverage (ADR-465)
+
+`shard_hunt.py` emits one aggregate receipt per shell invocation after the hunt
+returns, before normal or low-yield exit. Unique requested symbols, provider
+invocations and returned experiments are separate. Terminal categories sum to the
+unique denominator: returned screen pass/fail, observed OSError unavailable,
+reached-without-returned-screen unknown, or provider not reached. Independently
+verified inapplicable is explicitly zero: there is no trusted classifier here.
+Missing CIK, malformed payload and a snapshot followed by failed search are not
+proof of inapplicability. Counts do not explain historical absent evidence, pool
+retry passes, identify vendor causes, or change gates/serialized experiments.
+
 ## Retained paper-evidence reporting (ADR-413)
 
 Retained paper-evidence evaluation is separately available through

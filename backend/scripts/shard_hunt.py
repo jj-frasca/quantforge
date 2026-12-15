@@ -207,6 +207,8 @@ def main() -> None:
     )
     now = datetime.now(UTC)
     git_commit_hash = current_git_revision()
+    fundamental_invocations: Counter[str] = Counter()
+    fundamental_unavailable: set[str] = set()
 
     def dataset_provider(symbol: str) -> ResearchDataset:
         return fetch_research_dataset(
@@ -218,12 +220,16 @@ def main() -> None:
         )
 
     def fundamentals_provider(symbol: str) -> FundamentalSnapshot | None:
+        fundamental_invocations[symbol] += 1
         try:
             return edgar.fetch(symbol)
         except ValidationError:
             raise
-        except (ValueError, OSError):
-            return None  # ETFs/indices have no 10-K revenue
+        except OSError:
+            fundamental_unavailable.add(symbol)
+            return None
+        except ValueError:
+            return None  # Missing identity/decoding is unknown, not proven inapplicability.
 
     print(
         f"Shard {shard_index}/{n_shards}: {len(symbols)} symbols x {len(names)} strategies "
@@ -241,6 +247,37 @@ def main() -> None:
         rationale=f"daily discovery shard {shard_index}/{n_shards}",
     )
     graduates = [e for e in result.experiments if e.graduate is not None]
+    # ADR-465: terminal evidence for ONE shell invocation, not pooled retry attempts.
+    # Only returned experiments can attest a screening verdict. A later search or
+    # manifest failure leaves a reached symbol unknown even if a snapshot existed.
+    screens = {e.symbol: e.fundamental_screen for e in result.experiments}
+    coverage = dict.fromkeys(
+        (
+            "screened_pass",
+            "screened_fail",
+            "independently_verified_inapplicable",
+            "unavailable",
+            "unknown",
+            "not_reached",
+        ),
+        0,
+    )
+    for symbol in set(symbols):
+        screen = screens.get(symbol)
+        if screen is not None:
+            status = "screened_pass" if screen.passed else "screened_fail"
+        elif symbol in fundamental_unavailable:
+            status = "unavailable"
+        else:
+            status = "unknown" if symbol in fundamental_invocations else "not_reached"
+        coverage[status] += 1
+    totals = {
+        "requested_unique": len(set(symbols)),
+        "provider_invocations": sum(fundamental_invocations.values()),
+        "returned_experiments": len(result.experiments),
+        **coverage,
+    }
+    print("Fundamentals coverage: " + ", ".join(f"{key}={n}" for key, n in totals.items()))
     print(
         f"shard {shard_index}: {len(result.experiments)} experiments, {len(graduates)} graduate(s), "
         f"{len(result.errors)} error(s), yield {result.yield_rate:.0%} -> {out_pool}"
