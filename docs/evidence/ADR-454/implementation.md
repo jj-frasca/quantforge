@@ -116,8 +116,8 @@
     Four would have been wrong under the loose rule. GAS in 2011 is NICOR, not AGL Resources.
     CEG in 2011 is Constellation Energy Group, not the 2022 spin-off. DELL in 2011 is Dell Inc.,
     not Dell Technologies. ETN in 2011 is Eaton Corp; Eaton plc did not exist yet. The committed
-    table is rebuilt by `build_membership.py` from the 15 pinned pages. Unresolved CIKs are 3 in
-    2011 (0.6 %), 2 in 2012 and 2013, and none from 2014 on. All are within ADR-455 §5's 2 %.
+    table is rebuilt by `build_membership.py` from the 15 pinned pages. No CIK is
+    unresolved: the last three (EP, JCP, JDSU) were found by EDGAR former name in session #406.
 
 17. **Input assembly (`cross_sectional/adr454_inputs.py`).** `build_adr454_inputs` turns the
     membership table, filings, SIC by CIK, daily adjusted closes and share volumes, and EDGAR

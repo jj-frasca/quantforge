@@ -52,3 +52,10 @@ def test_the_audit_matches_the_committed_table() -> None:
         for item in rows:
             assert row(int(year), item["ticker"])[1] == item["cik"]
     assert sum(len(rows) for rows in audit["no_eligible_10k"].values()) == 21
+
+
+def test_every_member_year_has_a_registrant() -> None:
+    assert {y: v["unresolved"] for y, v in YEARS.items() if v["unresolved"]} == {}
+    assert row(2011, "EP")[1:] == ["0001066107", "hand map"]
+    assert row(2013, "JCP")[1:] == ["0001166126", "hand map"]
+    assert row(2013, "JDSU")[1:] == ["0000912093", "hand map"]

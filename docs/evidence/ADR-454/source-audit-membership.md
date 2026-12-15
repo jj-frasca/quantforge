@@ -245,3 +245,18 @@ showed 45 member-years on the wrong registrant:
   compared with the registrant's current and former EDGAR names. It found no further wrong row.
 - **Result.** `registrant-audit.json`. The rebuilt table changes those 45 CIKs and nothing else.
 - **Limit.** A subsidiary that files under its parent's name in every year would not be found.
+
+## The last three CIKs resolved (session #406, 2026-12-15)
+
+El Paso, J. C. Penney and JDS Uniphase were unresolved because #382 matched current EDGAR names only. Their
+former names identify them, and each filed the 10-Ks for its formations:
+
+| Ticker | Years | CIK | EDGAR former name | EDGAR name now |
+|---|---|---|---|---|
+| EP | 2011 | 0001066107 | EL PASO CORP/DE | EL PASO LLC |
+| JCP | 2011-2013 | 0001166126 | J C PENNEY CO INC | Old COPPER Company, Inc. |
+| JDSU | 2011-2013 | 0000912093 | JDS UNIPHASE CORP /CA/ | VIAVI SOLUTIONS INC. |
+
+They are recorded in the hand map, as ADR-455 section 5 provides. Every row in all 16 snapshots now has a
+CIK. The rebuild changed only these seven rows. ADR-466 and ADR-467 quote counts from before this
+change.
