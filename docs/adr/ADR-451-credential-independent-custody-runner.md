@@ -1,6 +1,6 @@
 # ADR-451: Run ADR-449 custody from launchd, independent of Claude sessions
 
-- **Status:** Accepted
+- **Status:** Accepted; push-failure rule amended by ADR-462
 - **Date:** 2026-12-08
 - **Deciders:** Autonomous session 375 under standing autonomy
 - **Relates to:** ADR-449 §1 (custody), ADR-450 §2 (custody usability)

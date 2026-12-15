@@ -38,6 +38,9 @@ Not sealing is allowed only on a mechanical failure. Record it as
 - **Automatic.** The launchd job `com.jjfrasca.quantforge-custody` (ADR-451) runs
   `scripts/cron_cohort_custody.sh` daily at 22:30 local. Its log is
   `~/.claude/_reports/cron-qf-custody.log`.
+  If a bot pushed first, it publishes the receipt from a temporary worktree (ADR-462). Local
+  `master` then holds a duplicate commit, which `git rebase origin/master` drops.
+  Never merge it: a receipt added by two commits counts as corrupt (ADR-450).
 - **Manual,** if this week's receipt `docs/evidence/ADR-448/custody/cohort-<i>/<YYYY-Www>.json` is
   missing: run `scripts/run_cohort_custody.py`, then commit only that receipt and push.
 - **Never** open, move or delete `~/.quantforge-custody/`, and never print a price from it.
