@@ -287,6 +287,8 @@ def main() -> None:
         print(
             f"Newest close not yet published, row dropped: {len(adapter.pending_symbols)} symbol(s)"
         )
+    if adapter.unfinished_symbols:
+        print(f"Session still open, row dropped: {len(adapter.unfinished_symbols)} symbol(s)")
     if result.yield_rate < MIN_YIELD:
         if adapter.operations:
             operations = ", ".join(f"{k}={v}" for k, v in sorted(adapter.operations.items()))

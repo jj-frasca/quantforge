@@ -3,7 +3,8 @@
 Usage: PYTHONPATH=. uv run python scripts/vendor_close_ready.py YYYY-MM-DD
 
 Run before any one-shot evaluation whose last session is YYYY-MM-DD. Exit 0 means every probe has
-a close and adjusted close for that session. It probes ETFs only and prints no prices, so it
+a close and adjusted close for that session. Before 16:15 New York on the session's own day it
+never says READY, because Yahoo then serves a provisional close (ADR-471). It probes ETFs only and prints no prices, so it
 reveals nothing about a sealed cohort. READY is evidence about the probes, not a guarantee for
 every cohort member.
 """
@@ -14,6 +15,7 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from app.data.normalizers.ohlcv import RawBar
 from app.data.sources.yfinance import Downloader, YFinanceAdapter
+from app.data.sources.yfinance_pending_close import is_unfinished
 
 PROBES = ("SPY", "QQQ", "IWM", "DIA", "XLF", "XLE")
 
@@ -26,13 +28,16 @@ def close_state(rows: list[RawBar], session: date) -> str:
     return "published" if usable else "pending"
 
 
-def main(argv: list[str], download: Downloader | None = None) -> int:
+def main(argv: list[str], download: Downloader | None = None, now: datetime | None = None) -> int:
     session = date.fromisoformat(argv[0])
     fetch = download or YFinanceAdapter()._download_yf
     start = datetime.combine(session - timedelta(days=7), time(), UTC)
     end = datetime.combine(session + timedelta(days=1), time(), UTC)
-    ready = True
-    print(f"session {session} checked at {datetime.now(UTC):%Y-%m-%dT%H:%M}Z")
+    now = now or datetime.now(UTC)
+    ready = not is_unfinished(session, now)
+    print(f"session {session} checked at {now:%Y-%m-%dT%H:%M}Z")
+    if not ready:
+        print("session still open")
     for symbol in PROBES:
         try:
             state = close_state(fetch(symbol, start, end), session)

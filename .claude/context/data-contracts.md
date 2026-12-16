@@ -79,6 +79,10 @@ hash-pinned and rejects the whole symbol. `scripts/vendor_close_ready.py <sessio
 the close is available. `null_calibration.py` ends its bootstrap source seven days early instead, so
 that every shard resamples the same rows (ADR-469).
 
+**Unfinished session (ADR-471)**: the same adapter drops a row dated today in New York when the
+request ends before 16:15 New York. Pool records written before ADR-471 may end in a partial bar.
+Plain `YFinanceAdapter` still returns it.
+
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
 2. all four prices finite and > 0 (§8 invariant #1).

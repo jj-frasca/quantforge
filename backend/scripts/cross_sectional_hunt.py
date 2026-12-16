@@ -112,6 +112,10 @@ def main() -> None:
         f"panel: {len(exp.universe_symbols)} symbols x {result.panel_bars} bars "
         f"({len(result.errors)} skipped); lifetime trials {exp.lifetime_trials}\n"
     )
+    print(
+        f"Newest row dropped: {len(adapter.unfinished_symbols)} session still open, "
+        f"{len(adapter.pending_symbols)} close not yet published\n"
+    )
     # IC columns (ADR-035): mean rank IC and its t-stat say whether the RANKING carried
     # information at all — a good Sharpe with a ~0 IC is a concentration story, not a factor.
     print(
