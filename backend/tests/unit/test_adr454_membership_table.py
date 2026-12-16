@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from app.research.cross_sectional.adr454_classes import ClassKeys, class_keys, load_class_links
+
 EVIDENCE = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "ADR-454"
 YEARS = json.loads((EVIDENCE / "membership-2011-2026.json").read_text())["years"]
 OVERRIDES = json.loads((EVIDENCE / "membership-overrides.json").read_text())["overrides"]
@@ -59,3 +61,41 @@ def test_every_member_year_has_a_registrant() -> None:
     assert row(2011, "EP")[1:] == ["0001066107", "hand map"]
     assert row(2013, "JCP")[1:] == ["0001166126", "hand map"]
     assert row(2013, "JDSU")[1:] == ["0000912093", "hand map"]
+
+
+def committed_keys() -> ClassKeys:
+    membership = {int(y): [(r[0], r[1]) for r in v["rows"]] for y, v in YEARS.items()}
+    return class_keys(membership, load_class_links(EVIDENCE / "class-links.json"))
+
+
+def test_medtronic_keeps_one_class_while_its_registrant_changes_in_2016() -> None:
+    keys = committed_keys()
+    assert {keys.key(y, "MDT") for y in range(2011, 2027)} == {"0000064670:MDT"}
+    assert keys.ciks["0000064670:MDT"] == ("0000064670", "0001613103")
+
+
+def test_amd_has_two_holding_episodes_and_no_membership_between_them() -> None:
+    keys = committed_keys()
+    assert {keys.key(y, "AMD") for y in range(2011, 2014)} == {"0000002488:AMD"}
+    assert not [y for y in (2014, 2015, 2016) if (y, "AMD") in keys.by_row]
+    assert {keys.key(y, "AMD") for y in range(2017, 2027)} == {"0000002488:AMD@2017"}
+
+
+def test_issuers_that_left_and_returned_are_the_ten_in_the_source_checklist() -> None:
+    years: dict[str | None, set[int]] = {}
+    for year, snapshot in YEARS.items():
+        for _, cik, *_ in snapshot["rows"]:
+            years.setdefault(cik, set()).add(int(year))
+    returned = {cik for cik, held in years.items() if len(held) <= max(held) - min(held)}
+    assert returned == {
+        "0000002488",  # AMD
+        "0000033213",  # EQT
+        "0000097210",  # TER
+        "0000895126",  # CHK, EXE
+        "0000898293",  # JBL
+        "0001004980",  # PCG
+        "0001274494",  # FSLR
+        "0001283699",  # PCS, TMUS
+        "0001336920",  # SAI, LDOS
+        "0001418135",  # DPS, KDP
+    }

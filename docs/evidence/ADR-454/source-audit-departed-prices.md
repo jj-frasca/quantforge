@@ -206,3 +206,31 @@ were read again here and support the facts below. No price source was contacted.
   retained evidence and independent review. A join that cannot be shown stays unavailable.
 
 No source is adopted, and the ADR-454 run stays blocked.
+
+## Source acceptance checklist: registrant, holding period and listing are separate (session #407, 2026-12-16)
+
+The operator record (QF-ADR454-THREE-IDENTITIES-01) adds two cases. The cited SEC filings were read
+again here and support the facts below. No price was read and no price source was contacted. Our table
+already handles both cases, and tests now pin that (`test_adr454_membership_table.py`).
+
+| Case | Our table | What a price source must show |
+|---|---|---|
+| Medtronic, 2015-06-30 | Scored under old Medtronic (CIK 0000064670). The successor's first 10-K was filed on 2015-06-23 ([index](https://www.sec.gov/Archives/edgar/data/1613103/000161310315000028/0001613103-15-000028-index.htm)), one session too late: ADR-454 requires five sessions between filing and formation, and only June 24, 25, 26 and 29 fall between. One class key throughout. | The series continues into the successor's shares from January 2015. Each old Medtronic share became one new share ([8-K12B](https://www.sec.gov/Archives/edgar/data/1613103/000119312515021837/d859367d8k12b.htm)). Covidien holders received $35.19 and 0.956 of a share; that is not a Medtronic payout. |
+| AMD, out of the index in the 2014-2016 snapshots | Two keys: `0000002488:AMD` (2011-2013) and `0000002488:AMD@2017` (2017 on). | AMD moved from NYSE to Nasdaq on 2015-01-02 ([10-K](https://www.sec.gov/Archives/edgar/data/2488/000119312515054362/d871455d10k.htm)). One verified series may fill both keys. The move is not a sale, and the gap is not membership. |
+
+**Same CIK does not mean same shares.** Ten issuers leave the snapshots and return: AMD, EQT, TER, JBL,
+PCG, FSLR, CHK/EXE, PCS/TMUS, SAI/LDOS and DPS/KDP. Chesapeake shows why the AMD answer cannot be
+applied to all of them. Its old shares were cancelled "without any distribution" on 2021-02-09, and
+creditors received new stock ([8-K](https://www.sec.gov/Archives/edgar/data/895126/000089512621000033/chk-20210209.htm)).
+`CHK` before that date and `EXE` after it are different securities, and one spliced series would be
+wrong. The other eight have not been checked here. Each needs its own evidence before one series fills
+both keys.
+
+When a source becomes permissible, its mapping must therefore record three separate fields, each with
+evidence and effective dates:
+1. the CIK whose 10-K is scored that year;
+2. the class key of the holding period (ADR-467);
+3. the source's own security or listing identifier, with its venue and dates.
+
+None may be inferred from another, and a CUSIP match proves neither settlement nor price coverage. No
+source is adopted, and the ADR-454 run stays blocked.
