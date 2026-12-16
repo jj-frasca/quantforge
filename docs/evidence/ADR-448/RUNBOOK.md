@@ -25,6 +25,10 @@ A seal window opens at the close 5 sessions before entry.
    window (created in it, or still running when it opened). The Sunday 06:00Z schedule always falls in it. If that run failed, dispatch
    `gh workflow run "Fundamental sweep (sharded)"` inside the window and wait for the bot's pool
    commit.
+   Before dispatching it on a weekday, run `scripts/vendor_close_ready.py <last session>` and wait
+   for READY (ADR-468). While the newest close is empty, the sweep's price fetch is rejected for
+   every affected company, which then gets no value score. Too many of those and the seal refuses
+   the pool.
 1. `scripts/seal_cohort_series.py <i>`.
 2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
 3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
@@ -55,6 +59,8 @@ Not sealing is allowed only on a mechanical failure. Record it as
    `scripts/vendor_close_ready.py <last session before the evaluation day>` (2027-03-17 for
    cohort 1 and ADR-442) and start only when it says READY. While it says NOT READY, repeat it every
    30 minutes. If it is still NOT READY at 21:00 UTC, start anyway, so the window is not missed.
+   In the one session timed so far (2026-12-15), the close appeared between 13:11 and 13:26 UTC the
+   next day, so expect to wait past midday. ADR-468 has the record.
 1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
    about 16 minutes.
 2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full

@@ -51,6 +51,18 @@ GitHub starts these schedules hours late, so moving the cron time would not avoi
 - It does not change the fundamentals sweep, null calibration or forward-book scripts. They share
   the weakness, but none has been observed failing from it.
 
+## Observed after deployment
+
+**How long the gap lasted, one session (2026-12-16).** Yahoo's close for the 2026-12-15 session was
+still empty on all six probe ETFs at 13:11 UTC on 2026-12-16 and published on all six at 13:26 UTC.
+That is about 16 hours after the 21:00 UTC close. At the 13:26 check, 40 of 40 sampled discovery
+stocks outside sealed cohort 1 also had the close, so the ETFs did not turn ready ahead of the
+stocks by more than one 15-minute sampling step.
+
+This is one session, not a distribution. The gap was shorter the night before: the discovery run
+started at 04:50 UTC on 2026-12-15 succeeded. On this one observation, an evaluation started at 00:00
+UTC would have met the empty close, and the 21:00 UTC fallback would have had about 7.5 hours to spare.
+
 ## Alternatives considered
 
 - **End every request at the previous session.** Discards a good bar every day to avoid an
