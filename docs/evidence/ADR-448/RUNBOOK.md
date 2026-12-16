@@ -4,6 +4,24 @@ This is the operator procedure for the pre-registered cohort series, so it does 
 local, gitignored state. The rules themselves are in ADR-448, ADR-449, ADR-450 and ADR-451. Run
 all commands from `backend/` as `PYTHONPATH=. uv run python …`.
 
+## Automatic runner (ADR-470)
+
+The launchd job `com.jjfrasca.quantforge-windows` performs every seal and evaluation below, and the
+ADR-442 evaluation, every 30 minutes while its window is open. To do a step by hand, run
+**`scripts/cohort_window_runner.py`**, never the underlying script: two published seals of one
+cohort cancel it. The log, `~/.claude/_reports/cron-qf-windows.log`, gives one state per step:
+
+| State | Meaning | What to do |
+|---|---|---|
+| `published`, `done` | The evidence is on `origin/master` | Check CI. Write up an evaluation |
+| `waiting` | The final close is not published yet | Nothing |
+| `refused` | The script refused and wrote nothing | Read `~/.quantforge-windows/<step>/output.log`, fix the cause |
+| `unpublished` | The step ran, but its commit or push failed | The next run retries. The commit is in `~/.quantforge-windows/<step>/tree` |
+| `blocked` | An attempt began and did not finish, or its root exists | Never rerun it. Inspect the root and record the outcome |
+| `not sealed` | The cohort has no artifact | Check for a `MISSED` marker |
+
+Sections 1 and 3 describe what the runner does, and what is left for a session.
+
 ## Calendar
 
 | # | Entry close | Seal deadline (09:30 New York on entry day) | Evaluation day (UTC) |

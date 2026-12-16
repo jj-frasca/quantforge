@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- ADR-470: install with
+     cp backend/scripts/com.jjfrasca.quantforge-windows.plist ~/Library/LaunchAgents/ &&
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jjfrasca.quantforge-windows.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.jjfrasca.quantforge-windows</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-c</string>
+    <string>cd /Users/joefrasca/claude-work/quantforge/backend &amp;&amp; exec uv run --no-sync python scripts/cohort_window_runner.py</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/joefrasca</string>
+    <key>PATH</key>
+    <string>/Users/joefrasca/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>PYTHONPATH</key>
+    <string>.</string>
+  </dict>
+  <key>StartInterval</key>
+  <integer>1800</integer>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>/Users/joefrasca/.claude/_reports/cron-qf-windows.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/joefrasca/.claude/_reports/cron-qf-windows.log</string>
+</dict>
+</plist>
