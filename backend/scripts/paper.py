@@ -23,22 +23,31 @@ from app.research.lab.portfolio_manager import deflation_cohorts, manage_portfol
 DATA = Path(__file__).resolve().parents[2] / "data"
 POOL = DATA / "research_pool"  # per-symbol partitions (ADR-032)
 PORTFOLIO = DATA / "paper_portfolio.json"
+NEW_YORK = ZoneInfo("America/New_York")
+CLOSE_BUFFER = time(16, 15)
 
 
 def _fmt(value: float | None) -> str:
     return f"{value:.2f}" if value is not None else "n/a"
 
 
-def main() -> None:
-    now = datetime.now(UTC)
+def completed_session_cutoff(now: datetime) -> datetime:
+    """Exclusive end of the bars a launch at `now` may score (ADR-463).
+
+    Daily bars are stamped at New York midnight, so ending there drops today's unfinished bar.
+    This does not prove that the provider has finalized the earlier bars.
+    """
     if now.utcoffset() is None:
         raise ValueError("paper accrual requires an aware clock")
-    # Launch buffer after regular close, including on early-close days. Provider bar
-    # finality and session provenance require separate evidence.
-    if now.astimezone(ZoneInfo("America/New_York")).time() < time(16, 15):
-        print("Skipped paper accrual before 16:15 America/New_York.")
-        return
+    local = now.astimezone(NEW_YORK)
+    if local.time() >= CLOSE_BUFFER:
+        return now
+    return datetime.combine(local.date(), time(), tzinfo=NEW_YORK).astimezone(UTC)
 
+
+def main() -> None:
+    now = datetime.now(UTC)
+    cutoff = completed_session_cutoff(now)
     pool = PartitionedExperimentStore(POOL)
     portfolio = JsonFilePaperPortfolio(PORTFOLIO)
     adapter = build_data_adapter(get_settings())
@@ -49,7 +58,7 @@ def main() -> None:
             adapter,
             symbol,
             RECENT_HISTORY_START,
-            now,
+            cutoff,
             git_commit_hash=git_commit_hash,
         )
 
