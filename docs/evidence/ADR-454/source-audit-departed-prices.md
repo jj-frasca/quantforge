@@ -234,3 +234,38 @@ evidence and effective dates:
 
 None may be inferred from another, and a CUSIP match proves neither settlement nor price coverage. No
 source is adopted, and the ADR-454 run stays blocked.
+
+## Source acceptance checklist: bankruptcy does not settle what happened to the shares (session #408, 2026-12-16)
+
+The operator record (QF-ADR454-CHAPTER11-01) adds two bankruptcies with opposite outcomes. The cited
+SEC filings were read here. No price was read and no price source was contacted.
+
+| Event | What happened to the common stock | What a source must show |
+|---|---|---|
+| PG&E (`PCG`), plan confirmed 2020-06-20 | Holders "will retain their interests, subject to dilution" ([8-K](https://www.sec.gov/Archives/edgar/data/75488/000095015720000795/form8-k.htm)) | One continuous series. No terminal event and no payout |
+| Chesapeake (`CHK` to `CHKAQ`), June 2020 | NYSE suspended the stock on 2020-06-29 and the same stock began trading over the counter on 2020-06-30 ([10-Q](https://www.sec.gov/Archives/edgar/data/895126/000089512620000138/chk-2020063010q.htm)) | One continuous series across the change of venue and ticker. Not a terminal event |
+| Chesapeake, plan effective 2021-02-09 | Old shares cancelled "without any distribution" ([8-K](https://www.sec.gov/Archives/edgar/data/895126/000089512621000033/chk-20210209.htm)) | The old series ends. The new stock is a separate series, with no return across the boundary |
+
+**Which of these touch our holdings.** Both restructurings fall outside them: the last `CHK` snapshot is
+2017, and `PCG` is absent from 2019 to 2022. PG&E's bankruptcy *petition* does not fall outside. It was
+filed on 2019-01-29, while the June 2018 formation still holds `PCG`. A source that ends the series at
+the petition, or marks it as a delisting, would therefore put a false terminal event into the account.
+
+**What an acceptable provider record contains**, for each event:
+1. the source's own security identifier before and after, and whether it states that they are the same
+   security;
+2. an event type that keeps apart *continued*, *moved venue or ticker* and *cancelled*. "Bankrupt",
+   "delisted" or "inactive" is not enough, because each fits more than one of these;
+3. the effective date, separate from the announcement, the suspension and the last trade;
+4. the venue and ticker for each dated part of the series, including over-the-counter trading;
+5. for a cancellation, what holders received, with its source. An explicit zero differs from a blank;
+6. the filing or exchange notice that supports each of these.
+
+**What stays unknown unless the source shows it.** None of these may be inferred:
+- the last over-the-counter close of a cancelled stock, and whether anyone could trade at it;
+- when holders received cash or shares, if they did;
+- whether new stock is the old stock, when only the ticker, name or CIK matches;
+- the outcome of any other bankruptcy. These two cases show that the petition alone does not decide it.
+
+An event with an unknown field is refused under the one-payout checklist. No source is adopted, and the
+ADR-454 run stays blocked.
