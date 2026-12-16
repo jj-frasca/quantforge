@@ -25,7 +25,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.data.sources.retry import CLOUD
-from app.data.sources.yfinance import YFinanceAdapter
+from app.data.sources.yfinance_pending_close import PendingCloseYFinanceAdapter
 from app.research.cross_sectional.hunt import run_cross_sectional_hunt
 from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
@@ -63,7 +63,7 @@ def main() -> None:
     symbols = _resolve_symbols(sys.argv[1:])
     history_start = _resolve_history_start(os.environ)
     # forced: cross-sectional momentum needs a long common history.
-    adapter = YFinanceAdapter(retry=CLOUD)
+    adapter = PendingCloseYFinanceAdapter(retry=CLOUD)
     store = JsonFileCrossSectionalStore(POOL)
     now = datetime.now(UTC)
     git_revision = current_git_revision()

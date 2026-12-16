@@ -49,6 +49,11 @@ Not sealing is allowed only on a mechanical failure. Record it as
 
 ## 3. Evaluation (the evaluation UTC day only; run before any other work)
 
+0. **Wait for the last close (ADR-468).** Yahoo can leave the newest session's close empty for
+   hours, and the first rejected fetch makes the evaluation `UNEVALUABLE` with no retry. Run
+   `scripts/vendor_close_ready.py <last session before the evaluation day>` (2027-03-17 for
+   cohort 1 and ADR-442) and start only when it says READY. While it says NOT READY, repeat it every
+   30 minutes. If it is still NOT READY at 21:00 UTC, start anyway, so the window is not missed.
 1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
    about 16 minutes.
 2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full

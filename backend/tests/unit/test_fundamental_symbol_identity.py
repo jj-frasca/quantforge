@@ -121,7 +121,7 @@ def _driver_inputs(
 ) -> dict[str, object]:
     captured: dict[str, object] = {}
     monkeypatch.setattr(sys, "argv", ["cross_sectional_hunt.py", *symbols])
-    monkeypatch.setattr(driver, "YFinanceAdapter", lambda **kwargs: object())
+    monkeypatch.setattr(driver, "PendingCloseYFinanceAdapter", lambda **kwargs: object())
     monkeypatch.setattr(driver, "JsonFileCrossSectionalStore", lambda *args: object())
     monkeypatch.setattr(driver, "current_git_revision", lambda: "a" * 40)
     monkeypatch.setattr(driver, "load_fundamentals_pool", lambda path: records)

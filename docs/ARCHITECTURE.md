@@ -1433,6 +1433,11 @@ reads a pinned blob.
   ADR-467 gives each share class one key across renames and reorganisations, so the account no
   longer books a sale and a repurchase of an unchanged holding.
 
+**Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
+close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
+cross-sectional hunt now drop only that row. One-shot evaluations first wait for
+`scripts/vendor_close_ready.py` to say READY.
+
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.
 

@@ -37,6 +37,7 @@ from app.data.normalizers.ohlcv import OHLCVNormalizer, RawBar
 from app.data.sources.edgar import SecEdgarFundamentalsSource
 from app.data.sources.retry import CLOUD
 from app.data.sources.yfinance import YFinanceAdapter
+from app.data.sources.yfinance_pending_close import PendingCloseYFinanceAdapter
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.experiment import (
     JsonFileExperimentStore,
@@ -123,7 +124,7 @@ def _row_detail(tb: TracebackType) -> tuple[str, list[str]]:
     return operation, fields
 
 
-class DiscoveryPriceAdapter(YFinanceAdapter):
+class DiscoveryPriceAdapter(PendingCloseYFinanceAdapter):
     def __init__(self) -> None:
         super().__init__(retry=CLOUD)
         self.operations: Counter[str] = Counter()
@@ -282,6 +283,10 @@ def main() -> None:
         f"shard {shard_index}: {len(result.experiments)} experiments, {len(graduates)} graduate(s), "
         f"{len(result.errors)} error(s), yield {result.yield_rate:.0%} -> {out_pool}"
     )
+    if adapter.pending_symbols:
+        print(
+            f"Newest close not yet published, row dropped: {len(adapter.pending_symbols)} symbol(s)"
+        )
     if result.yield_rate < MIN_YIELD:
         if adapter.operations:
             operations = ", ".join(f"{k}={v}" for k, v in sorted(adapter.operations.items()))
