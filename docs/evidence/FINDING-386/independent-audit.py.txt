@@ -1,0 +1,72 @@
+import collections, hashlib, json, pathlib, re, subprocess
+base=pathlib.Path('/tmp/qf-w51-s8')
+rev='2cb6a395d54fe7bb1123344c5106f521af3283c2'
+def git(*args): return subprocess.check_output(['git',*args])
+raw=(base/'run.log').read_bytes(); logs=raw.decode('utf-8-sig').splitlines()
+run=json.loads(pathlib.Path('/tmp/qf-w51-s8-run.json').read_text())
+assert run['attempt']==1 and run['status']=='completed' and run['conclusion']=='failure'
+assert run['headSha']==rev
+art=json.loads((base/'artifacts.json').read_text()); assert art=={'total_count':0,'artifacts':[]}
+universe=git('show',rev+':data/universes/discovery.txt').decode()
+# Execute exact pure checkout loader and sharder, with a scratch copy of exact universe.
+universe_path=base/'review-universe.txt'; universe_path.write_text(universe)
+loader={}; exec(git('show',rev+':backend/app/research/lab/universe_files.py'),loader)
+sharder={}; exec(git('show',rev+':backend/app/research/lab/sharding.py'),sharder)
+symbols=loader['load_universe'](universe_path)
+assert len(symbols)==611 and len(set(symbols))==611
+byjob=collections.defaultdict(list)
+for line in logs:
+    job,step,payload=line.split('\t',2)
+    payload=re.sub(r'\x1b\[[0-9;]*m','',payload)
+    # Retain timestamp as well as output, remove group command echoes naturally by anchored payload.
+    timestamp,sep,output=payload.partition(' ')
+    byjob[job].append((step,output))
+keys=['screened_pass','screened_fail','independently_verified_inapplicable','unavailable','unknown','not_reached']
+receipts=[]
+for job,lines in byjob.items():
+    checkout=[o for s,o in lines if s=='Run actions/checkout@v5' and re.fullmatch('[0-9a-f]{40}',o)]
+    assert checkout==[rev],(job,checkout)
+for shard in range(10):
+    name=f'discover ({shard})'; expected=len(sharder['shard_universe'](symbols,10,shard))
+    jobs=[j for j in run['jobs'] if j['name']==name]; assert len(jobs)==1
+    j=jobs[0]; assert j['conclusion']=='failure' and j['status']=='completed'
+    assert next(s for s in j['steps'] if s['name']=='Upload shard pool')['conclusion']=='skipped'
+    passes=[]; c=None
+    for step,out in byjob[name]:
+        m=re.fullmatch(r'=== shard (\d+) attempt (\d+) ===',out)
+        if m:
+            assert int(m[1])==shard and int(m[2])==len(passes)+1
+            c={'shard':shard,'pass':int(m[2]),'requested':expected}; passes.append(c)
+        if out.startswith('Fundamentals coverage: '):
+            assert c is not None and 'coverage' not in c
+            cov={k:int(v) for k,v in (x.split('=') for x in out.removeprefix('Fundamentals coverage: ').split(', '))}
+            assert all(type(x)==int and x>=0 for x in cov.values())
+            assert cov['requested_unique']==expected==sum(cov[k] for k in keys)
+            assert cov['provider_invocations']==expected-cov['not_reached']
+            assert cov['independently_verified_inapplicable']==0
+            assert cov['screened_pass']+cov['screened_fail']<=cov['returned_experiments']<=expected
+            assert cov['not_reached']==expected
+            assert all(v==0 for k,v in cov.items() if k not in ('requested_unique','not_reached'))
+            c['coverage']=cov
+        m=re.fullmatch(r'shard (\d+): (\d+) experiments, (\d+) graduate\(s\), (\d+) error\(s\), yield (\d+)% -> (.+)',out)
+        if m:
+            assert c is not None and 'summary' not in c
+            ix,n,g,e,y=map(int,m.group(1,2,3,4,5))
+            assert ix==shard and n==c['coverage']['returned_experiments'] and n+e==expected
+            assert g<=n and f'{n/expected:.0%}'==f'{y}%'
+            assert (n,g,e,y)==(0,0,expected,0)
+            c['summary']={'returned':n,'graduates':g,'errors':e,'yield':y}
+    assert len(passes)==2 and all('summary' in p for p in passes)
+    receipts.extend(passes)
+consol=byjob['consolidate']
+assert ('Download shard pools','Found 0 artifact(s)') in consol
+assert ('Download shard pools','Total of 0 artifact(s) downloaded') in consol
+assert ('Consolidate pool','consolidated 0 shard(s) -> 3333 experiments (0 incoming), 298 graduate(s); paper-forward will reconcile promotions') in consol
+assert ('Commit pool (if changed)','no pool change') in consol
+paths=['data/research_pool','data/paper_portfolio.json','data/equity_curve.json','data/fundamentals_pool.json','data/cross_sectional_pool.json']
+objects={p:git('rev-parse',rev+':'+p).decode().strip() for p in paths}
+for p in paths:
+    assert objects[p]==git('rev-parse','HEAD:'+p).decode().strip(),p
+result={'scope':'one ordinary run, no new experiment','run':49711503979,'attempt':1,'revision':rev,'shard_sizes':[len(symbols[i::10]) for i in range(10)],'receipts':receipts,'objects_at_revision_and_HEAD':objects,'hashes':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [base/'run.log',base/'artifacts.json',pathlib.Path('/tmp/qf-w51-s8-run.json'),pathlib.Path('/tmp/qf-w51-s7-pre-review.md')]}}
+pathlib.Path('/tmp/qf-w51-s8-independent-audit.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps({'status':'PASS','receipts':len(receipts),'shard_sizes':result['shard_sizes'],'hashes':result['hashes'],'objects':objects},indent=2))
