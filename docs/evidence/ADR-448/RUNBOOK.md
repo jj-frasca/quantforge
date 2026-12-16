@@ -50,7 +50,8 @@ Not sealing is allowed only on a mechanical failure. Record it as
 ## 3. Evaluation (the evaluation UTC day only; run before any other work)
 
 0. **Wait for the last close (ADR-468).** Yahoo can leave the newest session's close empty for
-   hours, and the first rejected fetch makes the evaluation `UNEVALUABLE` with no retry. Run
+   hours, and no evaluation can be retried. ADR-442 becomes `UNEVALUABLE` at the first rejected
+   fetch. An ADR-448 cohort does if SPY fails, or if too many names do. Run
    `scripts/vendor_close_ready.py <last session before the evaluation day>` (2027-03-17 for
    cohort 1 and ADR-442) and start only when it says READY. While it says NOT READY, repeat it every
    30 minutes. If it is still NOT READY at 21:00 UTC, start anyway, so the window is not missed.

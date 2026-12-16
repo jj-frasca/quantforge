@@ -36,8 +36,10 @@ GitHub starts these schedules hours late, so moving the cron time would not avoi
 3. **`scripts/vendor_close_ready.py YYYY-MM-DD`** reports whether six ETFs have a published close
    for a session. It prints states, never prices.
 4. **One-shot evaluations must wait for READY.** ADR-418, ADR-442 and each ADR-448 cohort need the
-   session that ends just before their UTC window opens, and the first rejected fetch ends the
-   evaluation permanently. Starting early in the UTC day could therefore lose the result. Run the
+   session that ends just before their UTC window opens. In ADR-418 and ADR-442 the first rejected
+   fetch ends the evaluation permanently. ADR-448 tolerates isolated failures, but a gap that covers
+   SPY, or more names than its stale and cash limits allow, also ends as `UNEVALUABLE`. Starting
+   early in the UTC day could therefore lose the result. Run the
    probe first and start only after it says READY, while leaving enough of the window to finish.
 
 ## What this ADR does NOT do
