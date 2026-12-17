@@ -1446,6 +1446,11 @@ ratios are accepted; 3-for-2, 4-for-3 and 5-for-4 need a company filing. Evidenc
 the company received from the same fund filings. Dividends and terminal values are not covered. Data and
 builder: `docs/evidence/ADR-476/`.
 
+**Dividends (ADR-477, 2026-12-17).** `app/data/dividends.py` derives quarterly dividends per share from
+XBRL facts: declared and paid tags, and cash paid over average shares, voting on the year's total. A
+quarter's dividend is spread over its three months. Large specials need a filing in
+`docs/evidence/ADR-477/reviewed.json`. Terminal values are still not covered.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for
