@@ -1433,6 +1433,11 @@ reads a pinned blob.
   ADR-467 gives each share class one key across renames and reorganisations, so the account no
   longer books a sale and a repurchase of an unchanged holding.
 
+**Month-end prices from SEC fund filings (ADR-474, 2026-12-17).** `app/data/fund_schedules.py` reads
+registered funds' schedules of investments; value / shares is the price on the report date. A mark is
+admitted only when two fund families agree. It covers departed index members, which no free vendor does.
+It does not unblock ADR-454, which requires daily adjusted closes. Pilot: `docs/evidence/ADR-474/`.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for

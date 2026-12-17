@@ -1,0 +1,147 @@
+"""Month-end marks from registered funds' schedules of investments (ADR-474).
+
+Value / shares is the price a fund used on its report date. A filing can hold a schedule for another
+date and can print values in dollars or thousands, so a mark is admitted only when two independent
+fund families agree within their rounding bands.
+"""
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from html import unescape
+from html.parser import HTMLParser
+from statistics import median
+from typing import Literal
+
+MAX_RELATIVE_BAND = 0.005
+# Funds may use the official or the consolidated close, which can differ by a cent.
+TICK = 0.01
+_NEIGHBOURS = 25
+# Disjoint on purpose: a bond's value / par is near 1 (dollars) or 0.001 (thousands), in neither.
+_DOLLARS = (3.0, 500.0)
+_THOUSANDS = (0.003, 0.5)
+
+_NUMBER = re.compile(r"^\$?\s*(\d[\d,]*(?:\.\d+)?)$")
+_NAME = re.compile(r"[A-Za-z]{2}")
+_CLASS = re.compile(r"\b(?:class|cl)\.?\s+([a-z])\b")
+_LEGAL = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "plc"}
+
+
+@dataclass(frozen=True)
+class Holding:
+    name: str
+    shares: float
+    value: float
+
+
+@dataclass(frozen=True)
+class ImpliedPrice:
+    price: float
+    band: float
+
+
+MarkStatus = Literal["admitted", "single_family", "conflict", "missing"]
+
+
+@dataclass(frozen=True)
+class Mark:
+    status: MarkStatus
+    price: float | None = None
+    band: float | None = None
+    families: tuple[str, ...] = ()
+
+
+class _Rows(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.rows: list[list[str]] = []
+        self._open_rows: list[list[str]] = []
+        self._open_cells: list[list[str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "tr":
+            self._open_rows.append([])
+        elif tag in ("td", "th"):
+            self._open_cells.append([])
+        elif tag == "br" and self._open_cells:
+            self._open_cells[-1].append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("td", "th") and self._open_cells:
+            text = " ".join("".join(self._open_cells.pop()).split())
+            if self._open_rows and text:
+                self._open_rows[-1].append(text)
+        elif tag == "tr" and self._open_rows:
+            self.rows.append(self._open_rows.pop())
+
+    def handle_data(self, data: str) -> None:
+        if self._open_cells:
+            self._open_cells[-1].append(data)
+
+
+def parse_schedule(html: str) -> list[Holding]:
+    """Every table row with one name and at least two positive numbers: first shares, last value."""
+    parser = _Rows()
+    parser.feed(html)
+    holdings = []
+    for row in parser.rows:
+        names = [cell for cell in row if _NAME.search(cell)]
+        numbers = [float(m[1].replace(",", "")) for cell in row if (m := _NUMBER.match(cell))]
+        if len(names) == 1 and len(numbers) >= 2 and numbers[0] > 0 and numbers[-1] > 0:
+            holdings.append(Holding(names[0], numbers[0], numbers[-1]))
+    return holdings
+
+
+def _unit(neighbourhood: Sequence[float]) -> float | None:
+    middle = median(neighbourhood)
+    if _DOLLARS[0] <= middle <= _DOLLARS[1]:
+        return 1.0
+    if _THOUSANDS[0] <= middle <= _THOUSANDS[1]:
+        return 1000.0
+    return None
+
+
+def implied_prices(holdings: Sequence[Holding]) -> list[ImpliedPrice | None]:
+    """Price and rounding band per holding, or None where the neighbouring rows fit no unit."""
+    ratios = [h.value / h.shares for h in holdings]
+    out: list[ImpliedPrice | None] = []
+    for i, holding in enumerate(holdings):
+        unit = _unit(ratios[max(0, i - _NEIGHBOURS) : i + _NEIGHBOURS + 1])
+        if unit is None:
+            out.append(None)
+            continue
+        price = ratios[i] * unit
+        out.append(ImpliedPrice(price, (0.5 * unit + 0.5 * price) / holding.shares))
+    return out
+
+
+def _agree(a: ImpliedPrice, b: ImpliedPrice) -> bool:
+    return abs(a.price - b.price) <= (a.band + b.band + TICK) * (1 + 1e-9)
+
+
+def admit_mark(candidates: Sequence[tuple[str, ImpliedPrice]]) -> Mark:
+    """The narrowest value that two fund families support, unless two such values disagree."""
+    usable = [(f, p) for f, p in candidates if p.band <= MAX_RELATIVE_BAND * p.price]
+    if not usable:
+        return Mark("missing")
+    supported = [(f, p) for f, p in usable if any(g != f and _agree(p, q) for g, q in usable)]
+    if not supported:
+        return Mark("single_family", families=tuple(sorted({f for f, _ in usable})))
+    families = tuple(sorted({f for f, _ in supported}))
+    best = min((p for _, p in supported), key=lambda p: p.band)
+    if not all(_agree(best, p) for _, p in supported):
+        return Mark("conflict", families=families)
+    return Mark("admitted", best.price, best.band, families)
+
+
+def normalise_issuer(printed: str) -> tuple[str, str]:
+    """(issuer, share class letter or "") with footnotes, punctuation and legal suffixes removed."""
+    text = re.sub(r"\([^)]*\)", " ", unescape(printed)).lower().replace("&", " and ")
+    found = _CLASS.search(text)
+    text = _CLASS.sub(" ", text)
+    words = re.sub(r"[^a-z0-9]+", " ", re.sub(r"[.'\u2019]", "", text)).split()
+    if words[:1] == ["the"]:
+        words = words[1:]
+    while len(words) > 1 and words[-1] in _LEGAL:
+        words.pop()
+    return " ".join(words), found[1] if found else ""

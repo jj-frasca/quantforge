@@ -1,0 +1,96 @@
+# ADR-474: SEC fund filings as a month-end price source for departed index members
+
+- **Status:** Accepted (data source and extraction policy only; no run)
+- **Date:** 2026-12-17
+- **Deciders:** Autonomous Claude session 414 under standing autonomy
+- **Related:** ADR-454 (frozen, unrun), ADR-455/466/467 (membership, registrants, class keys),
+  ADR-460 (terminal notices), `docs/evidence/ADR-454/source-audit-departed-prices.md`
+
+## Context
+
+ADR-454 is blocked on prices for S&P 500 members that were later acquired or delisted. Every source
+audited so far was a price vendor or a copy of one. Each failed on coverage, cost, or terms that
+forbid keeping the data.
+
+Index funds publish the same information in a different form. Each quarter a registered fund files a
+schedule listing every holding with its number of shares and its value (Forms N-Q, N-CSR and N-CSRS,
+and N-PORT from 2019). Value divided by shares is the price the fund used on the report date. An S&P
+500 fund held the departed members while they were members, and total-market funds often held them
+after they left the index.
+
+Funds have different fiscal years, so their report dates interleave:
+
+| Report months | Trusts (CIK) |
+|---|---|
+| Mar, Jun, Sep, Dec | DWS Equity 500 Index Portfolio (888568), Vanguard Index Funds (36405) |
+| Jan, Apr, Jul, Oct | Dreyfus Index Funds (857114), Schwab Capital Trust (904333), Federated Index Trust (861469) |
+| Feb, May, Aug, Nov | SSGA Funds (826686), Shelton Funds (778206), Fidelity Concord Street Trust (819118) |
+
+EDGAR metadata lists a filing for every quarter of each cycle from 2011 to 2026.
+
+**Terms.** The SEC states that information on sec.gov "is considered public information and may be
+copied or further distributed by users of the web site without the SEC's permission"
+(https://www.sec.gov/about/privacy-information, read 2026-12-17). Automated access is limited to 10
+requests per second. Unlike the vendor terms that ruled out Tiingo, nothing there forbids retention.
+
+**Pilot, read before this decision.** For the 13 month-ends from 2012-06 to 2013-06, a simple name
+match found 455 to 468 of the 500 members of the 2012 snapshot, and 416 to 454 of them in at least
+two trusts. At the five calendar quarter-ends, the only price disagreement was one name matched to its
+preferred stock. Names that left through a deal stop when they should: Coventry Health Care is last
+seen on 2013-04-30. No return, score or portfolio was computed.
+
+## Decision
+
+1. **Source.** The trusts above, read from EDGAR, for report dates from 2011-06-01 to 2026-06-30. No
+   later date is read, so nothing here can touch the sealed cohorts.
+2. **A mark** is value / shares for one common-stock holding. Its rounding band follows from half a
+   unit in each published number. A holding whose band is wider than 0.5 % of its price is not used.
+3. **Units.** Values are printed in dollars or in thousands, sometimes both in one document. The
+   unit of a row is inferred from the median implied price of its neighbouring rows, never from the
+   row alone. A row whose neighbourhood fits neither unit is not used, which also excludes bond schedules.
+4. **Two families must agree.** A mark is admitted only if holdings from at least two different fund
+   families agree within their rounding bands plus one cent, because funds may use the official or the
+   consolidated close. The admitted value is the one with the narrowest band.
+   One family alone is reported as `single_family`. Two different values that each have two
+   families are a `conflict`. Neither is admitted, and nothing chooses between them.
+   - This is also the date check. A feeder fund's filing can contain its master fund's report for a
+     different date. The SSGA filing for 2012-08-31 contains a schedule dated 2011-12-31, which lists
+     Goodrich, Sara Lee and Progress Energy after they had left. One family cannot confirm itself.
+5. **Identity.** A holding is matched to a share class (ADR-467 key) through a committed table of
+   issuer names, each with the years in which it applies. Matching is exact after normalisation. A
+   name that fits two classes on one date is refused. CUSIPs in N-PORT are licensed identifiers: they
+   may be used while matching but are never committed.
+6. **Dates.** A month-end mark is the last session on or before the report date.
+7. **Absence proves nothing.** A missing mark is a missing price. Only ADR-460's reviewed evidence
+   can say that a class stopped trading.
+
+## What this ADR does NOT do
+
+- **It does not unblock ADR-454.** That protocol requires daily adjusted closes and is frozen. These
+  are unadjusted month-end prices. ADR-454 is not edited, reinterpreted or run.
+- It does not supply dividends, splits, trading volume or the value received when a class ended. A
+  return needs the first two, and a departed member needs the last.
+- It does not authorise a portfolio. ADR-454's rule for data builders still holds: nobody forms a
+  portfolio sorted on a fundamental from these data before a registered run.
+- A successor protocol that uses monthly data needs its own pre-registration and blind review.
+
+## Alternatives considered
+
+- **One fund per date.** Simpler, but the SSGA case shows it would admit prices that are eight months
+  old, with no sign of an error.
+- **Check dates and units against yfinance.** It works for surviving members, but it makes a vendor
+  series the judge of an independent source. It is better kept as a separate accuracy check.
+- **Read dates and units from table headings.** Layouts differ by filer and year, and a missed heading
+  fails silently.
+- **Use only N-PORT.** It is structured, but it starts in 2019 and would lose most of the window.
+
+## Consequences
+
+- A monthly price path for departed members may be possible at no cost and with evidence that can be
+  published. Full-window coverage has not been measured yet.
+- Report dates are month-ends, so moves inside a month are not visible. Daily volatility and drawdown
+  cannot be computed from this source.
+
+## How to reverse
+
+Delete the extraction module, its tests and its committed tables. Nothing else depends on them.
