@@ -51,6 +51,35 @@ another date. It found none.
 **Limit.** This covers members that still trade. Departed members have no second source. Their marks
 come from the same documents, and rule 8 ties them to the neighbouring rows that were checked.
 
+## Follow-up audit of departed members (2026-12-17)
+
+Reviewer QF-ADR474-PRICE-QA-01 showed two synthetic cases that the admission rules let through: two
+identical stale documents when nothing current disagrees, and two families sharing one wrong-unit row
+among correct neighbours. The rules still allow both. The published panel was therefore checked for them
+with evidence the rules do not use.
+
+| Check | Result |
+|---|---|
+| Admitted marks of classes outside the 2026 snapshot that could be tied back to their rows | 21,119 |
+| Two or more families whose surrounding rows match yfinance closes of surviving members | 20,663 (97.8 %) |
+| One such family | 370 |
+| No such family | 86 |
+| Marks more than 4x from both adjacent marks in the same direction | 0 |
+| Steps of more than 8x between consecutive marks of any class | 13: twelve in classes that split, and First Republic in 2023-03 |
+
+A surrounding block counts when at least 5 of the 50 rows around the mark have a yfinance close and 80 %
+of those match it. This rules out a stale or wrong-unit schedule for the 20,663 marks. It does not prove
+a row's own identity, and a smaller error shared by two families in one row would not show. The 456
+other marks rest on the admission rules alone.
+
+Printed dates were also read: the nearest date above each row that stands in a schedule heading. They
+disagree with the report date for about 1 % of rows. Those in the list that were looked at are mostly
+comparative tables, headings such as "since 2011-11-01", and SSGA's embedded master-fund schedules. The
+printed date is too often absent or ambiguous to be an admission rule, so it stays an audit.
+
+The denominator of all coverage figures is snapshot classes times months. A gap after a class's last
+mark is not a terminal event, and the 66,338 comparisons cover surviving members only.
+
 ## Large monthly moves
 
 47 moves above +90 % or below -45 % belong to classes outside the comparison. They were read by eye
