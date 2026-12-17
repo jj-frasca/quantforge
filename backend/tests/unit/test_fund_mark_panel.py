@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.data.fund_mark_panel import Alias, Observation, match_marks
+from app.data.fund_mark_panel import Alias, Observation, bound_observations, match_marks
 from app.data.fund_schedules import ImpliedPrice
 
 
@@ -57,6 +57,12 @@ def test_an_isin_with_two_letters_is_not_trusted() -> None:
     assert marks["nike-b"].families == ("b", "c")
 
 
+def test_an_alias_without_a_letter_takes_any_letter() -> None:
+    chipotle = Alias("cmg", "chipotle mexican grill", "", "2011-06", "2026-06")
+    rows = [_o("a", chipotle.issuer, 400.0, "a"), _o("b", chipotle.issuer, 400.0)]
+    assert match_marks(rows, [chipotle], "2013-05")["cmg"].status == "admitted"
+
+
 def test_an_alias_applies_only_in_its_own_months() -> None:
     gas = [
         Alias("nicor", "nicor", "", "2011-06", "2011-11"),
@@ -72,3 +78,54 @@ def test_one_name_for_two_classes_in_one_month_is_refused() -> None:
     with pytest.raises(ValueError, match="nike"):
         match_marks([], clash, "2013-05")
     match_marks([], clash, "2014-01")
+
+
+def test_two_securities_under_one_name_are_a_conflict() -> None:
+    rows = [_o("a", "nike", 50.0, "", "US1"), _o("b", "nike", 50.0, "", "US2")]
+    mark = match_marks(rows, [NIKE], "2013-05")["nike-b"]
+    assert (mark.status, mark.price) == ("conflict", None)
+
+
+def _document(family: str, scale: float = 1.0, n: int = 60, doc: str = "") -> list[Observation]:
+    """A schedule whose prices move by a different amount per holding when ``scale`` is not 1."""
+    return [
+        _o(family, f"issuer {i}", (20.0 + i) * (scale if i % 2 else 1 / scale), doc=doc)
+        for i in range(n)
+    ]
+
+
+def test_schedules_that_match_the_month_are_kept() -> None:
+    rows = [*_document("a"), *_document("b")]
+    assert bound_observations(rows) == rows
+
+
+def test_an_older_schedule_inside_a_filing_is_dropped_whole() -> None:
+    current = [*_document("a"), *_document("b")]
+    stale = [*_document("c", 1.2), _o("c", "departed", 123.68)]
+    assert bound_observations([*current, *stale]) == current
+
+
+def test_two_old_schedules_cannot_confirm_a_departed_member() -> None:
+    current = [*_document("a"), *_document("b")]
+    stale = [
+        row
+        for family in ("c", "d")
+        for row in [*_document(family, 1.2), _o(family, "departed", 123.68)]
+    ]
+    gone = Alias("gone", "departed", "", "2011-06", "2026-06")
+    assert match_marks([*current, *stale], [gone], "2012-08")["gone"].status == "admitted"
+    kept = bound_observations([*current, *stale])
+    assert match_marks(kept, [gone], "2012-08")["gone"].status == "missing"
+
+
+def test_one_filing_keeps_its_current_schedule_and_loses_the_old_one() -> None:
+    other = _document("b")
+    mixed = [*_document("a", n=60), *_document("a", 1.2, n=60)]
+    kept = [o for o in bound_observations([*other, *mixed]) if o.family == "a"]
+    assert kept
+    assert all(o in _document("a") for o in kept)
+
+
+def test_a_schedule_with_too_few_known_neighbours_is_dropped() -> None:
+    rows = [*_document("a"), *_document("b"), _o("c", "issuer 1", 21.0)]
+    assert [o for o in bound_observations(rows) if o.family == "c"] == []

@@ -64,6 +64,28 @@ seen on 2013-04-30. No return, score or portfolio was computed.
 7. **Absence proves nothing.** A missing mark is a missing price. Only ADR-460's reviewed evidence
    can say that a class stopped trading.
 
+## Revision after review (2026-12-17, QF-ADR474-PRICE-QA-01)
+
+An outside review of the first version found ways in which agreement between two families could admit a
+wrong price. The rules are now stricter, and all are tested:
+
+8. **A holding must sit among holdings priced for the same month.** For each row, at least 10 of the 50
+   rows printed around it must have a corroborated price, and at least 80 % of those must match it.
+   Otherwise the row is dropped. This rejects a whole schedule that has another date or was read in the
+   wrong unit, including when two families carry the same old schedule. It tests the prices, not the
+   date printed in a heading, so a schedule whose prices all match is accepted even if its heading is
+   wrong.
+9. **Every pair of supported values must agree.** A value in the middle no longer joins two values that
+   disagree with each other.
+10. **Two ISINs for one class in one month are a `conflict`.**
+11. **Agreement is corroboration, not independence.** Two funds can buy prices from the same service. A
+    mark is a valuation, not a price at which anyone could trade.
+
+Not adopted: parsing the date and unit printed above each schedule. Layouts differ by filer and year,
+and rule 8 tests the same thing on the numbers themselves. The remaining risk is a month in which most
+of the corroborated prices are wrong in the same way. The check against yfinance in
+`docs/evidence/ADR-474/coverage.md` found no such month.
+
 ## What this ADR does NOT do
 
 - **It does not unblock ADR-454.** That protocol requires daily adjusted closes and is frozen. These
@@ -86,8 +108,8 @@ seen on 2013-04-30. No return, score or portfolio was computed.
 
 ## Consequences
 
-- A monthly price path for departed members may be possible at no cost and with evidence that can be
-  published. Full-window coverage has not been measured yet.
+- A monthly price path for departed members is possible at no cost and with evidence that can be
+  published. Coverage of the full window is in `docs/evidence/ADR-474/coverage.md`.
 - Report dates are month-ends, so moves inside a month are not visible. Daily volatility and drawdown
   cannot be computed from this source.
 

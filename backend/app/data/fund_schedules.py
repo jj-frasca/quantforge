@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from html import unescape
 from html.parser import HTMLParser
+from itertools import combinations
 from statistics import median
 from typing import Literal
 
@@ -200,7 +201,7 @@ def admit_mark(candidates: Sequence[tuple[str, ImpliedPrice]]) -> Mark:
         return Mark("single_family", families=tuple(sorted({f for f, _ in usable})))
     families = tuple(sorted({f for f, _ in supported}))
     best = min((p for _, p in supported), key=lambda p: p.band)
-    if not all(values_agree(best, p) for _, p in supported):
+    if not all(values_agree(p, q) for (_, p), (_, q) in combinations(supported, 2)):
         return Mark("conflict", families=families)
     return Mark("admitted", best.price, best.band, families)
 

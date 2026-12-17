@@ -106,6 +106,11 @@ def test_values_one_tick_apart_are_the_same_close() -> None:
     assert admit_mark([_c("a", 11.32, 0.0001), _c("b", 11.34, 0.0001)]).status == "single_family"
 
 
+def test_a_value_in_the_middle_cannot_join_two_that_disagree() -> None:
+    mark = admit_mark([_c("a", 100.0, 0.02), _c("b", 100.03, 0.005), _c("c", 100.06, 0.02)])
+    assert (mark.status, mark.price) == ("conflict", None)
+
+
 def test_a_wide_band_cannot_support_anything() -> None:
     mark = admit_mark([_c("a", 10.0, 0.06), _c("b", 10.0)])
     assert mark.status == "single_family"
