@@ -44,7 +44,9 @@ A seal window opens at the close 5 sessions before entry.
    `gh workflow run "Fundamental sweep (sharded)"` inside the window and wait for the bot's pool
    commit.
    Before dispatching it on a weekday, run `scripts/vendor_close_ready.py <last session>` and wait
-   for READY (ADR-468). While the newest close is empty, the sweep's price fetch is rejected for
+   for READY (ADR-468). READY comes no earlier than 09:30 New York the next day (ADR-472). To sweep
+   the same evening instead, all six ETFs must say `published` and the sweep must finish before
+   20:00 New York. While the newest close is empty, the sweep's price fetch is rejected for
    every affected company, which then gets no value score. Too many of those and the seal refuses
    the pool.
 1. `scripts/seal_cohort_series.py <i>`.
@@ -77,8 +79,9 @@ Not sealing is allowed only on a mechanical failure. Record it as
    `scripts/vendor_close_ready.py <last session before the evaluation day>` (2027-03-17 for
    cohort 1 and ADR-442) and start only when it says READY. While it says NOT READY, repeat it every
    30 minutes. If it is still NOT READY at 21:00 UTC, start anyway, so the window is not missed.
-   In the one session timed so far (2026-12-15), the close appeared between 13:11 and 13:26 UTC the
-   next day, so expect to wait past midday. ADR-468 has the record.
+   The probe never says READY before 09:30 New York on the evaluation day (13:30 UTC in summer,
+   14:30 in winter). Do not start earlier because the ETFs say `published`: the 2026-12-16 close was
+   served all evening and withdrawn around 01:00 UTC (ADR-472).
 1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
    about 16 minutes.
 2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full

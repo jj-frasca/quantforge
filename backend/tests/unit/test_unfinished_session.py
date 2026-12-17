@@ -83,7 +83,31 @@ def test_the_readiness_probe_rejects_a_provisional_close(capsys):
     assert ready(_ny(16, 15, 31)) == 1
     out = capsys.readouterr().out
     assert "session still open" in out and "NOT READY" in out
-    assert ready(_ny(16, 16, 15)) == 0
+
+
+@pytest.mark.parametrize(
+    ("now", "ready"),
+    [
+        (_ny(16, 16, 15), False),
+        (_ny(16, 19, 5), False),  # 00:05 UTC, when an evaluation day has just opened
+        (_ny(17, 9, 29), False),
+        (_ny(17, 9, 30), True),
+        (_ny(18, 3), True),
+    ],
+)
+def test_a_close_served_the_same_evening_is_not_ready_yet(now, ready, capsys):
+    """ADR-472: Yahoo withdrew the 2026-12-16 close about four hours after first serving it."""
+    code = vendor_close_ready.main(["2026-12-16"], download=lambda *_: ROWS, now=now)
+    out = capsys.readouterr().out
+    assert code == (0 if ready else 1)
+    assert "SPY published" in out
+    assert ("may still be withdrawn" in out) is not ready
+
+
+def test_the_next_morning_rule_follows_summer_time():
+    summer = datetime(2027, 6, 16, tzinfo=NY).date()
+    assert vendor_close_ready.is_overnight(summer, datetime(2027, 6, 17, 13, 29, tzinfo=UTC))
+    assert not vendor_close_ready.is_overnight(summer, datetime(2027, 6, 17, 13, 30, tzinfo=UTC))
 
 
 @given(

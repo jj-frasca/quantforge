@@ -1437,7 +1437,9 @@ reads a pinned blob.
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for
 `scripts/vendor_close_ready.py` to say READY. ADR-471 also drops the current New York session before
-16:15, because about half of the scheduled discovery runs start while the market is open.
+16:15, because about half of the scheduled discovery runs start while the market is open. ADR-472
+(2026-12-17) holds READY back until 09:30 New York the next day, because Yahoo withdrew a close it
+had served all evening.
 
 **Unattended operation.** `.claude/AUTONOMY_CHARTER.md` is the standing authority for autonomous
 sessions and `.claude/RUNNING_STATE.md` is the ledger. Read both before touching anything.

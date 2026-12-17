@@ -76,7 +76,8 @@ reach a shard file. Existing zero-key rows are not relabelled.
 volume but a null close. `PendingCloseYFinanceAdapter` drops that one row for `shard_hunt.py` and
 `cross_sectional_hunt.py`; any other null still rejects the symbol. Plain `YFinanceAdapter` is
 hash-pinned and rejects the whole symbol. `scripts/vendor_close_ready.py <session>` reports whether
-the close is available. `null_calibration.py` ends its bootstrap source seven days early instead, so
+the close is available, and never says READY before 09:30 New York the next day, because Yahoo can
+withdraw a close it already served (ADR-472). `null_calibration.py` ends its bootstrap source seven days early instead, so
 that every shard resamples the same rows (ADR-469).
 
 **Unfinished session (ADR-471)**: the same adapter drops a row dated today in New York when the

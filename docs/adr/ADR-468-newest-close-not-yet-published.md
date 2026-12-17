@@ -63,6 +63,10 @@ This is one session, not a distribution. The gap was shorter the night before: t
 started at 04:50 UTC on 2026-12-15 succeeded. On this one observation, an evaluation started at 00:00
 UTC would have met the empty close, and the 21:00 UTC fallback would have had about 7.5 hours to spare.
 
+**The close can be withdrawn after it was served (2026-12-17).** The 2026-12-16 close was served from
+21:05 to 00:51 UTC and empty from 01:06 UTC. The gap therefore does not start at the session's close.
+ADR-472 moves READY to the next morning.
+
 ## Alternatives considered
 
 - **End every request at the previous session.** Discards a good bar every day to avoid an
