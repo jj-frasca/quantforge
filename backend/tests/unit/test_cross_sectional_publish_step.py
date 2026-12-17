@@ -1,9 +1,11 @@
 """ADR-473: the hunt workflow's real publish script, run against a temporary git remote."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -33,10 +35,14 @@ def _exp(lifetime: int) -> CrossSectionalExperiment:
     )
 
 
-def _script() -> str:
+def _steps() -> list[dict[str, Any]]:
     workflow = yaml.safe_load((ROOT / ".github/workflows/cross-sectional-hunt.yml").read_text())
-    steps = workflow["jobs"]["hunt"]["steps"]
-    return next(s["run"] for s in steps if s.get("name", "").startswith("Commit cross-sectional"))
+    steps: list[dict[str, Any]] = workflow["jobs"]["hunt"]["steps"]
+    return steps
+
+
+def _step(prefix: str) -> dict[str, Any]:
+    return next(s for s in _steps() if s.get("name", "").startswith(prefix))
 
 
 @pytest.fixture
@@ -54,31 +60,68 @@ def repo(tmp_path: Path) -> Path:
     return work
 
 
-def _publish(work: Path) -> subprocess.CompletedProcess[str]:
+def _publish(work: Path, during_check: str = "") -> subprocess.CompletedProcess[str]:
+    """Run the real step. ``during_check`` is shell run once, while the first commit is checked."""
     shims = work.parent / "bin"
     shims.mkdir(exist_ok=True)
     tool = ROOT / "backend/scripts/cross_sectional_pool.py"
     pool = work / "data/cross_sectional_pool.json"
+    once = work.parent / "once.sh"
+    once.write_text(during_check)
     shim = shims / "uv"
     shim.write_text(
-        f'#!/bin/sh\nPYTHONPATH="{ROOT / "backend"}" exec "{sys.executable}" "{tool}" "$4" "{pool}"\n'
+        "#!/bin/sh\n"
+        f'if [ -n "$5" ] && [ -s "{once}" ]; then\n'
+        f'  mv "{once}" "{once}.run" && sh -e "{once}.run" >/dev/null 2>&1 || exit 97\n'
+        "fi\n"
+        f'PYTHONPATH="{ROOT / "backend"}" exec "{sys.executable}" "{tool}" "$4" "${{5:-{pool}}}"\n'
     )
     shim.chmod(0o755)
-    env = {**os.environ, "PATH": f"{shims}{os.pathsep}{os.environ['PATH']}"}
+    (work.parent / "output").write_text("")
+    env = {
+        **os.environ,
+        "PATH": f"{shims}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_OUTPUT": str(work.parent / "output"),
+    }
+    script = _step("Commit cross-sectional")["run"].replace("sleep 5", "sleep 0")
     return subprocess.run(
-        ["bash", "-e", "-c", _script()], cwd=work, env=env, capture_output=True, text=True
+        ["bash", "-e", "-c", script], cwd=work, env=env, capture_output=True, text=True
     )
+
+
+def _result(work: Path) -> str:
+    return (work.parent / "output").read_text()
+
+
+def _remote_head(work: Path) -> str:
+    return _git(work, "ls-remote", "origin", "master").split()[0]
+
+
+def _upstream_commit(work: Path, kind: str) -> Path:
+    """A second clone holding one unpushed commit made by another writer."""
+    other = work.parent / "other"
+    _git(work.parent, "clone", "-q", "origin.git", "other")
+    if kind == "legacy write":
+        JsonFileCrossSectionalStore(other / "data/cross_sectional_pool.json").add(_exp(15))
+    elif kind == "conflicting piece":
+        PiecedCrossSectionalStore(other / "data/cross_sectional_pool.json").add(_exp(15))
+    else:
+        (other / "unrelated.txt").write_text("safe")
+    _git(other, "add", ".")
+    _git(other, "commit", "-q", "-m", kind)
+    return other
 
 
 def _published(work: Path) -> list[str]:
-    return _git(work, "diff", "--name-only", "HEAD~1", "origin/master").splitlines()
+    return _git(work, "diff", "--name-only", "origin/master~1", "origin/master").splitlines()
 
 
 def test_a_hunt_without_a_result_publishes_nothing(repo):
     before = _git(repo, "rev-parse", "origin/master")
     done = _publish(repo)
-    assert done.returncode == 0 and "no cross-sectional pool change" in done.stdout
+    assert done.returncode == 0 and "nothing to publish" in done.stdout
     assert _git(repo, "rev-parse", "origin/master") == before
+    assert _result(repo) == "result=nothing to publish, the hunt stored no result\n"
 
 
 def test_each_hunt_publishes_one_new_piece_and_the_manifest(repo):
@@ -87,21 +130,63 @@ def test_each_hunt_publishes_one_new_piece_and_the_manifest(repo):
         store.add(_exp(lifetime))
         done = _publish(repo)
         assert done.returncode == 0, done.stdout + done.stderr
-        piece, manifest = _published(repo)
+        assert _result(repo) == f"result=published as {_remote_head(repo)}\n"
+        changed = _published(repo)
+        if lifetime == 20:
+            assert changed.pop(0) == "data/cross_sectional_pool.frozen.json"
+        piece, manifest = changed
         assert piece.startswith("data/cross_sectional_pool/0000") and piece.endswith(".json.gz")
         assert manifest == "data/cross_sectional_pool/manifest.json"
     assert store.prior_trials() == 30
 
 
-@pytest.mark.parametrize("damage", ["orphan piece", "frozen file changed"])
+@pytest.mark.parametrize("damage", ["orphan piece", "frozen file changed", "folder gone"])
 def test_a_damaged_pool_is_never_published(repo, damage):
     pool = repo / "data/cross_sectional_pool.json"
     PiecedCrossSectionalStore(pool).add(_exp(20))
     if damage == "orphan piece":
         (repo / "data/cross_sectional_pool/00003-x.json.gz").write_bytes(b"")
+    elif damage == "folder gone":
+        assert _publish(repo).returncode == 0
+        shutil.rmtree(repo / "data/cross_sectional_pool")
     else:
         JsonFileCrossSectionalStore(pool).add(_exp(30))
     before = _git(repo, "rev-parse", "origin/master")
     done = _publish(repo)
     assert done.returncode == 1 and "DAMAGED" in done.stdout
-    assert _git(repo, "ls-remote", "origin", "master").split()[0] == before
+    assert _remote_head(repo) == before
+    assert "result=NOT PUBLISHED" in _result(repo)
+
+
+@pytest.mark.parametrize("when", ["before the publish step", "while the commit is checked"])
+@pytest.mark.parametrize("kind", ["legacy write", "conflicting piece", "unrelated"])
+def test_the_tree_is_checked_again_after_every_rebase(repo, kind, when):
+    other = _upstream_commit(repo, kind)
+    theirs = _git(other, "rev-parse", "HEAD")
+    PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json").add(_exp(20))
+    if when == "before the publish step":
+        _git(other, "push", "-q", "origin", "HEAD:master")
+        done = _publish(repo)
+    else:
+        done = _publish(repo, during_check=f'git -C "{other}" push -q origin HEAD:master')
+    assert _git(repo, "merge-base", theirs, "origin/master") == theirs
+    if kind == "unrelated":
+        assert done.returncode == 0, done.stdout + done.stderr
+        assert _result(repo) == f"result=published as {_remote_head(repo)}\n"
+        _git(repo.parent, "clone", "-q", "origin.git", "fresh")
+        fresh = PiecedCrossSectionalStore(repo.parent / "fresh/data/cross_sectional_pool.json")
+        assert fresh.prior_trials() == 20
+        return
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert _remote_head(repo) == theirs
+    assert "result=NOT PUBLISHED" in _result(repo)
+    assert not (repo / ".git/rebase-merge").exists()
+
+
+def test_the_report_is_sent_after_publishing_and_states_the_result():
+    names = [s.get("name", "") for s in _steps()]
+    report, publish = _step("Slack the summary"), _step("Commit cross-sectional")
+    assert names.index(publish["name"]) < names.index(report["name"])
+    assert f"steps.{publish['id']}.outputs.result ||" in report["env"]["PUBLICATION"]
+    assert "NOT PUBLISHED" in report["env"]["PUBLICATION"]
+    assert "$PUBLICATION" in report["run"]

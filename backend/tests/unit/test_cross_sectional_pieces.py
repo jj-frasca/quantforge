@@ -3,6 +3,7 @@
 import gzip
 import json
 import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -69,7 +70,8 @@ def test_pieces_match_the_single_file_at_every_step(steps, frozen, tmp_path_fact
 
 def test_adding_never_rewrites_the_frozen_file_or_an_earlier_piece(tmp_path):
     path, store = _pool(tmp_path)
-    before = {p: p.read_bytes() for p in [path, *_piece_files(path)]}
+    seal = path.with_suffix(".frozen.json")
+    before = {p: p.read_bytes() for p in [path, seal, *_piece_files(path)]}
     store.add(_exp(999))
     assert {p: p.read_bytes() for p in before} == before
     assert len(_piece_files(path)) == 4
@@ -126,6 +128,23 @@ def _unknown_version(path: Path) -> None:
     _edit_manifest(path, lambda m: m.update(version=2))
 
 
+def _drop_folder(path: Path) -> None:
+    shutil.rmtree(path.with_suffix(""))
+
+
+def _empty_folder(path: Path) -> None:
+    for item in path.with_suffix("").iterdir():
+        item.unlink()
+
+
+def _drop_seal(path: Path) -> None:
+    path.with_suffix(".frozen.json").unlink()
+
+
+def _corrupt_seal(path: Path) -> None:
+    path.with_suffix(".frozen.json").write_text("{")
+
+
 @pytest.mark.parametrize(
     "damage",
     [
@@ -140,6 +159,10 @@ def _unknown_version(path: Path) -> None:
         _drop_frozen,
         _understate_trials,
         _unknown_version,
+        _drop_folder,
+        _empty_folder,
+        _drop_seal,
+        _corrupt_seal,
     ],
 )
 def test_a_damaged_pool_refuses_to_read_or_grow(tmp_path, damage):
@@ -151,8 +174,9 @@ def test_a_damaged_pool_refuses_to_read_or_grow(tmp_path, damage):
     assert tool.main(["verify", str(path)]) == 1
 
 
-def test_a_failed_manifest_write_keeps_the_previous_pool(tmp_path, monkeypatch):
-    _, store = _pool(tmp_path)
+@pytest.mark.parametrize("added", [0, 3])
+def test_a_failed_manifest_write_keeps_the_previous_pool(tmp_path, monkeypatch, added):
+    _, store = _pool(tmp_path, added=added)
     before = store.export()
     replace = os.replace
 

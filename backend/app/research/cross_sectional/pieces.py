@@ -2,8 +2,10 @@
 
 GitHub refuses files over 100 MB, and rewriting the whole pool for each hunt was about to cross
 that. ``<pool>.json`` is never written again. ``<pool>/manifest.json`` lists, in order, the pieces
-added after it. Any disagreement between the manifest and the files raises, because a silently
-missing record would lower ``prior_trials`` and with it the next search's MinTRL bar.
+added after it. ``<pool>.frozen.json``, written with the first piece, identifies the frozen file and
+sits outside the folder, so losing the folder cannot pass for a pool that never had pieces. Any
+disagreement raises, because a silently missing record would lower ``prior_trials`` and with it the
+next search's MinTRL bar.
 """
 
 import gzip
@@ -29,6 +31,10 @@ def _encode(value: object) -> bytes:
     return json.dumps(value, separators=(",", ":")).encode()
 
 
+def _document(value: object) -> bytes:
+    return json.dumps(value, indent=1).encode() + b"\n"
+
+
 def _digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
@@ -52,33 +58,39 @@ class PiecedCrossSectionalStore:
     def __init__(self, path: Path | str) -> None:
         self._frozen = Path(path)
         self._folder = self._frozen.with_suffix("")
+        self._seal = self._frozen.with_suffix(".frozen.json")
 
-    def _read(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-        """Every record in order, and the manifest that describes them."""
+    def _read(self) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+        """Every record in order, the manifest's entries, and what the seal must say."""
         frozen = self._frozen.read_bytes() if self._frozen.exists() else None
         records: list[dict[str, Any]] = json.loads(frozen) if frozen is not None else []
-        described = (
-            None if frozen is None else {"sha256": _digest(frozen), "experiments": len(records)}
-        )
+        seal: dict[str, Any] = {
+            "version": VERSION,
+            "frozen": None
+            if frozen is None
+            else {"sha256": _digest(frozen), "experiments": len(records)},
+        }
         on_disk = {p.name for p in self._folder.iterdir()} if self._folder.exists() else set()
-        if not on_disk:
-            return records, {"version": VERSION, "frozen": described, "pieces": []}
+        if not self._seal.exists():
+            if on_disk:
+                raise PoolIntegrityError(f"{self._folder} holds files but {self._seal} is missing")
+            return records, [], seal
         if MANIFEST not in on_disk:
-            raise PoolIntegrityError(f"{self._folder} holds files but no {MANIFEST}")
+            raise PoolIntegrityError(f"{self._seal.name} exists but {self._folder} has no manifest")
         try:
+            if json.loads(self._seal.read_bytes()) != seal:
+                raise PoolIntegrityError(f"{self._frozen.name} is not the file that was frozen")
             manifest = json.loads((self._folder / MANIFEST).read_bytes())
             if manifest["version"] != VERSION:
                 raise PoolIntegrityError(f"unknown manifest version {manifest['version']}")
-            if manifest["frozen"] != described:
-                raise PoolIntegrityError(f"{self._frozen.name} is not the file that was frozen")
-            listed = [entry["file"] for entry in manifest["pieces"]]
-            if unexpected := on_disk ^ {MANIFEST, *listed}:
+            entries: list[dict[str, Any]] = manifest["pieces"]
+            if unexpected := on_disk ^ {MANIFEST, *(entry["file"] for entry in entries)}:
                 raise PoolIntegrityError(f"manifest and folder disagree on {sorted(unexpected)}")
-            for entry in manifest["pieces"]:
+            for entry in entries:
                 records.append(self._read_piece(entry, records))
         except (KeyError, TypeError, ValueError, OSError, EOFError, zlib.error) as exc:
             raise PoolIntegrityError(f"unreadable pool: {type(exc).__name__}: {exc}") from exc
-        return records, manifest
+        return records, entries, seal
 
     def _read_piece(self, entry: dict[str, Any], earlier: list[dict[str, Any]]) -> dict[str, Any]:
         raw = gzip.decompress((self._folder / entry["file"]).read_bytes())
@@ -105,7 +117,7 @@ class PiecedCrossSectionalStore:
 
     def add(self, experiment: CrossSectionalExperiment) -> None:
         validated = CrossSectionalExperiment.model_validate(experiment.model_dump(round_trip=True))
-        records, manifest = self._read()
+        records, entries, seal = self._read()
         record = validated.model_dump(mode="json")
         raw = _encode(record)
         entry = self._describe(record, raw, records)
@@ -114,12 +126,17 @@ class PiecedCrossSectionalStore:
             raise PoolIntegrityError(f"{entry['file']} is too large to push: {len(content)} bytes")
         self._folder.mkdir(parents=True, exist_ok=True)
         piece = self._folder / entry["file"]
+        first = not self._seal.exists()
         _replace(piece, content)
         try:
-            updated = {**manifest, "pieces": [*manifest["pieces"], entry]}
-            _replace(self._folder / MANIFEST, json.dumps(updated, indent=1).encode() + b"\n")
+            if first:
+                _replace(self._seal, _document(seal))
+            manifest = {"version": VERSION, "pieces": [*entries, entry]}
+            _replace(self._folder / MANIFEST, _document(manifest))
         except BaseException:
             piece.unlink()
+            if first:
+                self._seal.unlink(missing_ok=True)
             raise
 
     def all(self) -> list[CrossSectionalExperiment]:
