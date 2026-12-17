@@ -1,5 +1,7 @@
 """ADR-474: month-end marks from SEC fund schedules, admitted only when two families agree."""
 
+from datetime import date
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -10,6 +12,7 @@ from app.data.fund_schedules import (
     admit_mark,
     implied_prices,
     normalise_issuer,
+    parse_nport,
     parse_schedule,
 )
 
@@ -143,3 +146,66 @@ def test_two_funds_marking_the_same_close_always_agree(
         candidates.append((family, implied))
     if all(c.band <= 0.005 * c.price for _, c in candidates):
         assert admit_mark(candidates).status == "admitted"
+
+
+def _security(**over: str) -> str:
+    f = {
+        "name": "FOX CORP",
+        "title": "Fox Corp., Class A",
+        "isin": "US0000000001",
+        "balance": "100.00000000",
+        "units": "NS",
+        "cur": "<curCd>USD</curCd>",
+        "value": "3905.00000000",
+        "payoff": "Long",
+        "cat": "EC",
+    } | over
+    return (
+        f"<invstOrSec><name>{f['name']}</name><title>{f['title']}</title>"
+        f'<identifiers><isin value="{f["isin"]}"/></identifiers><balance>{f["balance"]}</balance>'
+        f"<units>{f['units']}</units>{f['cur']}<valUSD>{f['value']}</valUSD>"
+        f"<payoffProfile>{f['payoff']}</payoffProfile><assetCat>{f['cat']}</assetCat></invstOrSec>"
+    )
+
+
+def _nport(*securities: str, namespace: str = "http://www.sec.gov/edgar/nport") -> bytes:
+    return (
+        f'<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="{namespace}"><formData>'
+        "<genInfo><seriesName>S&amp;P 500 Index Fund</seriesName><repPdEnd>2022-10-31</repPdEnd>"
+        "<repPdDate>2022-07-31</repPdDate></genInfo>"
+        f"<invstOrSecs>{''.join(securities)}</invstOrSecs></formData></edgarSubmission>"
+    ).encode()
+
+
+def test_nport_reports_its_own_period_series_and_exact_prices() -> None:
+    report = parse_nport(_nport(_security()))
+    assert (report.period, report.series) == (date(2022, 7, 31), "S&P 500 Index Fund")
+    (stock,) = report.holdings
+    assert (stock.name, stock.title, stock.isin) == (
+        "FOX CORP",
+        "Fox Corp., Class A",
+        "US0000000001",
+    )
+    assert stock.implied.price == pytest.approx(39.05)
+    assert stock.implied.band == pytest.approx(0.005 / 100)
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"cat": "DBT"},
+        {"payoff": "Short"},
+        {"units": "PA"},
+        {"cur": '<currencyConditional curCd="EUR" exchangeRt="0.9"/>'},
+        {"balance": "0.00000000"},
+        {"value": "0.00000000"},
+    ],
+)
+def test_nport_keeps_only_long_dollar_common_stock(over: dict[str, str]) -> None:
+    assert parse_nport(_nport(_security(**over))).holdings == []
+
+
+def test_nport_without_a_report_date_is_refused() -> None:
+    raw = _nport(_security()).replace(b"<repPdDate>2022-07-31</repPdDate>", b"")
+    with pytest.raises(ValueError, match="report date"):
+        parse_nport(raw)

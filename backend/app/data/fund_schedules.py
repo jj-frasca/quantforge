@@ -6,8 +6,10 @@ fund families agree within their rounding bands.
 """
 
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 from html import unescape
 from html.parser import HTMLParser
 from statistics import median
@@ -38,6 +40,23 @@ class Holding:
 class ImpliedPrice:
     price: float
     band: float
+
+
+@dataclass(frozen=True)
+class NportHolding:
+    """``isin`` embeds a licensed CUSIP: use it to match rows in memory and never commit it."""
+
+    name: str
+    title: str
+    isin: str | None
+    implied: ImpliedPrice
+
+
+@dataclass(frozen=True)
+class NportReport:
+    period: date
+    series: str
+    holdings: list[NportHolding]
 
 
 MarkStatus = Literal["admitted", "single_family", "conflict", "missing"]
@@ -90,6 +109,39 @@ def parse_schedule(html: str) -> list[Holding]:
         if len(names) == 1 and len(numbers) >= 2 and numbers[0] > 0 and numbers[-1] > 0:
             holdings.append(Holding(names[0], numbers[0], numbers[-1]))
     return holdings
+
+
+def _nport_holding(item: ET.Element) -> NportHolding | None:
+    def text(tag: str) -> str:
+        return (item.findtext(f"{{*}}{tag}") or "").strip()
+
+    wanted = {"assetCat": "EC", "payoffProfile": "Long", "units": "NS", "curCd": "USD"}
+    if any(text(tag) != value for tag, value in wanted.items()):
+        return None
+    shares, value = float(text("balance")), float(text("valUSD"))
+    if shares <= 0 or value <= 0:
+        return None
+    isin = item.find("{*}identifiers/{*}isin")
+    return NportHolding(
+        name=text("name"),
+        title=text("title"),
+        isin=None if isin is None else isin.get("value"),
+        implied=ImpliedPrice(value / shares, 0.005 / shares),
+    )
+
+
+def parse_nport(raw: bytes) -> NportReport:
+    """Long US-dollar common stock in one Form N-PORT-P document, with its own report date."""
+    root = ET.fromstring(raw)
+    reported = root.findtext(".//{*}repPdDate")
+    if not reported:
+        raise ValueError("N-PORT document has no report date")
+    parsed = (_nport_holding(item) for item in root.iterfind(".//{*}invstOrSec"))
+    return NportReport(
+        period=date.fromisoformat(reported),
+        series=(root.findtext(".//{*}seriesName") or "").strip(),
+        holdings=[h for h in parsed if h is not None],
+    )
 
 
 def _unit(neighbourhood: Sequence[float]) -> float | None:
