@@ -5,9 +5,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.cross_sectional.purged import PurgedDiagnostic
 from app.research.cross_sectional.search import CrossSectionalExperiment, Weighting
-from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.trial_counts import require_trial_count
 
 router = APIRouter(tags=["cross-sectional"])
@@ -158,7 +158,7 @@ def _view(experiment: CrossSectionalExperiment) -> CrossSectionalView:
 def cross_sectional(
     pool_path: Annotated[Path, Depends(get_pool_path)],
 ) -> CrossSectionalView | None:
-    experiments = JsonFileCrossSectionalStore(pool_path).all()
+    experiments = PiecedCrossSectionalStore(pool_path).all()
     if not experiments:
         return None
     return _view(max(experiments, key=lambda e: e.created_at))

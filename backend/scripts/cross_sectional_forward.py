@@ -21,7 +21,7 @@ from app.research.cross_sectional.forward import (
     manage_cross_sectional_book,
 )
 from app.research.cross_sectional.forward_store import JsonFileCrossSectionalBook
-from app.research.cross_sectional.store import JsonFileCrossSectionalStore
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.history import RECENT_HISTORY_START
 
@@ -31,7 +31,7 @@ BOOK = DATA / "cross_sectional_book.json"
 
 
 def main() -> None:
-    store = JsonFileCrossSectionalStore(POOL)
+    store = PiecedCrossSectionalStore(POOL)
     book_store = JsonFileCrossSectionalBook(BOOK)
     # forced: cross-sectional momentum needs a long common history.
     adapter = YFinanceAdapter(retry=CLOUD)
