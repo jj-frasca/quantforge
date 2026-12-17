@@ -82,3 +82,13 @@ def test_a_leg_with_a_class_letter_takes_that_class() -> None:
     assert receiving_class("discovery", "2018-04", two, "c") == "0001437107:DISCK"
     with pytest.raises(ValueError, match="two classes"):
         receiving_class("discovery", "2018-04", two)
+
+
+def test_a_leg_without_a_letter_takes_the_class_printed_without_one() -> None:
+    """In 2022-04 WBD's bare name is the common stock; the old Series C still had a letter."""
+    wbd = [
+        Alias("0001437107:DISCA", "warner bros discovery", "", "2022-04", "2026-06"),
+        Alias("0001437107:DISCK", "warner bros discovery", "c", "2022-04", "2022-06"),
+    ]
+    assert receiving_class("warner bros discovery", "2022-04", wbd) == "0001437107:DISCA"
+    assert receiving_class("warner bros discovery", "2022-04", wbd, "c") == "0001437107:DISCK"

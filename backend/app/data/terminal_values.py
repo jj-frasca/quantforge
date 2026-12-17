@@ -38,13 +38,13 @@ def receiving_class(
     issuer: str, month: str, aliases: Sequence[Alias], share_class: str = ""
 ) -> str | None:
     """The class key that had this printed name (and class letter) in ``month``, if only one."""
-    keys = {
-        a.class_key
-        for a in aliases
-        if a.issuer == issuer
-        and a.first <= month <= a.last
-        and (not share_class or a.share_class in (share_class, ""))
-    }
+    named = [a for a in aliases if a.issuer == issuer and a.first <= month <= a.last]
+    if share_class:
+        exact = [a for a in named if a.share_class == share_class]
+        named = exact or [a for a in named if not a.share_class]
+    elif any(not a.share_class for a in named):
+        named = [a for a in named if not a.share_class]
+    keys = {a.class_key for a in named}
     if len(keys) > 1:
         raise ValueError(f"{issuer!r} names two classes in {month}: {sorted(keys)}")
     return next(iter(keys), None)

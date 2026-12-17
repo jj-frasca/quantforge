@@ -9,28 +9,31 @@
 
 | | Classes |
 |---|---|
-| Terms read from the target's closing filing (`terminals`) | 97 |
-| &nbsp;&nbsp;valued: every share leg has an admitted mark | 84 |
-| &nbsp;&nbsp;a share leg not yet priced | 13 |
-| Not yet settled (`pending`) | 47 |
+| Terms read from the target's closing filing (`terminals`) | 106 |
+| &nbsp;&nbsp;valued: every share leg has an admitted mark | 92 |
+| &nbsp;&nbsp;a share leg not yet priced | 14 |
+| Not yet settled (`pending`) | 38 |
 
-For the 84 valued classes, the value received divided by the class's last mark lies between 0.87 and
+For the 92 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00. A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
 
 **Unpriced legs.** The received class was outside the S&P 500 then. Canadian Pacific, AstraZeneca, BAT,
 Encana, Bank of Montreal, Energy Transfer Partners, Coca-Cola European Partners and Dell Class V were
-never in it. AGL Resources, Teledyne, WestRock, Linde and Baker Hughes, a GE company, joined later.
+never in it. AGL Resources, Teledyne, WestRock, Linde and Baker Hughes, a GE company, joined later. DowDuPont joined in 2017-09 but its first
+printed name in the panel is 2018-06.
 They need prices from the same fund filings, as in ADR-476.
 
-**Pending.** 47 classes have no entry yet:
+**Pending.** 38 classes have no entry yet:
 - elections with proration (El Paso, Time Warner Cable, Johnson Controls, Paramount);
 - terms still to confirm (NYSE Euronext's cash, DuPont's 2017 ratio, Morgan Stanley's ratio for E*TRADE);
 - classes whose closing filing uses other wording, such as schemes of arrangement and Irish
-  combinations (Covidien, Allergan plc, Mylan);
+  combinations (Mylan);
 - classes that may have kept trading after leaving the index (Apollo Education, QEP, Under Armour,
   Yahoo, which became Altaba);
+- Discovery Series A, which continued as Warner Bros. Discovery under the same key, so there is no
+  terminal event;
 - three bank failures: SVB, Signature and First Republic.
 
 `terminals.json` lists the reason for each.
