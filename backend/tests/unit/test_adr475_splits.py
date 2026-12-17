@@ -50,9 +50,9 @@ def test_prices_are_continuous_once_splits_are_undone(
     moved = {
         (key, by): marks[key][by] / marks[key][after] * ratio for key, after, by, ratio in _steps()
     }
-    odd = {k for k, change in moved.items() if not 0.6 < change < 1.65}
-    # TripAdvisor was separated from Expedia in the same month.
-    assert odd == {("0001324424:EXPE", "2011-12")}
+    separations = json.loads((EVIDENCE / "ADR-476" / "separations.json").read_text())
+    separated = {(e["class_key"], e["by"]) for e in separations["separations"]}
+    assert {k for k, c in moved.items() if not 0.6 < c < 1.65} <= separated
 
 
 def test_reviewed_splits_name_an_sec_filing() -> None:

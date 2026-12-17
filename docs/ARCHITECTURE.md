@@ -1440,8 +1440,11 @@ It does not unblock ADR-454, which requires daily adjusted closes. Pilot: `docs/
 
 **Splits from fund share counts (ADR-475, 2026-12-17).** `app/data/fund_splits.py` finds a split when
 most fund families' share counts moved by a simple ratio and the price moved by its inverse. Whole
-ratios are accepted; 3-for-2, 4-for-3 and 5-for-4 need a company filing. Separations, dividends and
-terminal values are not covered. Evidence: `docs/evidence/ADR-475/`.
+ratios are accepted; 3-for-2, 4-for-3 and 5-for-4 need a company filing. Evidence: `docs/evidence/ADR-475/`.
+
+**Separations (ADR-476, 2026-12-17).** 125 distributions with the ratio from an SEC filing and the price of
+the company received from the same fund filings. Dividends and terminal values are not covered. Data and
+builder: `docs/evidence/ADR-476/`.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the

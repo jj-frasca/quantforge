@@ -1,0 +1,59 @@
+# ADR-476 evidence: separations, 2011-06 to 2026-06
+
+- **Date:** 2026-12-17 (session #414)
+- **Scope:** prices and filed ratios only. No portfolio, score or fundamental was read or computed.
+
+## Result
+
+| | Count |
+|---|---|
+| Distributions with a ratio stated in a linked filing | 125 |
+| Parent not held over that month (it had just left the index) | 6 |
+| Priced values (one per parent class and company received) | 119 |
+| &nbsp;&nbsp;two fund families agree on the price | 94 |
+| &nbsp;&nbsp;one family | 14 |
+| &nbsp;&nbsp;one price, neighbour rule not met or rounding band above 0.5 % | 11 |
+| Steps between marks that they correct | 114 |
+
+## Check against yfinance, surviving members only
+
+yfinance publishes an adjustment factor for each separation, taken from market prices. The value found
+here uses a filed ratio and a fund's price at month-end. The two do not share an input.
+
+| Measure | Value |
+|---|---|
+| Steps with both | 69 |
+| Value as a share of the total agrees within 1 point | 41 |
+| Agrees within 3 points | 62 |
+
+The comparison days differ by up to a month, so exact agreement is not expected. The two largest
+differences come from yfinance's list: it has no factor for TripAdvisor (Expedia, 2011-12), and the factor
+for Ventas (2015-08) is inverted.
+
+In every step, the parent's change plus the value received lies between 0.75 and 1.4. The furthest from 1
+are Ingersoll Rand in March 2020 (0.78) and Howmet from March to September 2020 (1.34).
+
+## Found on the way
+
+Pricing the separations exposed four reverse splits that ADR-475 had missed because a separation hid
+them: ITT (2011), Windstream (2015), Aimco (2020) and Honeywell (2026). They are now in its
+`reviewed.json` with filings.
+
+## Open
+
+- **Sara Lee, 2012-06 and 2012-07.** It separated its coffee business, paid a special dividend and did a
+  reverse split. No filing with the ratio was found, so nothing is recorded.
+- **Approximate ratios.** International Paper / Veritiv and General Electric / Wabtec use the ratio announced
+  before the distribution. Starwood / Interval Leisure assumes one Vistana share per Starwood share.
+- **Cash.** Dr Pepper's $103.75 per share (2018-07) and Aimco's special dividend (2020-11) are dividends
+  and are not handled here.
+- **Not proven complete** for departed members. After these corrections, the large falls left in ADR-475's list
+  were read by eye. They look like market moves, apart from Dr Pepper.
+
+## Files
+
+| File | Content |
+|---|---|
+| `distributions.json` | Parent, month, company received, ratio and filing. Entered by hand |
+| `build_separations.py` | Prices each one from the filings ADR-474 downloads |
+| `separations.json` | Value received per old share, for every step between marks |
