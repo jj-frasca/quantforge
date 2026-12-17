@@ -1449,7 +1449,11 @@ builder: `docs/evidence/ADR-476/`.
 **Dividends (ADR-477, 2026-12-17).** `app/data/dividends.py` derives quarterly dividends per share from
 XBRL facts: declared and paid tags, and cash paid over average shares, voting on the year's total. A
 quarter's dividend is spread over its three months. Large specials need a filing in
-`docs/evidence/ADR-477/reviewed.json`. Terminal values are still not covered.
+`docs/evidence/ADR-477/reviewed.json`.
+
+**Terminal values (ADR-478, 2026-12-18).** `app/data/terminal_values.py` values what holders received
+when a class ended: filed cash plus share legs at the received class's next admitted mark. Terms for 97
+of 144 classes are in `docs/evidence/ADR-478/`; 47 are pending, and 13 legs are not yet priced.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
