@@ -25,6 +25,7 @@ Funds have different fiscal years, so their report dates interleave:
 | Mar, Jun, Sep, Dec | DWS Equity 500 Index Portfolio (888568), Vanguard Index Funds (36405) |
 | Jan, Apr, Jul, Oct | Dreyfus Index Funds (857114), Schwab Capital Trust (904333), Federated Index Trust (861469) |
 | Feb, May, Aug, Nov | SSGA Funds (826686), Shelton Funds (778206), Fidelity Concord Street Trust (819118) |
+| Mar, Jun, Sep, Dec (added 2026-12-17) | T. Rowe Price Index Trust (858581), College Retirement Equities Fund (777535) |
 
 EDGAR metadata lists a filing for every quarter of each cycle from 2011 to 2026.
 
@@ -80,6 +81,25 @@ wrong price. The rules are now stricter, and all are tested:
 10. **Two ISINs for one class in one month are a `conflict`.**
 11. **Agreement is corroboration, not independence.** Two funds can buy prices from the same service. A
     mark is a valuation, not a price at which anyone could trade.
+
+## Second revision (2026-12-17, session #415)
+
+Members that had just left the index often had a June price from one family only, because the S&P 500
+funds had sold them and only Vanguard's total-market fund still reported them. Two more total-market
+trusts with quarter-end reports were added (table above). With them, three corrections were needed:
+
+12. **Names are dated.** Issuer aliases now end when a reused name passes to another company: Alcoa
+    (2016-10), Gannett (2015-05), and Arconic (2020-03, when the separated company took the name).
+    `graham` was removed; it was Graham Corp, not Graham Holdings. Comcast is class A until 2015-12.
+13. **A printed class letter outranks a bare name.** If the bare-name rows of a class make its month a
+    `conflict` while the lettered rows alone admit a mark, the lettered mark is used.
+14. **Two values within 0.02 % are the same close.** Some filers truncate instead of rounding, and land
+    just outside their band. This applies to the conflict test only; admission still needs bands to agree.
+
+No admitted price moved by more than 0.004 % (a narrower band was chosen). Four months that were
+admitted before are now `conflict`, because a CREF account prints a slightly different value for the
+same holding: Equifax 2012-09, Estee Lauder 2011-12, Transocean 2014-12 and BorgWarner 2019-12. They are
+left as conflicts rather than resolved by a new rule.
 
 Not adopted: parsing the date and unit printed above each schedule. Layouts differ by filer and year,
 and rule 8 tests the same thing on the numbers themselves. The remaining risk is a month in which most

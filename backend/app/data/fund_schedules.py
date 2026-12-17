@@ -19,6 +19,7 @@ from typing import Literal
 MAX_RELATIVE_BAND = 0.005
 # Funds may use the official or the consolidated close, which can differ by a cent.
 TICK = 0.01
+SAME_CLOSE = 0.0002
 _NEIGHBOURS = 25
 # Disjoint on purpose: a bond's value / par is near 1 (dollars) or 0.001 (thousands), in neither.
 _DOLLARS = (3.0, 500.0)
@@ -191,6 +192,11 @@ def values_agree(a: ImpliedPrice, b: ImpliedPrice) -> bool:
     return abs(a.price - b.price) <= (a.band + b.band + TICK) * (1 + 1e-9)
 
 
+def _same_close(a: ImpliedPrice, b: ImpliedPrice) -> bool:
+    # Filers that truncate stray just past the rounding band. That is not a second price.
+    return values_agree(a, b) or abs(a.price - b.price) <= SAME_CLOSE * min(a.price, b.price)
+
+
 def admit_mark(candidates: Sequence[tuple[str, ImpliedPrice]]) -> Mark:
     """The narrowest value that two fund families support, unless two such values disagree."""
     usable = [(f, p) for f, p in candidates if p.band <= MAX_RELATIVE_BAND * p.price]
@@ -201,7 +207,7 @@ def admit_mark(candidates: Sequence[tuple[str, ImpliedPrice]]) -> Mark:
         return Mark("single_family", families=tuple(sorted({f for f, _ in usable})))
     families = tuple(sorted({f for f, _ in supported}))
     best = min((p for _, p in supported), key=lambda p: p.band)
-    if not all(values_agree(p, q) for (_, p), (_, q) in combinations(supported, 2)):
+    if not all(_same_close(p, q) for (_, p), (_, q) in combinations(supported, 2)):
         return Mark("conflict", families=families)
     return Mark("admitted", best.price, best.band, families)
 

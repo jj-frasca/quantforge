@@ -1,6 +1,6 @@
 # ADR-476 evidence: separations, 2011-06 to 2026-06
 
-- **Date:** 2026-12-17 (session #414)
+- **Date:** 2026-12-17 (session #414; counts updated in #415 after ADR-474 added two trusts)
 - **Scope:** prices and filed ratios only. No portfolio, score or fundamental was read or computed.
 
 ## Result
@@ -8,12 +8,18 @@
 | | Count |
 |---|---|
 | Distributions with a ratio stated in a linked filing | 125 |
-| Parent not held over that month (it had just left the index) | 6 |
-| Priced values (one per parent class and company received) | 119 |
-| &nbsp;&nbsp;two fund families agree on the price | 94 |
-| &nbsp;&nbsp;one family | 14 |
-| &nbsp;&nbsp;one price, neighbour rule not met or rounding band above 0.5 % | 11 |
-| Steps between marks that they correct | 114 |
+| Parent not held over that month (it had just left the index) | 3 |
+| Priced values (one per parent class and company received) | 122 |
+| &nbsp;&nbsp;two fund families agree on the price | 110 |
+| &nbsp;&nbsp;one family | 9 |
+| &nbsp;&nbsp;one price, neighbour rule not met or rounding band above 0.5 % | 2 |
+| &nbsp;&nbsp;price from the parent's own filing (`filing`) | 1 |
+| Steps between marks that they correct | 117 |
+
+The one `filing` price is Technip Energies (TechnipFMC, 2021-02). It is listed only in Paris, so no fund
+in the corpus prices it. TechnipFMC's 10-Q for 2021-03-31 carries its 82.3 million retained shares at
+$1,249.0 million at quoted prices, which is $15.18 a share. `distributions.json` allows such a price only
+in the named month and only when no fund price exists.
 
 ## Check against yfinance, surviving members only
 
@@ -45,8 +51,9 @@ them: ITT (2011), Windstream (2015), Aimco (2020) and Honeywell (2026). They are
   reverse split. No filing with the ratio was found, so nothing is recorded.
 - **Approximate ratios.** International Paper / Veritiv and General Electric / Wabtec use the ratio announced
   before the distribution. Starwood / Interval Leisure assumes one Vistana share per Starwood share.
-- **Cash.** Dr Pepper's $103.75 per share (2018-07) and Aimco's special dividend (2020-11) are dividends
-  and are not handled here.
+- **Cash.** Dr Pepper's $103.75 per share (2018-07) and Aimco's special dividend (2020-11) are dividends,
+  handled in ADR-477's `reviewed.json`. So is the $10.50 Computer Sciences paid with the CSRA separation
+  (2015-11), of which CSRA paid $8.25: that part is not yet counted anywhere.
 - **Not proven complete** for departed members. After these corrections, the large falls left in ADR-475's list
   were read by eye. They look like market moves, apart from Dr Pepper.
 

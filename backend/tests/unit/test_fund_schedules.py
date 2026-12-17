@@ -233,3 +233,11 @@ def test_nport_without_a_report_date_is_refused() -> None:
     raw = _nport(_security()).replace(b"<repPdDate>2022-07-31</repPdDate>", b"")
     with pytest.raises(ValueError, match="report date"):
         parse_nport(raw)
+
+
+def test_a_difference_of_two_hundredths_of_a_percent_is_not_a_conflict() -> None:
+    """Some filers truncate, so their values stray just past the rounding band."""
+    rows = [("a", ImpliedPrice(449.46, 0.001)), ("b", ImpliedPrice(449.46, 0.001))]
+    near, far = ImpliedPrice(449.43, 0.001), ImpliedPrice(448.9, 0.001)
+    assert admit_mark([*rows, ("a", near), ("c", near)]).price == 449.46
+    assert admit_mark([*rows, ("a", far), ("c", far)]).status == "conflict"

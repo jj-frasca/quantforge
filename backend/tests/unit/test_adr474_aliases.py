@@ -52,6 +52,7 @@ def test_aliases_stay_inside_the_window(aliases: list[Alias]) -> None:
         ("broadcom", "2017-06", "0001441634:AVGO"),
         ("ingersoll rand", "2019-06", "0001466258:IR"),
         ("ingersoll rand", "2021-06", "0001699150:IR"),
+        ("arconic", "2016-12", "0000004281:AA"),
     ],
 )
 def test_a_reused_name_follows_the_company_that_had_it(
@@ -59,3 +60,12 @@ def test_a_reused_name_follows_the_company_that_had_it(
 ) -> None:
     named = {a.class_key for a in aliases if a.issuer == issuer and a.first <= month <= a.last}
     assert named == {key}
+
+
+@pytest.mark.parametrize(
+    ("issuer", "month"), [("alcoa", "2016-12"), ("gannett", "2015-06"), ("arconic", "2020-06")]
+)
+def test_a_separated_company_that_took_the_name_is_not_the_parent(
+    aliases: list[Alias], issuer: str, month: str
+) -> None:
+    assert not [a for a in aliases if a.issuer == issuer and a.first <= month <= a.last]

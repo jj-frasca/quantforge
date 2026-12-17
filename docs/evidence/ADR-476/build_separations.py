@@ -96,6 +96,9 @@ def main(corpus: pathlib.Path) -> None:
                 unverified = unverified or kind == "missing"
             if unverified and price is not None:
                 kind = "unverified"
+            filed = entry.get("filed_child_price")
+            if price is None and filed and filed["month"] == by:
+                price, kind = float(Fraction(filed["price"])), "filing"
             status[kind] += 1
             pre, post = marks[key][after], marks[key][by] * splits.get((key, by), 1.0)
             ratio = float(Fraction(entry["ratio"]))

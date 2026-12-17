@@ -1,17 +1,17 @@
 # ADR-475 evidence: stock splits, 2011-06 to 2026-06
 
-- **Date:** 2026-12-17 (session #414)
+- **Date:** 2026-12-17 (session #414; counts updated in #415 after ADR-474 added two trusts)
 - **Scope:** share counts and prices only. No portfolio, score or fundamental was read or computed.
 
 ## Result
 
-88,394 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
+89,002 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
 
 | Outcome | Steps |
 |---|---|
 | Whole ratio found by share counts and price (`accepted`) | 107 |
 | Small ratio found, needs a filing (`review`) | 20 |
-| Large move (below 0.7x or above 1.5x) with no ratio | 367 |
+| Large move (below 0.7x or above 1.5x) with no ratio | 358 |
 
 `reviewed.json` holds 16 splits with a company filing on sec.gov: nine small ratios from the review
 list, and seven splits that the method missed. Four of those were found later, in
@@ -43,10 +43,13 @@ Sixteen accepted splits belong to classes outside the 2026 snapshot. No second l
 ## Limits
 
 - The date is known only to lie between two marks. A dividend in the same step could be on either basis.
-- The 367 large moves are mostly market moves, but they include separations, new share classes and
+- The 358 large moves are mostly market moves, but they include separations, new share classes and
   special dividends. They are listed in `splits.json` and **must be resolved before any return is used**.
 - A missed split smaller than the large-move bounds (5-for-4, say) would not be listed. yfinance shows
   none for surviving members beyond those above.
+
+The added marks put a December 2020 mark inside Aimco's reviewed step, so it now runs from 2020-11 to
+2020-12. The test that every reviewed split lies between consecutive marks catches such a move.
 
 ## Files
 

@@ -127,11 +127,16 @@ def match_marks(
                 isins[key] |= {o.isin} - {None}
         elif o.issuer in sole:
             bare[o.document, o.issuer].append(o)
+    lettered = {key: admit_mark(found) for key, found in candidates.items()}
     for (_, issuer), rows in bare.items():
         if not _bare_name_is_ambiguous(rows):
             candidates[sole[issuer]].extend((o.family, o.implied) for o in rows)
             isins[sole[issuer]] |= {o.isin for o in rows} - {None}
-    return {
-        key: Mark("conflict") if len(isins[key]) > 1 else admit_mark(found)
-        for key, found in candidates.items()
-    }
+    marks = {}
+    for key, found in candidates.items():
+        mark = admit_mark(found)
+        if mark.status == "conflict" and lettered[key].price is not None:
+            # A printed class letter is better evidence than a bare name.
+            mark = lettered[key]
+        marks[key] = Mark("conflict") if len(isins[key]) > 1 else mark
+    return marks

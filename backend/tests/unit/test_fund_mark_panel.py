@@ -146,3 +146,15 @@ def test_expected_months_do_not_depend_on_what_was_found() -> None:
 def test_a_malformed_month_is_refused(bad: str) -> None:
     with pytest.raises(ValueError, match="YYYY-MM"):
         months_between("2011-01", bad)
+
+
+def test_a_printed_letter_outranks_a_bare_name() -> None:
+    """Two funds printed Comcast's special class without a letter beside its class A."""
+    rows = [
+        _o("a", "nike", 50.0, "b"),
+        _o("b", "nike", 50.0, "b"),
+        _o("a", "nike", 48.0, doc="a2"),
+        _o("b", "nike", 48.0, doc="b2"),
+    ]
+    mark = match_marks(rows, [NIKE], "2013-05")["nike-b"]
+    assert (mark.status, mark.price) == ("admitted", 50.0)

@@ -3,7 +3,7 @@
     python3 fetch_filings.py <dir>
 
 Lists every holdings report of the ADR-474 trusts with a report date from 2011-06 to 2026-06 and saves
-it as <family>_<report date>_<form>_<accession>.<ext>. Files already present are kept. About 1,700
+it as <family>_<report date>_<form>_<accession>.<ext>. Files already present are kept. About 2,700
 documents and several GB, at under three requests a second (the SEC limit is ten).
 """
 
@@ -23,6 +23,8 @@ TRUSTS = {
     "ssga": 826686,
     "shelton": 778206,
     "fidelity": 819118,
+    "trowe": 858581,
+    "tiaa": 777535,
 }
 TEXT_FORMS = {"N-Q", "N-CSR", "N-CSRS", "NPORT-EX"}
 FIRST, LAST = "2011-06-01", "2026-06-30"
