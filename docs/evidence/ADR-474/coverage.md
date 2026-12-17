@@ -10,11 +10,11 @@
 
 | Class-months | Count | Share |
 |---|---|---|
-| Admitted: two fund families agree | 89,807 | 98.3 % |
+| Admitted: two fund families agree | 89,867 | 98.4 % |
 | One family only | 462 | 0.5 % |
 | Conflict | 29 | under 0.1 % |
 | No price, before the class's last mark | 52 | 0.1 % |
-| No price, after the class's last mark | 983 | 1.1 % |
+| No price, after the class's last mark | 923 | 1.0 % |
 | **Total** | **91,333** | |
 
 The months are counted over the fixed interval 2011-06 to 2026-06, whether or not a filing was found for
@@ -25,16 +25,16 @@ the year. Of 7,544 memberships in the 2011 to 2025 snapshots:
 
 | Admitted price | Memberships |
 |---|---|
-| At both ends | 7,389 (97.9 %) |
-| At the start only | 144 |
+| At both ends | 7,394 (98.0 %) |
+| At the start only | 143 |
 | At the end only | 4 |
-| At neither | 7 |
+| At neither | 3 |
 
 Before T. Rowe Price and CREF were added, 311 memberships had a start price only. When a member leaves
 the index the S&P 500 funds sell it, and Vanguard was then the only family that reported it in June.
 Both added trusts hold total-market portfolios and report at quarter-ends. Campbell's 2026-06 was kept as
 a holdout while they were added: three families now give 22.27, the figure the reviewer had found
-independently. Most of the 144 left are members that were acquired or delisted during the year. `coverage.json` lists the last month observed and the last month
+independently. Most of the 143 left are members that were acquired or delisted during the year. `coverage.json` lists the last month observed and the last month
 admitted for each class separately. Neither says that the class stopped trading.
 
 Every class is seen at least once. The last group contains the members that were acquired or delisted
@@ -51,9 +51,9 @@ snapshot that yfinance still serves.
 
 | Measure | Value |
 |---|---|
-| Comparisons | 67,115 over 181 month-ends |
+| Comparisons | 67,175 over 181 month-ends |
 | Tickers where yfinance's series differs by a constant factor | 6 (APH, SPGI, MNST, CTVA, HWM, CRWD) |
-| Comparisons without those six | 66,370, at least 273 in every month |
+| Comparisons without those six | 66,430, at least 273 in every month |
 | 99th percentile of the absolute difference | 0.001 % |
 | 99.9th percentile | 0.12 % |
 | Differences above 0.5 % | 2 |
@@ -74,7 +74,7 @@ come from the same documents, and rule 8 ties them to the neighbouring rows that
 ## Follow-up audit of departed members (2026-12-17)
 
 This audit was run before the second revision of ADR-474. That revision moved no admitted price by more
-than 0.004 % and added 612 marks, which the audit does not cover.
+than 0.004 % and added 672 marks, which the audit does not cover.
 
 Reviewer QF-ADR474-PRICE-QA-01 showed two synthetic cases that the admission rules let through: two
 identical stale documents when nothing current disagrees, and two families sharing one wrong-unit row
@@ -101,7 +101,7 @@ comparative tables, headings such as "since 2011-11-01", and SSGA's embedded mas
 printed date is too often absent or ambiguous to be an admission rule, so it stays an audit.
 
 The denominator of all coverage figures is snapshot classes times months. A gap after a class's last
-mark is not a terminal event, and the 66,370 comparisons cover surviving members only.
+mark is not a terminal event, and the 66,430 comparisons cover surviving members only.
 
 ## Large monthly moves
 

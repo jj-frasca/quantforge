@@ -5,11 +5,11 @@
 
 ## Result
 
-89,002 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
+89,062 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
 
 | Outcome | Steps |
 |---|---|
-| Whole ratio found by share counts and price (`accepted`) | 107 |
+| Whole ratio found by share counts and price (`accepted`) | 108 |
 | Small ratio found, needs a filing (`review`) | 20 |
 | Large move (below 0.7x or above 1.5x) with no ratio | 358 |
 
@@ -22,9 +22,9 @@ like a share issue or merger in the same months as a price fall.
 
 | Measure | Value |
 |---|---|
-| Events in yfinance's list with a simple ratio | 103 |
-| Found with the same ratio | 96 |
-| Whole ratios only | 88 of 91 |
+| Events in yfinance's list with a simple ratio | 104 |
+| Found with the same ratio | 97 |
+| Whole ratios only | 89 of 92 |
 | Accepted splits that yfinance does not list with that ratio | 3 |
 
 - **The three extras have filings.** They are the reverse splits of Alcoa (1-for-3, 2016-10) and DowDuPont
@@ -50,6 +50,8 @@ Sixteen accepted splits belong to classes outside the 2026 snapshot. No second l
 
 The added marks put a December 2020 mark inside Aimco's reviewed step, so it now runs from 2020-11 to
 2020-12. The test that every reviewed split lies between consecutive marks catches such a move.
+Amazon's 20-for-1 of 2022-06 is the 108th accepted split; its marks were missing until ADR-474's alias
+fix of the same session.
 
 ## Files
 

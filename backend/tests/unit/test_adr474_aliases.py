@@ -69,3 +69,26 @@ def test_a_separated_company_that_took_the_name_is_not_the_parent(
     aliases: list[Alias], issuer: str, month: str
 ) -> None:
     assert not [a for a in aliases if a.issuer == issuer and a.first <= month <= a.last]
+
+
+def test_a_class_still_in_the_index_has_a_name_in_every_month_it_is_held(
+    aliases: list[Alias],
+) -> None:
+    """Amazon's name ended in 2021-06 by mistake, and five memberships had no prices."""
+    years = json.loads((EVIDENCE / "ADR-454/membership-2011-2026.json").read_text())["years"]
+    rows = {int(y): [(r[0], r[1]) for r in v["rows"]] for y, v in years.items()}
+    keys = class_keys(rows, load_class_links(EVIDENCE / "ADR-454/class-links.json"))
+    current = {keys.by_row[2026, ticker] for ticker, _ in rows[2026]}
+    held: dict[str, set[str]] = {}
+    for (year, _), key in keys.by_row.items():
+        if key in current and year < 2026:
+            held.setdefault(key, set()).update(
+                f"{year + (m > 12)}-{(m - 1) % 12 + 1:02d}" for m in range(6, 19)
+            )
+    named = {
+        (key, month)
+        for key, months in held.items()
+        for month in months
+        if any(a.class_key == key and a.first <= month <= a.last for a in aliases)
+    }
+    assert {(k, m) for k, months in held.items() for m in months} - named == set()

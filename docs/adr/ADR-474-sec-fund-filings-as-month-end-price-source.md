@@ -90,6 +90,8 @@ trusts with quarter-end reports were added (table above). With them, three corre
 
 12. **Names are dated.** Issuer aliases now end when a reused name passes to another company: Alcoa
     (2016-10), Gannett (2015-05), and Arconic (2020-03, when the separated company took the name).
+    Amazon's name had been ended at 2021-06 by mistake, which left five memberships without prices; a
+    test now requires every class in the 2026 snapshot to have a name in each month it is held.
     `graham` was removed; it was Graham Corp, not Graham Holdings. Comcast is class A until 2015-12.
 13. **A printed class letter outranks a bare name.** If the bare-name rows of a class make its month a
     `conflict` while the lettered rows alone admit a mark, the lettered mark is used.
