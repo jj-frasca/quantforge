@@ -25,8 +25,27 @@ _THOUSANDS = (0.003, 0.5)
 
 _NUMBER = re.compile(r"^\$?\s*(\d[\d,]*(?:\.\d+)?)$")
 _NAME = re.compile(r"[A-Za-z]{2}")
-_CLASS = re.compile(r"\b(?:class|cl)\.?\s+([a-z])\b")
-_LEGAL = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "plc"}
+_CLASS = re.compile(
+    r"\b(?:class|cl)\b\.?\s*['\"]?([a-z])\b['\"]?"  # Class B, Cl. B, CLASS'B'
+    r"|['\"]([a-z])['\"]"  # "B"
+    r"|-\s*([a-z])$"  # CORP-B
+    r"|,\s+([a-z]) shares\b"  # , B Shares
+)
+_FOOTNOTE = re.compile(r"\((?!\s*class\b)[^)]*\)|[*\u2020\u2021]")
+_PLACE = re.compile(r"/[a-z ]+$")
+_DESCRIPTION = re.compile(r"\s(?:com|cap|non vtg|npv)\b(?!\s*,).*$")
+_LEGAL = {
+    "and",
+    "inc",
+    "incorporated",
+    "corp",
+    "corporation",
+    "co",
+    "company",
+    "ltd",
+    "limited",
+    "plc",
+}
 
 
 @dataclass(frozen=True)
@@ -167,7 +186,7 @@ def implied_prices(holdings: Sequence[Holding]) -> list[ImpliedPrice | None]:
     return out
 
 
-def _agree(a: ImpliedPrice, b: ImpliedPrice) -> bool:
+def values_agree(a: ImpliedPrice, b: ImpliedPrice) -> bool:
     return abs(a.price - b.price) <= (a.band + b.band + TICK) * (1 + 1e-9)
 
 
@@ -176,24 +195,27 @@ def admit_mark(candidates: Sequence[tuple[str, ImpliedPrice]]) -> Mark:
     usable = [(f, p) for f, p in candidates if p.band <= MAX_RELATIVE_BAND * p.price]
     if not usable:
         return Mark("missing")
-    supported = [(f, p) for f, p in usable if any(g != f and _agree(p, q) for g, q in usable)]
+    supported = [(f, p) for f, p in usable if any(g != f and values_agree(p, q) for g, q in usable)]
     if not supported:
         return Mark("single_family", families=tuple(sorted({f for f, _ in usable})))
     families = tuple(sorted({f for f, _ in supported}))
     best = min((p for _, p in supported), key=lambda p: p.band)
-    if not all(_agree(best, p) for _, p in supported):
+    if not all(values_agree(best, p) for _, p in supported):
         return Mark("conflict", families=families)
     return Mark("admitted", best.price, best.band, families)
 
 
 def normalise_issuer(printed: str) -> tuple[str, str]:
-    """(issuer, share class letter or "") with footnotes, punctuation and legal suffixes removed."""
-    text = re.sub(r"\([^)]*\)", " ", unescape(printed)).lower().replace("&", " and ")
+    """(issuer, share class letter or "") without footnotes, descriptions or legal suffixes."""
+    text = unescape(printed).lower().translate(str.maketrans("\u201c\u201d\u2019", '""\''))
+    text = _FOOTNOTE.sub(" ", text).strip()
     found = _CLASS.search(text)
-    text = _CLASS.sub(" ", text)
-    words = re.sub(r"[^a-z0-9]+", " ", re.sub(r"[.'\u2019]", "", text)).split()
+    letter = next((g for g in found.groups() if g), "") if found else ""
+    text = _DESCRIPTION.sub("", _CLASS.sub(" ", text).rstrip())
+    text = _PLACE.sub("", text).replace("&", " and ")
+    words = re.sub(r"[^a-z0-9]+", " ", re.sub(r"[.']", "", text)).split()
     if words[:1] == ["the"]:
         words = words[1:]
     while len(words) > 1 and words[-1] in _LEGAL:
         words.pop()
-    return " ".join(words), found[1] if found else ""
+    return " ".join(words), letter

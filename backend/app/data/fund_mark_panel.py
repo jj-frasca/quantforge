@@ -1,0 +1,76 @@
+"""Match fund holdings to share classes and admit one mark per class and month-end (ADR-474)."""
+
+from collections import Counter, defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+
+from app.data.fund_schedules import ImpliedPrice, Mark, admit_mark, values_agree
+
+
+@dataclass(frozen=True)
+class Alias:
+    """``issuer`` (normalised) and ``share_class`` name ``class_key`` from ``first`` to ``last``.
+
+    Both months are ``YYYY-MM`` and inclusive.
+    """
+
+    class_key: str
+    issuer: str
+    share_class: str
+    first: str
+    last: str
+
+
+@dataclass(frozen=True)
+class Observation:
+    family: str
+    document: str
+    issuer: str
+    share_class: str
+    isin: str | None
+    implied: ImpliedPrice
+
+
+def _with_letters_from_isins(observations: Sequence[Observation]) -> list[Observation]:
+    letters: dict[str, set[str]] = defaultdict(set)
+    for o in observations:
+        if o.isin and o.share_class:
+            letters[o.isin].add(o.share_class)
+    return [
+        replace(o, share_class=next(iter(letters[o.isin])))
+        if o.isin and not o.share_class and len(letters.get(o.isin, ())) == 1
+        else o
+        for o in observations
+    ]
+
+
+def _bare_name_is_ambiguous(rows: Sequence[Observation]) -> bool:
+    return any(not values_agree(rows[0].implied, o.implied) for o in rows[1:])
+
+
+def match_marks(
+    observations: Sequence[Observation], aliases: Sequence[Alias], month: str
+) -> dict[str, Mark]:
+    """One mark per class with an alias in ``month``; all observations share that report date."""
+    active = [a for a in aliases if a.first <= month <= a.last]
+    by_name: dict[tuple[str, str], str] = {}
+    for alias in active:
+        name = (alias.issuer, alias.share_class)
+        if by_name.setdefault(name, alias.class_key) != alias.class_key:
+            raise ValueError(f"{name} names two share classes in {month}")
+    classes_per_issuer = Counter(i for i, _ in {(a.issuer, a.class_key) for a in active})
+    sole = {a.issuer: a.class_key for a in active if classes_per_issuer[a.issuer] == 1}
+
+    bare: dict[tuple[str, str], list[Observation]] = defaultdict(list)
+    candidates: dict[str, list[tuple[str, ImpliedPrice]]] = {a.class_key: [] for a in active}
+    for o in _with_letters_from_isins(observations):
+        if o.share_class:
+            key = by_name.get((o.issuer, o.share_class))
+            if key is not None:
+                candidates[key].append((o.family, o.implied))
+        elif o.issuer in sole:
+            bare[o.document, o.issuer].append(o)
+    for (_, issuer), rows in bare.items():
+        if not _bare_name_is_ambiguous(rows):
+            candidates[sole[issuer]].extend((o.family, o.implied) for o in rows)
+    return {key: admit_mark(found) for key, found in candidates.items()}
