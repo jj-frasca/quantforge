@@ -22,6 +22,7 @@ from app.data.fund_mark_panel import (
     Observation,
     bound_observations,
     match_marks,
+    months_between,
 )
 from app.data.fund_schedules import (
     Mark,
@@ -65,14 +66,19 @@ def write_gz(path: pathlib.Path, text: str) -> None:
     path.write_bytes(gzip.compress(text.encode(), compresslevel=9, mtime=0))
 
 
-def held_months(months: list[str]) -> dict[str, list[str]]:
-    """Month-ends from each June snapshot naming a class through the following June."""
+def cohorts() -> list[tuple[int, str]]:
+    """(June snapshot year, class key) for every class in every snapshot."""
     years = json.loads((ADR454 / "membership-2011-2026.json").read_text())["years"]
     membership = {int(y): [(r[0], r[1]) for r in v["rows"]] for y, v in years.items()}
     keys = class_keys(membership, load_class_links(ADR454 / "class-links.json"))
+    return sorted({(year, key) for (year, _), key in keys.by_row.items()})
+
+
+def held_months(members: list[tuple[int, str]]) -> dict[str, list[str]]:
+    """Month-ends from each June snapshot naming a class through the following June."""
     held: dict[str, set[str]] = defaultdict(set)
-    for (year, _), key in keys.by_row.items():
-        held[key] |= {m for m in months if f"{year}-06" <= m <= f"{year + 1}-06"}
+    for year, key in members:
+        held[key] |= set(months_between(f"{year}-06", min(f"{year + 1}-06", LAST)))
     return {key: sorted(found) for key, found in held.items()}
 
 
@@ -87,7 +93,7 @@ def main(corpus: pathlib.Path) -> None:
             digests[path.name] = digest
             if FIRST <= month <= LAST:
                 by_month[month] += rows
-    months = sorted(by_month)
+    months = months_between(FIRST, LAST)
     aliases = [
         Alias(**a) for a in json.loads((HERE / "aliases.json").read_text())["aliases"]
     ]
@@ -103,8 +109,9 @@ def main(corpus: pathlib.Path) -> None:
     for writer in writers.values():
         writer.writerow(["class_key", "month", "price", "band", "families"])
     status: Counter[str] = Counter()
-    last_seen, holes, unseen = {}, {}, []
-    classes = held_months(months)
+    last_seen, last_admitted, holes, unseen = {}, {}, {}, []
+    members = cohorts()
+    classes = held_months(members)
     for key, held in sorted(classes.items()):
         found = [marks[m].get(key, Mark("missing")) for m in held]
         seen = [i for i, mark in enumerate(found) if mark.status != "missing"]
@@ -126,6 +133,9 @@ def main(corpus: pathlib.Path) -> None:
                 )
         if seen and final < len(held) - 1:
             last_seen[key] = held[final]
+        admitted = [m for m, mark in zip(held, found, strict=True) if mark.price]
+        if admitted and admitted[-1] != held[-1]:
+            last_admitted[key] = admitted[-1]
         gaps = [
             m
             for m, mark in zip(held[:final], found, strict=False)
@@ -136,6 +146,22 @@ def main(corpus: pathlib.Path) -> None:
     for period, table in tables.items():
         write_gz(HERE / f"marks-{period}.csv.gz", table.getvalue())
     write_gz(HERE / "filings.json.gz", json.dumps(digests, indent=0) + "\n")
+    ends: Counter[str] = Counter()
+    for year, key in members:
+        if year >= int(LAST[:4]):
+            continue
+        first, last = (
+            marks[f"{y}-06"].get(key, Mark("missing")).price is not None
+            for y in (year, year + 1)
+        )
+        ends[
+            {
+                (True, True): "both",
+                (True, False): "first only",
+                (False, True): "last only",
+                (False, False): "neither",
+            }[first, last]
+        ] += 1
     coverage = {
         "adr": "ADR-474",
         "months": [months[0], months[-1], len(months)],
@@ -145,8 +171,11 @@ def main(corpus: pathlib.Path) -> None:
         "classes": len(classes),
         "class_months": sum(status.values()),
         "status": dict(sorted(status.items())),
+        "months_without_any_filing": [m for m in months if not by_month.get(m)],
+        "june_endpoints_of_yearly_cohorts": dict(sorted(ends.items())),
         "never_seen": unseen,
-        "last_mark_of_classes_that_end": dict(sorted(last_seen.items())),
+        "last_observed_when_before_the_last_month": dict(sorted(last_seen.items())),
+        "last_admitted_when_before_the_last_month": dict(sorted(last_admitted.items())),
         "months_not_admitted_before_last_mark": dict(
             sorted(holes.items(), key=lambda kv: (-kv[1], kv[0]))
         ),
@@ -161,6 +190,7 @@ def main(corpus: pathlib.Path) -> None:
                     "holdings_read",
                     "holdings_dropped_as_unbound",
                     "status",
+                    "june_endpoints_of_yearly_cohorts",
                 )
             }
         )

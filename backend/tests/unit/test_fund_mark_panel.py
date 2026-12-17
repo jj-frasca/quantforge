@@ -2,7 +2,13 @@
 
 import pytest
 
-from app.data.fund_mark_panel import Alias, Observation, bound_observations, match_marks
+from app.data.fund_mark_panel import (
+    Alias,
+    Observation,
+    bound_observations,
+    match_marks,
+    months_between,
+)
 from app.data.fund_schedules import ImpliedPrice
 
 
@@ -129,3 +135,14 @@ def test_one_filing_keeps_its_current_schedule_and_loses_the_old_one() -> None:
 def test_a_schedule_with_too_few_known_neighbours_is_dropped() -> None:
     rows = [*_document("a"), *_document("b"), _o("c", "issuer 1", 21.0)]
     assert [o for o in bound_observations(rows) if o.family == "c"] == []
+
+
+def test_expected_months_do_not_depend_on_what_was_found() -> None:
+    assert months_between("2011-11", "2012-02") == ["2011-11", "2011-12", "2012-01", "2012-02"]
+    assert len(months_between("2011-06", "2026-06")) == 181
+
+
+@pytest.mark.parametrize("bad", ["2012-13", "2012-1", "2012"])
+def test_a_malformed_month_is_refused(bad: str) -> None:
+    with pytest.raises(ValueError, match="YYYY-MM"):
+        months_between("2011-01", bad)

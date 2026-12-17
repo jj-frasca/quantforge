@@ -1,5 +1,6 @@
 """Match fund holdings to share classes and admit one mark per class and month-end (ADR-474)."""
 
+import re
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
@@ -34,6 +35,16 @@ class Observation:
     share_class: str
     isin: str | None
     implied: ImpliedPrice
+
+
+def months_between(first: str, last: str) -> list[str]:
+    """Every month from ``first`` to ``last``, so an absent month is counted as a gap."""
+    bounds = []
+    for month in (first, last):
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+            raise ValueError(f"{month!r} is not YYYY-MM")
+        bounds.append(int(month[:4]) * 12 + int(month[5:]) - 1)
+    return [f"{n // 12}-{n % 12 + 1:02d}" for n in range(bounds[0], bounds[1] + 1)]
 
 
 def _with_letters_from_isins(observations: Sequence[Observation]) -> list[Observation]:

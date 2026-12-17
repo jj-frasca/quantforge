@@ -17,8 +17,26 @@
 | No price, after the class's last mark | 1,094 | 1.2 % |
 | **Total** | **91,333** | |
 
+The months are counted over the fixed interval 2011-06 to 2026-06, whether or not a filing was found for
+them. Every one of the 181 months has filings.
+
+**June to June.** A portfolio formed in June from a snapshot needs a price for each member at both ends of
+the year. Of 7,544 memberships in the 2011 to 2025 snapshots:
+
+| Admitted price | Memberships |
+|---|---|
+| At both ends | 7,142 (94.7 %) |
+| At the start only | 311 |
+| At the end only | 25 |
+| At neither | 66 |
+
+The 311 are not all gone. When a member leaves the index the S&P 500 funds sell it, and then only one
+family in this corpus (Vanguard) reports it in June. Its price is then `single_family` and not admitted.
+Campbell's in 2026-06 is an example. `coverage.json` lists the last month observed and the last month
+admitted for each class separately. Neither says that the class stopped trading.
+
 Every class is seen at least once. The last group contains the members that were acquired or delisted
-during the year. `coverage.json` lists the last month seen for each class whose marks end early. Whether
+during the year. Whether
 a class really stopped trading then still needs the evidence ADR-460 asks for.
 
 The classes with the most months not admitted are second share classes, whose printed names often omit
