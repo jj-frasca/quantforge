@@ -39,6 +39,18 @@ The paper lane already refuses launches before 16:15 New York for this reason (`
 - It does not change `cross_sectional_forward.py`, which no workflow runs. It should adopt this
   adapter before it is ever scheduled, because there a single wrong mark matters more.
 
+## Observed after deployment
+
+The first scheduled discovery run to start during a trading session was 50082276039, created at
+14:58 UTC (09:58 New York) on 2026-12-17. Its ten shard logs report "Session still open, row dropped"
+for 603 symbols, which equals the 603 provider invocations in the same logs. It published 595
+experiments. No log reported an empty newest close, so ADR-468's path was not exercised.
+
+The stored `manifest.end_date` for these experiments is 2026-12-17. That field records the requested
+end and not the last bar, so it does not show that the row was dropped. The logs do.
+
+The cross-sectional hunt has not yet run during a session with this change.
+
 ## Alternatives considered
 
 - **Move the cron.** The start delay varies by many hours, so no nominal time is safe.

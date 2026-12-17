@@ -42,6 +42,15 @@ also run the same evening if all six states say `published` and it will finish b
   close for each symbol, whenever it appears. A run that crosses the withdrawal can give some symbols
   one more session than others.
 
+## Observed after deployment
+
+Same session, 2026-12-16, on 2026-12-17: the withdrawn close was still empty at 02:21 UTC and served
+again on all six ETFs at 02:36 UTC, so the gap lasted about 1.5 hours. Every later 15-minute sample
+through 15:23 UTC had it. READY first appeared at 14:38 UTC, the first sample after 09:30 New York.
+
+The night before, the 2026-12-15 close stayed empty until after 13:11 UTC (ADR-468). The length of
+the gap therefore varies by many hours, and two nights do not bound it.
+
 ## Alternatives considered
 
 - **Wait until midnight New York.** Relies on the withdrawal happening at the same time every night.
