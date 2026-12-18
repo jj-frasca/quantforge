@@ -85,6 +85,18 @@ unknown-SIC share per formation is 0.60 % in 2011 (CFN, MMI, QEP: `lag_only`), 0
 and 0 otherwise. No formation breaches the 2 % limit. This assembly takes about 15 minutes, mostly in
 `sic_as_of`.
 
+## §2.5(c) classes: what the corpus holds (2026-12-18)
+
+- **QEP, 2015-06.** ADR-474 has one family: Vanguard, five rows at 18.5099–18.5185. Dot's
+  out-of-corpus lead, an Event Driven and Distressed Strategies Fund N-Q (60 shares, $1,111; implied
+  $18.5167 ± 0.0083), agrees within its rounding band. It is not an approved family, so the mark
+  stays `single_family` under the present rule.
+- **Yahoo/Altaba, 2017-06.** No corpus family holds the class in June 2017 under either name. Its
+  marks end in May; it left the index in mid-June and was renamed Altaba on June 19. The only same-date
+  figure is the issuer's own N-CSR market value of $54.48, which is documentary, not a fund holding.
+
+Both remain §2.5(c) refusals unless an ADR changes the admission rule before the freeze.
+
 ## FSDS input (pinned, not read)
 
 `fetch_fsds.py` downloads the SEC Financial Statement Data Sets quarters 2009q1–2026q2 to a store
