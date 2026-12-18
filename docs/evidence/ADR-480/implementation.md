@@ -28,6 +28,8 @@
    the last real step's return. The class is then sold at its last mark, and the proceeds are
    reinvested in that month. A June mark is never removed, because it may be a formation price. A
    class whose last mark is a June is sold there, with no return in the following month.
+   A class that ADR-478 lists as pending with kind `acquired` (Andeavor, Broadcom, El Paso) has no
+   ending step, but it falls back in the same way (`pending_acquisitions`).
 5. **No ending** (§2.5(c)). No event is made. If the class is held, its missing price makes the
    account refuse (`NOT_RUN_INPUT`).
 6. **A non-ending step without a return** refuses at once (§2.7).

@@ -1,6 +1,6 @@
 """ADR-479 steps as the monthly price panel and terminal events ADR-454's account reads (ADR-480 §2)."""
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence, Set
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -55,12 +55,16 @@ def _closes(sessions: pd.DatetimeIndex | None) -> Callable[[str], pd.Timestamp]:
 
 
 def total_return_panel(
-    steps: Mapping[str, Sequence[Step]], sessions: pd.DatetimeIndex | None = None
+    steps: Mapping[str, Sequence[Step]],
+    sessions: pd.DatetimeIndex | None = None,
+    pending_acquisitions: Set[str] = frozenset(),
 ) -> Panel:
     """Compound each class's steps from 1.0 at its first mark.
 
     Each month is dated at its last session in ``sessions`` (ADR-454's formation close is the last
-    session on or before 30 June), or at the calendar month-end when none are given.
+    session on or before 30 June), or at the calendar month-end when none are given. A class in
+    ``pending_acquisitions`` (ADR-478 pending, kind ``acquired``) has no ending step but falls back
+    to its last mark, as an unpriced ending does.
 
     Notes:
         A gap is held flat and booked in its ``by`` month. An ending inside its June-year becomes a
@@ -76,6 +80,10 @@ def total_return_panel(
         values = {_index(path[0].after): 1.0}
         level, events = 1.0, list(path)
         ending = events.pop() if events and events[-1].ending else None
+        if ending is None and key in pending_acquisitions:
+            # The value is not settled, so the fallback applies (ADR-480 §2.5(b)).
+            final = path[-1].by
+            ending = Step(key, final, final, 0, None, 1.0, 0.0, 0.0, True, ())
         last_return = None
         for step in events:
             if step.gross is None:

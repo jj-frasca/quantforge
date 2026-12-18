@@ -80,3 +80,11 @@ def test_depositary_legs_stay_unpriced_and_fund_rows_price_the_rest() -> None:
     assert by_key["0001545158:KRFT"]["priced_from_fund_rows"] == ["kraft heinz"]
     assert by_key["0000899866:ALXN"]["unpriced"] == ["astrazeneca"]
     assert by_key["0001275283:RAI"]["unpriced"] == ["british american tobacco"]
+
+
+def test_every_pending_class_has_an_adr478_kind() -> None:
+    """ADR-478 decision 1: a pending class is acquired, failed, still trading or unresolved."""
+    kinds = {str(p["class_key"]): p.get("kind") for p in _table()["pending"]}
+    assert set(kinds.values()) <= {"acquired", "failed", "still_trading", "unresolved"}
+    assert kinds["0001066107:EP"] == "acquired"
+    assert kinds["0001108827:QEP"] == "still_trading"

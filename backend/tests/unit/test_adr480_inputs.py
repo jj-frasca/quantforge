@@ -154,3 +154,13 @@ def test_carried_share_is_carried_over_held_member_months_per_june_year() -> Non
     shares = carried_shares(panel, [(month_end("2012-06"), ["a", "b"])])
     # a: 12 months held, 2 + 5 carried; b: held to its August ending, nothing carried.
     assert shares == {2013: pytest.approx(7 / (12 + 2))}
+
+
+def test_a_pending_acquisition_falls_back_to_its_last_mark() -> None:
+    """ADR-480 §2.5(b): El Paso has no ending step, but ADR-478 lists it as an acquisition."""
+    steps = [_step("2012-03", "2012-04", 0.1), _step("2012-04", "2012-05", 0.02)]
+    panel = total_return_panel({"k": steps}, pending_acquisitions={"k"})
+    assert panel.events["k"].last_close == month_end("2012-04")
+    assert panel.events["k"].delisting_return == pytest.approx(0.02)
+    assert panel.fallbacks == ["k"]
+    assert "k" not in total_return_panel({"k": steps}).events

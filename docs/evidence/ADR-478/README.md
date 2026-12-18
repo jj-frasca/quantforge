@@ -54,7 +54,8 @@ non-electors kept one Paramount Skydance Class B share; only cash electors were 
   third revision gave them June marks;
 - three bank failures: SVB (its Chapter 11 plan cancelled the common stock with no distribution), and Signature and First Republic (FDIC receiverships, with no EDGAR filings). How a failure enters the return needs its own decision first.
 
-`terminals.json` lists the reason for each.
+`terminals.json` lists the reason for each, and its ADR-478 kind: `acquired` (Andeavor, Broadcom, El
+Paso), `still_trading` (QEP, Under Armour class C, Yahoo) or `failed` (the three banks).
 
 ## Dates and checks (revision 1)
 
