@@ -71,3 +71,12 @@ def test_goodrich_is_valued_in_the_month_its_merger_took_effect() -> None:
         "legal",
         "2012-07",
     )
+
+
+def test_depositary_legs_stay_unpriced_and_fund_rows_price_the_rest() -> None:
+    """Revision 2: Kraft Heinz is priced from fund rows; AstraZeneca ADSs never are."""
+    values = json.loads((EVIDENCE / "ADR-478" / "values.json").read_text())["values"]
+    by_key = {v["class_key"]: v for v in values}
+    assert by_key["0001545158:KRFT"]["priced_from_fund_rows"] == ["kraft heinz"]
+    assert by_key["0000899866:ALXN"]["unpriced"] == ["astrazeneca"]
+    assert by_key["0001275283:RAI"]["unpriced"] == ["british american tobacco"]

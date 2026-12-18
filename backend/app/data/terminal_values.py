@@ -5,16 +5,22 @@ from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
 
-from app.data.fund_mark_panel import Alias
+from app.data.fund_mark_panel import Alias, Observation
+from app.data.fund_schedules import admit_mark
+
+# The effective month and the two after it: fund rows price a leg only this close to the event.
+OUTSIDE_MONTHS = 3
 
 
 @dataclass(frozen=True)
 class Leg:
-    """``ratio`` shares of the class printed as ``issuer`` per target share."""
+    """``ratio`` shares of the class printed as ``issuer`` (or an alias) per target share."""
 
     issuer: str
     ratio: Fraction
     share_class: str = ""
+    aliases: tuple[str, ...] = ()
+    depositary: bool = False
 
 
 @dataclass(frozen=True)
@@ -38,6 +44,7 @@ class TerminalValue:
     amount: float | None
     unpriced: tuple[str, ...]
     lower_bound: bool = False
+    outside: tuple[str, ...] = ()
 
 
 def receiving_class(
@@ -56,20 +63,55 @@ def receiving_class(
     return next(iter(keys), None)
 
 
+def outside_window(effective: date) -> tuple[str, ...]:
+    first = effective.year * 12 + effective.month - 1
+    return tuple(f"{m // 12}-{m % 12 + 1:02d}" for m in range(first, first + OUTSIDE_MONTHS))
+
+
+def outside_price(rows: Sequence[Observation], leg: Leg) -> float | None:
+    """The price two fund families admit for ``leg`` in one month's neighbour-bound rows.
+
+    Notes:
+        Depositary shares are never priced: schedules print them and the ordinary shares under
+        one name. A bare row stands for the leg's letter only if no other letter is printed.
+    """
+    if leg.depositary:
+        return None
+    named = [o for o in rows if o.issuer in (leg.issuer, *leg.aliases)]
+    if leg.share_class:
+        letters = {o.share_class for o in named} - {""}
+        bare_ok = letters <= {leg.share_class}
+        named = [
+            o for o in named if o.share_class == leg.share_class or (bare_ok and not o.share_class)
+        ]
+    return admit_mark([(o.family, o.implied) for o in named]).price
+
+
 def terminal_value(
-    terminal: Terminal, aliases: Sequence[Alias], marks: Mapping[str, Mapping[str, float]]
+    terminal: Terminal,
+    aliases: Sequence[Alias],
+    marks: Mapping[str, Mapping[str, float]],
+    outside: Mapping[Leg, Mapping[str, float]] | None = None,
 ) -> TerminalValue:
     """Cash plus every leg at the first month-end on or after the effective month where all have marks.
 
     Notes:
         Cash earns nothing until that month-end. A leg whose class has no such mark is listed
         in ``unpriced`` and the amount is None: no price is assumed. Legs are never valued in
-        different months; with no common month every leg is unpriced.
+        different months; with no common month every leg is unpriced. ``outside`` holds fund-row
+        prices per leg; they count only in ``outside_window`` months where the panel has no mark.
     """
     start = f"{terminal.effective:%Y-%m}"
+    window = outside_window(terminal.effective)
     lower = bool(terminal.contingent)
     keys = [receiving_class(leg.issuer, start, aliases, leg.share_class) for leg in terminal.legs]
-    months = [{m for m in marks.get(k or "", {}) if m >= start} for k in keys]
+    prices: list[dict[str, tuple[float, bool]]] = []
+    for leg, k in zip(terminal.legs, keys, strict=True):
+        rows = (outside or {}).get(leg, {})
+        found = {m: (p, True) for m, p in rows.items() if m in window}
+        found |= {m: (p, False) for m, p in marks.get(k or "", {}).items() if m >= start}
+        prices.append(found)
+    months = [set(found) for found in prices]
     missing = tuple(
         leg.issuer for leg, found in zip(terminal.legs, months, strict=True) if not found
     )
@@ -80,6 +122,9 @@ def terminal_value(
         return TerminalValue(start, None, tuple(leg.issuer for leg in terminal.legs), lower)
     month = common[0]
     amount = float(terminal.cash) + sum(
-        float(leg.ratio) * marks[k or ""][month] for leg, k in zip(terminal.legs, keys, strict=True)
+        float(leg.ratio) * found[month][0] for leg, found in zip(terminal.legs, prices, strict=True)
     )
-    return TerminalValue(month, amount, (), lower)
+    used = tuple(
+        leg.issuer for leg, found in zip(terminal.legs, prices, strict=True) if found[month][1]
+    )
+    return TerminalValue(month, amount, (), lower, used)

@@ -7,8 +7,16 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.data.fund_mark_panel import Alias
-from app.data.terminal_values import Leg, Terminal, receiving_class, terminal_value
+from app.data.fund_mark_panel import Alias, Observation
+from app.data.fund_schedules import ImpliedPrice
+from app.data.terminal_values import (
+    Leg,
+    Terminal,
+    outside_price,
+    outside_window,
+    receiving_class,
+    terminal_value,
+)
 
 ALIASES = [
     Alias("0001122304:AET", "aetna", "", "2011-06", "2018-10"),
@@ -139,3 +147,78 @@ def test_a_contingent_right_makes_the_value_a_lower_bound() -> None:
     assert value.amount == pytest.approx(380.0)
     assert value.lower_bound
     assert not terminal_value(_coventry(), ALIASES, MARKS).lower_bound
+
+
+def _row(family: str, issuer: str, price: float, letter: str = "") -> Observation:
+    return Observation(family, f"{family}.htm", issuer, letter, None, ImpliedPrice(price, 0.005))
+
+
+def test_outside_price_needs_two_families_on_the_exact_name() -> None:
+    rows = [
+        _row("dreyfus", "kraft heinz", 79.47),
+        _row("schwab", "kraft heinz", 79.47),
+        _row("tiaa", "kraft heinz company foundation", 1.0),
+    ]
+    assert outside_price(rows, Leg("kraft heinz", Fraction(1))) == pytest.approx(79.47)
+    assert outside_price(rows[:1], Leg("kraft heinz", Fraction(1))) is None
+
+
+def test_outside_price_ignores_a_longer_name_that_starts_the_same() -> None:
+    rows = [
+        _row("tiaa", "fox factory holding", 69.89),
+        _row("vanguard", "fox factory holding", 69.89),
+    ]
+    assert outside_price(rows, Leg("fox", Fraction(1), "a")) is None
+
+
+def test_outside_price_counts_a_leg_alias() -> None:
+    rows = [
+        _row("tiaa", "dell technologies inc vmware", 47.80),
+        _row("vanguard", "dell technologies inc vmware", 47.80),
+    ]
+    leg = Leg("dell technologies", Fraction(1), "v", aliases=("dell technologies inc vmware",))
+    assert outside_price(rows, leg) == pytest.approx(47.80)
+
+
+def test_outside_price_counts_a_bare_row_only_when_no_other_letter_is_printed() -> None:
+    bare = [
+        _row("fidelity", "baker hughes a ge", 36.89, "a"),
+        _row("schwab", "baker hughes a ge", 36.89),
+    ]
+    leg = Leg("baker hughes a ge", Fraction(1), "a")
+    assert outside_price(bare, leg) == pytest.approx(36.89)
+    other = [*bare, _row("dws", "baker hughes a ge", 30.0, "b")]
+    assert outside_price(other, leg) is None
+
+
+def test_outside_price_never_prices_depositary_shares() -> None:
+    rows = [_row("fidelity", "astrazeneca", 116.94), _row("ssga", "astrazeneca", 116.94)]
+    assert outside_price(rows, Leg("astrazeneca", Fraction(2), depositary=True)) is None
+
+
+def test_outside_window_is_the_effective_month_and_the_two_after() -> None:
+    assert outside_window(date(2012, 11, 30)) == ("2012-11", "2012-12", "2013-01")
+
+
+def test_a_leg_outside_the_panel_is_valued_from_fund_rows() -> None:
+    kraft = Leg("kraft heinz", Fraction(1))
+    deal = _coventry(legs=(kraft,), cash=Fraction(10), effective=date(2015, 7, 2))
+    value = terminal_value(deal, ALIASES, MARKS, {kraft: {"2015-07": 79.47}})
+    assert value.month == "2015-07"
+    assert value.amount == pytest.approx(89.47)
+    assert value.outside == ("kraft heinz",)
+
+
+def test_a_panel_mark_comes_before_a_fund_row_price() -> None:
+    aetna = Leg("aetna", Fraction("0.3885"))
+    value = terminal_value(_coventry(), ALIASES, MARKS, {aetna: {"2013-05": 1.0}})
+    assert value.amount == pytest.approx(27.30 + 0.3885 * 57.37)
+    assert value.outside == ()
+
+
+def test_fund_row_prices_after_the_window_are_not_used() -> None:
+    kraft = Leg("kraft heinz", Fraction(1))
+    deal = _coventry(legs=(kraft,), effective=date(2015, 7, 2))
+    value = terminal_value(deal, ALIASES, MARKS, {kraft: {"2015-10": 77.97}})
+    assert value.amount is None
+    assert value.unpriced == ("kraft heinz",)

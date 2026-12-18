@@ -96,6 +96,34 @@ The reviewer checked the first output and found three gaps. None changes a deal 
 The output also records the effective date and how many months separate it from the valuation month,
 so the return step can see when a value comes from a later month (as for Discovery Series C).
 
+## Revision 2 (session 416): pricing a received class outside the panel
+
+Decision 4 says a received class outside the panel is priced from the same fund filings as in ADR-476.
+Revision 1 did not do this, so 20 entries had no value: their received class had no ADR-474 mark in
+the months after the effective date. Examples are Kraft Heinz in 2015, DowDuPont in 2017 and Fox in
+2019, which join the panel only at the next June, and Teledyne and Linde, which were never members.
+This revision prices those legs.
+
+1. **Panel first.** A leg is valued from its ADR-474 mark whenever the panel has one for that month.
+   Fund rows are used only in months where the panel has none.
+2. **Two families, as for a panel mark.** In the effective month and the two months after it, the
+   builder reads every ADR-474 filing and keeps the rows that pass the neighbour check
+   (`bound_observations`). A month counts for the leg only if `admit_mark` admits a price: two fund
+   families agree, and no two supported values disagree. Unlike ADR-476, there is no single-family
+   fallback. A price that only one family prints leaves the leg unpriced.
+3. **Which rows.** A row counts if its issuer is the leg's printed name or one of the leg's `aliases`
+   in terminals.json. If the leg names a class letter, a row counts when it carries that letter, or when
+   it carries none and no row for that name in the month carries another letter.
+4. **Depositary shares are never priced this way.** Fund schedules print a company's ordinary shares
+   and its depositary shares under the same name, and their prices differ by the depositary ratio.
+   AstraZeneca shows this: in 2021 its ordinary shares were printed near $117 and its ADSs near $58. A
+   leg marked `depositary` stays unpriced until a source names the instrument.
+5. **Same common month.** The legs are still valued together, in the first month at or after the
+   effective month in which every leg has a price, now counting fund-row prices in the window above.
+   The output names the legs priced from fund rows.
+
+No entry that revision 1 valued changes: each was valued in its effective month from the panel.
+
 ## How to reverse
 
 Delete `docs/evidence/ADR-478/` and the code that reads it. Nothing else depends on them yet.

@@ -1,6 +1,6 @@
 # ADR-478 evidence: what holders received when a class ended
 
-- **Date:** 2026-12-18 (session #415)
+- **Date:** 2026-12-18 (sessions #415-416)
 - **Scope:** deal terms from SEC filings, and ADR-474 marks. No return, score or portfolio was computed.
 
 ## Result
@@ -10,12 +10,12 @@
 | | Classes |
 |---|---|
 | Terms read from the target's closing filing (`terminals`) | 127 |
-| &nbsp;&nbsp;valued: every share leg has an admitted mark | 102 |
+| &nbsp;&nbsp;valued: every share leg has an admitted price | 118 |
 | &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 5 |
-| &nbsp;&nbsp;a share leg not yet priced | 20 |
+| &nbsp;&nbsp;a share leg not yet priced | 4 |
 | Not yet settled (`pending`) | 13 |
 
-For the 102 valued classes, the value received divided by the class's last mark lies between 0.87 and
+For the 118 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00, apart from Discovery Series C (0.73, below). A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
@@ -24,12 +24,20 @@ Discovery Series C became one Warner Bros. Discovery share on 2022-04-08 and is 
 mark ($18.15, 0.73 of its last mark). Until session 416 WBD had no admitted mark for April to June 2022,
 so the value fell in July at $15.00 (0.60); an ADR-474 alias fix restored those months.
 
-**Unpriced legs.** The received class had no panel mark in the effective month. Canadian Pacific,
-AstraZeneca, BAT, Encana, Bank of Montreal, Energy Transfer Partners, Coca-Cola European Partners and
-Dell Class V and Enbridge were never in the S&P 500. AGL Resources, Teledyne, WestRock, Linde and Baker
-Hughes, a GE company, joined later. DowDuPont (2017-09), Kraft Heinz (2015-07), Fox Corporation (2019-03) and Smurfit
-WestRock (2024-07) joined at the merger, but the panel marks a class only from its first June as a member.
-They need prices from the same fund filings, as in ADR-476.
+**Legs priced from fund rows (revision 2).** 16 entries received a class that had no panel mark
+in the effective month. Some were never in the S&P 500 (Encana, Bank of Montreal, Coca-Cola European
+Partners, Dell Class V, Enbridge). Some joined later (AGL Resources, Teledyne, WestRock, Linde, Baker
+Hughes, a GE company). Others joined at the merger, but the panel marks a class only from its first June
+as a member (DowDuPont, Kraft Heinz, Fox Corporation, Smurfit WestRock). These legs are priced from
+ADR-474's fund filings when two families agree, in the effective month or the two months after it.
+`priced_from_fund_rows` names them. Four entries took a later month: Dow and DuPont (2017-09), Encana
+(2019-04) and Coca-Cola European Partners (2016-07). Their values relative to the last mark run from 0.97
+(Teledyne) to 1.13 (Kraft, whose $16.50 special dividend is in cash).
+
+**Unpriced legs (4).** Only one fund family prints Canadian Pacific (2021-12) and Energy Transfer
+Partners units (2012-10). AstraZeneca and BAT were received as ADSs. Fund schedules print ADSs and
+ordinary shares under one name, at prices that differ by the depositary ratio: AstraZeneca appears at
+about $117 and $58 in 2021-08. So a depositary leg is not priced from fund rows.
 
 **Pending.** 13 classes have no entry yet:
 - elections with proration whose result for holders who did not elect is not stated exactly (El Paso,
@@ -61,7 +69,9 @@ A value close to the last mark does not prove an entry right: the wrong Forest t
 - A contingent value right is left at zero, and the entry's status is `lower bound`, not valued
   (Celgene, Abiomed, Hologic, Walgreens, Safeway). The acquirer's accounting fair value is not used.
 - All share legs are valued in one month: the first month on or after the effective date in which
-  every leg has an admitted mark.
+  every leg has a price, from the panel or (within two months after the effective month) from fund rows.
+- A leg's `class` and `aliases` choose fund rows: Dell's Class V is printed as "dell technologies inc
+  vmware" by some families. `depositary` marks an ADS leg, which fund rows never price.
 - Payments with the combination are cash: Baker Hughes' $17.50 special dividend is in `cash`.
 - A leg's `less` is the part of each old share exchanged before it. For 21st Century Fox (2019-03),
   0.263183 of each share became 1/3 of a new Fox share, and the remaining 0.736817 took 0.4517 Disney
@@ -72,6 +82,6 @@ A value close to the last mark does not prove an entry right: the wrong Forest t
 | File | Content |
 |---|---|
 | `terminals.json` | Terms per class with the filing link, and the pending list |
-| `build_terminals.py` | Values each entry from ADR-474's marks and aliases |
+| `build_terminals.py` | Values each entry from ADR-474's marks and aliases, and from its filings for legs outside the panel. From backend/: `PYTHONPATH=.:../docs/evidence/ADR-476:../docs/evidence/ADR-474 uv run python ../docs/evidence/ADR-478/build_terminals.py <ADR-474 filings dir>` |
 | `values.json` | Value, status, effective date and its basis, valuation month, last mark, their ratio, any unpriced leg |
 | `check_sources.py` | Prints any entry whose cash, ratio or date is not in its own source filing |

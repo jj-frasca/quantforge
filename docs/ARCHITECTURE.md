@@ -1452,8 +1452,10 @@ quarter's dividend is spread over its three months. Large specials need a filing
 `docs/evidence/ADR-477/reviewed.json`.
 
 **Terminal values (ADR-478, 2026-12-18).** `app/data/terminal_values.py` values what holders received
-when a class ended: filed cash plus share legs at the received class's next admitted mark. Terms for 97
-of 144 classes are in `docs/evidence/ADR-478/`; 47 are pending, and 13 legs are not yet priced.
+when a class ended: filed cash plus share legs, all valued in one month. A received class outside the
+panel is priced from ADR-474's fund rows when two families agree, but ADS legs never are (revision 2).
+Terms for 127 of 140 classes are in `docs/evidence/ADR-478/`; 118 are valued, 5 are lower bounds
+(contingent rights), 4 have an unpriced leg, and 13 are pending.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
