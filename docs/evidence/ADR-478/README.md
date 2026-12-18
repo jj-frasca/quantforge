@@ -9,14 +9,14 @@
 
 | | Classes |
 |---|---|
-| Terms read from the target's closing filing (`terminals`) | 114 |
-| &nbsp;&nbsp;valued: every share leg has an admitted mark | 96 |
-| &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 3 |
-| &nbsp;&nbsp;a share leg not yet priced | 15 |
-| Not yet settled (`pending`) | 29 |
+| Terms read from the target's closing filing (`terminals`) | 123 |
+| &nbsp;&nbsp;valued: every share leg has an admitted mark | 102 |
+| &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 4 |
+| &nbsp;&nbsp;a share leg not yet priced | 17 |
+| Not yet settled (`pending`) | 20 |
 
-For the 96 valued classes, the value received divided by the class's last mark lies between 0.87 and
-1.24, with a median of 1.00. A ratio below 0.7 is flagged by the builder. That flag caught an error
+For the 102 valued classes, the value received divided by the class's last mark lies between 0.87 and
+1.24, with a median of 1.00, apart from Discovery Series C (0.73, below). A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
 
@@ -26,16 +26,16 @@ so the value fell in July at $15.00 (0.60); an ADR-474 alias fix restored those 
 
 **Unpriced legs.** The received class had no panel mark in the effective month. Canadian Pacific,
 AstraZeneca, BAT, Encana, Bank of Montreal, Energy Transfer Partners, Coca-Cola European Partners and
-Dell Class V were never in the S&P 500. AGL Resources, Teledyne, WestRock, Linde and Baker Hughes, a GE
-company, joined later. DowDuPont (2017-09) and Kraft Heinz (2015-07) joined at the merger, but the panel
-marks a class only from its first June as a member (2018-06 and 2016-06).
+Dell Class V and Enbridge were never in the S&P 500. AGL Resources, Teledyne, WestRock, Linde and Baker
+Hughes, a GE company, joined later. DowDuPont (2017-09), Kraft Heinz (2015-07) and Smurfit WestRock (2024-07)
+joined at the merger, but the panel marks a class only from its first June as a member.
 They need prices from the same fund filings, as in ADR-476.
 
-**Pending.** 29 classes have no entry yet:
-- elections with proration (El Paso, Time Warner Cable, Johnson Controls, Paramount);
-- terms still to confirm (DuPont's 2017 ratio, Safeway's CVRs, Wyndham's class);
-- classes whose closing filing uses other wording, such as schemes of arrangement and Irish
-  combinations (Mylan);
+**Pending.** 20 classes have no entry yet:
+- elections with proration whose result for holders who did not elect is not stated exactly (El Paso,
+  Time Warner Cable, Johnson Controls, Paramount, Andeavor, Broadcom);
+- terms still to confirm (DuPont's 2017 ratio, Safeway's CVRs, Wyndham's class, Mylan's exchange into
+  Viatris, 21st Century Fox's two classes);
 - classes that may have kept trading after leaving the index (Apollo Education, QEP, Under Armour,
   Yahoo, which became Altaba);
 - three bank failures: SVB, Signature and First Republic.
@@ -59,7 +59,7 @@ A value close to the last mark does not prove an entry right: the wrong Forest t
 - The first sentence stating what each share "was converted into the right to receive" is used. Exhibits
   that describe other securities (preferred stock, convertible notes, options) are not.
 - A contingent value right is left at zero, and the entry's status is `lower bound`, not valued
-  (Celgene, Abiomed, Hologic; Safeway is pending). The acquirer's accounting fair value is not used.
+  (Celgene, Abiomed, Hologic, Walgreens; Safeway is pending). The acquirer's accounting fair value is not used.
 - All share legs are valued in one month: the first month on or after the effective date in which
   every leg has an admitted mark.
 - Payments with the combination are cash: Baker Hughes' $17.50 special dividend is in `cash`.

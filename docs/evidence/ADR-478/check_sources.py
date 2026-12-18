@@ -56,9 +56,10 @@ def main(table: pathlib.Path) -> None:
         missing = [t for t in terms if not printed(t, page)]
         if missing:
             print(entry["class_key"], "terms not in source:", missing)
+        dated = text(entry["date_source"]) if "date_source" in entry else page
         if entry["date_basis"] != "filing" and entry[
             "effective_by"
-        ] not in closing_dates(page):
+        ] not in closing_dates(dated):
             print(
                 entry["class_key"],
                 "date not next to closing wording:",
