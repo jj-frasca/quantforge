@@ -96,10 +96,18 @@ and 0 otherwise. No formation breaches the 2 % limit. This assembly takes about 
   figure is the issuer's own N-CSR market value of $54.48, which is documentary, not a fund holding.
 
 Neither mark is admitted. That does not bind, because a presence check on the pinned FSDS (booleans
-only, no value printed) shows neither class is scorable where it would be held. QEP's FY2013 10-K
-(filed 2014-02-25) and Yahoo's FY2015 10-K (filed 2016-02-29) report no gross profit and no revenue
-and cost-of-revenue pair, so `gross_profitability_of` returns None. Both are outside the 2014 and
-2016 benchmark and book. §2.5(c) remains as a sentinel.
+only, no value printed) shows neither class is scorable where it would be held. Under the pinned parser, QEP's
+FY2013 10-K (filed 2014-02-25) and Yahoo's FY2015 10-K (filed 2016-02-29) yield no admissible
+gross-profit tag and no admissible aggregate revenue and cost-of-revenue pair, so
+`gross_profitability_of` returns None. Both are outside the 2014 and 2016 benchmark and book. Both
+issuers do report cost lines, but disaggregated (Yahoo: traffic acquisition and other costs; QEP:
+expense categories such as purchased commodities). The parser does not recombine them and no
+issuer-specific change is made. This is the selection limit ADR-454's coverage measurement already
+states. §2.5(c) stays as a sentinel.
+
+**Pre-freeze exposure log.** Two eligibility bits (QEP 2014 and Yahoo 2016 unscorable) were
+observed before the freeze, on 2026-12-18, by field presence only. No GP value, rank or portfolio
+was computed. This is recorded separately from outcome blindness (Dot, QF-ADR474-PRICE-QA-01).
 
 ## FSDS input (pinned, not read)
 

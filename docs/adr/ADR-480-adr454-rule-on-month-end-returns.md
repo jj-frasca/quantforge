@@ -91,9 +91,10 @@ quantities.
    - (c) **No ending.** A class that kept trading (ADR-478 pending reasons for QEP, Under Armour
      class C and Yahoo/Altaba), or that has no ADR-478 entry, and has no closing June mark. Its missing
      price is not evidence of an ending (ADR-460). If such a member is held in either leg, the verdict
-     is `NOT_RUN_INPUT`. A presence check on the pinned FSDS, with no value read, finds that QEP's
-     FY2013 and Yahoo's FY2015 10-Ks report neither gross profit nor a revenue and cost-of-revenue
-     pair. Both are therefore unscorable at the 2014 and 2016 formations, outside both legs, and the
+     is `NOT_RUN_INPUT`. A presence check on the pinned FSDS, with no value read, finds that under the
+     pinned parser QEP's FY2013 and Yahoo's FY2015 10-Ks yield no admissible gross-profit tag and no
+     admissible aggregate revenue and cost-of-revenue pair. Both issuers report disaggregated cost
+     lines, which the parser does not recombine. Both are therefore unscorable at the 2014 and 2016 formations, outside both legs, and the
      rule is not expected to bind. It stays in force as a sentinel. Under Armour class C's missing
      2018 June lies inside a gap that §2.6 carries, and it is never bought without an admitted June
      mark (§2.4).
@@ -208,8 +209,10 @@ with this one at N = 2 with the Bonferroni line.
     are fiscal, it can move them across a June boundary.
   - Month-end drawdown understates the drawdown within a month.
   - Valuing contingent rights at zero biases endings slightly down, in both legs.
-- §2.5(c) is not expected to bind: QEP and Yahoo are unscorable at the formations that would hold
-  them across their missing Junes (implementation record).
+- §2.5(c) is not expected to bind: QEP and Yahoo are unscorable under the pinned parser at the
+  formations that would hold them across their missing Junes (implementation record). That is the
+  stated tag-coverage limit (ADR-454 implementation record, "Coverage measurement"), not a finding
+  that either issuer lacked a cost of revenue.
 
 ## How to reverse
 
