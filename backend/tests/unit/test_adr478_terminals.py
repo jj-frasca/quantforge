@@ -48,6 +48,9 @@ def test_every_terminal_names_an_sec_filing() -> None:
 
 def test_every_valued_terminal_is_near_the_last_price() -> None:
     values = json.loads((EVIDENCE / "ADR-478" / "values.json").read_text())["values"]
-    valued = [v["value_over_last_price"] for v in values if v["value"] is not None]
+    valued = {v["class_key"]: v for v in values if v["value"] is not None}
     assert len(valued) > 80
-    assert all(0.7 < share < 1.6 for share in valued)
+    outside = {k for k, v in valued.items() if not 0.7 < v["value_over_last_price"] < 1.6}
+    # WBD has no admitted mark for 2022-04..06, so Series C is valued at July's mark.
+    assert outside == {"0001437107:DISCK"}
+    assert valued["0001437107:DISCK"]["month"] == "2022-07"
