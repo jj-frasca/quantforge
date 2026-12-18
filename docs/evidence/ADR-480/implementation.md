@@ -12,7 +12,7 @@
 | §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 | §1, §2.3, §2.4 | `cross_sectional/adr480_assembly.build_adr480_inputs`: ADR-454's membership, ADR-467 class keys and ADR-458 SIC per formation; each class's admitting June families as its `dollar_volume`; ADR-479 steps into `total_return_panel` on the calendar's sessions, with ADR-478's pending acquisitions; ADR-455's input limits | `tests/unit/test_adr480_assembly.py` |
 | §1, §2 inputs | `cross_sectional/adr480_tables`: `read_steps` (ADR-479 CSVs, chain-checked), `read_june_families` (ADR-474 marks), `read_acquired` (ADR-478 pending kind `acquired`), `read_membership` (ADR-455 table). No fundamentals are read. On the committed tables: 780 classes with 89,200 steps (4 without a return); 8,205 admitted June marks; 3 acquired pending classes. The 25 classes with one mark and no step all have only a 2026-06 mark, the final formation, which is never held | `tests/unit/test_adr480_tables.py` |
-| §2.10 | `cross_sectional/adr480_once.run_once`: checks the SHA-256 of the 18 pinned paths (`PINNED`: ADR-454 membership and class links, ADR-474 to ADR-479 tables, and `fsds-manifest.json`) and of every FSDS quarter that manifest lists before reading anything, claims the result file exclusively, parses the FSDS filings and SIC (choice 12), records an assembly failure as `NOT_RUN_INPUT`, and writes the pins with the result | `tests/unit/test_adr480_once.py` |
+| §2.10 | `cross_sectional/adr480_once.run_once`: checks the SHA-256 of the 19 pinned paths (`PINNED`: ADR-454 membership, class links and XNYS calendar, ADR-474 to ADR-479 tables, and `fsds-manifest.json`) and of every FSDS quarter that manifest lists before reading anything. It then claims the result file exclusively and writes a synced `claimed` receipt holding the pins and the calendar's identity (session count, first and last date, SHA-256 of the session list). It parses the FSDS filings and SIC (choice 12) and records an assembly failure as `NOT_RUN_INPUT`. The receipt is replaced atomically with `complete` and the result, or with `interrupted` and the error after any other failure. A `claimed` or `interrupted` receipt means the one attempt is spent and its reads are unknown: it is never retried, automatically or by hand (Dot, QF-ADR474-PRICE-QA-01) | `tests/unit/test_adr480_once.py` |
 | §5 | The sentinels on the committed tables, by placement only (no return value is asserted or printed): Nicor and AGL are two classes and Nicor ends in 2011-12; Forest keeps its June 2014 price and its value arrives in July; Coca-Cola Enterprises falls back; Coventry's value arrives in May 2013; QEP and Yahoo have no ending, so holding either refuses | `tests/unit/test_adr480_sentinels.py` |
 
 ## Implementation choices (made before data; binding once frozen)
@@ -94,6 +94,8 @@ in the store matches its pin. 2009q1 starts the window because the first 10-K XB
 from mid-2009, and the 18-month fiscal-year limit reaches back from the 2011 formation.
 Retrieved 2026-12-18: 70 quarters, 5.64 GB. 2009q1 holds header-only tables (no XBRL 10-K yet).
 2020q3–2021q2 match the SHA-256 prefixes in ADR-454's coverage measurement of 2026-12-10.
+The SEC reprocessed the historical FSDS extraction in December 2024. These pins certify the snapshot
+retrieved here, not the content of the data sets as first published.
 
 ## Still to build before the freeze
 

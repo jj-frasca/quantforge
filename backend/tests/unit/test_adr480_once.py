@@ -149,3 +149,39 @@ def test_run_once_given_a_changed_fsds_zip_refuses_before_reading(tmp_path: Path
         _run(tmp_path, pins, spy)
     assert spy.calls == []
     assert not (tmp_path / "result.json").exists()
+
+
+def test_run_once_given_a_failure_after_the_claim_leaves_an_interrupted_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dot (QF-ADR474-PRICE-QA-01): a post-claim failure must not leave an empty, ambiguous file."""
+    pins = _repo(tmp_path)
+
+    def broken(_: object) -> object:
+        raise FileNotFoundError("synthetic read failure")
+
+    monkeypatch.setattr(once, "_read_fsds", broken)
+    with pytest.raises(FileNotFoundError):
+        _run(tmp_path, pins, _Spy())
+    receipt = json.loads((tmp_path / "result.json").read_text())
+    assert receipt["state"] == "interrupted"
+    assert "FileNotFoundError" in receipt["error"]
+    assert receipt["pins"] == pins
+    assert "result" not in receipt
+    spy = _Spy()
+    with pytest.raises(FileExistsError):
+        _run(tmp_path, pins, spy)
+    assert spy.calls == []
+
+
+def test_run_once_binds_the_calendar_identity_to_the_receipt(tmp_path: Path) -> None:
+    pins = _repo(tmp_path)
+    _run(tmp_path, pins, _Spy())
+    receipt = json.loads((tmp_path / "result.json").read_text())
+    assert receipt["state"] == "complete"
+    calendar = receipt["calendar"]
+    assert calendar["sessions"] == len(SESSIONS)
+    assert (calendar["start"], calendar["end"]) == ("2011-06-01", "2013-07-31")
+    joined = "\n".join(d.strftime("%Y-%m-%d") for d in SESSIONS)
+    assert calendar["sha256"] == hashlib.sha256(joined.encode()).hexdigest()
+    assert once.CALENDAR in once.PINNED
