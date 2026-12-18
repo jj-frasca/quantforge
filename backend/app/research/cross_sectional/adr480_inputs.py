@@ -32,12 +32,14 @@ class Panel:
     """``prices``: a total-return index per class, one row per month-end.
 
     ``carried`` counts months held flat inside a multi-month step, by (class, June-year);
-    ``fallbacks`` lists classes sold at their last mark (ADR-480 §2.5(b)).
+    ``carried_marks`` holds each (class, month-end) whose price is one of those flat values, not a
+    mark; ``fallbacks`` lists classes sold at their last mark (ADR-480 §2.5(b)).
     """
 
     prices: pd.DataFrame
     events: dict[str, TerminalEvent] = field(default_factory=dict)
     carried: dict[tuple[str, int], int] = field(default_factory=dict)
+    carried_marks: set[tuple[str, pd.Timestamp]] = field(default_factory=set)
     fallbacks: list[str] = field(default_factory=list)
 
 
@@ -91,6 +93,7 @@ def total_return_panel(
             for i in range(start + 1, stop):
                 values[i] = level
                 panel.carried[key, _year_end(i)] = panel.carried.get((key, _year_end(i)), 0) + 1
+                panel.carried_marks.add((key, close(_month(i))))
             level *= 1 + step.gross
             values[stop] = level
         if ending is not None:
@@ -98,6 +101,7 @@ def total_return_panel(
             if ending.gross is not None and stop <= _year_end(start + 1) * 12 + 5:
                 for i in range(start + 1, stop):
                     values[i] = level
+                    panel.carried_marks.add((key, close(_month(i))))
                     year = (key, _year_end(i))
                     panel.carried[year] = panel.carried.get(year, 0) + 1
                 panel.events[key] = TerminalEvent(close(_month(stop - 1)), ending.gross)

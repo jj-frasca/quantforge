@@ -85,6 +85,25 @@ def _schedules(
     return book, bench, held, unscorable
 
 
+def _require_closing_marks(panel: Panel, schedule: Schedule, last: pd.Timestamp) -> None:
+    """Refuse a lot still held at its year's closing June whose price there is carried (§2.5(c)).
+
+    The account would value and sell the old lot at that flat price (FINDING-390). A lot disposed of
+    by a terminal event before the close is not held there.
+    """
+    for n, (_, names) in enumerate(schedule):
+        end = schedule[n + 1][0] if n + 1 < len(schedule) else last
+        for name in names:
+            event = panel.events.get(name)
+            if event is not None and event.last_close < end:
+                continue
+            if (name, end) in panel.carried_marks:
+                raise ValueError(
+                    f"{name} is held at {end.date()} without an observed closing mark "
+                    "(ADR-480 §2.5(c))"
+                )
+
+
 def _leg(inputs: Adr480Inputs, schedule: Schedule, end: pd.Timestamp, cost: float) -> pd.Series:
     prices = inputs.panel.prices.loc[:end]
     net = annual_buy_and_hold_returns(
@@ -137,6 +156,8 @@ def evaluate_adr480(
 
     try:
         book_s, bench_s, held, unscorable = _schedules(inputs, formations)
+        for schedule in (book_s, bench_s):
+            _require_closing_marks(inputs.panel, schedule, last)
         book = _leg(inputs, book_s, last, COST_RATE)
         bench = _leg(inputs, bench_s, last, COST_RATE)
     except ValueError as exc:

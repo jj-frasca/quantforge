@@ -39,7 +39,13 @@
    A class that ADR-478 lists as pending with kind `acquired` (Andeavor, Broadcom, El Paso) has no
    ending step, but it falls back in the same way (`pending_acquisitions`).
 5. **No ending** (§2.5(c)). No event is made. If the class is held, its missing price makes the
-   account refuse (`NOT_RUN_INPUT`).
+   account refuse (`NOT_RUN_INPUT`). A gap that spans the closing June of a lot's year puts a carried
+   price there, which the account would read as a mark and sell the old lot at (Codex FINDING-390).
+   So before the account runs, `_require_closing_marks` refuses when any lot of either leg, including
+   a benchmark-only name and the final cutoff, is still held at its closing June and that price is
+   carried (`Panel.carried_marks`). A lot disposed of by a terminal event before the close is not
+   held there. Synthetic tests run the full evaluator: book, benchmark-only and final-cutoff cases
+   refuse; a gap that ends on an observed June and an unheld class do not.
 6. **A non-ending step without a return** refuses at once (§2.7).
 7. **Dates.** Each month is dated at its last XNYS session, from the ADR-457 calendar. ADR-454's June
    formation close is the last session on or before 30 June, and the account requires the formation
@@ -77,6 +83,10 @@ excess comes from single missing marks in 2022-07 and 2022-11. Dreyfus filed onl
 for 2022-07-31. Shelton's "2022-11-30" N-PORT-P filings carry September prices and fail ADR-474's
 agreement rule. QEP (2015) and Yahoo (2017) would refuse under §2.5(c) if held, and so would the three
 banks (2023) under §2.5(d).
+
+A closing-mark census (2026-12-18, same inputs): of all members with an admitted June mark, one has a
+gap spanning the next June, QEP 2014→2015 (gap 2015-05 to 2015-07). Under Armour class C has no
+June 2017 mark, so it is never bought before its 2018 gap.
 
 With the pinned FSDS `sub.txt` SIC (no `num.txt` read, so still no financial figure), ADR-458's
 unknown-SIC share per formation is 0.60 % in 2011 (CFN, MMI, QEP: `lag_only`), 0.20 % in 2018

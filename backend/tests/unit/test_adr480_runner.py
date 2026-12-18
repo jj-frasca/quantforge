@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import date
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
@@ -132,3 +133,69 @@ def test_june_targets_do_not_depend_on_a_later_fallback() -> None:
     assert dict(book_a)[june_2015] == dict(book_b)[june_2015]
     assert dict(bench_a)[june_2015] == dict(bench_b)[june_2015]
     assert "S24" in dict(book_b)[june_2015]
+
+
+def _gap_over(inputs: Adr480Inputs, key: str, after: str, by: str) -> None:
+    """Give ``key`` monthly steps with one gap step from ``after`` to ``by`` (FINDING-390)."""
+    index = inputs.panel.prices.index
+    first = index[0].year * 12 + index[0].month - 1
+    last = max(index[-1].year * 12 + index[-1].month - 1, int(by[:4]) * 12 + int(by[5:]) - 1)
+    months = [_month(i) for i in range(first, last + 1)]
+    span = months.index(by) - months.index(after)
+    path = [
+        *(
+            Step(key, a, b, 1, 0.01, 1.0, 0.0, 0.0, False, ())
+            for a, b in pairwise(months)
+            if b <= after
+        ),
+        Step(key, after, by, span, 0.2, 1.0, 0.0, 0.0, False, ("gap",)),
+        *(
+            Step(key, a, b, 1, 0.01, 1.0, 0.0, 0.0, False, ())
+            for a, b in pairwise(months)
+            if a >= by
+        ),
+    ]
+    panel = total_return_panel({key: path}, inputs.calendar.sessions)
+    inputs.panel.prices[key] = panel.prices[key].reindex(index)
+    inputs.panel.carried.update(panel.carried)
+    inputs.panel.carried_marks |= panel.carried_marks
+
+
+@pytest.mark.parametrize("key", ["S24", "S00"], ids=["book", "benchmark_only"])
+def test_a_lot_held_into_a_june_it_has_no_mark_for_refuses(
+    monkeypatch: pytest.MonkeyPatch, key: str
+) -> None:
+    """FINDING-390: a May-July gap must not let the old lot be sold at a carried June (§2.5(c))."""
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.0)
+    _gap_over(inputs, key, "2015-05", "2015-07")
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert key in result.reason and "closing mark" in result.reason
+
+
+def test_a_lot_held_into_the_final_cutoff_without_its_mark_refuses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.0)
+    _gap_over(inputs, "S24", "2021-05", "2021-07")
+    assert pd.isna(inputs.panel.prices["S24"]).sum() == 0
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert "S24" in result.reason and "2021-06-30" in result.reason
+
+
+@pytest.mark.parametrize(
+    ("key", "after", "by"),
+    [("S24", "2015-04", "2015-06"), ("Z99", "2015-05", "2015-07")],
+    ids=["gap_ends_on_an_observed_june", "unheld_class"],
+)
+def test_a_carried_month_that_is_not_a_held_closing_mark_does_not_refuse(
+    monkeypatch: pytest.MonkeyPatch, key: str, after: str, by: str
+) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.0)
+    _gap_over(inputs, key, after, by)
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}
