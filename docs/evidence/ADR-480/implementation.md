@@ -65,6 +65,19 @@
     admitted mark, so the member is unpriced and never bought at it
     (`test_build_adr480_inputs_never_buys_at_a_carried_june_price`).
 
+## Pre-freeze structural checks (prices and membership only; no fundamental read)
+
+On 2026-12-18 `build_adr480_inputs` ran on the committed tables with the pinned XNYS calendar, every
+CIK given a stub SIC and no filings. No GP value, rank, portfolio or return was computed. All ADR-479
+class keys map to ADR-467 keys. Unpriced members per formation (§2.4, against the snapshot rows):
+0 in every June except 2015 (2 of 502, 0.40 %: TEG, QEP) and 2020 (1 of 505, 0.20 %: TMUS), all under
+ADR-455's 2 % limit. The panel has 134 terminal events, of which 8 are fallbacks. A separate census of
+the full membership gave carried shares of 0.30–0.82 % per June-year, and 1.69 % in 2023. 2023's
+excess comes from single missing marks in 2022-07 and 2022-11. Dreyfus filed only NT NPORT-P notices
+for 2022-07-31. Shelton's "2022-11-30" N-PORT-P filings carry September prices and fail ADR-474's
+agreement rule. QEP (2015) and Yahoo (2017) would refuse under §2.5(c) if held, and so would the three
+banks (2023) under §2.5(d).
+
 ## Still to build before the freeze
 
 - FSDS filings and SIC for 2011–2026 (`fsds_filings.read_fsds_zip`, `sic_records`). The quarterly
