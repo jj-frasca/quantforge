@@ -78,6 +78,13 @@ for 2022-07-31. Shelton's "2022-11-30" N-PORT-P filings carry September prices a
 agreement rule. QEP (2015) and Yahoo (2017) would refuse under §2.5(c) if held, and so would the three
 banks (2023) under §2.5(d).
 
+With the pinned FSDS `sub.txt` SIC (no `num.txt` read, so still no financial figure), ADR-458's
+unknown-SIC share per formation is 0.60 % in 2011 (CFN, MMI, QEP: `lag_only`), 0.20 % in 2018
+(EVRG, `lag_only`), 0.20 % in 2019–2021 and 0.40 % in 2022 (First Republic, then also Signature:
+`no_record`, as ADR-466 expects for bank-regulator filers), 0.40 % in 2026 (two new 2026 registrants),
+and 0 otherwise. No formation breaches the 2 % limit. This assembly takes about 15 minutes, mostly in
+`sic_as_of`.
+
 ## FSDS input (pinned, not read)
 
 `fetch_fsds.py` downloads the SEC Financial Statement Data Sets quarters 2009q1–2026q2 to a store
