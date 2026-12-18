@@ -5,13 +5,13 @@
 
 ## Result
 
-89,065 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
+89,069 steps between consecutive ADR-474 marks were examined, over all 805 share classes.
 
 | Outcome | Steps |
 |---|---|
 | Whole ratio found by share counts and price (`accepted`) | 108 |
 | Small ratio found, needs a filing (`review`) | 20 |
-| Large move (below 0.7x or above 1.5x) with no ratio | 357 |
+| Large move (below 0.7x or above 1.5x) with no ratio | 358 |
 
 `reviewed.json` holds 17 splits with a company filing on sec.gov: nine small ratios from the review
 list, and seven splits that the method missed. Four of those were found later, in
@@ -43,7 +43,7 @@ Sixteen accepted splits belong to classes outside the 2026 snapshot. No second l
 ## Limits
 
 - The date is known only to lie between two marks. A dividend in the same step could be on either basis.
-- The 357 large moves are mostly market moves, but they include separations, new share classes and
+- The 358 large moves are mostly market moves, but they include separations, new share classes and
   special dividends. They are listed in `splits.json` and **must be resolved before any return is used**.
 - A missed split smaller than the large-move bounds (5-for-4, say) would not be listed. yfinance shows
   none for surviving members beyond those above.

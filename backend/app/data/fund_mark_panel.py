@@ -5,7 +5,13 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from app.data.fund_schedules import ImpliedPrice, Mark, admit_mark, values_agree
+from app.data.fund_schedules import (
+    MAX_RELATIVE_BAND,
+    ImpliedPrice,
+    Mark,
+    admit_mark,
+    values_agree,
+)
 
 NEIGHBOURS = 25
 MIN_NEIGHBOURS = 10
@@ -100,7 +106,9 @@ def bound_observations(observations: Sequence[Observation]) -> list[Observation]
 
 
 def _bare_name_is_ambiguous(rows: Sequence[Observation]) -> bool:
-    return any(not values_agree(rows[0].implied, o.implied) for o in rows[1:])
+    # A row too coarse for admit_mark to use is no evidence of a second class either.
+    usable = [o for o in rows if o.implied.band <= MAX_RELATIVE_BAND * o.implied.price]
+    return any(not values_agree(usable[0].implied, o.implied) for o in usable[1:])
 
 
 def match_marks(

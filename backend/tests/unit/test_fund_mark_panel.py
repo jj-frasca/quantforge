@@ -36,6 +36,14 @@ def test_bare_names_for_two_classes_in_one_document_are_ambiguous() -> None:
     assert match_marks(rows, [NIKE], "2013-05")["nike-b"].status == "single_family"
 
 
+def test_a_row_too_coarse_to_price_does_not_make_a_name_ambiguous() -> None:
+    """Newell 2018-06: a small holding gave 24.39 +/- 1.39 beside 25.79 rows in the same report."""
+    coarse = Observation("a", "a", "nike", "", None, ImpliedPrice(24.39, 1.388))
+    rows = [_o("a", "nike", 25.79), coarse, _o("b", "nike", 25.79, "b")]
+    mark = match_marks(rows, [NIKE], "2018-06")["nike-b"]
+    assert (mark.status, mark.price) == ("admitted", 25.79)
+
+
 def test_an_isin_carries_the_letter_between_documents() -> None:
     fox = [
         Alias("fox-a", "fox", "a", "2019-04", "2026-06"),

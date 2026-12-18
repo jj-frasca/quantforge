@@ -10,9 +10,9 @@
 
 | Class-months | Count | Share |
 |---|---|---|
-| Admitted: two fund families agree | 89,870 | 98.4 % |
-| One family only | 462 | 0.5 % |
-| Conflict | 29 | under 0.1 % |
+| Admitted: two fund families agree | 89,874 | 98.4 % |
+| One family only | 459 | 0.5 % |
+| Conflict | 28 | under 0.1 % |
 | No price, before the class's last mark | 49 | 0.1 % |
 | No price, after the class's last mark | 923 | 1.0 % |
 | **Total** | **91,333** | |
@@ -25,16 +25,16 @@ the year. Of 7,544 memberships in the 2011 to 2025 snapshots:
 
 | Admitted price | Memberships |
 |---|---|
-| At both ends | 7,396 (98.0 %) |
-| At the start only | 142 |
-| At the end only | 3 |
+| At both ends | 7,400 (98.1 %) |
+| At the start only | 139 |
+| At the end only | 2 |
 | At neither | 3 |
 
 Before T. Rowe Price and CREF were added, 311 memberships had a start price only. When a member leaves
 the index the S&P 500 funds sell it, and Vanguard was then the only family that reported it in June.
 Both added trusts hold total-market portfolios and report at quarter-ends. Campbell's 2026-06 was kept as
 a holdout while they were added: three families now give 22.27, the figure the reviewer had found
-independently. Most of the 142 left are members that were acquired or delisted during the year. `coverage.json` lists the last month observed and the last month
+independently. Most of the 139 left are members that were acquired or delisted during the year. `coverage.json` lists the last month observed and the last month
 admitted for each class separately. Neither says that the class stopped trading.
 
 Warner Bros. Discovery had no mark for 2022-04 to 2022-06 until session 416: an alias kept the

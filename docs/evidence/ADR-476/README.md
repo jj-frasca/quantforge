@@ -8,13 +8,13 @@
 | | Count |
 |---|---|
 | Distributions with a ratio stated in a linked filing | 126 |
-| Parent not held over that month (it had just left the index) | 3 |
-| Priced values (one per parent class and company received) | 123 |
-| &nbsp;&nbsp;two fund families agree on the price | 111 |
+| Parent not held over that month (it had just left the index) | 2 |
+| Priced values (one per parent class and company received) | 124 |
+| &nbsp;&nbsp;two fund families agree on the price | 112 |
 | &nbsp;&nbsp;one family | 9 |
 | &nbsp;&nbsp;one price, neighbour rule not met or rounding band above 0.5 % | 2 |
 | &nbsp;&nbsp;price from the parent's own filing (`filing`) | 1 |
-| Steps between marks that they correct | 118 |
+| Steps between marks that they correct | 119 |
 
 The one `filing` price is Technip Energies (TechnipFMC, 2021-02). It is listed only in Paris, so no fund
 in the corpus prices it. TechnipFMC's 10-Q for 2021-03-31 carries its 82.3 million retained shares at

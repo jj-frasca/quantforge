@@ -5,7 +5,7 @@
 
 ## Result
 
-143 share classes have no admitted June price at the end of at least one membership year.
+140 share classes have no admitted June price at the end of at least one membership year.
 
 | | Classes |
 |---|---|
@@ -13,7 +13,7 @@
 | &nbsp;&nbsp;valued: every share leg has an admitted mark | 102 |
 | &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 4 |
 | &nbsp;&nbsp;a share leg not yet priced | 17 |
-| Not yet settled (`pending`) | 20 |
+| Not yet settled (`pending`) | 17 |
 
 For the 102 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00, apart from Discovery Series C (0.73, below). A ratio below 0.7 is flagged by the builder. That flag caught an error
@@ -31,13 +31,14 @@ Hughes, a GE company, joined later. DowDuPont (2017-09), Kraft Heinz (2015-07) a
 joined at the merger, but the panel marks a class only from its first June as a member.
 They need prices from the same fund filings, as in ADR-476.
 
-**Pending.** 20 classes have no entry yet:
+**Pending.** 17 classes have no entry yet:
 - elections with proration whose result for holders who did not elect is not stated exactly (El Paso,
   Time Warner Cable, Johnson Controls, Paramount, Andeavor, Broadcom);
 - terms still to confirm (DuPont's 2017 ratio, Safeway's CVRs, Wyndham's class, Mylan's exchange into
   Viatris, 21st Century Fox's two classes);
-- classes that may have kept trading after leaving the index (Apollo Education, QEP, Under Armour,
-  Yahoo, which became Altaba);
+- classes that kept trading but have a single-family or no June mark (QEP, Under Armour class C, and
+  Yahoo, which became Altaba). Apollo Education, Newell and Wyndham were in this group until ADR-474's
+  third revision gave them June marks;
 - three bank failures: SVB, Signature and First Republic.
 
 `terminals.json` lists the reason for each.

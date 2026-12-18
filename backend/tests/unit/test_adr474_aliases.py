@@ -53,6 +53,9 @@ def test_aliases_stay_inside_the_window(aliases: list[Alias]) -> None:
         ("ingersoll rand", "2019-06", "0001466258:IR"),
         ("ingersoll rand", "2021-06", "0001699150:IR"),
         ("arconic", "2016-12", "0000004281:AA"),
+        # Funds still printed the old name at the first June after a rename.
+        ("wyndham worldwide", "2018-06", "0001361658:WYN"),
+        ("apollo group", "2014-06", "0000929887:APOL"),
     ],
 )
 def test_a_reused_name_follows_the_company_that_had_it(

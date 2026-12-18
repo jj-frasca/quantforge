@@ -101,12 +101,30 @@ trusts with quarter-end reports were added (table above). With them, three corre
 No admitted price moved by more than 0.004 % (a narrower band was chosen). Four months that were
 admitted before are now `conflict`, because a CREF account prints a slightly different value for the
 same holding: Equifax 2012-09, Estee Lauder 2011-12, Transocean 2014-12 and BorgWarner 2019-12. They are
-left as conflicts rather than resolved by a new rule.
+left as conflicts rather than resolved by a new rule. (BorgWarner was admitted by the third revision.)
 
 Not adopted: parsing the date and unit printed above each schedule. Layouts differ by filer and year,
 and rule 8 tests the same thing on the numbers themselves. The remaining risk is a month in which most
 of the corroborated prices are wrong in the same way. The check against yfinance in
 `docs/evidence/ADR-474/coverage.md` found no such month.
+
+## Third revision (2026-12-18, session #416)
+
+Terminal values (ADR-478) exposed June gaps in classes that kept trading. Three causes, one rule:
+
+15. **A row too coarse to price is no evidence of a second class.** Bare-name rows of one document are
+    treated as ambiguous when they disagree. A small holding printed in thousands can give a price
+    whose rounding band is wider than rule 6 allows (Newell 2018-06: 24.39 +/- 1.39 beside 25.79), and
+    it made the whole report unusable. The ambiguity test now ignores the rows that `admit_mark` ignores.
+16. **Aliases.** A cancelled class kept Warner Bros. Discovery's name for 2022-04 to 2022-06 (class C),
+    so every bare WBD row fitted two classes; it was removed, and a test refuses a bare name that
+    shares its months with another class. Funds still printed Wyndham Worldwide and Apollo Group at the
+    first June after their renames, so those names now run to 2018-06 and 2014-06.
+
+Effect: seven months gained a mark (WBD 2022-04 to 06, Newell 2018-06, Wyndham 2018-06, Apollo 2014-06,
+BorgWarner 2019-12); 47 marks gained a corroborating family; no admitted price moved by more than
+0.0014 %. FMC Technologies 2019-03 and 2019-06 lost TIAA as a family, because a coarse row had hidden
+two different values in its report; their prices are unchanged.
 
 ## What this ADR does NOT do
 
