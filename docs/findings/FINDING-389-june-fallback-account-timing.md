@@ -70,8 +70,8 @@ requirements. This review neither qualifies them nor duplicates their acquisitio
 From repository root:
 
 ```sh
-PYTHONPATH=backend backend/.venv/bin/python docs/evidence/FINDING-389/witness.py
-PYTHONPATH=backend backend/.venv/bin/python docs/evidence/FINDING-389/witness.py --require-conformance
+backend/.venv/bin/python docs/evidence/FINDING-389/replay_pinned.py
+backend/.venv/bin/python docs/evidence/FINDING-389/replay_pinned.py --require-conformance
 ```
 
 The first checks and emits the retained [receipt](../evidence/FINDING-389/receipt.json);
@@ -85,6 +85,13 @@ An initial witness equality assertion encountered ordinary binary rounding at
 or scientific threshold was involved. Independent reproduction used a separately
 constructed 100% July move and found the same mechanism; its different inputs
 and result are retained in the [review](../evidence/FINDING-389/independent-review.md).
+
+The replay copies only the nine named code/protocol/package files from the
+reviewed Git revision into an isolated temporary directory, then runs the
+unchanged witness with project Python. It reads no actual input. This preserves
+the exact receipt after later source edits. Direct `witness.py` invocation uses
+current source and may emit different source hashes or fail after a correction;
+never overwrite the original receipt to match a later implementation.
 
 ## Implication and next experiment
 
