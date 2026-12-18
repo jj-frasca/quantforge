@@ -9,13 +9,13 @@
 
 | | Classes |
 |---|---|
-| Terms read from the target's closing filing (`terminals`) | 127 |
-| &nbsp;&nbsp;valued: every share leg has an admitted price | 118 |
+| Terms read from the target's closing filing (`terminals`) | 132 |
+| &nbsp;&nbsp;valued: every share leg has an admitted price | 123 |
 | &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 5 |
 | &nbsp;&nbsp;a share leg not yet priced | 4 |
-| Not yet settled (`pending`) | 13 |
+| Not yet settled (`pending`) | 8 |
 
-For the 118 valued classes, the value received divided by the class's last mark lies between 0.87 and
+For the 123 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00, apart from Discovery Series C (0.73, below). A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
@@ -39,10 +39,17 @@ Partners units (2012-10). AstraZeneca and BAT were received as ADSs. Fund schedu
 ordinary shares under one name, at prices that differ by the depositary ratio: AstraZeneca appears at
 about $117 and $58 in 2021-08. So a depositary leg is not priced from fund rows.
 
-**Pending.** 13 classes have no entry yet:
-- elections with proration whose result for holders who did not elect is not stated exactly (El Paso,
-  Time Warner Cable, Johnson Controls, Paramount, Andeavor, Broadcom);
-- terms still to confirm (Mylan's exchange into Viatris);
+**Elections settled from the filed results.** Holders who made no election received a fixed
+package in Time Warner Cable ($100 + 0.48908178 New Charter, from Charter's closing 8-K), Johnson
+Controls (cash was undersubscribed, so $5.7293 + 0.8357 Johnson Controls plc) and Paramount (Class B
+non-electors kept one Paramount Skydance Class B share; only cash electors were prorated). Broadcom's
+final release gives the prorated deemed-cash terms to four decimals ($51.4829 + 0.0242 Broadcom
+Limited). Mylan's successor 8-K (Item 3.03) states one Viatris share per Mylan share.
+
+**Pending.** 8 classes have no entry yet:
+- elections whose result for holders who did not elect is not stated exactly: Andeavor's release
+  gives only "approximately 87%" in MPC stock, and El Paso's package includes Kinder Morgan warrants,
+  which have no price here;
 - classes that kept trading but have a single-family or no June mark (QEP, Under Armour class C, and
   Yahoo, which became Altaba). Apollo Education, Newell and Wyndham were in this group until ADR-474's
   third revision gave them June marks;
@@ -52,8 +59,8 @@ about $117 and $58 in 2021-08. So a depositary leg is not priced from fund rows.
 
 ## Dates and checks (revision 1)
 
-Each entry's `date_basis` says where its date comes from: `legal` (33, the date the merger took effect,
-read in the filing), `stated` (69, a date the filing gives next to closing wording) or `filing` (12, the
+Each entry's `date_basis` says where its date comes from: `legal` (46, the date the merger took effect,
+read in the filing), `stated` (74, a date the filing gives next to closing wording) or `filing` (12, the
 filing's own date, an upper bound). Using filing dates moved three values into the wrong month:
 Goodrich (2012-07-26, not August), Dow (2017-08-31, not September) and Cooper (2012-11-30, not December).
 
