@@ -5,26 +5,24 @@
 
 ## Result
 
-144 share classes have no admitted June price at the end of at least one membership year.
+143 share classes have no admitted June price at the end of at least one membership year.
 
 | | Classes |
 |---|---|
 | Terms read from the target's closing filing (`terminals`) | 114 |
-| &nbsp;&nbsp;valued: every share leg has an admitted mark | 95 |
+| &nbsp;&nbsp;valued: every share leg has an admitted mark | 96 |
 | &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 3 |
 | &nbsp;&nbsp;a share leg not yet priced | 15 |
-| &nbsp;&nbsp;valued, but flagged far below the last mark | 1 |
-| Not yet settled (`pending`) | 30 |
+| Not yet settled (`pending`) | 29 |
 
-For the 95 valued classes, the value received divided by the class's last mark lies between 0.87 and
+For the 96 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00. A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
 
-The one flagged class is correct by the rule. Discovery Series C became one Warner Bros. Discovery share
-on 2022-04-08. WBD has no admitted mark for 2022-04 to 2022-06, so the first mark is July's $15.00, against
-Series C's last mark of $24.97 in March. The value sits in 2022-07, and the fall between April and July
-is WBD's. Why those three WBD months are not admitted is an ADR-474 question still open.
+Discovery Series C became one Warner Bros. Discovery share on 2022-04-08 and is valued at WBD's April
+mark ($18.15, 0.73 of its last mark). Until session 416 WBD had no admitted mark for April to June 2022,
+so the value fell in July at $15.00 (0.60); an ADR-474 alias fix restored those months.
 
 **Unpriced legs.** The received class had no panel mark in the effective month. Canadian Pacific,
 AstraZeneca, BAT, Encana, Bank of Montreal, Energy Transfer Partners, Coca-Cola European Partners and
@@ -33,15 +31,13 @@ company, joined later. DowDuPont (2017-09) and Kraft Heinz (2015-07) joined at t
 marks a class only from its first June as a member (2018-06 and 2016-06).
 They need prices from the same fund filings, as in ADR-476.
 
-**Pending.** 30 classes have no entry yet:
+**Pending.** 29 classes have no entry yet:
 - elections with proration (El Paso, Time Warner Cable, Johnson Controls, Paramount);
 - terms still to confirm (DuPont's 2017 ratio, Safeway's CVRs, Wyndham's class);
 - classes whose closing filing uses other wording, such as schemes of arrangement and Irish
   combinations (Mylan);
 - classes that may have kept trading after leaving the index (Apollo Education, QEP, Under Armour,
   Yahoo, which became Altaba);
-- Discovery Series A, which continued as Warner Bros. Discovery under the same key, so there is no
-  terminal event, only the three missing WBD marks;
 - three bank failures: SVB, Signature and First Republic.
 
 `terminals.json` lists the reason for each.

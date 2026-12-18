@@ -92,3 +92,17 @@ def test_a_class_still_in_the_index_has_a_name_in_every_month_it_is_held(
         if any(a.class_key == key and a.first <= month <= a.last for a in aliases)
     }
     assert {(k, m) for k, months in held.items() for m in months} - named == set()
+
+
+def test_a_bare_name_never_shares_its_months_with_another_class(aliases: list[Alias]) -> None:
+    """Bare rows count only for an issuer with one class that month; WBD lost 2022-04..06 so."""
+    overlaps = {
+        (bare.issuer, bare.class_key, other.class_key)
+        for bare in aliases
+        if not bare.share_class
+        for other in aliases
+        if other.issuer == bare.issuer
+        and other.class_key != bare.class_key
+        and max(bare.first, other.first) <= min(bare.last, other.last)
+    }
+    assert overlaps == set()
