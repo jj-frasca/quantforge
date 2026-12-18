@@ -33,6 +33,29 @@
 `summary.json` holds the same counts. No flag is resolved in this table. A study must say what it does
 with each one before it looks at any outcome.
 
+## Check against yfinance, surviving classes only
+
+`check_yfinance.py` compares each one-month step with the change in yfinance's adjusted close, for
+classes in the 2026 snapshot. yfinance is a check, not an input, and only the differences are reported.
+
+| Measure | Value |
+|---|---|
+| Steps compared | 66,396 (471 tickers) |
+| Median absolute difference | 18.6 basis points |
+| Mean difference | −0.17 basis points |
+| Within 0.1 % / 0.5 % / 1 % / 5 % | 31.4 % / 89.8 % / 99.0 % / 99.96 % |
+| Months without a dividend here, within 0.1 % | 94.5 % of 12,436 |
+
+Most of the difference is dividend timing. yfinance applies a dividend on its ex-date. Here it is spread
+over the quarter (ADR-477 rule 6). 28 steps differ by more than 5 %, of two kinds:
+- **Special dividends** (Symantec 2016 and 2020, KLA 2014, TransDigm, Iron Mountain). Over the quarter
+  the two agree: KLA's October to December 2014 is 1.1179 here and 1.1172 in yfinance.
+- **Spin-offs**, which yfinance adjusts in its own way or not at all (Danaher and Fortive in 2016,
+  +65 % in yfinance; Expedia, Ventas, Lennar, AT&T, DuPont, Aptiv). Here the separated company's
+  shares are priced from fund filings (ADR-476).
+
+The rules were not changed after this comparison.
+
 ## Spot checks
 
 These steps were compared with the events behind them:
@@ -52,3 +75,4 @@ right. Its monthly path is not. The same holds for every special dividend.
 | `build_returns.py` | Builds the files below from the committed ADR-474 to ADR-478 tables, in about 2 seconds |
 | `returns-2011-2018.csv.gz`, `returns-2019-2026.csv.gz` | One row per step, split by the `by` month: months, gross return, split, separation value, dividends on the `after` basis, whether it is an ending, flags. A blank split, separation or dividend means 1, 0 or 0 |
 | `summary.json` | The counts above |
+| `check_yfinance.py` | The comparison above. It needs network access the first time, to download the prices |
