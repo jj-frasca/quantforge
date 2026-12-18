@@ -95,7 +95,11 @@ and 0 otherwise. No formation breaches the 2 % limit. This assembly takes about 
   marks end in May; it left the index in mid-June and was renamed Altaba on June 19. The only same-date
   figure is the issuer's own N-CSR market value of $54.48, which is documentary, not a fund holding.
 
-Both remain §2.5(c) refusals unless an ADR changes the admission rule before the freeze.
+Neither mark is admitted. That does not bind, because a presence check on the pinned FSDS (booleans
+only, no value printed) shows neither class is scorable where it would be held. QEP's FY2013 10-K
+(filed 2014-02-25) and Yahoo's FY2015 10-K (filed 2016-02-29) report no gross profit and no revenue
+and cost-of-revenue pair, so `gross_profitability_of` returns None. Both are outside the 2014 and
+2016 benchmark and book. §2.5(c) remains as a sentinel.
 
 ## FSDS input (pinned, not read)
 
