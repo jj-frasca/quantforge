@@ -1,6 +1,6 @@
 """ADR-479 steps as the monthly price panel and terminal events ADR-454's account reads (ADR-480 §2)."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -41,8 +41,26 @@ class Panel:
     fallbacks: list[str] = field(default_factory=list)
 
 
-def total_return_panel(steps: Mapping[str, Sequence[Step]]) -> Panel:
+def _closes(sessions: pd.DatetimeIndex | None) -> Callable[[str], pd.Timestamp]:
+    if sessions is None:
+        return month_end
+    last = pd.Series(sessions, index=sessions.strftime("%Y-%m")).groupby(level=0).max()
+
+    def close(month: str) -> pd.Timestamp:
+        if month not in last.index:
+            raise ValueError(f"no session in {month}")
+        return pd.Timestamp(last[month])
+
+    return close
+
+
+def total_return_panel(
+    steps: Mapping[str, Sequence[Step]], sessions: pd.DatetimeIndex | None = None
+) -> Panel:
     """Compound each class's steps from 1.0 at its first mark.
+
+    Each month is dated at its last session in ``sessions`` (ADR-454's formation close is the last
+    session on or before 30 June), or at the calendar month-end when none are given.
 
     Notes:
         A gap is held flat and booked in its ``by`` month. An ending inside its June-year becomes a
@@ -51,6 +69,7 @@ def total_return_panel(steps: Mapping[str, Sequence[Step]]) -> Panel:
         becomes the event's return. A class with no ending gets no event, so a held missing price
         refuses in the account. A non-ending step without a return refuses here.
     """
+    close = _closes(sessions)
     columns: dict[str, dict[int, float]] = {}
     panel = Panel(pd.DataFrame())
     for key, path in steps.items():
@@ -75,21 +94,21 @@ def total_return_panel(steps: Mapping[str, Sequence[Step]]) -> Panel:
                     values[i] = level
                     year = (key, _year_end(i))
                     panel.carried[year] = panel.carried.get(year, 0) + 1
-                panel.events[key] = TerminalEvent(month_end(_month(stop - 1)), ending.gross)
+                panel.events[key] = TerminalEvent(close(_month(stop - 1)), ending.gross)
             else:
                 panel.fallbacks.append(key)
                 if last_return is None or ending.after.endswith("-06"):
                     # Never drop a June mark: it may be a formation price. Sold there instead.
-                    panel.events[key] = TerminalEvent(month_end(ending.after), None)
+                    panel.events[key] = TerminalEvent(close(ending.after), None)
                 else:
                     del values[_index(last_return.by)]
                     panel.events[key] = TerminalEvent(
-                        month_end(_month(_index(last_return.by) - 1)), last_return.gross
+                        close(_month(_index(last_return.by) - 1)), last_return.gross
                     )
         columns[key] = values
     first = min(min(v) for v in columns.values())
     last = max(max(v) for v in columns.values())
-    index = pd.DatetimeIndex([month_end(_month(i)) for i in range(first, last + 1)])
+    index = pd.DatetimeIndex([close(_month(i)) for i in range(first, last + 1)])
     panel.prices = pd.DataFrame(
         {
             key: [values.get(i, np.nan) for i in range(first, last + 1)]
@@ -98,3 +117,32 @@ def total_return_panel(steps: Mapping[str, Sequence[Step]]) -> Panel:
         index=index,
     )
     return panel
+
+
+def carried_shares(
+    panel: Panel, formations: Sequence[tuple[pd.Timestamp, Sequence[str]]]
+) -> dict[int, float]:
+    """Carried over held member-months of one leg, per June-year (ADR-480 §2.6).
+
+    Notes:
+        A member is held in each month after the formation, through the next formation, in which it
+        has a price, and in the month its terminal event falls due.
+    """
+    index = panel.prices.index
+    shares: dict[int, float] = {}
+    for n, (formation, names) in enumerate(formations):
+        end = formations[n + 1][0] if n + 1 < len(formations) else index[-1]
+        months = index[(index > formation) & (index <= end)]
+        if months.empty:
+            continue
+        year = _year_end(months[0].year * 12 + months[0].month - 1)
+        held = carried = 0
+        for name in names:
+            column = panel.prices[name].reindex(months)
+            held += int(column.notna().sum())
+            event = panel.events.get(name)
+            if event is not None and formation <= event.last_close < end:
+                held += 1
+            carried += panel.carried.get((name, year), 0)
+        shares[year] = carried / held if held else 0.0
+    return shares

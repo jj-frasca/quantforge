@@ -8,6 +8,7 @@
 | ADR-480 § | Code | Tests |
 |---|---|---|
 | §2.1, §2.2, §2.5, §2.6 | `cross_sectional/adr480_inputs.total_return_panel` turns ADR-479 steps into a monthly total-return index per class (1.0 at the first mark), `TerminalEvent`s, carried member-month counts by June-year, and the list of last-mark fallbacks. ADR-454's account (`preregistered_account.annual_buy_and_hold_returns`) then reads the panel unchanged | `tests/unit/test_adr480_inputs.py` |
+| §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 
 ## Implementation choices (made before data; binding once frozen)
 
@@ -29,10 +30,23 @@
 5. **No ending** (§2.5(c)). No event is made. If the class is held, its missing price makes the
    account refuse (`NOT_RUN_INPUT`).
 6. **A non-ending step without a return** refuses at once (§2.7).
+7. **Dates.** Each month is dated at its last XNYS session, from the ADR-457 calendar. ADR-454's June
+   formation close is the last session on or before 30 June, and the account requires the formation
+   date in the price index. A month with no session refuses.
+8. **Carried share** (`carried_shares`, §2.6), for one leg and the year after each formation:
+   - numerator: carried months of the leg's names in that June-year;
+   - denominator: the months after the formation, through the next one, in which each name has a
+     price, plus one for each terminal event that falls due in the year.
+
+   The 2 % test is applied to each leg separately.
+9. **Share-class choice** (§2.3). `form_gp_portfolio` keeps the class with the strictly larger
+   `dollar_volume` among the names sorted by symbol, so the first symbol wins a tie. ADR-480 passes the
+   number of fund families in ADR-474's `families` field for the class's June mark as that value. The
+   formation code is unchanged.
 
 ## Still to build before the freeze
 
-- The 2 % caps on carried months per leg and June-year (§2.6), which depend on what each leg holds.
-- Share-class choice by admitting families (§2.3).
+- The assembly that builds members (family counts as `dollar_volume`), runs both legs through the
+  account, and applies the 2 % carried-share test.
 - Input SHA-256 pins (§2.10), the runner around `evaluate_adr454` on monthly legs (§2.8), and
   recording ADR-454 as `NOT_RUN_INPUT`.

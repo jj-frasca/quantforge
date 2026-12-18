@@ -119,3 +119,38 @@ def test_a_held_class_without_an_ending_refuses_in_the_account() -> None:
             cost_rate=0.0,
             terminal_events=panel.events,
         )
+
+
+def test_month_ends_can_be_the_last_session_of_each_month() -> None:
+    """2012-06-30 was a Saturday, so ADR-454's June formation close is 2012-06-29."""
+    sessions = pd.bdate_range("2012-06-01", "2012-08-31")
+    panel = total_return_panel(
+        {"k": [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", 0.0)]}, sessions
+    )
+    assert list(panel.prices.index) == [
+        pd.Timestamp("2012-06-29"),
+        pd.Timestamp("2012-07-31"),
+        pd.Timestamp("2012-08-31"),
+    ]
+
+
+def test_a_month_without_a_session_refuses() -> None:
+    with pytest.raises(ValueError, match="no session"):
+        total_return_panel(
+            {"k": [_step("2012-06", "2012-07", 0.1)]}, pd.bdate_range("2012-06-01", "2012-06-30")
+        )
+
+
+def test_carried_share_is_carried_over_held_member_months_per_june_year() -> None:
+    from app.research.cross_sectional.adr480_inputs import carried_shares
+
+    steps = {
+        "a": [_step("2012-06", "2012-09", 0.0)]
+        + [_step(f"2012-{m:02d}", f"2012-{m + 1:02d}", 0.0) for m in range(9, 12)]
+        + [_step("2012-12", "2013-06", 0.0)],
+        "b": [_step("2012-06", "2012-07", 0.0), _step("2012-07", "2012-08", 0.0, ending=True)],
+    }
+    panel = total_return_panel(steps)
+    shares = carried_shares(panel, [(month_end("2012-06"), ["a", "b"])])
+    # a: 12 months held, 2 + 5 carried; b: held to its August ending, nothing carried.
+    assert shares == {2013: pytest.approx(7 / (12 + 2))}
