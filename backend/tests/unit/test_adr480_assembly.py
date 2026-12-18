@@ -101,3 +101,58 @@ def test_build_adr480_inputs_passes_pending_acquisitions_to_the_panel() -> None:
     inputs, _ = _build(steps=steps, pending_acquisitions=frozenset({KEYS[4]}))
     assert inputs.panel.fallbacks == [KEYS[4]]
     assert KEYS[4] in inputs.panel.events
+
+
+def test_build_adr480_inputs_feeds_evaluate_adr480_end_to_end(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.research.cross_sectional import adr480_runner as runner
+    from app.research.cross_sectional.adr480_runner import evaluate_adr480
+    from app.research.cross_sectional.preregistered_formation import AnnualFiling
+
+    monkeypatch.setattr(runner, "hac_size_calibration", lambda **_: {(0.0, "t5"): 0.05})
+    sessions = pd.bdate_range("2011-06-01", "2021-07-15")
+    calendar = SessionCalendar(sessions=sessions, start=sessions[0], end=sessions[-1])
+    months = list(pd.period_range("2011-06", "2021-06", freq="M").strftime("%Y-%m"))
+    years = range(2011, 2022)
+    membership: dict[int, list[tuple[str, str | None]]] = {
+        y: [(f"T{i:03d}", cik) for i, cik in enumerate(CIKS)] for y in years
+    }
+    steps = {k: _steps(k, months) for k in KEYS}
+    # KEYS[99] is acquired after its 2015-06 mark with no value: ranked in 2015, never held after.
+    steps[KEYS[99]] = [*_steps(KEYS[99], [m for m in months if m <= "2015-06"])]
+    families = {(k, f"{y}-06"): 3 for k in KEYS for y in years}
+    for y in range(2016, 2022):
+        del families[(KEYS[99], f"{y}-06")]
+    membership_after = [row for row in membership[2016] if row[1] != CIKS[99]]
+    for y in range(2016, 2022):
+        membership[y] = membership_after
+    filings = [
+        AnnualFiling(
+            cik=cik,
+            form="10-K",
+            filed=date(y, 2, 20),
+            fiscal_year_end=date(y - 1, 12, 31),
+            gross_profit=float(i),
+            revenues=None,
+            cost_of_revenue=None,
+            total_assets=100.0,
+        )
+        for i, cik in enumerate(CIKS)
+        for y in years
+    ]
+    inputs, _ = build_adr480_inputs(
+        calendar=calendar,
+        membership=membership,
+        class_links=[],
+        filings=filings,
+        sic_records=[SicRecord(f"{c}-a", c, date(2011, 3, 1), 2834) for c in CIKS],
+        steps=steps,
+        june_families=families,
+        pending_acquisitions=frozenset({KEYS[99]}),
+    )
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.n_months == 120
+    assert result.verdict in {"NULL", "TEST_ONLY", "LEAD"}
+    assert result.holdings_per_formation[4] == 19
+    assert KEYS[99] in inputs.panel.fallbacks
