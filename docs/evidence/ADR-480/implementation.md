@@ -8,6 +8,7 @@
 | ADR-480 § | Code | Tests |
 |---|---|---|
 | §2.1, §2.2, §2.5, §2.6 | `cross_sectional/adr480_inputs.total_return_panel` turns ADR-479 steps into a monthly total-return index per class (1.0 at the first mark), `TerminalEvent`s, carried member-month counts by June-year, and the list of last-mark fallbacks. ADR-454's account (`preregistered_account.annual_buy_and_hold_returns`) then reads the panel unchanged | `tests/unit/test_adr480_inputs.py` |
+| §2.6, §2.8, §3 | `cross_sectional/adr480_runner.evaluate_adr480`: ADR-454's calendar preflight, length floor, size calibration (seed 454) and branches, HAC or bootstrap p-value, Bonferroni line, upper bound, TE, IR, beta and alpha, gate conditions and verdicts, on the monthly legs. The first formation's own month is dropped, a carried share above 2 % in either leg refuses, and Sharpe is reported at √12. `preregistered_runner` is not changed | `tests/unit/test_adr480_runner.py` |
 | §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 
 ## Implementation choices (made before data; binding once frozen)
@@ -46,7 +47,10 @@
 
 ## Still to build before the freeze
 
-- The assembly that builds members (family counts as `dollar_volume`), runs both legs through the
-  account, and applies the 2 % carried-share test.
+- The assembly from the committed tables: members with family counts as `dollar_volume`, ADR-479's
+  steps into `total_return_panel` on the ADR-457 calendar, and the FSDS filings.
+10. *(choice)* **Gate Sharpes.** `metrics.sharpe_ratio` annualises by √252. The monthly values are
+    scaled by √(12/252) for reporting. The gate conditions compare signs and orderings, so the scale
+    does not change them.
 - Input SHA-256 pins (§2.10), the runner around `evaluate_adr454` on monthly legs (§2.8), and
   recording ADR-454 as `NOT_RUN_INPUT`.
