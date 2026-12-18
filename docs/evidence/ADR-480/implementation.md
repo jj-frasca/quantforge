@@ -29,8 +29,10 @@
    reinvested in that month. A June mark is never removed, because it may be a formation price. A
    class whose last mark is a June formation close is sold there: `evaluate_adr480` ranks it with
    the other members, then drops it from both legs' holdings at that formation, so it is never held
-   in the following month and adds no held month to the carried-share denominator. It is not bought,
-   so neither a purchase nor a sale is charged for it. ADR-454's account books any terminal event on
+   in the following month and adds no held month to the carried-share denominator. It is not bought
+   into the new target. An existing prior-year lot is sold by the June rebalance, and the unchanged
+   account charges the resulting sale and reinvestment turnover; no duplicate forced-sale cost is
+   added. ADR-454's account books any terminal event on
    the bar after its date (a session in ADR-454, a month here), which would otherwise leave the
    proceeds in cash for July (FINDING-389's synthetic witness). Formations are June only, so a June
    last mark is always a formation close.

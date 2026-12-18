@@ -1467,8 +1467,12 @@ classes and publishes counts only, with no return statistic, until a study is re
 and unrun. Synthetic adapter→account review shows that a protected June last-mark fallback
 executes its sale/reinvestment/cost in July, contrary to its draft June-sale contract, and
 counts a following-year holding month in the carry denominator. The written finding and
-replay in `docs/evidence/FINDING-389/` are a pre-freeze conformance blocker, not GP economics
+replay in `docs/evidence/FINDING-389/` retain historical conformance evidence, not GP economics
 or input qualification. Shared ADR-454 account semantics and all frozen studies stay unchanged.
+Peer 3cef02d86 mitigates the annual June wrapper by excluding June fallbacks from new targets
+after ranking. Independent invented account composition confirms June liquidation/cost for an
+existing lot and no July exposure/carry. This is a revised proposed construction requiring its
+own pre-freeze review; the historical low-level witness and all original evidence remain.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the

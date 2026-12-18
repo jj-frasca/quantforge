@@ -1,12 +1,42 @@
 # FINDING-389: June fallback timing in the proposed monthly account
 
 Date: 2026-12-18. Review target: `3ab8f9dcaed720afd67c6c4f66bae0e50c09ade1`.
-Status: **OPEN, synthetic conformance defect; pre-freeze blocker**.
+Status: **Historical low-level defect confirmed; annual June wrapper mitigation
+at 3cef02d86 verified on invented inputs. Proposed construction remains unadopted.**
 
 ADR-480 is proposed, unfrozen and unrun. Its monthly adapter does not implement
 draft implementation choice 4's June fallback: "sold there, with no return in the
 following month." Liquidation, reinvestment and costs occur in July instead.
 No GP result, real-input incidence or alpha effect has been measured.
+
+## Subsequent annual-wrapper mitigation
+
+Peer revision `3cef02d86ee965037a7d55d1179c17455c5b387b` changes `_schedules` to
+rank first, then exclude June fallback names from both new targets. The unchanged
+annual June rebalance can therefore close an existing prior-year lot at June,
+before July, while the next holding schedule excludes the phantom carried month.
+The original May-formation low-level witness has no annual June rebalance and
+still fails as recorded; its pinned evidence is preserved.
+
+Independent synthetic `_schedules` → `_leg` composition confirms the interior
+June path: a prior two-name book becomes one name, charges −0.001 at the June
+sale/reinvestment and earns the remaining name's +0.1 July return. The ten-name
+benchmark charges −0.0002 for removing one name and reinvesting into nine; both
+carried-share maps are zero. See the [peer-fix review](../evidence/FINDING-389/peerfix-review.md)
+and [receipt](../evidence/FINDING-389/peerfix-receipt.json). These are invented
+account returns, not GP evidence. This does not impose a terminal-endpoint sale.
+
+“Not bought” concerns the new target. An existing lot **is sold and charged** by
+the June rebalance; the proposed ADR and implementation record now distinguish
+these cases without changing arithmetic. The new exclusion after ranking is a
+revised proposed construction, not an approved like-for-like scientific repair.
+Its eligible-author/outside review, input qualification and freeze remain open.
+This exposed role neither adopts it nor computes real inputs or GP outcomes.
+
+At the reviewed peer runtime/test-fixture bytes (3cef02d86), reproduce only this
+invented integration with `PYTHONPATH=backend backend/.venv/bin/python
+docs/evidence/FINDING-389/peerfix-witness.py`. A later source change needs its own
+comparison; this command is not the immutable original-source replay below.
 
 ## Fixed comparison and result
 
@@ -56,7 +86,8 @@ when its `last_close` equals the previous row. Hence a June event executes in Ju
 
 The account behaves according to its existing interface; this finding does not
 change that shared ADR-454 interface or any frozen protocol. The proposed adapter
-and its reuse claim fail to express their own June-sale contract. The owner must
+and its reuse claim fail to express their own June-sale contract. For callers
+without the annual-wrapper mitigation above, the owner must
 resolve that mismatch before freezing ADR-480, through reviewed ADR-480-only
 semantics or explicit refusal. Moving the contract into July merely to fit this
 implementation is not an independently justified correction.
@@ -97,9 +128,8 @@ never overwrite the original receipt to match a later implementation.
 
 The alpha case **has not improved**. The unchanged scorecard remains zero ADR-018
 survivors; this is useful account-capability evidence, not negative economics
-for GP. The next useful authorized unit is an independently reviewed synthetic
-June-sale/refusal correction by the existing ADR-480 owner, followed by full
-input/account qualification before an eligible author freezes any study.
+for GP. The next useful unit is eligible-author and outside review of the revised
+construction, followed by complete input/account qualification before any freeze.
 The next already registered economic evaluation remains ADR-418's sole
 February 11, 2027 UTC window under its original owner and immutable preflight:
 64 closes / 63 intervals, funded fixed units, 10bp each side, EW/SPY/cash controls,

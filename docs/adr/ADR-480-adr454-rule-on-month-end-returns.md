@@ -82,7 +82,9 @@ quantities.
      reinvested pro rata at that month-end, the sale is charged as forced, and the member is listed in
      `last_close_fallbacks`. This is ADR-454's own fallback for a delisting without a vendor return.
      When the last mark is the June formation close itself, the member is ranked with the others but
-     not held in either leg, so nothing is bought, sold or charged for it (FINDING-389).
+     excluded from either leg's new target and is not bought into it (FINDING-389).
+     If held from the previous formation, its existing lot is liquidated by the June rebalance;
+     the unchanged account charges the resulting sale and reinvestment turnover.
    - (c) **No ending.** A class that kept trading (ADR-478 pending reasons for QEP, Under Armour
      class C and Yahoo/Altaba), or that has no ADR-478 entry, and has no closing June mark. Its missing
      price is not evidence of an ending (ADR-460). If such a member is held in either leg, the verdict
