@@ -111,27 +111,24 @@ def test_a_held_class_whose_prices_stop_without_an_ending_refuses(
     assert "S03" in result.reason
 
 
-def test_a_class_falling_back_to_a_june_formation_mark_is_sold_there_not_held_on() -> None:
-    """FINDING-389: a June last-mark fallback is ranked at that formation but never held after it."""
-    inputs = _inputs(years=10, alpha=0.30)
-    steps = [
-        Step(s, _month(i), _month(i + 1), 1, 0.01, 1.0, 0.0, 0.0, False, ())
-        for s in ("S23", "S24")
-        for i in range(2011 * 12 + 5, 2021 * 12 + 5)
+def test_june_targets_do_not_depend_on_a_later_fallback() -> None:
+    """Dot's paired worlds (QF-ADR474-PRICE-QA-01): identical at the June 2015 formation, S24 later
+    falls back in one world only. The targets formed at that June must be the same in both."""
+    going = _inputs(years=10, alpha=0.30)
+    ending = _inputs(years=10, alpha=0.30)
+    path = [
+        Step("S24", _month(i), _month(i + 1), 1, 0.01, 1.0, 0.0, 0.0, False, ())
+        for i in range(2011 * 12 + 5, 2015 * 12 + 5)
     ]
-    cut = [p for p in steps if p.class_key == "S24" and p.by <= "2015-06"]
-    ending = Step("S24", "2015-06", "2015-07", 1, None, 1.0, 0.0, 0.0, True, ("ending unpriced",))
-    keep = [p for p in steps if p.class_key == "S23"]
-    panel = total_return_panel({"S23": keep, "S24": [*cut, ending]}, inputs.calendar.sessions)
-    for key in ("S23", "S24"):
-        inputs.panel.prices[key] = panel.prices[key]
-        inputs.panel.events.pop(key, None)
-    inputs.panel.events.update(panel.events)
-    inputs.panel.fallbacks = panel.fallbacks
-    formations = runner.formation_dates_for(inputs.calendar)
+    last = Step("S24", "2015-06", "2015-07", 1, None, 1.0, 0.0, 0.0, True, ("ending unpriced",))
+    panel = total_return_panel({"S24": [*path, last]}, ending.calendar.sessions)
+    ending.panel.prices["S24"] = panel.prices["S24"]
+    ending.panel.events.update(panel.events)
+    ending.panel.fallbacks = panel.fallbacks
+    formations = runner.formation_dates_for(going.calendar)
     june_2015 = next(f for f in formations if f.year == 2015)
-    june_2014 = next(f for f in formations if f.year == 2014)
-    book, bench, held, _ = runner._schedules(inputs, formations)
-    assert "S24" in dict(book)[june_2014] and "S24" in dict(bench)[june_2014]
-    assert "S24" not in dict(book)[june_2015] and "S24" not in dict(bench)[june_2015]
-    assert held[formations.index(june_2015)] == len(dict(book)[june_2015])
+    book_a, bench_a, _, _ = runner._schedules(going, formations)
+    book_b, bench_b, _, _ = runner._schedules(ending, formations)
+    assert dict(book_a)[june_2015] == dict(book_b)[june_2015]
+    assert dict(bench_a)[june_2015] == dict(bench_b)[june_2015]
+    assert "S24" in dict(book_b)[june_2015]

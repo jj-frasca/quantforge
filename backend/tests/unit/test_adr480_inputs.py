@@ -45,15 +45,19 @@ def test_an_ending_after_the_years_june_falls_back_to_the_last_mark() -> None:
     steps = [_step("2016-03", "2016-04", 0.02), _step("2016-04", "2016-07", 0.3, ending=True)]
     panel = total_return_panel({"k": steps})
     event = panel.events["k"]
-    assert event.last_close == month_end("2016-03")
-    assert event.delisting_return == pytest.approx(0.02)
+    assert event.last_close == month_end("2016-04")
+    assert event.delisting_return is None
+    assert panel.prices["k"].loc[month_end("2016-04")] == pytest.approx(1.02)
     assert panel.fallbacks == ["k"]
+    # The month after the last mark earns an assumed zero, so it counts as carried (§2.6).
+    assert panel.carried == {("k", 2016): 1}
 
 
 def test_an_unpriced_ending_falls_back_to_the_last_mark() -> None:
     steps = [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", None, ending=True)]
     panel = total_return_panel({"k": steps})
-    assert panel.events["k"].delisting_return == pytest.approx(0.1)
+    assert panel.events["k"] == panel.events["k"].__class__(month_end("2012-07"), None)
+    assert panel.prices["k"].loc[month_end("2012-07")] == pytest.approx(1.1)
     assert panel.fallbacks == ["k"]
 
 
@@ -160,7 +164,17 @@ def test_a_pending_acquisition_falls_back_to_its_last_mark() -> None:
     """ADR-480 §2.5(b): El Paso has no ending step, but ADR-478 lists it as an acquisition."""
     steps = [_step("2012-03", "2012-04", 0.1), _step("2012-04", "2012-05", 0.02)]
     panel = total_return_panel({"k": steps}, pending_acquisitions={"k"})
-    assert panel.events["k"].last_close == month_end("2012-04")
-    assert panel.events["k"].delisting_return == pytest.approx(0.02)
+    assert panel.events["k"].last_close == month_end("2012-05")
+    assert panel.events["k"].delisting_return is None
     assert panel.fallbacks == ["k"]
     assert "k" not in total_return_panel({"k": steps}).events
+
+
+def test_a_fallback_changes_nothing_at_or_before_its_last_mark() -> None:
+    """Dot's paired worlds: a later ending must not change any price a decision could see."""
+    path = [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", -0.05)]
+    going = total_return_panel({"k": [*path, _step("2012-08", "2012-09", 0.02)]})
+    ending = total_return_panel({"k": [*path, _step("2012-08", "2012-09", None, ending=True)]})
+    seen = slice(None, month_end("2012-08"))
+    assert ending.prices["k"].loc[seen].tolist() == going.prices["k"].loc[seen].tolist()
+    assert ending.events["k"].last_close == month_end("2012-08")

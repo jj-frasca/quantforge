@@ -70,7 +70,9 @@ quantities.
 4. **A member without an admitted June mark** cannot be bought. That includes June marks that ADR-474
    leaves `single_family` or `conflict`, not only members that stopped trading. It counts toward
    ADR-455's `unpriced_share`, whose 2 % limit is unchanged and is measured against the original
-   snapshot row count. The unknown-SIC and unresolved limits are unchanged.
+   snapshot row count. The unknown-SIC and unresolved limits are unchanged. A June price carried flat
+   through a gap (§2.6) is not an admitted mark: such a member is not bought, whatever the carried
+   share, because the 2 % cap limits carry inside a holding, not entry at an unobserved price.
 5. **A class whose marks stop before the end of the holding year.**
    - (a) **Ending inside the year.** An ADR-478 entry for an acquisition, with an effective date in the
      holding year, valued (`valued` or `lower bound`) in a month inside the year. The ending step is the
@@ -78,13 +80,14 @@ quantities.
      charged as a forced sale.
    - (b) **Ending without a usable value.** An ADR-478 acquisition with an effective date in the
      holding year, whose value is pending, unpriced, or valued only after the year's last month (like
-     Coca-Cola Enterprises in July 2016). The member is sold at its last mark, the proceeds are
-     reinvested pro rata at that month-end, the sale is charged as forced, and the member is listed in
-     `last_close_fallbacks`. This is ADR-454's own fallback for a delisting without a vendor return.
-     When the last mark is the June formation close itself, the member is ranked with the others but
-     excluded from either leg's new target and is not bought into it (FINDING-389).
-     If held from the previous formation, its existing lot is liquidated by the June rebalance;
-     the unchanged account charges the resulting sale and reinvestment turnover.
+     Coca-Cola Enterprises in July 2016). The member is held through its last mark. In the next month
+     it earns zero, as ADR-454's fallback does for a delisting without a vendor return; its value is
+     then reinvested pro rata at that month-end, the sale is charged as forced, and the member is
+     listed in `last_close_fallbacks`. That zero month counts as carried under §2.6. No price, target
+     or sale at or before the last mark depends on the later ending (Dot's paired-world rule,
+     QF-ADR474-PRICE-QA-01): a member whose last mark is a June formation close is formed like any
+     other and sold in July. FINDING-389 found that an earlier draft's "sold at the last mark" could
+     not be met without that look-ahead.
    - (c) **No ending.** A class that kept trading (ADR-478 pending reasons for QEP, Under Armour
      class C and Yahoo/Altaba), or that has no ADR-478 entry, and has no closing June mark. Its missing
      price is not evidence of an ending (ADR-460). If such a member is held in either leg, the verdict

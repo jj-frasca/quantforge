@@ -69,8 +69,8 @@ def total_return_panel(
     Notes:
         A gap is held flat and booked in its ``by`` month. An ending inside its June-year becomes a
         terminal event whose return is the ending step, booked in the valuation month. An ending
-        that is unpriced or valued after that June falls back to the last mark: the last real step
-        becomes the event's return. A class with no ending gets no event, so a held missing price
+        that is unpriced or valued after that June falls back to the last mark, which is kept: the
+        event there has no return, so the next month earns zero (ADR-454's fallback). A class with no ending gets no event, so a held missing price
         refuses in the account. A non-ending step without a return refuses here.
     """
     close = _closes(sessions)
@@ -84,7 +84,6 @@ def total_return_panel(
             # The value is not settled, so the fallback applies (ADR-480 §2.5(b)).
             final = path[-1].by
             ending = Step(key, final, final, 0, None, 1.0, 0.0, 0.0, True, ())
-        last_return = None
         for step in events:
             if step.gross is None:
                 raise ValueError(f"{key} {step.by}: a held step has no computed return")
@@ -94,7 +93,6 @@ def total_return_panel(
                 panel.carried[key, _year_end(i)] = panel.carried.get((key, _year_end(i)), 0) + 1
             level *= 1 + step.gross
             values[stop] = level
-            last_return = step
         if ending is not None:
             start, stop = _index(ending.after), _index(ending.by)
             if ending.gross is not None and stop <= _year_end(start + 1) * 12 + 5:
@@ -104,15 +102,12 @@ def total_return_panel(
                     panel.carried[year] = panel.carried.get(year, 0) + 1
                 panel.events[key] = TerminalEvent(close(_month(stop - 1)), ending.gross)
             else:
+                # Held through its last mark; ADR-454's no-return fallback then earns zero in the
+                # next month and reinvests at its close, so no decision sees the later ending.
                 panel.fallbacks.append(key)
-                if last_return is None or ending.after.endswith("-06"):
-                    # Never drop a June mark: it may be a formation price. Sold there instead.
-                    panel.events[key] = TerminalEvent(close(ending.after), None)
-                else:
-                    del values[_index(last_return.by)]
-                    panel.events[key] = TerminalEvent(
-                        close(_month(_index(last_return.by) - 1)), last_return.gross
-                    )
+                panel.events[key] = TerminalEvent(close(ending.after), None)
+                year = (key, _year_end(start + 1))
+                panel.carried[year] = panel.carried.get(year, 0) + 1
         columns[key] = values
     first = min(min(v) for v in columns.values())
     last = max(max(v) for v in columns.values())

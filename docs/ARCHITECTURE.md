@@ -1473,6 +1473,11 @@ Peer 3cef02d86 mitigates the annual June wrapper by excluding June fallbacks fro
 after ranking. Independent invented account composition confirms June liquidation/cost for an
 existing lot and no July exposure/carry. This is a revised proposed construction requiring its
 own pre-freeze review; the historical low-level witness and all original evidence remain.
+Dot then showed that exclusion uses the later ending (paired worlds identical at June form
+different targets), so it was withdrawn. ADR-480's draft now follows ADR-454's own convention at
+monthly frequency: every fallback keeps its last mark, earns zero the next month, and is reinvested
+at that month's close, with the zero month counted as carried. A gap-carried June is never a
+purchase price (§2.4).
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the

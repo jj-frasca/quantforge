@@ -119,7 +119,7 @@ def test_build_adr480_inputs_feeds_evaluate_adr480_end_to_end(
         y: [(f"T{i:03d}", cik) for i, cik in enumerate(CIKS)] for y in years
     }
     steps = {k: _steps(k, months) for k in KEYS}
-    # KEYS[99] is acquired after its 2015-06 mark with no value: ranked in 2015, never held after.
+    # KEYS[99] is acquired after its 2015-06 mark with no value: formed in 2015, sold in July.
     steps[KEYS[99]] = [*_steps(KEYS[99], [m for m in months if m <= "2015-06"])]
     families = {(k, f"{y}-06"): 3 for k in KEYS for y in years}
     for y in range(2016, 2022):
@@ -154,5 +154,32 @@ def test_build_adr480_inputs_feeds_evaluate_adr480_end_to_end(
     result = evaluate_adr480(inputs, resamples=99)
     assert result.n_months == 120
     assert result.verdict in {"NULL", "TEST_ONLY", "LEAD"}
-    assert result.holdings_per_formation[4] == 19
+    assert result.holdings_per_formation[4] == 20
     assert KEYS[99] in inputs.panel.fallbacks
+
+
+def test_build_adr480_inputs_never_buys_at_a_carried_june_price() -> None:
+    """Dot: a carried June is not an admitted mark (§2.4); the 2 % cap cannot override that."""
+    steps = {k: _steps(k) for k in KEYS}
+    months = [m for m in MONTHS if not ("2012-05" <= m <= "2012-07")]
+    steps[KEYS[3]] = [
+        Step(
+            KEYS[3],
+            a,
+            b,
+            (int(b[:4]) - int(a[:4])) * 12 + int(b[5:]) - int(a[5:]),
+            0.01,
+            1.0,
+            0.0,
+            0.0,
+            False,
+            (),
+        )
+        for a, b in pairwise(months)
+    ]
+    families = _families()
+    del families[(KEYS[3], "2012-06")]
+    inputs, audit = _build(steps=steps, june_families=families)
+    assert inputs.panel.prices.loc[F2012, KEYS[3]] > 0
+    assert KEYS[3] in audit[F2012].unpriced
+    assert KEYS[3] not in {m.symbol for m in inputs.members_by_formation[F2012]}

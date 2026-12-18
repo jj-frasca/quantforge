@@ -28,18 +28,14 @@
    month. A `TerminalEvent` dated there carries the ending step's return, so the value arrives, and is
    reinvested, in the valuation month.
 4. **Fallback** (§2.5(b)). The ending is unpriced, or valued after the June that ends the year of the
-   month after the last mark. The last mark is removed and replaced by a `TerminalEvent` that carries
-   the last real step's return. The class is then sold at its last mark, and the proceeds are
-   reinvested in that month. A June mark is never removed, because it may be a formation price. A
-   class whose last mark is a June formation close is sold there: `evaluate_adr480` ranks it with
-   the other members, then drops it from both legs' holdings at that formation, so it is never held
-   in the following month and adds no held month to the carried-share denominator. It is not bought
-   into the new target. An existing prior-year lot is sold by the June rebalance, and the unchanged
-   account charges the resulting sale and reinvestment turnover; no duplicate forced-sale cost is
-   added. ADR-454's account books any terminal event on
-   the bar after its date (a session in ADR-454, a month here), which would otherwise leave the
-   proceeds in cash for July (FINDING-389's synthetic witness). Formations are June only, so a June
-   last mark is always a formation close.
+   month after the last mark. The last mark is kept, and a `TerminalEvent` there has no return, so
+   ADR-454's account books zero in the next month and reinvests at that month's close, charging the
+   forced sale. That month is counted as carried (choice 8). Nothing at or before the last mark depends
+   on the ending, so two worlds that agree up to a June formation form the same targets (Dot's
+   paired-world rule; `test_june_targets_do_not_depend_on_a_later_fallback`). An earlier draft sold
+   the class at its last mark instead: for a June last mark that left proceeds in cash for July
+   (FINDING-389), and the later attempt to drop it from that June's targets used the later ending,
+   which Dot rejected as look-ahead.
    A class that ADR-478 lists as pending with kind `acquired` (Andeavor, Broadcom, El Paso) has no
    ending step, but it falls back in the same way (`pending_acquisitions`).
 5. **No ending** (§2.5(c)). No event is made. If the class is held, its missing price makes the
@@ -52,6 +48,7 @@
    - numerator: carried months of the leg's names in that June-year;
    - denominator: the months after the formation, through the next one, in which each name has a
      price, plus one for each terminal event that falls due in the year.
+   - a fallback's zero month is in both: carried, and held as the month its event falls due.
 
    The 2 % test is applied to each leg separately.
 9. **Share-class choice** (§2.3). `form_gp_portfolio` keeps the class with the strictly larger
@@ -64,6 +61,9 @@
 11. **Unmarked sibling** (§2.3). After `members_from_snapshot`, a row without an admitted June mark is
     removed from `unpriced` when another class of the same CIK is a member at that formation. The
     denominator stays the original snapshot row count.
+12. **Carried June** (§2.4). A June price that a gap carries flat is in the panel, but it has no
+    admitted mark, so the member is unpriced and never bought at it
+    (`test_build_adr480_inputs_never_buys_at_a_carried_june_price`).
 
 ## Still to build before the freeze
 

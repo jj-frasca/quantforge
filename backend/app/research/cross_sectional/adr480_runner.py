@@ -72,24 +72,15 @@ def _schedules(
     bench: Schedule = []
     held: list[int] = []
     unscorable: list[int] = []
-    events = inputs.panel.events
     for f in formations[:-1]:
         formed = form_gp_portfolio(
             f, inputs.calendar.sessions, inputs.members_by_formation[f], inputs.filings
         )
-        # A class falling back to this June mark is sold there (ADR-480 §2.5(b), FINDING-389):
-        # ranked with the others, but never held after the formation.
-        sold = {
-            s
-            for s in inputs.panel.fallbacks
-            if s in events and events[s].last_close == f and events[s].delisting_return is None
-        }
-        holdings = [s for s in formed.holdings if s not in sold]
-        if not holdings:
+        if not formed.holdings:
             raise ValueError(f"no scorable names at formation {f.date()}")
-        book.append((f, holdings))
-        bench.append((f, [s for s in formed.benchmark if s not in sold]))
-        held.append(len(holdings))
+        book.append((f, list(formed.holdings)))
+        bench.append((f, list(formed.benchmark)))
+        held.append(len(formed.holdings))
         unscorable.append(formed.n_unscorable)
     return book, bench, held, unscorable
 
