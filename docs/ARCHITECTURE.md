@@ -1457,6 +1457,12 @@ panel is priced from ADR-474's fund rows when two families agree, but ADS legs n
 Terms for 131 of 140 classes are in `docs/evidence/ADR-478/`; 122 are valued, 5 are lower bounds
 (contingent rights), 4 have an unpriced leg, and 9 are pending.
 
+**Monthly total returns (ADR-479, 2026-12-18).** `app/data/total_returns.py` combines ADR-474 to
+ADR-478 into one gross return per class and step (two consecutive marks, or the last mark and the
+ending value). Gaps, unconfirmed splits, unexplained large moves, dividends under review and ending
+statuses are carried as flags, never resolved. `docs/evidence/ADR-479/` has 89,200 steps for 805
+classes and publishes counts only, with no return statistic, until a study is registered.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for
