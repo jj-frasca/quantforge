@@ -11,6 +11,7 @@
 | §2.6, §2.8, §3 | `cross_sectional/adr480_runner.evaluate_adr480`: ADR-454's calendar preflight, length floor, size calibration (seed 454) and branches, HAC or bootstrap p-value, Bonferroni line, upper bound, TE, IR, beta and alpha, gate conditions and verdicts, on the monthly legs. The first formation's own month is dropped, a carried share above 2 % in either leg refuses, and Sharpe is reported at √12. `preregistered_runner` is not changed | `tests/unit/test_adr480_runner.py` |
 | §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 | §1, §2.3, §2.4 | `cross_sectional/adr480_assembly.build_adr480_inputs`: ADR-454's membership, ADR-467 class keys and ADR-458 SIC per formation; each class's admitting June families as its `dollar_volume`; ADR-479 steps into `total_return_panel` on the calendar's sessions, with ADR-478's pending acquisitions; ADR-455's input limits | `tests/unit/test_adr480_assembly.py` |
+| §1, §2 inputs | `cross_sectional/adr480_tables`: `read_steps` (ADR-479 CSVs, chain-checked), `read_june_families` (ADR-474 marks), `read_acquired` (ADR-478 pending kind `acquired`), `read_membership` (ADR-455 table). No fundamentals are read. On the committed tables: 780 classes with 89,200 steps (4 without a return); 8,205 admitted June marks; 3 acquired pending classes. The 25 classes with one mark and no step all have only a 2026-06 mark, the final formation, which is never held | `tests/unit/test_adr480_tables.py` |
 
 ## Implementation choices (made before data; binding once frozen)
 
@@ -64,7 +65,8 @@
 
 ## Still to build before the freeze
 
-- Loading the committed tables into `build_adr480_inputs`: ADR-455 membership, ADR-467 class links,
-  FSDS filings and SIC, ADR-479's steps, ADR-474's June families, ADR-478's `acquired` pending keys.
+- FSDS filings and SIC for 2011–2026 (`fsds_filings.read_fsds_zip`, `sic_records`). The quarterly
+  zips are not in the repository; they are fetched and pinned at the freeze, and no GP value is
+  computed before the run.
 - Input SHA-256 pins (§2.10), a run-once script around `evaluate_adr480` (§2.8), and recording
   ADR-454 as `NOT_RUN_INPUT`.
