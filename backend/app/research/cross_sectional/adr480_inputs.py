@@ -1,0 +1,100 @@
+"""ADR-479 steps as the monthly price panel and terminal events ADR-454's account reads (ADR-480 §2)."""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from app.data.total_returns import Step
+from app.research.cross_sectional.preregistered_account import TerminalEvent
+
+
+def _index(month: str) -> int:
+    return int(month[:4]) * 12 + int(month[5:]) - 1
+
+
+def _month(index: int) -> str:
+    return f"{index // 12}-{index % 12 + 1:02d}"
+
+
+def month_end(month: str) -> pd.Timestamp:
+    return pd.Timestamp(f"{month}-01") + pd.offsets.MonthEnd(0)
+
+
+def _year_end(index: int) -> int:
+    """The June-year a month is held in: July 2012 to June 2013 is 2013."""
+    return index // 12 + (1 if index % 12 >= 6 else 0)
+
+
+@dataclass
+class Panel:
+    """``prices``: a total-return index per class, one row per month-end.
+
+    ``carried`` counts months held flat inside a multi-month step, by (class, June-year);
+    ``fallbacks`` lists classes sold at their last mark (ADR-480 §2.5(b)).
+    """
+
+    prices: pd.DataFrame
+    events: dict[str, TerminalEvent] = field(default_factory=dict)
+    carried: dict[tuple[str, int], int] = field(default_factory=dict)
+    fallbacks: list[str] = field(default_factory=list)
+
+
+def total_return_panel(steps: Mapping[str, Sequence[Step]]) -> Panel:
+    """Compound each class's steps from 1.0 at its first mark.
+
+    Notes:
+        A gap is held flat and booked in its ``by`` month. An ending inside its June-year becomes a
+        terminal event whose return is the ending step, booked in the valuation month. An ending
+        that is unpriced or valued after that June falls back to the last mark: the last real step
+        becomes the event's return. A class with no ending gets no event, so a held missing price
+        refuses in the account. A non-ending step without a return refuses here.
+    """
+    columns: dict[str, dict[int, float]] = {}
+    panel = Panel(pd.DataFrame())
+    for key, path in steps.items():
+        values = {_index(path[0].after): 1.0}
+        level, events = 1.0, list(path)
+        ending = events.pop() if events and events[-1].ending else None
+        last_return = None
+        for step in events:
+            if step.gross is None:
+                raise ValueError(f"{key} {step.by}: a held step has no computed return")
+            start, stop = _index(step.after), _index(step.by)
+            for i in range(start + 1, stop):
+                values[i] = level
+                panel.carried[key, _year_end(i)] = panel.carried.get((key, _year_end(i)), 0) + 1
+            level *= 1 + step.gross
+            values[stop] = level
+            last_return = step
+        if ending is not None:
+            start, stop = _index(ending.after), _index(ending.by)
+            if ending.gross is not None and stop <= _year_end(start + 1) * 12 + 5:
+                for i in range(start + 1, stop):
+                    values[i] = level
+                    year = (key, _year_end(i))
+                    panel.carried[year] = panel.carried.get(year, 0) + 1
+                panel.events[key] = TerminalEvent(month_end(_month(stop - 1)), ending.gross)
+            else:
+                panel.fallbacks.append(key)
+                if last_return is None or ending.after.endswith("-06"):
+                    # Never drop a June mark: it may be a formation price. Sold there instead.
+                    panel.events[key] = TerminalEvent(month_end(ending.after), None)
+                else:
+                    del values[_index(last_return.by)]
+                    panel.events[key] = TerminalEvent(
+                        month_end(_month(_index(last_return.by) - 1)), last_return.gross
+                    )
+        columns[key] = values
+    first = min(min(v) for v in columns.values())
+    last = max(max(v) for v in columns.values())
+    index = pd.DatetimeIndex([month_end(_month(i)) for i in range(first, last + 1)])
+    panel.prices = pd.DataFrame(
+        {
+            key: [values.get(i, np.nan) for i in range(first, last + 1)]
+            for key, values in columns.items()
+        },
+        index=index,
+    )
+    return panel

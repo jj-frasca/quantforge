@@ -1,0 +1,121 @@
+"""ADR-479 steps as a monthly total-return panel for ADR-454's account (ADR-480 §2)."""
+
+import pandas as pd
+import pytest
+
+from app.data.total_returns import Step
+from app.research.cross_sectional.adr480_inputs import month_end, total_return_panel
+
+
+def _step(after: str, by: str, gross: float | None, *, ending: bool = False) -> Step:
+    span = (int(by[:4]) - int(after[:4])) * 12 + int(by[5:]) - int(after[5:])
+    flags = ("gap",) if span > 1 and not ending else ()
+    return Step("k", after, by, span, gross, 1.0, 0.0, 0.0, ending, flags)
+
+
+def test_steps_compound_into_a_total_return_index_from_one() -> None:
+    panel = total_return_panel(
+        {"k": [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", -0.5)]}
+    )
+    assert panel.prices["k"].tolist() == pytest.approx([1.0, 1.1, 0.55])
+    assert panel.prices.index[0] == month_end("2012-06")
+
+
+def test_a_gap_is_carried_flat_and_booked_in_its_by_month() -> None:
+    panel = total_return_panel({"k": [_step("2012-06", "2012-09", 0.2)]})
+    assert panel.prices["k"].tolist() == pytest.approx([1.0, 1.0, 1.0, 1.2])
+    assert panel.carried == {("k", 2013): 2}
+
+
+def test_an_ending_inside_the_year_is_the_last_return_and_reinvested_that_month() -> None:
+    steps = [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-09", 0.05, ending=True)]
+    panel = total_return_panel({"k": steps})
+    event = panel.events["k"]
+    # Carried flat through August, the ending is booked in September and reinvested then.
+    assert event.last_close == month_end("2012-08")
+    assert event.delisting_return == pytest.approx(0.05)
+    assert panel.prices["k"].loc[month_end("2012-08")] == pytest.approx(1.1)
+    assert panel.prices["k"].loc[month_end("2012-09") :].isna().all()
+    assert panel.carried == {("k", 2013): 1}
+    assert panel.fallbacks == []
+
+
+def test_an_ending_after_the_years_june_falls_back_to_the_last_mark() -> None:
+    """Coca-Cola Enterprises: last mark April 2016, valued July 2016, after the 2016 June."""
+    steps = [_step("2016-03", "2016-04", 0.02), _step("2016-04", "2016-07", 0.3, ending=True)]
+    panel = total_return_panel({"k": steps})
+    event = panel.events["k"]
+    assert event.last_close == month_end("2016-03")
+    assert event.delisting_return == pytest.approx(0.02)
+    assert panel.fallbacks == ["k"]
+
+
+def test_an_unpriced_ending_falls_back_to_the_last_mark() -> None:
+    steps = [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", None, ending=True)]
+    panel = total_return_panel({"k": steps})
+    assert panel.events["k"].delisting_return == pytest.approx(0.1)
+    assert panel.fallbacks == ["k"]
+
+
+def test_a_class_without_an_ending_has_no_event_so_the_account_refuses_its_missing_price() -> None:
+    panel = total_return_panel(
+        {"k": [_step("2012-06", "2012-07", 0.1)], "j": [_step("2012-06", "2012-09", 0.0)]}
+    )
+    assert "k" not in panel.events
+    assert panel.prices["k"].loc[month_end("2012-08") :].isna().all()
+
+
+def test_a_step_without_a_return_that_is_not_an_ending_refuses() -> None:
+    with pytest.raises(ValueError, match="no computed return"):
+        total_return_panel({"k": [_step("2012-06", "2012-07", None)]})
+
+
+def test_the_index_is_every_month_end_in_order() -> None:
+    panel = total_return_panel({"k": [_step("2012-11", "2013-02", 0.0)]})
+    assert list(panel.prices.index) == [
+        month_end(m) for m in ("2012-11", "2012-12", "2013-01", "2013-02")
+    ]
+    assert isinstance(panel.prices.index, pd.DatetimeIndex)
+
+
+def test_a_fallback_never_removes_a_june_formation_price() -> None:
+    steps = [_step("2012-05", "2012-06", 0.1), _step("2012-06", "2012-07", None, ending=True)]
+    panel = total_return_panel({"k": steps})
+    assert panel.prices["k"].loc[month_end("2012-06")] == pytest.approx(1.1)
+    assert panel.events["k"] == panel.events["k"].__class__(month_end("2012-06"), None)
+    assert panel.fallbacks == ["k"]
+
+
+def test_the_panel_drives_adr454s_account_unchanged() -> None:
+    from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
+
+    steps = {
+        "a": [_step("2012-06", "2012-07", 0.1), _step("2012-07", "2012-08", 0.2, ending=True)],
+        "b": [
+            _step("2012-06", "2012-07", 0.0),
+            _step("2012-07", "2012-08", 0.0),
+            _step("2012-08", "2012-09", 0.1),
+        ],
+    }
+    panel = total_return_panel(steps)
+    net = annual_buy_and_hold_returns(
+        panel.prices,
+        [(month_end("2012-06"), ["a", "b"])],
+        cost_rate=0.0,
+        terminal_events=panel.events,
+    )
+    assert net.tolist() == pytest.approx([0.0, 0.05, 1.1 / 2.1 * 0.2, 0.1])
+
+
+def test_a_held_class_without_an_ending_refuses_in_the_account() -> None:
+    from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
+
+    steps = {"a": [_step("2012-06", "2012-07", 0.1)], "b": [_step("2012-06", "2012-08", 0.0)]}
+    panel = total_return_panel(steps)
+    with pytest.raises(ValueError, match="unexplained missing close"):
+        annual_buy_and_hold_returns(
+            panel.prices,
+            [(month_end("2012-06"), ["a", "b"])],
+            cost_rate=0.0,
+            terminal_events=panel.events,
+        )
