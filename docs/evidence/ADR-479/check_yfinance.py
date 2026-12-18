@@ -13,6 +13,7 @@ import sys
 
 import pandas as pd
 
+from app.research.cross_sectional.adr454_calendar import load_pinned_calendar
 from app.research.cross_sectional.adr454_classes import class_keys, load_class_links
 
 EVIDENCE = pathlib.Path(__file__).resolve().parent.parent
@@ -45,35 +46,44 @@ def main(path: pathlib.Path) -> None:
             progress=False,
         ).to_pickle(path)
     adjusted = pd.read_pickle(path)["Adj Close"]
-    month_ends = {}
+    # Each month is valued at its last XNYS session (ADR-480 choice 7). A vendor close missing on
+    # that exact session is counted as unavailable, never replaced by an earlier one (Dot's review).
+    sessions = load_pinned_calendar(EVIDENCE.parent.parent).sessions
+    last_session = (
+        pd.Series(sessions, index=sessions.strftime("%Y-%m")).groupby(level=0).last()
+    )
     found = []
+    counts = {"candidate": 0, "no vendor ticker": 0, "unavailable": 0}
     for part in sorted((EVIDENCE / "ADR-479").glob("returns-*.csv.gz")):
         with gzip.open(part, "rt") as handle:
             for r in csv.DictReader(handle):
                 ticker = names.get(r["class_key"])
                 if (
-                    ticker not in adjusted
+                    ticker is None
                     or r["ending"] == "1"
                     or r["months"] != "1"
                     or not r["gross"]
                 ):
                     continue
-                if ticker not in month_ends:
-                    series = adjusted[ticker].dropna()
-                    month_ends[ticker] = series.groupby(
-                        series.index.strftime("%Y-%m")
-                    ).last()
-                ends = month_ends[ticker]
-                if r["after"] in ends and r["by"] in ends:
-                    theirs = ends[r["by"]] / ends[r["after"]] - 1
-                    found.append(
-                        (
-                            ticker,
-                            r["by"],
-                            float(r["gross"]) - theirs,
-                            bool(r["dividends"]),
-                        )
+                counts["candidate"] += 1
+                if ticker not in adjusted:
+                    counts["no vendor ticker"] += 1
+                    continue
+                closes = []
+                for month in (r["after"], r["by"]):
+                    day = last_session.get(month)
+                    value = adjusted[ticker].get(day) if day is not None else None
+                    closes.append(
+                        value if value is not None and pd.notna(value) else None
                     )
+                if None in closes:
+                    counts["unavailable"] += 1
+                    continue
+                theirs = closes[1] / closes[0] - 1
+                found.append(
+                    (ticker, r["by"], float(r["gross"]) - theirs, bool(r["dividends"]))
+                )
+    print(counts)
     diff = pd.DataFrame(found, columns=["ticker", "by", "diff", "dividend"])
     gap = diff["diff"].abs()
     print("steps", len(diff), "tickers", diff.ticker.nunique())

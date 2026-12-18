@@ -37,9 +37,13 @@ with each one before it looks at any outcome.
 
 `check_yfinance.py` compares each one-month step with the change in yfinance's adjusted close, for
 classes in the 2026 snapshot. yfinance is a check, not an input, and only the differences are reported.
+Each month is valued at its last XNYS session from the pinned ADR-457 calendar. If the vendor has no
+close on that exact session, the step is counted as unavailable; an earlier close is never used.
 
 | Measure | Value |
 |---|---|
+| Candidate steps (one-month, non-ending, class in the 2026 snapshot) | 67,389 |
+| Unavailable: no vendor close on a month's last session | 993 |
 | Steps compared | 66,396 (471 tickers) |
 | Median absolute difference | 18.6 basis points |
 | Mean difference | −0.17 basis points |
@@ -54,7 +58,10 @@ over the quarter (ADR-477 rule 6). 28 steps differ by more than 5 %, of two kind
   +65 % in yfinance; Expedia, Ventas, Lennar, AT&T, DuPont, Aptiv). Here the separated company's
   shares are priced from fund filings (ADR-476).
 
-The rules were not changed after this comparison.
+The rules were not changed after this comparison. Dot's review (QF-ADR474-PRICE-QA-01) asked for
+dated sessions and the full denominator. With both in place the compared set and every figure above are
+unchanged, so the first version had used no stale close. This is still a consistency check on survivors.
+It does not validate mergers, delistings or data rights.
 
 ## Spot checks
 
