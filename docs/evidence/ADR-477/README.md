@@ -20,10 +20,10 @@ Every ADR-467 class, from the tags its registrants filed in XBRL (`fetch_facts.p
 
 | Support for each paying quarter, where both kinds of source exist | Quarters |
 |---|---|
-| Per-share tag and cash per share agree | 19,127 |
-| Per-share tag only | 2,490 |
-| Cash per share only | 1,890 |
-| A company filing (`reviewed.json`) | 21 |
+| Per-share tag and cash per share agree | 19,128 |
+| Per-share tag only | 2,488 |
+| Cash per share only | 1,891 |
+| A company filing (`reviewed.json`) | 22 |
 | Only the year's total | 26 |
 
 The two `review` quarters are Goldman Sachs 2011-12 (the cash total includes preferred dividends; no
@@ -62,7 +62,7 @@ independent test of them.
 
 ## Reviewed quarters
 
-`reviewed.json` holds 36 quarters, each with a link to a filing on sec.gov: specials the tags miss or put in
+`reviewed.json` holds 37 quarters, each with a link to a filing on sec.gov: specials the tags miss or put in
 the wrong quarter (Costco 2023, LyondellBasell 2022, S&P Global 2012, Dr Pepper 2018), specials that the
 5 % bound holds back until a filing confirms them (TransDigm, Nordstrom, Limited Brands and others), and
 quarters that the tags fill wrongly (VeriSign 2011-12, Arch Capital 2024-25, Frontier 2017).

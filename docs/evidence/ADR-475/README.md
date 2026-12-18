@@ -13,7 +13,7 @@
 | Small ratio found, needs a filing (`review`) | 20 |
 | Large move (below 0.7x or above 1.5x) with no ratio | 358 |
 
-`reviewed.json` holds 16 splits with a company filing on sec.gov: nine small ratios from the review
+`reviewed.json` holds 17 splits with a company filing on sec.gov: nine small ratios from the review
 list, and seven splits that the method missed. Four of those were found later, in
 ADR-476. The other 11 review entries have no filing here and are **not** treated as splits. Most look
 like a share issue or merger in the same months as a price fall.

@@ -50,7 +50,7 @@ def priced(
     return [
         (o.family, o.implied)
         for o in rows
-        if o.issuer == entry["child"]
+        if o.issuer in [entry["child"], *entry.get("child_aliases", [])]
         and (not entry["child_class"] or o.share_class == entry["child_class"])
     ]
 
