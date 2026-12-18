@@ -26,7 +26,9 @@ FAR_BELOW = 0.7
 
 def leg(share: dict[str, str]) -> Leg:
     issuer, letter = normalise_issuer(share["receive"])
-    return Leg(issuer, Fraction(share["ratio"]), share.get("class", letter))
+    # ``less``: the part of each old share exchanged earlier, before this ratio (21st Century Fox).
+    ratio = Fraction(share["ratio"]) * (1 - Fraction(share.get("less", "0")))
+    return Leg(issuer, ratio, share.get("class", letter))
 
 
 def months_apart(first: str, last: str) -> int:

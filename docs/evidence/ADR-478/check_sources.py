@@ -53,6 +53,7 @@ def main(table: pathlib.Path) -> None:
         page = text(entry["source"])
         terms = [entry["cash"]] if float(entry["cash"]) else []
         terms += [s["ratio"] for s in entry["shares"] if s["ratio"] != "1"]
+        terms += [s["less"] for s in entry["shares"] if "less" in s]
         missing = [t for t in terms if not printed(t, page)]
         if missing:
             print(entry["class_key"], "terms not in source:", missing)

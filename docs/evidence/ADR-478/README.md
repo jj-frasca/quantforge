@@ -9,11 +9,11 @@
 
 | | Classes |
 |---|---|
-| Terms read from the target's closing filing (`terminals`) | 123 |
+| Terms read from the target's closing filing (`terminals`) | 127 |
 | &nbsp;&nbsp;valued: every share leg has an admitted mark | 102 |
-| &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 4 |
-| &nbsp;&nbsp;a share leg not yet priced | 17 |
-| Not yet settled (`pending`) | 17 |
+| &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 5 |
+| &nbsp;&nbsp;a share leg not yet priced | 20 |
+| Not yet settled (`pending`) | 13 |
 
 For the 102 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00, apart from Discovery Series C (0.73, below). A ratio below 0.7 is flagged by the builder. That flag caught an error
@@ -27,15 +27,14 @@ so the value fell in July at $15.00 (0.60); an ADR-474 alias fix restored those 
 **Unpriced legs.** The received class had no panel mark in the effective month. Canadian Pacific,
 AstraZeneca, BAT, Encana, Bank of Montreal, Energy Transfer Partners, Coca-Cola European Partners and
 Dell Class V and Enbridge were never in the S&P 500. AGL Resources, Teledyne, WestRock, Linde and Baker
-Hughes, a GE company, joined later. DowDuPont (2017-09), Kraft Heinz (2015-07) and Smurfit WestRock (2024-07)
-joined at the merger, but the panel marks a class only from its first June as a member.
+Hughes, a GE company, joined later. DowDuPont (2017-09), Kraft Heinz (2015-07), Fox Corporation (2019-03) and Smurfit
+WestRock (2024-07) joined at the merger, but the panel marks a class only from its first June as a member.
 They need prices from the same fund filings, as in ADR-476.
 
-**Pending.** 17 classes have no entry yet:
+**Pending.** 13 classes have no entry yet:
 - elections with proration whose result for holders who did not elect is not stated exactly (El Paso,
   Time Warner Cable, Johnson Controls, Paramount, Andeavor, Broadcom);
-- terms still to confirm (DuPont's 2017 ratio, Safeway's CVRs, Wyndham's class, Mylan's exchange into
-  Viatris, 21st Century Fox's two classes);
+- terms still to confirm (Mylan's exchange into Viatris);
 - classes that kept trading but have a single-family or no June mark (QEP, Under Armour class C, and
   Yahoo, which became Altaba). Apollo Education, Newell and Wyndham were in this group until ADR-474's
   third revision gave them June marks;
@@ -60,10 +59,13 @@ A value close to the last mark does not prove an entry right: the wrong Forest t
 - The first sentence stating what each share "was converted into the right to receive" is used. Exhibits
   that describe other securities (preferred stock, convertible notes, options) are not.
 - A contingent value right is left at zero, and the entry's status is `lower bound`, not valued
-  (Celgene, Abiomed, Hologic, Walgreens; Safeway is pending). The acquirer's accounting fair value is not used.
+  (Celgene, Abiomed, Hologic, Walgreens, Safeway). The acquirer's accounting fair value is not used.
 - All share legs are valued in one month: the first month on or after the effective date in which
   every leg has an admitted mark.
 - Payments with the combination are cash: Baker Hughes' $17.50 special dividend is in `cash`.
+- A leg's `less` is the part of each old share exchanged before it. For 21st Century Fox (2019-03),
+  0.263183 of each share became 1/3 of a new Fox share, and the remaining 0.736817 took 0.4517 Disney
+  shares each, so an old share received 1/3 Fox plus 0.33282 Disney.
 
 ## Files
 
