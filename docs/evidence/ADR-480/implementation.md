@@ -27,7 +27,13 @@
    month after the last mark. The last mark is removed and replaced by a `TerminalEvent` that carries
    the last real step's return. The class is then sold at its last mark, and the proceeds are
    reinvested in that month. A June mark is never removed, because it may be a formation price. A
-   class whose last mark is a June is sold there, with no return in the following month.
+   class whose last mark is a June formation close is sold there: `evaluate_adr480` ranks it with
+   the other members, then drops it from both legs' holdings at that formation, so it is never held
+   in the following month and adds no held month to the carried-share denominator. It is not bought,
+   so neither a purchase nor a sale is charged for it. ADR-454's account books any terminal event on
+   the bar after its date (a session in ADR-454, a month here), which would otherwise leave the
+   proceeds in cash for July (FINDING-389's synthetic witness). Formations are June only, so a June
+   last mark is always a formation close.
    A class that ADR-478 lists as pending with kind `acquired` (Andeavor, Broadcom, El Paso) has no
    ending step, but it falls back in the same way (`pending_acquisitions`).
 5. **No ending** (§2.5(c)). No event is made. If the class is held, its missing price makes the
@@ -46,13 +52,13 @@
    `dollar_volume` among the names sorted by symbol, so the first symbol wins a tie. ADR-480 passes the
    number of fund families in ADR-474's `families` field for the class's June mark as that value. The
    formation code is unchanged.
+10. *(choice)* **Gate Sharpes.** `metrics.sharpe_ratio` annualises by √252. The monthly values are
+    scaled by √(12/252) for reporting. The gate conditions compare signs and orderings, so the scale
+    does not change them.
 
 ## Still to build before the freeze
 
 - The assembly from the committed tables: members with family counts as `dollar_volume`, ADR-479's
   steps into `total_return_panel` on the ADR-457 calendar, and the FSDS filings.
-10. *(choice)* **Gate Sharpes.** `metrics.sharpe_ratio` annualises by √252. The monthly values are
-    scaled by √(12/252) for reporting. The gate conditions compare signs and orderings, so the scale
-    does not change them.
 - Input SHA-256 pins (§2.10), the runner around `evaluate_adr454` on monthly legs (§2.8), and
   recording ADR-454 as `NOT_RUN_INPUT`.
