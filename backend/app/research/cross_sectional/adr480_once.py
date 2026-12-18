@@ -176,6 +176,7 @@ def launch(
     *,
     freeze: str,
     code_root: Path | None = None,
+    environment: Callable[[Path], None] | None = None,
     calendar: Callable[[Path], SessionCalendar] = load_pinned_calendar,
     evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
 ) -> Adr480Result:
@@ -189,6 +190,7 @@ def launch(
     if _sha256(repo / ADR) != frozen["adr480_sha256"]:
         raise ValueError("ADR-480 differs from the hash its freeze recorded")
     identity = verify_checkout(repo, freeze, frozen, code_root or repo / "backend" / "app")
+    (environment or verify_environment)(repo / "backend")
     root.mkdir(parents=True, exist_ok=True)
     return run_once(
         repo,
@@ -241,6 +243,18 @@ def verify_checkout(
         "pins_blob": pins_blob,
         "building_commit": build,
     }
+
+
+def verify_environment(project: Path) -> None:
+    """The installed packages are exactly the committed ``uv.lock`` (offline; nothing installed)."""
+    done = subprocess.run(
+        ["uv", "sync", "--locked", "--check", "--offline", "--project", str(project)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise ValueError(f"environment differs from uv.lock: {done.stderr.strip()[-300:]}")
 
 
 def _ancestor(repo: Path, older: str, newer: str) -> bool:

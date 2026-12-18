@@ -138,6 +138,6 @@ retrieved here, not the content of the data sets as first published.
   §2.10) and `pins` (one SHA-256 per `adr480_once.PINNED` path), and ADR-454 recorded as
   `NOT_RUN_INPUT`. The launcher is built: `scripts/adr480_run.py <accepted freeze commit>` calls
   `adr480_once.launch`, which refuses without `pins.json`, when the ADR's bytes differ from it, or
-  when `verify_checkout` fails (§2.10 provenance; one synthetic git-repository test per refusal,
+  when `verify_checkout` or `verify_environment` (installed packages vs `uv.lock`) fails (§2.10 provenance; one synthetic git-repository test per refusal,
   each shown live by removing its check), loads the pinned XNYS calendar, and runs `run_once` with the FSDS store
   `~/.quantforge-fsds`. Its receipt is `~/.quantforge-adr480/result.json`.

@@ -5,6 +5,7 @@ import hashlib
 import json
 import subprocess
 import zipfile
+from collections.abc import Callable
 from itertools import pairwise
 from pathlib import Path
 
@@ -226,13 +227,20 @@ def _hosted(
     return repo, freeze
 
 
-def _launch(repo: Path, freeze: str, spy: _Spy) -> Adr480Result:
+def _synced(_: Path) -> None:
+    return None
+
+
+def _launch(
+    repo: Path, freeze: str, spy: _Spy, environment: Callable[[Path], None] = _synced
+) -> Adr480Result:
     return once.launch(
         repo,
         repo / "fsds",
         repo.parent / "results",
         freeze=freeze,
         code_root=Path(once.__file__).resolve().parents[2],
+        environment=environment,
         calendar=lambda _: CALENDAR,
         evaluate=spy,
     )
@@ -356,3 +364,24 @@ def test_launch_runs_once_on_the_approved_clean_tree_and_records_its_identity(
     with pytest.raises(FileExistsError):
         _launch(repo, freeze, spy)
     assert len(spy.calls) == 1
+
+
+def test_launch_given_an_environment_out_of_sync_with_the_lock_refuses(tmp_path: Path) -> None:
+    repo, freeze = _hosted(tmp_path)
+    seen: list[Path] = []
+
+    def stale(project: Path) -> None:
+        seen.append(project)
+        raise ValueError("environment differs from uv.lock")
+
+    spy = _Spy()
+    with pytest.raises(ValueError, match=r"uv\.lock"):
+        _launch(repo, freeze, spy, environment=stale)
+    assert seen == [repo / "backend"]
+    assert spy.calls == []
+    assert not (tmp_path / "results").exists()
+
+
+def test_verify_environment_given_no_locked_project_raises(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"uv\.lock"):
+        once.verify_environment(tmp_path)

@@ -149,8 +149,8 @@ quantities.
     the command line; it is never read from the commit it identifies. Before the claim or any input
     read, the launcher refuses unless HEAD is that commit and it is on `origin/master`, the checkout
     is clean (untracked files included), `pins.json` is committed in it, the recorded building
-    commit is its ancestor with every pinned input byte-identical, and the running code is imported
-    from that checkout. The receipt records the freeze commit, its tree, the `pins.json` blob and
+    commit is its ancestor with every pinned input byte-identical, the running code is imported
+    from that checkout, and the installed packages match its `uv.lock` (`uv sync --locked --check`). The receipt records the freeze commit, its tree, the `pins.json` blob and
     the building commit. ADR-479's own outside review must be finished before the
     freeze.
 11. **Execution.** A June mark is a filed month-end valuation, not a fill. The result is retrospective
