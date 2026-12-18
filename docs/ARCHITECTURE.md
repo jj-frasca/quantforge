@@ -1463,6 +1463,13 @@ ending value). Gaps, unconfirmed splits, unexplained large moves, dividends unde
 statuses are carried as flags, never resolved. `docs/evidence/ADR-479/` has 89,200 steps for 805
 classes and publishes counts only, with no return statistic, until a study is registered.
 
+**Proposed monthly account boundary (FINDING-389, 2026-12-18).** ADR-480 remains unfrozen
+and unrun. Synthetic adapter→account review shows that a protected June last-mark fallback
+executes its sale/reinvestment/cost in July, contrary to its draft June-sale contract, and
+counts a following-year holding month in the carry denominator. The written finding and
+replay in `docs/evidence/FINDING-389/` are a pre-freeze conformance blocker, not GP economics
+or input qualification. Shared ADR-454 account semantics and all frozen studies stay unchanged.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for
