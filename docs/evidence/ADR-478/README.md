@@ -53,7 +53,7 @@ Limited). Mylan's successor 8-K (Item 3.03) states one Viatris share per Mylan s
 - classes that kept trading but have a single-family or no June mark (QEP, Under Armour class C, and
   Yahoo, which became Altaba). Apollo Education, Newell and Wyndham were in this group until ADR-474's
   third revision gave them June marks;
-- three bank failures: SVB, Signature and First Republic.
+- three bank failures: SVB (its Chapter 11 plan cancelled the common stock with no distribution), and Signature and First Republic (FDIC receiverships, with no EDGAR filings). How a failure enters the return needs its own decision first.
 
 `terminals.json` lists the reason for each.
 
