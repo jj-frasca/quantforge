@@ -199,3 +199,29 @@ def test_a_carried_month_that_is_not_a_held_closing_mark_does_not_refuse(
     _gap_over(inputs, key, after, by)
     result = evaluate_adr480(inputs, resamples=99)
     assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}
+
+
+@pytest.mark.parametrize(
+    "valued", ["2015-03", "2015-06"], ids=["earlier_disposition", "june_settlement"]
+)
+def test_a_lot_ended_by_an_admitted_terminal_value_does_not_refuse(
+    monkeypatch: pytest.MonkeyPatch, valued: str
+) -> None:
+    """Dot's negative controls for FINDING-390: S24 is acquired and leaves the index after 2014."""
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.0)
+    first = 2011 * 12 + 5
+    stop = int(valued[:4]) * 12 + int(valued[5:]) - 1
+    path = [
+        Step("S24", _month(i), _month(i + 1), 1, 0.01, 1.0, 0.0, 0.0, False, ())
+        for i in range(first, stop - 1)
+    ]
+    ending = Step("S24", _month(stop - 1), valued, 1, 0.05, 1.0, 0.0, 0.0, True, ())
+    panel = total_return_panel({"S24": [*path, ending]}, inputs.calendar.sessions)
+    inputs.panel.prices["S24"] = panel.prices["S24"].reindex(inputs.panel.prices.index)
+    inputs.panel.events.update(panel.events)
+    for formation, members in inputs.members_by_formation.items():
+        if formation.year >= 2015:
+            inputs.members_by_formation[formation] = [m for m in members if m.symbol != "S24"]
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}, result.reason
