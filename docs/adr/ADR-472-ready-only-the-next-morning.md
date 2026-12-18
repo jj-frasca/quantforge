@@ -51,6 +51,12 @@ through 15:23 UTC had it. READY first appeared at 14:38 UTC, the first sample af
 The night before, the 2026-12-15 close stayed empty until after 13:11 UTC (ADR-468). The length of
 the gap therefore varies by many hours, and two nights do not bound it.
 
+The next session, 2026-12-17, repeated the pattern. Its close was served on all six ETFs from the first
+sample at 21:06 UTC through 00:52 UTC, empty from 01:07 UTC through 02:08 UTC, and served again from
+02:23 UTC through the last sample read, 15:41 UTC on 2026-12-18. READY first appeared at 14:41 UTC.
+On both nights the withdrawal began between about 00:50 and 01:10 UTC and lasted one to one and a
+half hours. No close was withdrawn after 14:30 UTC on either night, so the 09:30 New York rule held.
+
 ## Alternatives considered
 
 - **Wait until midnight New York.** Relies on the withdrawal happening at the same time every night.
