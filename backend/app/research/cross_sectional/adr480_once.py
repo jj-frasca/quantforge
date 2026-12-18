@@ -9,6 +9,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import subprocess
 import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -129,6 +130,7 @@ def run_once(
     calendar: SessionCalendar,
     fsds_store: Path,
     evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
+    identity: Mapping[str, str] | None = None,
 ) -> Adr480Result:
     """The claim is written and synced first. Any later failure leaves an ``interrupted`` receipt
     (the attempt is spent and is never retried); success replaces it with ``complete``."""
@@ -137,6 +139,7 @@ def run_once(
     receipt: dict[str, object] = {
         "pins": dict(pins),
         "calendar": _calendar_identity(calendar),
+        "identity": dict(identity or {}),
     }
     with out.open("x") as handle:
         json.dump({**receipt, "state": "claimed"}, handle, indent=1)
@@ -171,15 +174,21 @@ def launch(
     fsds_store: Path,
     root: Path,
     *,
+    freeze: str,
+    code_root: Path | None = None,
     calendar: Callable[[Path], SessionCalendar] = load_pinned_calendar,
     evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
 ) -> Adr480Result:
-    """The single entry point after the freeze commit writes ``pins.json``; refused before it."""
+    """The single entry point after the freeze commit writes ``pins.json``; refused before it.
+
+    Every check, including the checkout's identity (``verify_checkout``), passes before the claim.
+    """
     if not (repo / PINS).is_file():
         raise ValueError("ADR-480 is not frozen: no committed pins.json")
     frozen = json.loads((repo / PINS).read_text())
     if _sha256(repo / ADR) != frozen["adr480_sha256"]:
         raise ValueError("ADR-480 differs from the hash its freeze recorded")
+    identity = verify_checkout(repo, freeze, frozen, code_root or repo / "backend" / "app")
     root.mkdir(parents=True, exist_ok=True)
     return run_once(
         repo,
@@ -188,4 +197,65 @@ def launch(
         calendar=calendar(repo),
         fsds_store=fsds_store,
         evaluate=evaluate,
+        identity=identity,
     )
+
+
+def _git(repo: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
+    )
+    if done.returncode != 0:
+        raise ValueError(f"git {' '.join(args)} failed: {done.stderr.strip()}")
+    return done.stdout.strip()
+
+
+def verify_checkout(
+    repo: Path, freeze: str, frozen: Mapping[str, object], code_root: Path
+) -> dict[str, str]:
+    """The reviewed code and committed freeze are what runs (ADR-480 §2.10); nothing is read yet.
+
+    ``freeze`` is the accepted hosted freeze commit, supplied by the operator rather than read from
+    the commit itself. Returns the identities the receipt records.
+    """
+    if len(freeze) != 40 or _git(repo, "rev-parse", "HEAD") != freeze:
+        raise ValueError(f"HEAD is not the freeze commit {freeze}")
+    if not _ancestor(repo, freeze, "refs/remotes/origin/master"):
+        raise ValueError("the freeze commit is not on origin/master")
+    if _git(repo, "status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("the checkout is not clean")
+    pins_blob = _blob(repo, freeze, PINS)
+    if pins_blob is None:
+        raise ValueError("pins.json is not committed in the freeze commit")
+    build = str(frozen.get("building_commit", ""))
+    if len(build) != 40 or not _ancestor(repo, build, freeze):
+        raise ValueError(f"building commit {build!r} is not an ancestor of the freeze")
+    changed = [p for p in PINNED if _blob(repo, build, p) != _blob(repo, freeze, p)]
+    if changed:
+        raise ValueError(f"inputs differ from the building commit: {changed}")
+    if not Path(__file__).resolve().is_relative_to(code_root.resolve()):
+        raise ValueError(f"ADR-480 code is imported from outside {code_root}")
+    return {
+        "freeze_commit": freeze,
+        "tree": _git(repo, "rev-parse", f"{freeze}^{{tree}}"),
+        "pins_blob": pins_blob,
+        "building_commit": build,
+    }
+
+
+def _ancestor(repo: Path, older: str, newer: str) -> bool:
+    return (
+        subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--is-ancestor", older, newer],
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    )
+
+
+def _blob(repo: Path, commit: str, path: str) -> str | None:
+    try:
+        return _git(repo, "rev-parse", "--verify", "--quiet", f"{commit}:{path}")
+    except ValueError:
+        return None

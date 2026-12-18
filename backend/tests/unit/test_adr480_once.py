@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import subprocess
 import zipfile
 from itertools import pairwise
 from pathlib import Path
@@ -187,40 +188,171 @@ def test_run_once_binds_the_calendar_identity_to_the_receipt(tmp_path: Path) -> 
     assert once.CALENDAR in once.PINNED
 
 
-def _freeze(root: Path, pins: dict[str, str], adr_sha: str | None = None) -> None:
-    adr = root / once.ADR
-    _write(adr, b"synthetic ADR-480")
-    sha = adr_sha or hashlib.sha256(adr.read_bytes()).hexdigest()
-    _write(root / once.PINS, json.dumps({"adr480_sha256": sha, "pins": pins}).encode())
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-C", str(repo), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
 
 
-def _launch(root: Path, spy: _Spy) -> Adr480Result:
+def _hosted(
+    tmp_path: Path, *, adr_sha: str | None = None, build: str | None = None
+) -> tuple[Path, str]:
+    """A synthetic checkout: inputs built in one commit, pins.json frozen in the next, both hosted."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    pins = _repo(repo)
+    _write(repo / once.ADR, b"synthetic ADR-480")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "build")
+    built = _git(repo, "rev-parse", "HEAD")
+    _write(
+        repo / once.PINS,
+        json.dumps(
+            {
+                "adr480_sha256": adr_sha or hashlib.sha256(b"synthetic ADR-480").hexdigest(),
+                "building_commit": build or built,
+                "pins": pins,
+            }
+        ).encode(),
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "freeze")
+    freeze = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/master", freeze)
+    return repo, freeze
+
+
+def _launch(repo: Path, freeze: str, spy: _Spy) -> Adr480Result:
     return once.launch(
-        root, root / "fsds", root / "results", calendar=lambda _: CALENDAR, evaluate=spy
+        repo,
+        repo / "fsds",
+        repo.parent / "results",
+        freeze=freeze,
+        code_root=Path(once.__file__).resolve().parents[2],
+        calendar=lambda _: CALENDAR,
+        evaluate=spy,
     )
 
 
-def test_launch_refuses_before_the_freeze(tmp_path: Path) -> None:
-    _repo(tmp_path)
+def _refuses(repo: Path, freeze: str, match: str) -> None:
     spy = _Spy()
-    with pytest.raises(ValueError, match="not frozen"):
-        _launch(tmp_path, spy)
+    with pytest.raises(ValueError, match=match):
+        _launch(repo, freeze, spy)
     assert spy.calls == []
-    assert not (tmp_path / "results").exists()
+    assert not (repo.parent / "results").exists()
+
+
+def test_launch_refuses_before_the_freeze(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repo(repo)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "build")
+    head = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/master", head)
+    _refuses(repo, head, "not frozen")
 
 
 def test_launch_refuses_when_the_adr_differs_from_its_frozen_hash(tmp_path: Path) -> None:
-    _freeze(tmp_path, _repo(tmp_path), adr_sha="0" * 64)
-    with pytest.raises(ValueError, match="ADR-480"):
-        _launch(tmp_path, _Spy())
+    _refuses(*_hosted(tmp_path, adr_sha="0" * 64), "ADR-480")
 
 
-def test_launch_runs_once_on_the_frozen_pins(tmp_path: Path) -> None:
-    _freeze(tmp_path, _repo(tmp_path))
+def test_launch_given_an_uncommitted_matching_pins_file_refuses(tmp_path: Path) -> None:
+    """The matching pins file sits in the checkout, ignored and clean, but the freeze lacks it."""
+    repo, _ = _hosted(tmp_path)
+    _git(repo, "rm", "-q", "--cached", once.PINS)
+    _git(repo, "commit", "-qm", "unpin")
+    (repo / ".git" / "info" / "exclude").write_text(once.PINS + "\n")
+    head = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/master", head)
+    _refuses(repo, head, "not committed")
+
+
+def test_launch_given_a_dirty_evaluator_with_unchanged_data_refuses(tmp_path: Path) -> None:
+    repo, freeze = _hosted(tmp_path)
+    _write(repo / "backend/app/research/cross_sectional/adr480_runner.py", b"edited")
+    _refuses(repo, freeze, "clean")
+
+
+def test_launch_given_a_head_other_than_the_freeze_refuses(tmp_path: Path) -> None:
+    repo, freeze = _hosted(tmp_path)
+    _write(repo / "backend/app/other.py", b"later")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "later")
+    _git(repo, "update-ref", "refs/remotes/origin/master", _git(repo, "rev-parse", "HEAD"))
+    _refuses(repo, freeze, "HEAD")
+
+
+def test_launch_given_a_freeze_not_on_origin_master_refuses(tmp_path: Path) -> None:
+    repo, freeze = _hosted(tmp_path)
+    _git(repo, "update-ref", "refs/remotes/origin/master", f"{freeze}~1")
+    _refuses(repo, freeze, "origin/master")
+
+
+def test_launch_given_a_wrong_building_commit_refuses(tmp_path: Path) -> None:
+    _refuses(*_hosted(tmp_path, build="f" * 40), "not an ancestor")
+
+
+def test_launch_given_inputs_changed_after_the_building_commit_refuses(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _repo(repo)
+    _write(repo / once.ADR, b"synthetic ADR-480")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "build")
+    built = _git(repo, "rev-parse", "HEAD")
+    pins = _repo(repo, sic="6022")
+    _write(
+        repo / once.PINS,
+        json.dumps(
+            {
+                "adr480_sha256": hashlib.sha256(b"synthetic ADR-480").hexdigest(),
+                "building_commit": built,
+                "pins": pins,
+            }
+        ).encode(),
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", "freeze")
+    freeze = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "update-ref", "refs/remotes/origin/master", freeze)
+    _refuses(repo, freeze, "inputs differ")
+
+
+def test_launch_given_code_imported_from_elsewhere_refuses(tmp_path: Path) -> None:
+    repo, freeze = _hosted(tmp_path)
     spy = _Spy()
-    assert _launch(tmp_path, spy).verdict == "NOT_RUN_SHORT"
+    with pytest.raises(ValueError, match="imported"):
+        once.launch(
+            repo,
+            repo / "fsds",
+            repo.parent / "results",
+            freeze=freeze,
+            calendar=lambda _: CALENDAR,
+            evaluate=spy,
+        )
+    assert spy.calls == []
+
+
+def test_launch_runs_once_on_the_approved_clean_tree_and_records_its_identity(
+    tmp_path: Path,
+) -> None:
+    repo, freeze = _hosted(tmp_path)
+    spy = _Spy()
+    assert _launch(repo, freeze, spy).verdict == "NOT_RUN_SHORT"
     receipt = json.loads((tmp_path / "results" / "result.json").read_text())
     assert receipt["state"] == "complete"
+    identity = receipt["identity"]
+    assert identity["freeze_commit"] == freeze
+    assert identity["tree"] == _git(repo, "rev-parse", f"{freeze}^{{tree}}")
+    assert identity["pins_blob"] == _git(repo, "rev-parse", f"{freeze}:{once.PINS}")
+    assert identity["building_commit"] == _git(repo, "rev-parse", f"{freeze}~1")
     with pytest.raises(FileExistsError):
-        _launch(tmp_path, spy)
+        _launch(repo, freeze, spy)
     assert len(spy.calls) == 1

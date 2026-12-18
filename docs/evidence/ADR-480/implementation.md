@@ -134,8 +134,10 @@ retrieved here, not the content of the data sets as first published.
 ## Still to build before the freeze
 
 - The freeze commit, after the outside reviews: `docs/evidence/ADR-480/pins.json` holding
-  `adr480_sha256` (this ADR's bytes) and `pins` (one SHA-256 per `adr480_once.PINNED` path), the
-  building commit (§2.10), and ADR-454 recorded as `NOT_RUN_INPUT`. The launcher is built:
-  `scripts/adr480_run.py` calls `adr480_once.launch`, which refuses without `pins.json` or when the
-  ADR's bytes differ from it, loads the pinned XNYS calendar, and runs `run_once` with the FSDS store
+  `adr480_sha256` (this ADR's bytes), `building_commit` (the 40-hex commit that built the inputs,
+  §2.10) and `pins` (one SHA-256 per `adr480_once.PINNED` path), and ADR-454 recorded as
+  `NOT_RUN_INPUT`. The launcher is built: `scripts/adr480_run.py <accepted freeze commit>` calls
+  `adr480_once.launch`, which refuses without `pins.json`, when the ADR's bytes differ from it, or
+  when `verify_checkout` fails (§2.10 provenance; one synthetic git-repository test per refusal,
+  each shown live by removing its check), loads the pinned XNYS calendar, and runs `run_once` with the FSDS store
   `~/.quantforge-fsds`. Its receipt is `~/.quantforge-adr480/result.json`.
