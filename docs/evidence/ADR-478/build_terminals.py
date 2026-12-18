@@ -29,6 +29,10 @@ def leg(share: dict[str, str]) -> Leg:
     return Leg(issuer, Fraction(share["ratio"]), share.get("class", letter))
 
 
+def months_apart(first: str, last: str) -> int:
+    return (int(last[:4]) - int(first[:4])) * 12 + int(last[5:]) - int(first[5:])
+
+
 def main() -> None:
     marks = load_marks()
     aliases = [
@@ -42,6 +46,7 @@ def main() -> None:
             date.fromisoformat(entry["effective_by"]),
             Fraction(entry["cash"]),
             tuple(leg(s) for s in entry["shares"]),
+            entry.get("contingent", ""),
         )
         value = terminal_value(terminal, aliases, marks)
         path = marks[entry["class_key"]]
@@ -52,18 +57,27 @@ def main() -> None:
             if share is None
             else "far below"
             if share < FAR_BELOW
+            else "lower bound"
+            if value.lower_bound
             else "valued"
         )
         status[kind] += 1
         out.append(
             {
                 "class_key": entry["class_key"],
+                "effective": entry["effective_by"],
+                "date_basis": entry["date_basis"],
+                "months_after_effective": months_apart(
+                    entry["effective_by"][:7], value.month
+                ),
                 "last_mark": last,
                 "last_price": path[last],
                 "month": value.month,
+                "status": kind,
                 "value": None if value.amount is None else round(value.amount, 4),
                 "value_over_last_price": share,
                 "unpriced": list(value.unpriced),
+                "contingent": entry.get("contingent", ""),
             }
         )
     summary = {

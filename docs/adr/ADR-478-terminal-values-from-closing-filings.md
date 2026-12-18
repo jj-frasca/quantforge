@@ -70,6 +70,32 @@ identifiers, exact terms, the share basis, eligibility, and when each leg is pai
   the value received is compared with the target's last mark: a value far below the last price needs a
   reason in the entry.
 
+## Revision 1 (session 416): the outside reviewer's output controls
+
+The reviewer checked the first output and found three gaps. None changes a deal term.
+
+1. **Dates.** Goodrich's entry used the closing filing's date (2012-08-01). The filing itself states
+   that the merger took effect on 2012-07-26, which moves the value from August to July. Every entry's
+   date was compared with the dates its own filing gives next to closing wording. Three entries
+   crossed a month: Goodrich (July, not August), Dow (2017-08-31, not September) and Cooper (2012-11-30,
+   not December). Each entry now carries a `date_basis`:
+   - `legal`: the date the merger took effect, read in the filing;
+   - `stated`: a date found next to closing wording, not read by a person;
+   - `filing`: the filing's own date, an upper bound.
+2. **One valuation month for every leg.** The first version valued each leg at its own first mark on
+   or after the effective month and reported the latest of those months. With two legs, one leg could
+   then be valued in July and the other in September, and the sum dated September. Now all legs are
+   valued in one month: the first month on or after the effective month in which every leg's class
+   has an admitted mark. If there is no such month, the entry is unpriced. No current entry has two
+   share legs, so no published value changes for this reason.
+3. **Contingent rights are a lower bound, not a value.** An entry with a contingent value right
+   reports the base consideration with status `lower bound` and the right's terms. It is not counted
+   as valued. The right is not given the acquirer's accounting fair value, which is not what holders
+   received.
+
+The output also records the effective date and how many months separate it from the valuation month,
+so the return step can see when a value comes from a later month (as for Discovery Series C).
+
 ## How to reverse
 
 Delete `docs/evidence/ADR-478/` and the code that reads it. Nothing else depends on them yet.

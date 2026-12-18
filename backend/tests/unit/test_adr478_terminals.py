@@ -54,3 +54,21 @@ def test_every_valued_terminal_is_near_the_last_price() -> None:
     # WBD has no admitted mark for 2022-04..06, so Series C is valued at July's mark.
     assert outside == {"0001437107:DISCK"}
     assert valued["0001437107:DISCK"]["month"] == "2022-07"
+
+
+def test_a_contingent_right_is_reported_as_a_lower_bound() -> None:
+    values = json.loads((EVIDENCE / "ADR-478" / "values.json").read_text())["values"]
+    with_right = [v for v in values if v["contingent"]]
+    assert with_right
+    assert all(v["status"] == "lower bound" for v in with_right if v["value"] is not None)
+
+
+def test_goodrich_is_valued_in_the_month_its_merger_took_effect() -> None:
+    """The closing 8-K is dated 2012-08-01, but the merger took effect on 2012-07-26."""
+    values = json.loads((EVIDENCE / "ADR-478" / "values.json").read_text())["values"]
+    goodrich = next(v for v in values if v["class_key"] == "0000042542:GR")
+    assert (goodrich["effective"], goodrich["date_basis"], goodrich["month"]) == (
+        "2012-07-26",
+        "legal",
+        "2012-07",
+    )

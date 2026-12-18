@@ -92,3 +92,50 @@ def test_a_leg_without_a_letter_takes_the_class_printed_without_one() -> None:
     ]
     assert receiving_class("warner bros discovery", "2022-04", wbd) == "0001437107:DISCA"
     assert receiving_class("warner bros discovery", "2022-04", wbd, "c") == "0001437107:DISCK"
+
+
+def test_every_leg_is_valued_in_one_common_month() -> None:
+    """A has marks in July and September, B only in September: both are valued in September."""
+    aliases = [
+        Alias("0000000001:A", "alpha", "", "2012-01", "2013-12"),
+        Alias("0000000002:B", "beta", "", "2012-01", "2013-12"),
+    ]
+    marks = {
+        "0000000001:A": {"2012-07": 10.0, "2012-09": 11.0},
+        "0000000002:B": {"2012-09": 20.0},
+    }
+    deal = Terminal(
+        "0000000003:T",
+        date(2012, 7, 26),
+        Fraction(0),
+        (Leg("alpha", Fraction(1)), Leg("beta", Fraction(1))),
+    )
+    value = terminal_value(deal, aliases, marks)
+    assert value.month == "2012-09"
+    assert value.amount == pytest.approx(31.0)
+
+
+def test_legs_with_no_common_month_are_unpriced() -> None:
+    aliases = [
+        Alias("0000000001:A", "alpha", "", "2012-01", "2013-12"),
+        Alias("0000000002:B", "beta", "", "2012-01", "2013-12"),
+    ]
+    marks = {"0000000001:A": {"2012-07": 10.0}, "0000000002:B": {"2012-09": 20.0}}
+    deal = Terminal(
+        "0000000003:T",
+        date(2012, 7, 26),
+        Fraction(0),
+        (Leg("alpha", Fraction(1)), Leg("beta", Fraction(1))),
+    )
+    value = terminal_value(deal, aliases, marks)
+    assert value.amount is None
+    assert value.unpriced == ("alpha", "beta")
+
+
+def test_a_contingent_right_makes_the_value_a_lower_bound() -> None:
+    """Abiomed: $380 plus one CVR of up to $35 is at least $380, not $380."""
+    abiomed = _coventry(legs=(), cash=Fraction(380), contingent="one CVR of up to $35.00")
+    value = terminal_value(abiomed, ALIASES, MARKS)
+    assert value.amount == pytest.approx(380.0)
+    assert value.lower_bound
+    assert not terminal_value(_coventry(), ALIASES, MARKS).lower_bound

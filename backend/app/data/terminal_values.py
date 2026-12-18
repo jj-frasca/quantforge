@@ -23,15 +23,21 @@ class Terminal:
     effective: date
     cash: Fraction
     legs: tuple[Leg, ...]
+    contingent: str = ""
 
 
 @dataclass(frozen=True)
 class TerminalValue:
-    """``amount`` per target share at ``month``'s end, or None if a leg has no mark."""
+    """``amount`` per target share at ``month``'s end, or None if a leg has no mark.
+
+    Notes:
+        ``lower_bound`` means a contingent right was valued at zero, so holders got at least this.
+    """
 
     month: str
     amount: float | None
     unpriced: tuple[str, ...]
+    lower_bound: bool = False
 
 
 def receiving_class(
@@ -53,22 +59,27 @@ def receiving_class(
 def terminal_value(
     terminal: Terminal, aliases: Sequence[Alias], marks: Mapping[str, Mapping[str, float]]
 ) -> TerminalValue:
-    """Cash plus each leg at the received class's first mark on or after the effective month.
+    """Cash plus every leg at the first month-end on or after the effective month where all have marks.
 
     Notes:
         Cash earns nothing until that month-end. A leg whose class has no such mark is listed
-        in ``unpriced`` and the amount is None: no price is assumed.
+        in ``unpriced`` and the amount is None: no price is assumed. Legs are never valued in
+        different months; with no common month every leg is unpriced.
     """
     start = f"{terminal.effective:%Y-%m}"
-    month, amount, unpriced = start, float(terminal.cash), []
-    for leg in terminal.legs:
-        key = receiving_class(leg.issuer, start, aliases, leg.share_class)
-        later = sorted(m for m in marks.get(key or "", {}) if m >= start)
-        if key is None or not later:
-            unpriced.append(leg.issuer)
-            continue
-        month = max(month, later[0])
-        amount += float(leg.ratio) * marks[key][later[0]]
-    if unpriced:
-        return TerminalValue(month, None, tuple(unpriced))
-    return TerminalValue(month, amount, ())
+    lower = bool(terminal.contingent)
+    keys = [receiving_class(leg.issuer, start, aliases, leg.share_class) for leg in terminal.legs]
+    months = [{m for m in marks.get(k or "", {}) if m >= start} for k in keys]
+    missing = tuple(
+        leg.issuer for leg, found in zip(terminal.legs, months, strict=True) if not found
+    )
+    if missing:
+        return TerminalValue(start, None, missing, lower)
+    common = sorted(set.intersection(*months)) if months else [start]
+    if not common:
+        return TerminalValue(start, None, tuple(leg.issuer for leg in terminal.legs), lower)
+    month = common[0]
+    amount = float(terminal.cash) + sum(
+        float(leg.ratio) * marks[k or ""][month] for leg, k in zip(terminal.legs, keys, strict=True)
+    )
+    return TerminalValue(month, amount, (), lower)

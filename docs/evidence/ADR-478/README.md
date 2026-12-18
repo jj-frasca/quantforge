@@ -10,12 +10,13 @@
 | | Classes |
 |---|---|
 | Terms read from the target's closing filing (`terminals`) | 114 |
-| &nbsp;&nbsp;valued: every share leg has an admitted mark | 98 |
+| &nbsp;&nbsp;valued: every share leg has an admitted mark | 95 |
+| &nbsp;&nbsp;lower bound: base terms valued, a contingent right left at zero | 3 |
 | &nbsp;&nbsp;a share leg not yet priced | 15 |
 | &nbsp;&nbsp;valued, but flagged far below the last mark | 1 |
 | Not yet settled (`pending`) | 30 |
 
-For the 98 valued classes, the value received divided by the class's last mark lies between 0.87 and
+For the 95 valued classes, the value received divided by the class's last mark lies between 0.87 and
 1.24, with a median of 1.00. A ratio below 0.7 is flagged by the builder. That flag caught an error
 during entry: Progress Energy's 0.87083 Duke shares are already on Duke's basis after its 1-for-3
 reverse split. Dividing by 3 gave 0.33.
@@ -45,11 +46,26 @@ They need prices from the same fund filings, as in ADR-476.
 
 `terminals.json` lists the reason for each.
 
+## Dates and checks (revision 1)
+
+Each entry's `date_basis` says where its date comes from: `legal` (33, the date the merger took effect,
+read in the filing), `stated` (69, a date the filing gives next to closing wording) or `filing` (12, the
+filing's own date, an upper bound). Using filing dates moved three values into the wrong month:
+Goodrich (2012-07-26, not August), Dow (2017-08-31, not September) and Cooper (2012-11-30, not December).
+
+`check_sources.py` now finds every entry's cash, ratio and date in its own source filing. It found one
+wrong entry: Forest Laboratories carried the terms Forest paid for Furiex ($95 plus a CVR). Forest
+holders who did not elect received $26.04 and 0.3306 of an Actavis plc share; the entry now says so.
+A value close to the last mark does not prove an entry right: the wrong Forest terms gave 0.96.
+
 ## Rules used in entry
 
 - The first sentence stating what each share "was converted into the right to receive" is used. Exhibits
   that describe other securities (preferred stock, convertible notes, options) are not.
-- Contingent value rights are valued at zero until paid (Furiex, Safeway, Celgene, Abiomed, Hologic).
+- A contingent value right is left at zero, and the entry's status is `lower bound`, not valued
+  (Celgene, Abiomed, Hologic; Safeway is pending). The acquirer's accounting fair value is not used.
+- All share legs are valued in one month: the first month on or after the effective date in which
+  every leg has an admitted mark.
 - Payments with the combination are cash: Baker Hughes' $17.50 special dividend is in `cash`.
 
 ## Files
@@ -58,4 +74,5 @@ They need prices from the same fund filings, as in ADR-476.
 |---|---|
 | `terminals.json` | Terms per class with the filing link, and the pending list |
 | `build_terminals.py` | Values each entry from ADR-474's marks and aliases |
-| `values.json` | Value, month, last mark, their ratio, and any unpriced leg |
+| `values.json` | Value, status, effective date and its basis, valuation month, last mark, their ratio, any unpriced leg |
+| `check_sources.py` | Prints any entry whose cash, ratio or date is not in its own source filing |
