@@ -13,7 +13,7 @@ import zipfile
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from app.research.cross_sectional.adr454_calendar import SessionCalendar
+from app.research.cross_sectional.adr454_calendar import SessionCalendar, load_pinned_calendar
 from app.research.cross_sectional.adr454_classes import load_class_links
 from app.research.cross_sectional.adr480_assembly import build_adr480_inputs
 from app.research.cross_sectional.adr480_runner import Adr480Inputs, Adr480Result, evaluate_adr480
@@ -31,6 +31,8 @@ from app.research.cross_sectional.fsds_filings import (
 from app.research.cross_sectional.preregistered_formation import AnnualFiling
 
 _E = "docs/evidence"
+ADR = "docs/adr/ADR-480-adr454-rule-on-month-end-returns.md"
+PINS = f"{_E}/ADR-480/pins.json"
 MEMBERSHIP = f"{_E}/ADR-454/membership-2011-2026.json"
 CLASS_LINKS = f"{_E}/ADR-454/class-links.json"
 MARKS = (f"{_E}/ADR-474/marks-2011-2018.csv.gz", f"{_E}/ADR-474/marks-2019-2026.csv.gz")
@@ -162,3 +164,28 @@ def run_once(
         raise
     _replace(out, {**receipt, "state": "complete", "result": dataclasses.asdict(result)})
     return result
+
+
+def launch(
+    repo: Path,
+    fsds_store: Path,
+    root: Path,
+    *,
+    calendar: Callable[[Path], SessionCalendar] = load_pinned_calendar,
+    evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
+) -> Adr480Result:
+    """The single entry point after the freeze commit writes ``pins.json``; refused before it."""
+    if not (repo / PINS).is_file():
+        raise ValueError("ADR-480 is not frozen: no committed pins.json")
+    frozen = json.loads((repo / PINS).read_text())
+    if _sha256(repo / ADR) != frozen["adr480_sha256"]:
+        raise ValueError("ADR-480 differs from the hash its freeze recorded")
+    root.mkdir(parents=True, exist_ok=True)
+    return run_once(
+        repo,
+        frozen["pins"],
+        root / "result.json",
+        calendar=calendar(repo),
+        fsds_store=fsds_store,
+        evaluate=evaluate,
+    )

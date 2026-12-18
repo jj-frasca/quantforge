@@ -185,3 +185,42 @@ def test_run_once_binds_the_calendar_identity_to_the_receipt(tmp_path: Path) -> 
     joined = "\n".join(d.strftime("%Y-%m-%d") for d in SESSIONS)
     assert calendar["sha256"] == hashlib.sha256(joined.encode()).hexdigest()
     assert once.CALENDAR in once.PINNED
+
+
+def _freeze(root: Path, pins: dict[str, str], adr_sha: str | None = None) -> None:
+    adr = root / once.ADR
+    _write(adr, b"synthetic ADR-480")
+    sha = adr_sha or hashlib.sha256(adr.read_bytes()).hexdigest()
+    _write(root / once.PINS, json.dumps({"adr480_sha256": sha, "pins": pins}).encode())
+
+
+def _launch(root: Path, spy: _Spy) -> Adr480Result:
+    return once.launch(
+        root, root / "fsds", root / "results", calendar=lambda _: CALENDAR, evaluate=spy
+    )
+
+
+def test_launch_refuses_before_the_freeze(tmp_path: Path) -> None:
+    _repo(tmp_path)
+    spy = _Spy()
+    with pytest.raises(ValueError, match="not frozen"):
+        _launch(tmp_path, spy)
+    assert spy.calls == []
+    assert not (tmp_path / "results").exists()
+
+
+def test_launch_refuses_when_the_adr_differs_from_its_frozen_hash(tmp_path: Path) -> None:
+    _freeze(tmp_path, _repo(tmp_path), adr_sha="0" * 64)
+    with pytest.raises(ValueError, match="ADR-480"):
+        _launch(tmp_path, _Spy())
+
+
+def test_launch_runs_once_on_the_frozen_pins(tmp_path: Path) -> None:
+    _freeze(tmp_path, _repo(tmp_path))
+    spy = _Spy()
+    assert _launch(tmp_path, spy).verdict == "NOT_RUN_SHORT"
+    receipt = json.loads((tmp_path / "results" / "result.json").read_text())
+    assert receipt["state"] == "complete"
+    with pytest.raises(FileExistsError):
+        _launch(tmp_path, spy)
+    assert len(spy.calls) == 1
