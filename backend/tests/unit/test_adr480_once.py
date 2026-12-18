@@ -3,7 +3,7 @@
 import gzip
 import hashlib
 import json
-from datetime import date
+import zipfile
 from itertools import pairwise
 from pathlib import Path
 
@@ -13,12 +13,10 @@ import pytest
 from app.research.cross_sectional import adr480_once as once
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr480_runner import Adr480Inputs, Adr480Result
-from app.research.cross_sectional.fsds_filings import SicRecord
 
 SESSIONS = pd.bdate_range("2011-06-01", "2013-07-31")
 CALENDAR = SessionCalendar(sessions=SESSIONS, start=SESSIONS[0], end=SESSIONS[-1])
 CIKS = [f"{i + 1:010d}" for i in range(50)]
-SIC = [SicRecord(f"{c}-a", c, date(2011, 3, 1), 2834) for c in CIKS]
 MONTHS = list(pd.period_range("2011-06", "2013-07", freq="M").strftime("%Y-%m"))
 
 
@@ -27,7 +25,21 @@ def _write(path: Path, raw: bytes) -> None:
     path.write_bytes(raw)
 
 
-def _repo(root: Path) -> dict[str, str]:
+def _store(root: Path, sic: str) -> str:
+    sub = "adsh\tcik\tname\tsic\tform\tperiod\tfy\tfp\tfiled\n" + "".join(
+        f"{c}-a\t{int(c)}\tSYNTHETIC\t{sic}\t10-K\t20101231\t2010\tFY\t20110301\n" for c in CIKS
+    )
+    num = "adsh\ttag\tversion\tcoreg\tddate\tqtrs\tuom\tvalue\tfootnote\n"
+    path = root / "fsds" / "2011q1.zip"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("sub.txt", sub)
+        archive.writestr("num.txt", num)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return json.dumps({"quarters": {"2011q1": {"sha256": digest}}})
+
+
+def _repo(root: Path, sic: str = "2834") -> dict[str, str]:
     rows = [[f"T{i:02d}", cik, "synthetic"] for i, cik in enumerate(CIKS)]
     keys = [f"{cik}:T{i:02d}" for i, cik in enumerate(CIKS)]
     steps = "class_key,after,by,months,gross,split,separation,dividends,ending,flags\n" + "".join(
@@ -42,6 +54,7 @@ def _repo(root: Path) -> dict[str, str]:
         ),
         once.CLASS_LINKS: json.dumps({"links": []}),
         once.TERMINALS: json.dumps({"terminals": [], "pending": []}),
+        once.FSDS_MANIFEST: _store(root, sic),
     }
     for path in once.PINNED:
         raw = files.get(path, f"synthetic {path}").encode()
@@ -72,8 +85,7 @@ def _run(root: Path, pins: dict[str, str], spy: _Spy) -> Adr480Result:
         pins,
         root / "result.json",
         calendar=CALENDAR,
-        filings=[],
-        sic_records=SIC,
+        fsds_store=root / "fsds",
         evaluate=spy,
     )
 
@@ -117,20 +129,23 @@ def test_run_once_never_runs_twice(tmp_path: Path) -> None:
 
 
 def test_run_once_records_an_assembly_failure_as_not_run_input(tmp_path: Path) -> None:
-    pins = _repo(tmp_path)
+    pins = _repo(tmp_path, sic="")
     spy = _Spy()
-    result = once.run_once(
-        tmp_path,
-        pins,
-        tmp_path / "result.json",
-        calendar=CALENDAR,
-        filings=[],
-        sic_records=[],
-        evaluate=spy,
-    )
+    result = _run(tmp_path, pins, spy)
     assert result.verdict == "NOT_RUN_INPUT"
     assert "input limit" in result.reason
     assert spy.calls == []
     assert (
         json.loads((tmp_path / "result.json").read_text())["result"]["verdict"] == "NOT_RUN_INPUT"
     )
+
+
+def test_run_once_given_a_changed_fsds_zip_refuses_before_reading(tmp_path: Path) -> None:
+    pins = _repo(tmp_path)
+    with zipfile.ZipFile(tmp_path / "fsds" / "2011q1.zip", "a") as archive:
+        archive.writestr("extra.txt", "x")
+    spy = _Spy()
+    with pytest.raises(ValueError, match="2011q1"):
+        _run(tmp_path, pins, spy)
+    assert spy.calls == []
+    assert not (tmp_path / "result.json").exists()
