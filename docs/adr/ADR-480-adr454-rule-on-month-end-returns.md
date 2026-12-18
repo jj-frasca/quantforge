@@ -73,6 +73,22 @@ quantities.
    snapshot row count. The unknown-SIC and unresolved limits are unchanged. A June price carried flat
    through a gap (§2.6) is not an admitted mark: such a member is not bought, whatever the carried
    share, because the 2 % cap limits carry inside a holding, not entry at an unobserved price.
+
+   **Estimand scope for §2.3 and §2.4 (Dot, QF-ADR474-PRICE-QA-01).** No fund report of June 30
+   holdings is public on June 30; N-PORT, N-CSR and N-Q reports are accepted up to about 60 days
+   later (Vanguard's and iShares' 2025-06-30 reports: 58 and 59 days). Admission, and so which
+   members can be bought and which sibling class is kept, uses that later corroboration. The result is
+   therefore an estimate for **the June rosters and classes that fund families later corroborated**,
+   not for a roster a trader could have fixed on the formation date, in addition to the
+   non-executable valuation of §2.11. Counted on the committed tables before the freeze (no return,
+   rank or fundamental read; implementation record, "Later-corroboration exposure"): 3
+   member-formations are excluded for lack of an admitted June mark (2015 TEG and QEP, 2020 TMUS);
+   in 2 a sibling class is kept because the other has none (Under Armour 2017 and 2018); in 9 the
+   family count picks the class, and in all 9 it picks the class the alphabetical tie-break would
+   also pick; 187 of 7,500 kept classes (about 4 % a year in 2011–2019, 1 in 2020–2025) rest on
+   exactly two families, so one fewer later report would have excluded them. A roster rule that uses
+   only information public at formation would be a different study and needs its own
+   pre-registration; this ADR does not substitute one.
 5. **A class whose marks stop before the end of the holding year.**
    - (a) **Ending inside the year.** An ADR-478 entry for an acquisition, with an effective date in the
      holding year, valued (`valued` or `lower bound`) in a month inside the year. The ending step is the
