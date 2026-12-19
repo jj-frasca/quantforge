@@ -1837,3 +1837,14 @@ or a financial gate. Its one-attempt capture/phase/clock evidence and actual
 terminal analysis are quarantined from ADR454; exposed roles must abstain from
 that study. Original protocol/root tag452 survives publication renumber453.
 Public FINDING380 routes to the restricted evidence without conveying its sign.
+
+
+## Proposed monthly study archive custody (ADR-481)
+
+ADR-480 remains unfrozen and unrun. Its run-once wrapper copies manifest FSDS
+archives into private anonymous temporary files and verifies those copied bytes
+before claiming. Parsing reads the same retained handles, not staging paths.
+Ordered quarter/hash identities travel in every claim/result receipt; handles
+close on all exits. Invented replacement/overwrite/mismatch tests are capability
+evidence only. Source acceptance, host/account designation and freeze remain
+outside prerequisites; exposed-role ADR-454/successor abstention stays unchanged.

@@ -9,10 +9,14 @@ import dataclasses
 import hashlib
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 import zipfile
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from typing import BinaryIO
 
 from app.research.cross_sectional.adr454_calendar import SessionCalendar, load_pinned_calendar
 from app.research.cross_sectional.adr454_classes import load_class_links
@@ -68,23 +72,40 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _fsds_zips(repo: Path, store: Path) -> list[Path]:
-    """Every FSDS quarter in the pinned manifest, each matching its SHA-256."""
+@dataclasses.dataclass(frozen=True)
+class _FsdsSnapshot:
+    quarter: str
+    sha256: str
+    handle: BinaryIO
+
+
+@contextmanager
+def _fsds_zips(repo: Path, store: Path) -> Iterator[list[_FsdsSnapshot]]:
+    """Own and verify copied archive bytes before claim; never parse a staging path (ADR-481)."""
     quarters = json.loads((repo / FSDS_MANIFEST).read_text())["quarters"]
-    paths = []
-    for quarter, entry in sorted(quarters.items()):
-        path = store / f"{quarter}.zip"
-        if not path.is_file() or _sha256(path) != entry["sha256"]:
-            raise ValueError(f"FSDS {quarter} is missing or differs from its pin")
-        paths.append(path)
-    return paths
+    snapshots: list[_FsdsSnapshot] = []
+    with ExitStack() as stack:
+        for quarter, entry in sorted(quarters.items()):
+            path = store / f"{quarter}.zip"
+            if not path.is_file():
+                raise ValueError(f"FSDS {quarter} is missing or differs from its pin")
+            snapshot = stack.enter_context(tempfile.TemporaryFile(mode="w+b"))
+            with path.open("rb") as source:
+                shutil.copyfileobj(source, snapshot, length=1 << 20)
+            snapshot.seek(0)
+            digest = hashlib.file_digest(snapshot, "sha256").hexdigest()
+            if digest != entry["sha256"]:
+                raise ValueError(f"FSDS {quarter} is missing or differs from its pin")
+            snapshot.seek(0)
+            snapshots.append(_FsdsSnapshot(quarter, digest, snapshot))
+        yield snapshots
 
 
-def _read_fsds(paths: Sequence[Path]) -> tuple[list[AnnualFiling], list[SicRecord]]:
+def _read_fsds(snapshots: Sequence[_FsdsSnapshot]) -> tuple[list[AnnualFiling], list[SicRecord]]:
     filings: list[AnnualFiling] = []
     sics: list[SicRecord] = []
-    for path in paths:
-        with zipfile.ZipFile(path) as archive:
+    for snapshot in snapshots:
+        with zipfile.ZipFile(snapshot.handle) as archive:
             sub = archive.read("sub.txt").decode("utf-8", errors="replace")
             num = archive.read("num.txt").decode("utf-8", errors="replace")
         filings += parse_fsds_quarter(sub, num)
@@ -135,38 +156,39 @@ def run_once(
     """The claim is written and synced first. Any later failure leaves an ``interrupted`` receipt
     (the attempt is spent and is never retried); success replaces it with ``complete``."""
     verify_pins(repo, pins)
-    zips = _fsds_zips(repo, fsds_store)
-    receipt: dict[str, object] = {
-        "pins": dict(pins),
-        "calendar": _calendar_identity(calendar),
-        "identity": dict(identity or {}),
-    }
-    with out.open("x") as handle:
-        json.dump({**receipt, "state": "claimed"}, handle, indent=1)
-        handle.flush()
-        os.fsync(handle.fileno())
-    try:
+    with _fsds_zips(repo, fsds_store) as snapshots:
+        receipt: dict[str, object] = {
+            "pins": dict(pins),
+            "calendar": _calendar_identity(calendar),
+            "identity": dict(identity or {}),
+            "fsds_snapshots": [{"quarter": s.quarter, "sha256": s.sha256} for s in snapshots],
+        }
+        with out.open("x") as handle:
+            json.dump({**receipt, "state": "claimed"}, handle, indent=1)
+            handle.flush()
+            os.fsync(handle.fileno())
         try:
-            filings, sics = _read_fsds(zips)
-            inputs, _ = build_adr480_inputs(
-                calendar=calendar,
-                membership=read_membership(repo / MEMBERSHIP),
-                class_links=load_class_links(repo / CLASS_LINKS),
-                filings=filings,
-                sic_records=sics,
-                steps=read_steps([repo / p for p in STEPS]),
-                june_families=read_june_families([repo / p for p in MARKS]),
-                pending_acquisitions=read_acquired(repo / TERMINALS),
-            )
-        except ValueError as exc:
-            result = Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc))
-        else:
-            result = evaluate(inputs)
-    except BaseException as exc:
-        _replace(out, {**receipt, "state": "interrupted", "error": repr(exc)})
-        raise
-    _replace(out, {**receipt, "state": "complete", "result": dataclasses.asdict(result)})
-    return result
+            try:
+                filings, sics = _read_fsds(snapshots)
+                inputs, _ = build_adr480_inputs(
+                    calendar=calendar,
+                    membership=read_membership(repo / MEMBERSHIP),
+                    class_links=load_class_links(repo / CLASS_LINKS),
+                    filings=filings,
+                    sic_records=sics,
+                    steps=read_steps([repo / p for p in STEPS]),
+                    june_families=read_june_families([repo / p for p in MARKS]),
+                    pending_acquisitions=read_acquired(repo / TERMINALS),
+                )
+            except ValueError as exc:
+                result = Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc))
+            else:
+                result = evaluate(inputs)
+        except BaseException as exc:
+            _replace(out, {**receipt, "state": "interrupted", "error": repr(exc)})
+            raise
+        _replace(out, {**receipt, "state": "complete", "result": dataclasses.asdict(result)})
+        return result
 
 
 def launch(

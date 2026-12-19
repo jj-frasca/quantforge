@@ -1479,6 +1479,14 @@ monthly frequency: every fallback keeps its last mark, earns zero the next month
 at that month's close, with the zero month counted as carried. A gap-carried June is never a
 purchase price (§2.4).
 
+**Proposed monthly archive custody (ADR-481, 2026-12-18).** Before the one-attempt claim,
+ADR-480's wrapper copies each external FSDS archive to a private anonymous temporary file and
+verifies its pinned hash. Parsing uses the same retained handle; the staging path is never reopened.
+Receipts bind ordered archive identities, and all handles close on exit. This implements Dot's
+existing custody checkpoint with invented ZIP tests only. No real input capture, source acceptance,
+freeze, economic run or alpha claim; owner/reviewer host/account and canonical receipt designation
+remain prerequisites, as does the exposed Codex role's ADR-454/successor abstention.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for

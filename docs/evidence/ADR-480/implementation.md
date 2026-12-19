@@ -12,7 +12,7 @@
 | §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 | §1, §2.3, §2.4 | `cross_sectional/adr480_assembly.build_adr480_inputs`: ADR-454's membership, ADR-467 class keys and ADR-458 SIC per formation; each class's admitting June families as its `dollar_volume`; ADR-479 steps into `total_return_panel` on the calendar's sessions, with ADR-478's pending acquisitions; ADR-455's input limits | `tests/unit/test_adr480_assembly.py` |
 | §1, §2 inputs | `cross_sectional/adr480_tables`: `read_steps` (ADR-479 CSVs, chain-checked), `read_june_families` (ADR-474 marks), `read_acquired` (ADR-478 pending kind `acquired`), `read_membership` (ADR-455 table). No fundamentals are read. On the committed tables: 780 classes with 89,200 steps (4 without a return); 8,205 admitted June marks; 3 acquired pending classes. The 25 classes with one mark and no step all have only a 2026-06 mark, the final formation, which is never held | `tests/unit/test_adr480_tables.py` |
-| §2.10 | `cross_sectional/adr480_once.run_once`: checks the SHA-256 of the 19 pinned paths (`PINNED`: ADR-454 membership, class links and XNYS calendar, ADR-474 to ADR-479 tables, and `fsds-manifest.json`) and of every FSDS quarter that manifest lists before reading anything. It then claims the result file exclusively and writes a synced `claimed` receipt holding the pins and the calendar's identity (session count, first and last date, SHA-256 of the session list). It parses the FSDS filings and SIC (choice 12) and records an assembly failure as `NOT_RUN_INPUT`. The receipt is replaced atomically with `complete` and the result, or with `interrupted` and the error after any other failure. A `claimed` or `interrupted` receipt means the one attempt is spent and its reads are unknown: it is never retried, automatically or by hand (Dot, QF-ADR474-PRICE-QA-01) | `tests/unit/test_adr480_once.py` |
+| §2.10 | `cross_sectional/adr480_once.run_once`: checks the SHA-256 of the 19 pinned paths (`PINNED`: ADR-454 membership, class links and XNYS calendar, ADR-474 to ADR-479 tables, and `fsds-manifest.json`) and of private anonymous copies of every FSDS quarter that manifest lists before parsing anything (ADR-481). It then claims the result file exclusively and writes a synced `claimed` receipt holding the pins and the calendar's identity (session count, first and last date, SHA-256 of the session list). It parses the FSDS filings and SIC from those same verified handles (choice 12) and records an assembly failure as `NOT_RUN_INPUT`. The receipt is replaced atomically with `complete` and the result, or with `interrupted` and the error after any other failure. A `claimed` or `interrupted` receipt means the one attempt is spent and its reads are unknown: it is never retried, automatically or by hand (Dot, QF-ADR474-PRICE-QA-01) | `tests/unit/test_adr480_once.py` |
 | §5 | The sentinels on the committed tables, by placement only (no return value is asserted or printed): Nicor and AGL are two classes and Nicor ends in 2011-12; Forest keeps its June 2014 price and its value arrives in July; Coca-Cola Enterprises falls back; Coventry's value arrives in May 2013; QEP and Yahoo have no ending, so holding either refuses | `tests/unit/test_adr480_sentinels.py` |
 
 ## Implementation choices (made before data; binding once frozen)
@@ -140,8 +140,17 @@ return, rank or fundamental is read.
 
 `fetch_fsds.py` downloads the SEC Financial Statement Data Sets quarters 2009q1–2026q2 to a store
 outside the repository (about 4 GB) and writes `fsds-manifest.json`: each quarter's URL, size and
-SHA-256. It opens no zip, so no GP value has been read. `run_once` refuses unless every listed zip
-in the store matches its pin. 2009q1 starts the window because the first 10-K XBRL filings date
+SHA-256. It opens no zip, so no GP value has been read. `run_once` copies every listed zip to a
+private anonymous temporary file, hashes the copied
+bytes against its pin, and parses the same retained handle after claiming (ADR-481). A staging path
+replacement or in-place write after verification cannot substitute parser bytes. Every handle closes
+on every exit. The receipt adds ordered quarter/hash identities under `fsds_snapshots`, bound to the
+manifest by its existing pin. The current corpus would require about 5.64 GB additional transient disk;
+copy/hash failure before claim spends no attempt. These are synthetic-tested custody mechanics, not
+source acceptance or a real snapshot capture. The owner/reviewer still must designate the execution
+account/host and canonical receipt before a separately accepted freeze/run.
+
+2009q1 starts the window because the first 10-K XBRL filings date
 from mid-2009, and the 18-month fiscal-year limit reaches back from the 2011 formation.
 Retrieved 2026-12-18: 70 quarters, 5.64 GB. 2009q1 holds header-only tables (no XBRL 10-K yet).
 2020q3–2021q2 match the SHA-256 prefixes in ADR-454's coverage measurement of 2026-12-10.

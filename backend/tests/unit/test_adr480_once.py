@@ -5,9 +5,10 @@ import hashlib
 import json
 import subprocess
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from itertools import pairwise
 from pathlib import Path
+from typing import BinaryIO
 
 import pandas as pd
 import pytest
@@ -102,6 +103,10 @@ def test_run_once_writes_the_result_with_its_pins(tmp_path: Path) -> None:
     written = json.loads((tmp_path / "result.json").read_text())
     assert written["result"]["verdict"] == "NOT_RUN_SHORT"
     assert written["pins"] == pins
+    manifest = json.loads((tmp_path / once.FSDS_MANIFEST).read_text())
+    assert written["fsds_snapshots"] == [
+        {"quarter": q, "sha256": row["sha256"]} for q, row in sorted(manifest["quarters"].items())
+    ]
 
 
 def test_run_once_given_a_changed_input_refuses_before_reading(tmp_path: Path) -> None:
@@ -385,3 +390,117 @@ def test_launch_given_an_environment_out_of_sync_with_the_lock_refuses(tmp_path:
 def test_verify_environment_given_no_locked_project_raises(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match=r"uv\.lock"):
         once.verify_environment(tmp_path)
+
+
+@pytest.mark.parametrize("mutation", ["replace", "overwrite"])
+def test_run_once_parses_verified_bytes_despite_later_staging_mutation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    """Dot's custody case: parser input must survive either change to the staging archive."""
+    pins = _repo(tmp_path)
+    path = tmp_path / "fsds" / "2011q1.zip"
+    original = path.read_bytes()
+    changed_store = tmp_path / "changed"
+    _store(changed_store, "")  # Without SIC this invented input fails assembly.
+    changed = changed_store / "fsds" / "2011q1.zip"
+    read_fsds = once._read_fsds
+
+    def mutate_then_read(
+        snapshots: Sequence[once._FsdsSnapshot],
+    ) -> tuple[list[once.AnnualFiling], list[once.SicRecord]]:
+        if mutation == "replace":
+            changed.replace(path)
+        else:
+            path.write_bytes(changed.read_bytes())
+        return read_fsds(snapshots)
+
+    monkeypatch.setattr(once, "_read_fsds", mutate_then_read)
+    spy = _Spy()
+    result = _run(tmp_path, pins, spy)
+    assert result.verdict == "NOT_RUN_SHORT"
+    assert len(spy.calls) == 1
+    assert len(spy.calls[0].members_by_formation[pd.Timestamp("2012-06-29")]) == 50
+    assert path.read_bytes() != original
+    receipt = json.loads((tmp_path / "result.json").read_text())
+    assert receipt["fsds_snapshots"] == [
+        {"quarter": "2011q1", "sha256": hashlib.sha256(original).hexdigest()}
+    ]
+
+
+def test_run_once_given_a_wrong_snapshot_never_claims_or_parses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pins = _repo(tmp_path)
+    _store(tmp_path, "")
+
+    def forbidden(_: object) -> object:
+        pytest.fail("mismatched snapshot reached parser")
+
+    monkeypatch.setattr(once, "_read_fsds", forbidden)
+    spy = _Spy()
+    with pytest.raises(ValueError, match="2011q1"):
+        _run(tmp_path, pins, spy)
+    assert not (tmp_path / "result.json").exists()
+    assert spy.calls == []
+
+
+@pytest.mark.parametrize("outcome", ["success", "mismatch", "copy_error", "claimed", "interrupted"])
+def test_run_once_closes_private_snapshots_on_every_exit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    pins = _repo(tmp_path)
+    opened: list[BinaryIO] = []
+    create = once.tempfile.TemporaryFile
+
+    def tracked(mode: str) -> BinaryIO:
+        handle = create(mode=mode)
+        opened.append(handle)
+        return handle
+
+    monkeypatch.setattr(once.tempfile, "TemporaryFile", tracked)
+    if outcome == "mismatch":
+        # Fail on a later quarter, after one snapshot is already verified.
+        manifest_path = tmp_path / once.FSDS_MANIFEST
+        manifest = json.loads(manifest_path.read_text())
+        (tmp_path / "fsds" / "2011q2.zip").write_bytes(
+            (tmp_path / "fsds" / "2011q1.zip").read_bytes()
+        )
+        manifest["quarters"]["2011q2"] = {"sha256": "0" * 64}
+        manifest_path.write_text(json.dumps(manifest))
+        pins[once.FSDS_MANIFEST] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    elif outcome == "claimed":
+        (tmp_path / "result.json").write_text('{"state":"claimed"}')
+    elif outcome == "interrupted":
+
+        def broken(_: object) -> object:
+            raise RuntimeError("synthetic parser failure")
+
+        monkeypatch.setattr(once, "_read_fsds", broken)
+    elif outcome == "copy_error":
+
+        def full(source: BinaryIO, target: BinaryIO, *, length: int) -> None:
+            raise OSError("synthetic disk full")
+
+        monkeypatch.setattr(once.shutil, "copyfileobj", full)
+
+    spy = _Spy()
+    if outcome == "success":
+        assert _run(tmp_path, pins, spy).verdict == "NOT_RUN_SHORT"
+    else:
+        expected = {
+            "mismatch": ValueError,
+            "copy_error": OSError,
+            "claimed": FileExistsError,
+            "interrupted": RuntimeError,
+        }
+        with pytest.raises(expected[outcome]):
+            _run(tmp_path, pins, spy)
+        assert spy.calls == []
+    assert opened
+    assert all(handle.closed for handle in opened)
+    if outcome in {"mismatch", "copy_error"}:
+        assert not (tmp_path / "result.json").exists()
+    elif outcome == "interrupted":
+        receipt = json.loads((tmp_path / "result.json").read_text())
+        assert receipt["state"] == "interrupted"
+        assert len(receipt["fsds_snapshots"]) == 1
