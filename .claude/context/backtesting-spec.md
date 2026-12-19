@@ -1848,3 +1848,13 @@ Ordered quarter/hash identities travel in every claim/result receipt; handles
 close on all exits. Invented replacement/overwrite/mismatch tests are capability
 evidence only. Source acceptance, host/account designation and freeze remain
 outside prerequisites; exposed-role ADR-454/successor abstention stays unchanged.
+
+
+## Generated monthly-input parser capacity (ADR-482 / FINDING-391)
+
+The fixed one/four-quarter × 10k/50k/100k NUM-row capacity attempt completed
+all six generated cells once. It measures copied/verified ZIPs, whole-member
+decoding, filings/SIC parsing and retained lists, not real-corpus capacity.
+Source geometry, designated-worker quotas and outside acceptance remain open.
+The root `/tmp/qf-w51-s22-fsds-capacity` is closed/frozen; never rerun or add a
+scale. Exact receipts live in `docs/evidence/ADR-482/evaluation/`.

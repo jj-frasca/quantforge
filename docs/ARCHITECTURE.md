@@ -1486,6 +1486,8 @@ Receipts bind ordered archive identities, and all handles close on exit. This im
 existing custody checkpoint with invented ZIP tests only. No real input capture, source acceptance,
 freeze, economic run or alpha claim; owner/reviewer host/account and canonical receipt designation
 remain prerequisites, as does the exposed Codex role's ADR-454/successor abstention.
+ADR-482 / FINDING-391 records a completed fixed generated full-parser capacity attempt; it does
+not qualify actual-corpus geometry or the designated worker's resources, and its root is frozen.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
