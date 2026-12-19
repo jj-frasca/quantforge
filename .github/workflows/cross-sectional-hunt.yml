@@ -64,40 +64,59 @@ jobs:
           done
           exit "$status"
 
-      - name: Slack the summary
-        if: ${{ always() && env.SLACK_WEBHOOK_URL != '' }}
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: |
-          jq -Rs '{text: ("*QuantForge cross-sectional hunt (cloud)*\n```" + . + "```")}' xs_hunt_out.txt \
-            | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
-
       - name: Commit cross-sectional pool (if changed)
+        id: publish
         if: ${{ always() }}
         run: |
-          # Guard: the pool file may be absent if the hunt made no changes or failed early —
-          # `git add` on a missing pathspec exits 128 and reds the job (prod 2026-07-26).
-          if [ ! -f data/cross_sectional_pool.json ]; then
-            echo "no cross-sectional pool file produced; nothing to commit"
-            exit 0
+          # ADR-473: each hunt adds one piece under data/cross_sectional_pool/ and updates its
+          # manifest. data/cross_sectional_pool.json is frozen and must never change.
+          pool="data/cross_sectional_pool.json"
+          added=(data/cross_sectional_pool data/cross_sectional_pool.frozen.json)
+          finish() {
+            echo "$2"
+            echo "result=$2" >> "$GITHUB_OUTPUT"
+            exit "$1"
+          }
+          verify() {
+            (cd backend && PYTHONPATH=. uv run python scripts/cross_sectional_pool.py verify "$@")
+          }
+          if [ -z "$(git status --porcelain -- "$pool" "${added[@]}")" ]; then
+            finish 0 "nothing to publish, the hunt stored no result"
           fi
-          # add-first so a brand-new pool file (first run) is detected, not just modifications.
-          git add data/cross_sectional_pool.json
-          if git diff --cached --quiet; then
-            echo "no cross-sectional pool change"
-            exit 0
-          fi
+          verify || finish 1 "NOT PUBLISHED, the pool is damaged"
+          git add "${added[@]}"
           git config user.name "quantforge-xs-hunt-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "chore(cross-sectional): scheduled hunt $(date +%F)"
-          # master can advance while the hunt runs (accrual bot, other pushes); rebase then retry.
+          # master can advance while the hunt runs. A clean rebase can still combine two writers into
+          # a damaged pool, so every attempt checks the rebased commit and pushes exactly that commit.
           for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin master && git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
+            if git fetch origin master; then
+              if ! git rebase --autostash FETCH_HEAD; then
+                git rebase --abort || true
+                finish 1 "NOT PUBLISHED, the result conflicts with master"
+              fi
+              commit="$(git rev-parse HEAD)"
+              tree="$(mktemp -d)"
+              git archive -o "$tree/pool.tar" "$commit" "$pool" "${added[@]}"
+              tar -xf "$tree/pool.tar" -C "$tree"
+              verify "$tree/$pool" || finish 1 "NOT PUBLISHED, the pool is damaged once combined with master"
+              if git push origin "$commit:refs/heads/master"; then
+                finish 0 "published as $commit"
+              fi
             fi
             echo "push attempt $attempt failed (master moved?); retrying..."
             sleep 5
           done
-          echo "could not push after retries"
-          exit 1
+          finish 1 "NOT PUBLISHED, could not push after 3 attempts"
+
+      - name: Slack the summary
+        if: ${{ always() && env.SLACK_WEBHOOK_URL != '' }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          PUBLICATION: ${{ steps.publish.outputs.result || 'NOT PUBLISHED, the publish step failed' }}
+        run: |
+          [ -f xs_hunt_out.txt ] || echo "the hunt did not run" > xs_hunt_out.txt
+          jq -Rs --arg publication "$PUBLICATION" \
+            '{text: ("*QuantForge cross-sectional hunt (cloud)*\nResult: " + $publication + "\n```" + . + "```")}' xs_hunt_out.txt \
+            | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
