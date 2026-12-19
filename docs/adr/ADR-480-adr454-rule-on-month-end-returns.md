@@ -85,8 +85,11 @@ quantities.
    member-formations are excluded for lack of an admitted June mark (2015 TEG and QEP, 2020 TMUS);
    in 2 a sibling class is kept because the other has none (Under Armour 2017 and 2018); in 9 the
    family count picks the class, and in all 9 it picks the class the alphabetical tie-break would
-   also pick; 187 of 7,500 kept classes (about 4 % a year in 2011–2019, 1 in 2020–2025) rest on
-   exactly two families, so one fewer later report would have excluded them. A roster rule that uses
+   also pick on these tables (not a claim about what a June-only rule would have chosen); 187 of
+   the 7,497 issuer-formations with an admitted class (7,500 screened; about 4 % a year in
+   2011–2019, 1 in 2020–2025) keep a class resting on exactly two families, so one fewer later
+   report would have excluded them. The census reads no filing acceptance timestamp: the 58/59-day
+   examples show that late corroboration happens, not how late each mark's reports were. A roster rule that uses
    only information public at formation would be a different study and needs its own
    pre-registration; this ADR does not substitute one.
 5. **A class whose marks stop before the end of the holding year.**

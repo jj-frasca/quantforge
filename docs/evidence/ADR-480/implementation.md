@@ -124,16 +124,18 @@ was computed. This is recorded separately from outcome blindness (Dot, QF-ADR474
 Every admitted June mark rests on fund reports accepted after June 30 (about 60 days later), so
 admission and class choice use later information (ADR-480 §2.4 "Estimand scope"). Counted with
 `uv run python ../docs/evidence/ADR-480/later_corroboration.py ..` from `backend/` on the committed
-membership, class links and ADR-474 marks, formations 2011–2025, 7,500 issuer-formations. No
-return, rank or fundamental is read.
+membership, class links and ADR-474 marks, formations 2011–2025: 7,500 issuer-formations
+screened, 7,497 with an admitted class. No return, rank, fundamental or filing acceptance
+timestamp is read, so this is not a per-mark latency census.
 
 - June marks: 295 with two families, 4,485 with three, 3,425 with four. None with one (unadmitted).
 - Excluded, no admitted June mark: 3 (2015 TEG, QEP; 2020 TMUS).
 - Sibling kept because the other class has none: 2 (Under Armour 2017, 2018).
 - Family count picks the class: 9 (GOOG 2014–15, DISCA 2015–18, NWS 2016–18). In every one, the
   alphabetical ADR-467 tie-break picks the same class, so on these tables the count never changes
-  the class choice. Ties decided alphabetically: 33.
-- Kept class resting on exactly two families: 187 (19–22 a year 2011–2019, 0 in 2020–2021 and
+  the class choice. This is not a claim about what a rule using only June-available information
+  would have chosen. Ties decided alphabetically: 33.
+- Kept class resting on exactly two families: 187 of the 7,497 (19–22 a year 2011–2019, 0 in 2020–2021 and
   2023–2025, 1 in 2022). One fewer later report would have excluded each of them.
 
 ## FSDS input (pinned, not read)
