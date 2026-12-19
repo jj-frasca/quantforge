@@ -1148,6 +1148,16 @@ Missing CIK, malformed payload and a snapshot followed by failed search are not
 proof of inapplicability. Counts do not explain historical absent evidence, pool
 retry passes, identify vendor causes, or change gates/serialized experiments.
 
+## Automatic paper-publication status (ADR-483 / FINDING-392)
+
+After trusted-event/history validation, no attempt marker at exact unchanged HEAD
+can return NO_PUBLICATION with authorized=false only after canonical book mode and
+working-byte checks. This is no accrual attestation. Only the existing complete
+changed-book verification emits true. All downstream setup/dependency/broker/message/
+equity steps require explicit true or manual recovery; always branches also require
+successful verification. Unrelated descendants without a marker still refuse.
+Historical failures remain failed; synthetic Git tests establish no paper or alpha outcome.
+
 ## Retained paper-evidence reporting (ADR-413)
 
 Retained paper-evidence evaluation is separately available through
