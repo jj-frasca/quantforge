@@ -53,19 +53,29 @@ A seal window opens at the close 5 sessions before entry.
 2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
 3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
    `createdAt`.
-4. **Disclose dead eligible names (FINDING-393), after the push.** The pool keeps a company for
-   weeks after it delists, so a seal can admit a name that no longer trades. That name later uses
-   one of the 5 eligible cash-from-entry slots (ADR-449). List the eligible symbols that SEC's
-   ticker map no longer carries, and record them in `RUNNING_STATE.md`. For each one, also record
-   any Form 25 filed before the seal. This is a disclosure only. It never changes the seal.
+4. **Disclose dead eligible names (FINDING-393), after the push.** The pool keeps a company until
+   SEC drops its ticker and the next weekly sweep runs, so a seal can admit a name that no longer
+   trades. That name later uses one of the 5 eligible cash-from-entry slots (ADR-449). Do not
+   select by ticker-map absence: a ticker can linger after the stock stops trading, and a
+   successor can reuse the symbol under a new CIK. Check every eligible issuer by its pool CIK
+   instead (~10 min, SEC metadata only, no prices or scores), from `backend/`:
    ```
-   curl -s -A QuantForge-research-bot https://www.sec.gov/files/company_tickers.json \
-     | jq -r '.[].ticker' | tr . - | sort -u > /tmp/sec-tickers.txt
-   gzip -dc docs/evidence/ADR-448/cohort-<i>.json.gz | jq -r '.selection.eligible[]' | sort -u \
-     | comm -23 - /tmp/sec-tickers.txt
+   PYTHONPATH=. uv run python scripts/seal_exit_disclosure.py ../docs/evidence/ADR-448/cohort-<i>.json.gz
    ```
+   It looks at filings accepted in the year before the seal and prints every name that is not
+   `none`: `same_symbol_successor` (SEC's map now gives the symbol another CIK),
+   `equity_removal_filed` (a Form 25/25-NSE for an equity class; whether holders got cash is NOT
+   read), `notice_only` (8-K Item 3.01 or Form 15 without such a removal), `unknown` (no CIK, a
+   failed fetch, a removal whose class is unclear, or a symbol missing from the map). Copy its
+   output into `RUNNING_STATE.md`. Acceptance time is filing metadata, not when the market knew.
+   This is a disclosure only. It never changes the seal.
    Cohort 1 had two such names, AES and TECH. Both went private on 2026-12-02, six days before the
-   seal.
+   seal. Run on cohort 1 after the fact (session #429, 2026-12-20; 382 eligible): 370 `none`;
+   `equity_removal_filed` AES, TECH, OKE; `same_symbol_successor` SYY; `notice_only` BMY, CCL,
+   EXE (warrants only), TTD; `unknown` GM, HLT, KHC, WMT (issuer Form 25s filed as HTML, after an
+   8-K Item 3.01). A removal or 3.01 is often an exchange TRANSFER (several large caps moved from
+   NYSE to Nasdaq in 2025-26), so read each flagged filing before calling a name dead; OKE, GM,
+   HLT, KHC and WMT were not read further.
 
 Not sealing is allowed only on a mechanical failure. Record it as
 `docs/evidence/ADR-448/cohort-<i>-MISSED.json` with receipts.

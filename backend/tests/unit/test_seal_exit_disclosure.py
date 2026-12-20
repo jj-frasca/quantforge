@@ -1,0 +1,118 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from app.research.cross_sectional.seal_exit_disclosure import (
+    ExitFiling,
+    classify,
+    equity_class,
+    exit_filings,
+)
+
+SEAL = datetime(2026, 12, 8, 8, 15, tzinfo=UTC)
+
+
+def _submissions(*rows: tuple[str, str, str, str]) -> dict[str, object]:
+    return {
+        "cik": 874761,
+        "filings": {
+            "recent": {
+                "form": [r[0] for r in rows],
+                "items": [r[1] for r in rows],
+                "acceptanceDateTime": [r[2] for r in rows],
+                "accessionNumber": [r[3] for r in rows],
+            }
+        },
+    }
+
+
+def _filing(form: str, items: str = "", day: int = 2, accession: str = "a") -> ExitFiling:
+    return ExitFiling(form, items, datetime(2026, 12, day, 16, tzinfo=UTC), accession)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Common Stock", "equity"),
+        ("Common Stock, par value $0.01 per share", "equity"),
+        ("Class A Ordinary Shares", "equity"),
+        ("Shares of Beneficial Interest", "equity"),
+        ("4.875% Senior Notes due 2031", "other"),
+        ("Depositary Shares, each representing 1/1000th of a share of Preferred Stock", "other"),
+        ("Warrants to purchase Common Stock", "other"),
+        ("Equity Units", "unclear"),
+        ("", "unclear"),
+    ],
+)
+def test_equity_class(text: str, expected: str) -> None:
+    assert equity_class(text) == expected
+
+
+def test_exit_filings_keeps_only_exit_forms_accepted_before_the_seal() -> None:
+    subs = _submissions(
+        ("15-12G", "", "2026-12-14T11:00:53.000Z", "late"),
+        ("25-NSE", "", "2026-12-02T16:05:12.000Z", "nse"),
+        ("8-K", "2.01,3.01,5.01", "2026-12-02T12:00:00.000Z", "eightk"),
+        ("8-K", "2.02,9.01", "2026-11-01T12:00:00.000Z", "earnings"),
+        ("4", "", "2026-12-04T11:04:38.000Z", "insider"),
+        ("25", "", "2025-01-01T12:00:00.000Z", "too-old"),
+    )
+    found = exit_filings(subs, SEAL, lookback=timedelta(days=365))
+    assert [f.accession for f in found] == ["eightk", "nse"]
+
+
+def test_exit_filings_treats_seal_instant_as_exclusive() -> None:
+    subs = _submissions(("25", "", "2026-12-08T08:15:00.000Z", "at-seal"))
+    assert exit_filings(subs, SEAL, lookback=timedelta(days=30)) == []
+
+
+def test_exit_filings_refuses_misaligned_columns() -> None:
+    subs = _submissions(("25", "", "2026-12-02T16:05:12.000Z", "x"))
+    recent = subs["filings"]["recent"]  # type: ignore[index]
+    recent["items"] = []
+    with pytest.raises(ValueError, match="aligned"):
+        exit_filings(subs, SEAL, lookback=timedelta(days=30))
+
+
+def test_classify_equity_removal() -> None:
+    d = classify(1, 1, [_filing("25-NSE", accession="n")], {"n": "Common Stock"})
+    assert d.category == "equity_removal_filed"
+
+
+def test_classify_debt_only_removal_is_not_an_exit() -> None:
+    d = classify(1, 1, [_filing("25", accession="n")], {"n": "1.375% Notes due 2026"})
+    assert d.category == "none"
+    assert d.filings == ("25 n 2026-12-02T16:00:00Z other: 1.375% Notes due 2026",)
+
+
+def test_classify_unread_or_unclear_removal_is_unknown() -> None:
+    assert classify(1, 1, [_filing("25", accession="n")], {}).category == "unknown"
+    unclear = classify(1, 1, [_filing("25", accession="n")], {"n": "Units"})
+    assert unclear.category == "unknown"
+
+
+def test_classify_same_symbol_successor_wins_over_everything() -> None:
+    d = classify(1, 2, [_filing("25", accession="n")], {"n": "Common Stock"})
+    assert d.category == "same_symbol_successor"
+
+
+def test_classify_symbol_missing_from_map_without_filings_is_unknown() -> None:
+    assert classify(1, None, [], {}).category == "unknown"
+
+
+def test_classify_notice_alone() -> None:
+    assert classify(1, 1, [_filing("8-K", "3.01")], {}).category == "notice_only"
+    assert classify(1, 1, [_filing("15-12B")], {}).category == "notice_only"
+
+
+def test_classify_acquirer_side_2_01_alone_is_not_a_notice() -> None:
+    assert classify(1, 1, [_filing("8-K", "2.01,9.01")], {}).category == "none"
+
+
+def test_classify_nothing() -> None:
+    assert classify(1, 1, [], {}).category == "none"
+
+
+def test_classify_labels_an_unread_removal_class() -> None:
+    d = classify(1, 1, [_filing("25", accession="n")], {})
+    assert d.filings == ("25 n 2026-12-02T16:00:00Z class unread",)

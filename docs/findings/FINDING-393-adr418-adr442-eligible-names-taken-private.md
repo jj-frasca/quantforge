@@ -19,8 +19,10 @@ and Item 3.01 (delisting), a Form 25-NSE on the same day, and a Form 15-12G on 2
 FINDING-370 (2026-12-08) had already observed that yfinance returns no data at all for AES and
 TECH, but it did not connect that to the evaluation rules below. On 2026-12-20, SEC's
 `company_tickers.json` no longer lists either CIK, and the weekly sweep retired both rows from the
-fundamentals pool. Retirement waits for SEC to drop the ticker from its map, so it came 18 days
-after the delisting.
+fundamentals pool. Retirement waits for SEC to drop the ticker from its map. The weekly sweep
+retired the rows 18 days after the delisting; that measures the sweep's retirement lag. When SEC
+first removed either ticker from its map is not known (correction, session #429, after Dot's
+review).
 
 ## Where the two names sit
 
@@ -71,9 +73,12 @@ through the reorganisation is not checked here, because that would mean reading 
 
 ## Lesson for future seals
 
-A pool row outlives its company by the time it takes SEC to drop the ticker from its map (18 days
-here). A seal taken in that gap puts a dead name into the eligible set. Under all-or-nothing
+A pool row outlives its company until SEC drops the ticker from its map and the next weekly sweep
+runs (18 days in total here). A seal taken in that gap puts a dead name into the eligible set. Under all-or-nothing
 evaluation rules, one such name is enough to decide the outcome at seal time. ADR-449's
 cash-from-entry budget was the right design. For the ADR-448 cohort 2 seal (window opens
 2027-03-10), the session that seals should also record how many eligible names had already
-filed a Form 25. That is a disclosure, not a filter.
+filed a Form 25. That is a disclosure, not a filter. Ticker-map absence is not the right selector:
+a ticker can linger after the stock stops trading, and a successor can reuse the symbol. The
+RUNBOOK's seal step 4 therefore checks every eligible issuer's filings by CIK
+(`scripts/seal_exit_disclosure.py`).
