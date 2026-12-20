@@ -53,6 +53,19 @@ A seal window opens at the close 5 sessions before entry.
 2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
 3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
    `createdAt`.
+4. **Disclose dead eligible names (FINDING-393), after the push.** The pool keeps a company for
+   weeks after it delists, so a seal can admit a name that no longer trades. That name later uses
+   one of the 5 eligible cash-from-entry slots (ADR-449). List the eligible symbols that SEC's
+   ticker map no longer carries, and record them in `RUNNING_STATE.md`. For each one, also record
+   any Form 25 filed before the seal. This is a disclosure only. It never changes the seal.
+   ```
+   curl -s -A QuantForge-research-bot https://www.sec.gov/files/company_tickers.json \
+     | jq -r '.[].ticker' | tr . - | sort -u > /tmp/sec-tickers.txt
+   gzip -dc docs/evidence/ADR-448/cohort-<i>.json.gz | jq -r '.selection.eligible[]' | sort -u \
+     | comm -23 - /tmp/sec-tickers.txt
+   ```
+   Cohort 1 had two such names, AES and TECH. Both went private on 2026-12-02, six days before the
+   seal.
 
 Not sealing is allowed only on a mechanical failure. Record it as
 `docs/evidence/ADR-448/cohort-<i>-MISSED.json` with receipts.
@@ -83,7 +96,8 @@ Not sealing is allowed only on a mechanical failure. Record it as
    14:30 in winter). Do not start earlier because the ETFs say `published`: the 2026-12-16 close was
    served all evening and withdrawn around 01:00 UTC (ADR-472).
 1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
-   about 16 minutes.
+   about 16 minutes. FINDING-393 expects it to end UNEVALUABLE at AES, because AES went private
+   on 2026-12-02. Run it anyway, exactly once, so that its status comes from the protocol.
 2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full
    (non-shallow) clone, and no uncommitted change in the ADR-448/449/450 docs or the series
    modules.
