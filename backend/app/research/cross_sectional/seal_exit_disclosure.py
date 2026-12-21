@@ -5,7 +5,8 @@ Disclosure only: nothing here changes a seal, a roster or an evaluation.
 Notes:
     Works from the issuer's CIK, not from ticker-map presence, because a ticker can linger in
     SEC's map after the stock stops trading, and a successor can reuse the symbol under a new
-    CIK. Acceptance time is filing metadata, not when the public learned of the event. An
+    CIK. An issuer-filed Form 25 within three days of an 8-A12B on the same CIK is read as a
+    venue transfer (the venue itself is not read). Acceptance time is filing metadata, not when the public learned of the event. An
     equity removal says the class left an exchange; whether holders got cash is not read.
 """
 
@@ -18,10 +19,17 @@ from typing import Literal
 REMOVAL_FORMS = frozenset({"25", "25-NSE"})
 DEREGISTRATION_FORMS = frozenset({"15-12B", "15-12G", "15-15D"})
 NOTICE_ITEM = "3.01"
+REGISTRATION_FORM = "8-A12B"
+TRANSFER_WINDOW = timedelta(days=3)
 
 ClassKind = Literal["equity", "other", "unclear"]
 Category = Literal[
-    "same_symbol_successor", "equity_removal_filed", "unknown", "notice_only", "none"
+    "same_symbol_successor",
+    "equity_removal_filed",
+    "unknown",
+    "venue_transfer_filed",
+    "notice_only",
+    "none",
 ]
 
 _OTHER = re.compile(
@@ -85,7 +93,7 @@ def exit_filings(
         raise ValueError("submissions columns are not aligned")
     found = []
     for form, items, accepted, accession in zip(*columns, strict=True):
-        if not _is_exit_form(form, items):
+        if not (_is_exit_form(form, items) or form == REGISTRATION_FORM):
             continue
         when = datetime.fromisoformat(accepted.replace("Z", "+00:00"))
         if seal - lookback <= when < seal:
@@ -111,11 +119,14 @@ def classify(
     ``class_text`` maps a removal's accession to its ``descriptionClassSecurity``.
     """
     labels = tuple(f.label(class_text.get(f.accession)) for f in filings)
-    removals = [
-        equity_class(class_text[f.accession]) if f.accession in class_text else "unclear"
-        for f in filings
-        if f.form in REMOVAL_FORMS
-    ]
+    registrations = [f.accepted for f in filings if f.form == REGISTRATION_FORM]
+
+    def kind(f: ExitFiling) -> str:
+        read = equity_class(class_text[f.accession]) if f.accession in class_text else "unclear"
+        paired = any(abs(f.accepted - r) <= TRANSFER_WINDOW for r in registrations)
+        return "transfer" if f.form == "25" and paired and read != "other" else read
+
+    removals = [kind(f) for f in filings if f.form in REMOVAL_FORMS]
     category: Category
     if map_cik is not None and map_cik != pool_cik:
         category = "same_symbol_successor"
@@ -123,6 +134,8 @@ def classify(
         category = "equity_removal_filed"
     elif "unclear" in removals or map_cik is None:
         category = "unknown"
+    elif "transfer" in removals:
+        category = "venue_transfer_filed"
     elif any(f.form not in REMOVAL_FORMS and _is_exit_form(f.form, f.items) for f in filings):
         category = "notice_only"
     else:

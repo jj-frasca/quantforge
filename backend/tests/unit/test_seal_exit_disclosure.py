@@ -116,3 +116,52 @@ def test_classify_nothing() -> None:
 def test_classify_labels_an_unread_removal_class() -> None:
     d = classify(1, 1, [_filing("25", accession="n")], {})
     assert d.filings == ("25 n 2026-12-02T16:00:00Z class unread",)
+
+
+def test_exit_filings_keeps_new_exchange_registrations() -> None:
+    subs = _submissions(
+        ("25", "", "2026-11-16T16:30:00.000Z", "issuer25"),
+        ("8-A12B", "", "2026-11-16T16:10:00.000Z", "eight-a"),
+    )
+    found = exit_filings(subs, SEAL, lookback=timedelta(days=365))
+    assert [f.accession for f in found] == ["eight-a", "issuer25"]
+
+
+def test_classify_issuer_removal_paired_with_new_registration_is_venue_transfer() -> None:
+    filings = [_filing("8-K", "3.01", day=1), _filing("8-A12B", accession="r"), _filing("25")]
+    d = classify(1, 1, filings, {})
+    assert d.category == "venue_transfer_filed"
+
+
+def test_classify_venue_transfer_with_equity_class_read_is_still_a_transfer() -> None:
+    filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
+    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "venue_transfer_filed"
+
+
+def test_classify_registration_more_than_three_days_away_does_not_pair() -> None:
+    filings = [_filing("8-A12B", day=1, accession="r"), _filing("25", day=5, accession="n")]
+    assert classify(1, 1, filings, {}).category == "unknown"
+
+
+def test_classify_exchange_filed_25_nse_never_pairs_as_a_transfer() -> None:
+    filings = [_filing("8-A12B", accession="r"), _filing("25-NSE", accession="n")]
+    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "equity_removal_filed"
+
+
+def test_classify_an_unpaired_equity_removal_outranks_a_transfer() -> None:
+    filings = [
+        _filing("8-A12B", day=1, accession="r"),
+        _filing("25", day=1, accession="t"),
+        _filing("25-NSE", day=6, accession="n"),
+    ]
+    d = classify(1, 1, filings, {"n": "Common Stock"})
+    assert d.category == "equity_removal_filed"
+
+
+def test_classify_registration_alone_is_not_an_exit() -> None:
+    assert classify(1, 1, [_filing("8-A12B", accession="r")], {}).category == "none"
+
+
+def test_classify_paired_debt_removal_is_not_a_transfer() -> None:
+    filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
+    assert classify(1, 1, filings, {"n": "2.5% Notes due 2030"}).category == "none"

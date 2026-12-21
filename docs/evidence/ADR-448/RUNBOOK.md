@@ -65,7 +65,9 @@ A seal window opens at the close 5 sessions before entry.
    It looks at filings accepted in the year before the seal and prints every name that is not
    `none`: `same_symbol_successor` (SEC's map now gives the symbol another CIK),
    `equity_removal_filed` (a Form 25/25-NSE for an equity class; whether holders got cash is NOT
-   read), `notice_only` (8-K Item 3.01 or Form 15 without such a removal), `unknown` (no CIK, a
+   read), `venue_transfer_filed` (an issuer-filed Form 25 within three days of an 8-A12B, the
+   registration on a new exchange, on the same CIK; the venue is not read), `notice_only` (8-K
+   Item 3.01 or Form 15 without such a removal), `unknown` (no CIK, a
    failed fetch, a removal whose class is unclear, or a symbol missing from the map). Copy its
    output into `RUNNING_STATE.md`. Acceptance time is filing metadata, not when the market knew.
    This is a disclosure only. It never changes the seal.
@@ -73,9 +75,10 @@ A seal window opens at the close 5 sessions before entry.
    seal. Run on cohort 1 after the fact (session #429, 2026-12-20; 382 eligible): 370 `none`;
    `equity_removal_filed` AES, TECH, OKE; `same_symbol_successor` SYY; `notice_only` BMY, CCL,
    EXE (warrants only), TTD; `unknown` GM, HLT, KHC, WMT (issuer Form 25s filed as HTML, after an
-   8-K Item 3.01). A removal or 3.01 is often an exchange TRANSFER (several large caps moved from
-   NYSE to Nasdaq in 2025-26), so read each flagged filing before calling a name dead; OKE, GM,
-   HLT, KHC and WMT were not read further.
+   8-K Item 3.01). Rerun with `venue_transfer_filed` (session #430, 2026-12-21): those four are
+   now `venue_transfer_filed` (each filed an 8-A12B minutes before its issuer Form 25), all other
+   names unchanged. A removal or 3.01 can still be a transfer the pairing misses, so read each
+   flagged filing before calling a name dead; OKE was not read further.
 
 Not sealing is allowed only on a mechanical failure. Record it as
 `docs/evidence/ADR-448/cohort-<i>-MISSED.json` with receipts.
