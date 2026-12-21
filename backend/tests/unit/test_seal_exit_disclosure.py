@@ -180,3 +180,54 @@ def test_classify_nearby_registration_only_supports_possible_transfer(
     assert disclosure.category == "possible_venue_transfer"
     assert "Notes due 2030" in disclosure.filings[0]
     assert ("class unread" if removal_class is None else removal_class) in disclosure.filings[1]
+
+
+def test_exit_filings_keeps_successor_issuer_8ks() -> None:
+    subs = _submissions(
+        ("8-K12B", "3.01,3.03,5.03", "2026-09-10T12:00:00.000Z", "succ-b"),
+        ("8-K12G3", "", "2026-09-11T12:00:00.000Z", "succ-g"),
+        ("25-NSE", "", "2026-09-18T12:00:00.000Z", "nse"),
+    )
+    found = exit_filings(subs, SEAL, lookback=timedelta(days=365))
+    assert [f.accession for f in found] == ["succ-b", "succ-g", "nse"]
+
+
+@pytest.mark.parametrize("form", ["8-K12B", "8-K12G3"])
+def test_classify_equity_removal_after_successor_8k_is_possible_succession(form: str) -> None:
+    filings = [_filing(form, day=1, accession="s"), _filing("25-NSE", day=9, accession="n")]
+    d = classify(1, 1, filings, {"n": "Common Stock"})
+    assert d.category == "possible_issuer_succession"
+
+
+def test_classify_successor_8k_more_than_thirty_days_before_does_not_pair() -> None:
+    filings = [
+        ExitFiling("8-K12B", "", datetime(2026, 10, 1, 16, tzinfo=UTC), "s"),
+        _filing("25-NSE", day=2, accession="n"),
+    ]
+    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "equity_removal_filed"
+
+
+def test_classify_successor_8k_after_the_removal_does_not_pair() -> None:
+    filings = [_filing("25-NSE", day=1, accession="n"), _filing("8-K12B", day=3, accession="s")]
+    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "equity_removal_filed"
+
+
+def test_classify_unpaired_equity_removal_outranks_a_succession() -> None:
+    filings = [
+        ExitFiling("25-NSE", "", datetime(2026, 9, 1, 16, tzinfo=UTC), "old"),
+        _filing("8-K12B", day=1, accession="s"),
+        _filing("25-NSE", day=2, accession="n"),
+    ]
+    d = classify(1, 1, filings, {"old": "Common Stock", "n": "Common Stock"})
+    assert d.category == "equity_removal_filed"
+
+
+def test_classify_successor_8k_alone_or_with_debt_removal_is_not_an_exit() -> None:
+    assert classify(1, 1, [_filing("8-K12B", accession="s")], {}).category == "none"
+    filings = [_filing("8-K12B", day=1, accession="s"), _filing("25", day=2, accession="n")]
+    assert classify(1, 1, filings, {"n": "2.5% Notes due 2030"}).category == "none"
+
+
+def test_classify_same_symbol_successor_outranks_possible_succession() -> None:
+    filings = [_filing("8-K12B", day=1, accession="s"), _filing("25-NSE", day=2, accession="n")]
+    assert classify(1, 2, filings, {"n": "Common Stock"}).category == "same_symbol_successor"

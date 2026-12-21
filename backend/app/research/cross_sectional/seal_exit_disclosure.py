@@ -9,7 +9,9 @@ Notes:
     possible venue transfer. Matching security classes and the venue are not verified; an
     unread removal class can also qualify. Acceptance time is filing metadata, not when the
     public learned of the event. An equity removal says the class left an exchange; whether
-    holders got cash is not read.
+    holders got cash is not read. An equity removal on the same CIK within 30 days after an
+    8-K12B/8-K12G3 (a successor issuer's registration) suggests a possible issuer succession;
+    the exchange ratio, security continuity and price continuity are not read.
 """
 
 import re
@@ -23,10 +25,13 @@ DEREGISTRATION_FORMS = frozenset({"15-12B", "15-12G", "15-15D"})
 NOTICE_ITEM = "3.01"
 REGISTRATION_FORM = "8-A12B"
 TRANSFER_WINDOW = timedelta(days=3)
+SUCCESSION_FORMS = frozenset({"8-K12B", "8-K12G3"})
+SUCCESSION_WINDOW = timedelta(days=30)
 
 ClassKind = Literal["equity", "other", "unclear"]
 Category = Literal[
     "same_symbol_successor",
+    "possible_issuer_succession",
     "equity_removal_filed",
     "unknown",
     "possible_venue_transfer",
@@ -95,7 +100,9 @@ def exit_filings(
         raise ValueError("submissions columns are not aligned")
     found = []
     for form, items, accepted, accession in zip(*columns, strict=True):
-        if not (_is_exit_form(form, items) or form == REGISTRATION_FORM):
+        if not (
+            _is_exit_form(form, items) or form == REGISTRATION_FORM or form in SUCCESSION_FORMS
+        ):
             continue
         when = datetime.fromisoformat(accepted.replace("Z", "+00:00"))
         if seal - lookback <= when < seal:
@@ -122,11 +129,15 @@ def classify(
     """
     labels = tuple(f.label(class_text.get(f.accession)) for f in filings)
     registrations = [f.accepted for f in filings if f.form == REGISTRATION_FORM]
+    successions = [f.accepted for f in filings if f.form in SUCCESSION_FORMS]
 
     def kind(f: ExitFiling) -> str:
         read = equity_class(class_text[f.accession]) if f.accession in class_text else "unclear"
         paired = any(abs(f.accepted - r) <= TRANSFER_WINDOW for r in registrations)
-        return "transfer" if f.form == "25" and paired and read != "other" else read
+        if f.form == "25" and paired and read != "other":
+            return "transfer"
+        succeeded = any(timedelta(0) <= f.accepted - s <= SUCCESSION_WINDOW for s in successions)
+        return "succession" if read == "equity" and succeeded else read
 
     removals = [kind(f) for f in filings if f.form in REMOVAL_FORMS]
     category: Category
@@ -134,6 +145,8 @@ def classify(
         category = "same_symbol_successor"
     elif "equity" in removals:
         category = "equity_removal_filed"
+    elif "succession" in removals:
+        category = "possible_issuer_succession"
     elif "unclear" in removals or map_cik is None:
         category = "unknown"
     elif "transfer" in removals:
