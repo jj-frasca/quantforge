@@ -133,11 +133,13 @@ def classify(
 
     def kind(f: ExitFiling) -> str:
         read = equity_class(class_text[f.accession]) if f.accession in class_text else "unclear"
+        succeeded = any(timedelta(0) <= f.accepted - s <= SUCCESSION_WINDOW for s in successions)
+        if read == "equity" and succeeded:
+            return "succession"
         paired = any(abs(f.accepted - r) <= TRANSFER_WINDOW for r in registrations)
         if f.form == "25" and paired and read != "other":
             return "transfer"
-        succeeded = any(timedelta(0) <= f.accepted - s <= SUCCESSION_WINDOW for s in successions)
-        return "succession" if read == "equity" and succeeded else read
+        return read
 
     removals = [kind(f) for f in filings if f.form in REMOVAL_FORMS]
     category: Category

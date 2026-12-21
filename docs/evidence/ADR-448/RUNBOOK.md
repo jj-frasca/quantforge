@@ -67,7 +67,9 @@ A seal window opens at the close 5 sessions before entry.
    `equity_removal_filed` (a Form 25/25-NSE for an equity class; whether holders got cash is NOT
    read), `possible_issuer_succession` (an equity removal on the same CIK 0–30 days after an
    8-K12B/8-K12G3, i.e. a successor issuer's registration; exchange ratio and price continuity
-   are NOT read; ADR-485), `possible_venue_transfer` (an issuer-filed Form 25 within three days of an 8-A12B
+   are NOT read; ADR-485). If the same equity removal also matches a transfer,
+   report possible succession first and review all matching filings (ADR-486). Other flags include
+   `possible_venue_transfer` (an issuer-filed Form 25 within three days of an 8-A12B
    on the same CIK; matching security classes and the venue are unverified, and the removal
    class may be unread), `notice_only` (8-K Item 3.01 or Form 15 without such a removal),
    `unknown` (no CIK, a failed fetch, an unpaired removal whose class is unclear, or a

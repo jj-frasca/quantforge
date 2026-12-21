@@ -231,3 +231,34 @@ def test_classify_successor_8k_alone_or_with_debt_removal_is_not_an_exit() -> No
 def test_classify_same_symbol_successor_outranks_possible_succession() -> None:
     filings = [_filing("8-K12B", day=1, accession="s"), _filing("25-NSE", day=2, accession="n")]
     assert classify(1, 2, filings, {"n": "Common Stock"}).category == "same_symbol_successor"
+
+
+@pytest.mark.parametrize("form", ["8-K12B", "8-K12G3"])
+@pytest.mark.parametrize("days", [0, 8, 30, 31])
+def test_classify_one_equity_removal_matching_both_registrations(form: str, days: int) -> None:
+    removal = _filing("25", accession="n")
+    succession = ExitFiling(form, "", removal.accepted - timedelta(days=days), "s")
+    filings = [succession, _filing("8-A12B", day=1, accession="r"), removal]
+    result = classify(1, 1, filings, {"n": "Common Stock"})
+    expected = "possible_issuer_succession" if days <= 30 else "possible_venue_transfer"
+    assert result.category == expected
+    assert result.filings == (succession.label(), filings[1].label(), removal.label("Common Stock"))
+
+
+@pytest.mark.parametrize(
+    ("classes", "expected"),
+    [
+        ({}, "possible_venue_transfer"),
+        ({"n": "Units"}, "possible_venue_transfer"),
+        ({"n": "Notes due 2030"}, "none"),
+    ],
+)
+def test_classify_overlap_requires_read_equity_for_succession(
+    classes: dict[str, str], expected: str
+) -> None:
+    filings = [
+        _filing("8-K12B", accession="s"),
+        _filing("8-A12B", accession="r"),
+        _filing("25", accession="n"),
+    ]
+    assert classify(1, 1, filings, classes).category == expected
