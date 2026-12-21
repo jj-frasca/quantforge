@@ -127,15 +127,15 @@ def test_exit_filings_keeps_new_exchange_registrations() -> None:
     assert [f.accession for f in found] == ["eight-a", "issuer25"]
 
 
-def test_classify_issuer_removal_paired_with_new_registration_is_venue_transfer() -> None:
+def test_classify_issuer_removal_pair_is_only_a_possible_transfer() -> None:
     filings = [_filing("8-K", "3.01", day=1), _filing("8-A12B", accession="r"), _filing("25")]
     d = classify(1, 1, filings, {})
-    assert d.category == "venue_transfer_filed"
+    assert d.category == "possible_venue_transfer"
 
 
-def test_classify_venue_transfer_with_equity_class_read_is_still_a_transfer() -> None:
+def test_classify_equity_removal_pair_is_only_a_possible_transfer() -> None:
     filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
-    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "venue_transfer_filed"
+    assert classify(1, 1, filings, {"n": "Common Stock"}).category == "possible_venue_transfer"
 
 
 def test_classify_registration_more_than_three_days_away_does_not_pair() -> None:
@@ -165,3 +165,18 @@ def test_classify_registration_alone_is_not_an_exit() -> None:
 def test_classify_paired_debt_removal_is_not_a_transfer() -> None:
     filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
     assert classify(1, 1, filings, {"n": "2.5% Notes due 2030"}).category == "none"
+
+
+@pytest.mark.parametrize("removal_class", [None, "Common Stock", "Units"])
+def test_classify_nearby_registration_only_supports_possible_transfer(
+    removal_class: str | None,
+) -> None:
+    filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
+    # Same issuer/time does not link the registration's security to the removal.
+    classes = {"r": "2.5% Notes due 2030"}
+    if removal_class is not None:
+        classes["n"] = removal_class
+    disclosure = classify(1, 1, filings, classes)
+    assert disclosure.category == "possible_venue_transfer"
+    assert "Notes due 2030" in disclosure.filings[0]
+    assert ("class unread" if removal_class is None else removal_class) in disclosure.filings[1]

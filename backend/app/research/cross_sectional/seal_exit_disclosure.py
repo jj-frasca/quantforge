@@ -5,9 +5,11 @@ Disclosure only: nothing here changes a seal, a roster or an evaluation.
 Notes:
     Works from the issuer's CIK, not from ticker-map presence, because a ticker can linger in
     SEC's map after the stock stops trading, and a successor can reuse the symbol under a new
-    CIK. An issuer-filed Form 25 within three days of an 8-A12B on the same CIK is read as a
-    venue transfer (the venue itself is not read). Acceptance time is filing metadata, not when the public learned of the event. An
-    equity removal says the class left an exchange; whether holders got cash is not read.
+    CIK. An issuer-filed Form 25 within three days of an 8-A12B on the same CIK suggests a
+    possible venue transfer. Matching security classes and the venue are not verified; an
+    unread removal class can also qualify. Acceptance time is filing metadata, not when the
+    public learned of the event. An equity removal says the class left an exchange; whether
+    holders got cash is not read.
 """
 
 import re
@@ -27,7 +29,7 @@ Category = Literal[
     "same_symbol_successor",
     "equity_removal_filed",
     "unknown",
-    "venue_transfer_filed",
+    "possible_venue_transfer",
     "notice_only",
     "none",
 ]
@@ -135,7 +137,7 @@ def classify(
     elif "unclear" in removals or map_cik is None:
         category = "unknown"
     elif "transfer" in removals:
-        category = "venue_transfer_filed"
+        category = "possible_venue_transfer"
     elif any(f.form not in REMOVAL_FORMS and _is_exit_form(f.form, f.items) for f in filings):
         category = "notice_only"
     else:
