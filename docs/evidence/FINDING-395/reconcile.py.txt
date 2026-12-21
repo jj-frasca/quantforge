@@ -1,0 +1,132 @@
+"""Offline fixed Git-boundary evaluation; never writes generated data.
+
+Run: PYTHONPATH=backend backend/.venv/bin/python docs/evidence/FINDING-395/reconcile.py.txt
+Compare stdout with receipt.json. No workflow/artifact completeness claim.
+"""
+import io
+import json
+import math
+import subprocess
+import tarfile
+from collections import Counter, defaultdict
+
+from app.research.lab.experiment import Experiment
+from app.research.lab.universe import rank_experiments
+
+PARENT = "661bad4f0b551bd3b016aa6c3b2d960398533888"
+PUBLICATION = "0f4a3bd9a2199c01654ae8cd1e18dc8e3329fd3c"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def pool(revision):
+    result = {}
+    with tarfile.open(fileobj=io.BytesIO(git("archive", revision, "data/research_pool"))) as archive:
+        for item in archive:
+            if item.isfile() and item.name.endswith(".json"):
+                for row in json.load(archive.extractfile(item)):
+                    assert row["experiment_id"] not in result
+                    result[row["experiment_id"]] = row
+    return result
+
+
+def configuration(row):
+    graduate = row["graduate"]
+    # JSON spelling retains int/float/bool distinctions; no dropped parameters.
+    return row["symbol"], graduate["strategy_name"], json.dumps(
+        graduate["parameters"], sort_keys=True, separators=(",", ":")
+    )
+
+
+def maxima(rows):
+    result = defaultdict(int)
+    for row in rows.values():
+        result[row["symbol"]] = max(result[row["symbol"]], row["lifetime_trials"])
+    return result
+
+
+assert git("rev-parse", PUBLICATION + "^").decode().strip() == PARENT
+before, after = pool(PARENT), pool(PUBLICATION)
+added = [row for key, row in after.items() if key not in before]
+removed = [row for key, row in before.items() if key not in after]
+changed = sorted(key for key in before.keys() & after.keys() if before[key] != after[key])
+models = [Experiment.model_validate(row) for row in after.values()]
+prior_models = [Experiment.model_validate(row) for row in before.values()]
+bm, am = maxima(before), maxima(after)
+prior_configs = Counter(configuration(row) for row in before.values() if row.get("graduate"))
+paper = json.loads(git("show", PARENT + ":data/paper_portfolio.json"))
+assert isinstance(paper, list)
+paper_keys = defaultdict(list)
+for position in paper:
+    paper_keys[(position["symbol"], position["strategy_name"])].append(position["status"])
+graduates = []
+evaluations = 0
+consistent = 0
+lower_bound = 0
+declared_revisions = Counter()
+for row in added:
+    count = sum(trial.get("n_evaluated_configs", 1) for trial in row["trials"])
+    evaluations += count
+    lower_bound += row["lifetime_trials"] >= count
+    consistent += row["lifetime_trials"] == bm.get(row["symbol"], 0) + count
+    declared_revisions[row["manifest"]["git_commit_hash"]] += 1
+    if not row.get("graduate"):
+        continue
+    graduate = row["graduate"]
+    bar = math.sqrt(252 / graduate["holdout_n_bars"]) * math.sqrt(2 * math.log(len(am)))
+    statuses = paper_keys.get((row["symbol"], graduate["strategy_name"]), [])
+    graduates.append({
+        "id": row["experiment_id"], "symbol": row["symbol"],
+        "strategy": graduate["strategy_name"], "parameters": graduate["parameters"],
+        "parent_config_matches": prior_configs[configuration(row)],
+        "parent_paper_statuses": statuses,
+        "novel_on_both": prior_configs[configuration(row)] == 0 and not statuses,
+        "holdout_n_bars": graduate["holdout_n_bars"],
+        "holdout_sharpe": graduate["holdout_sharpe"], "universe_bar": bar,
+        "survives_universe_deflation": graduate["holdout_sharpe"] > bar,
+        "total_n_bars": row["n_bars"],
+        "search_n_bars": row["n_bars"] - graduate["holdout_n_bars"],
+        "search_config_version": row["search_config_version"],
+        "gate_config_version": graduate["gate_result"]["gate_config_version"],
+        "current_evaluations": count, "lifetime_trials": row["lifetime_trials"],
+    })
+
+
+def summary(rows, validated):
+    return {
+        "rows": len(rows), "symbols": len(maxima(rows)),
+        "graduate_rows": sum(bool(row.get("graduate")) for row in rows.values()),
+        "distinct_graduate_configs": len({configuration(row) for row in rows.values() if row.get("graduate")}),
+        "represented_lifetime_maxima_sum": sum(maxima(rows).values()),
+        "leaderboard_survivors": sum(row.survives_universe_deflation is True for row in rank_experiments(validated)),
+        "graduate_row_survivors_independent_formula": sum(
+            row["graduate"]["holdout_sharpe"] > (252 / row["graduate"]["holdout_n_bars"] * 2 * math.log(len(maxima(rows)))) ** 0.5
+            for row in rows.values() if row.get("graduate")
+        ),
+    }
+
+
+paths = ["data/paper_portfolio.json", "data/equity_curve.json", "data/fundamentals_pool.json", "data/cross_sectional_pool.json"]
+receipt = {
+    "parent": PARENT, "publication": PUBLICATION,
+    "before": summary(before, prior_models), "after": summary(after, models),
+    "added_ids": len(added), "removed_ids": len(removed), "changed_existing_ids": changed,
+    "removed_graduates": sum(bool(row.get("graduate")) for row in removed),
+    "added_models_validated": len(added), "new_evaluated_configurations": evaluations,
+    "local_lower_bounds_satisfied": lower_bound,
+    "parent_max_plus_current_matches": consistent,
+    "declared_manifest_revisions": dict(declared_revisions),
+    "executed_prior_lineage": "UNVERIFIED: declared manifests and conditional Git arithmetic only; no job logs/artifact audit",
+    "new_graduates": sorted(graduates, key=lambda row: row["id"]),
+    "other_objects": {path: {
+        "unchanged": git("rev-parse", PARENT + ":" + path) == git("rev-parse", PUBLICATION + ":" + path),
+        "parent_blob": git("rev-parse", PARENT + ":" + path).decode().strip(),
+        "publication_blob": git("rev-parse", PUBLICATION + ":" + path).decode().strip(),
+    } for path in paths},
+    "pool_tree_before": git("rev-parse", PARENT + ":data/research_pool").decode().strip(),
+    "pool_tree_after": git("rev-parse", PUBLICATION + ":data/research_pool").decode().strip(),
+    "new_searches_or_economic_experiments": 0,
+}
+print(json.dumps(receipt, indent=2, sort_keys=True))
