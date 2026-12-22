@@ -1434,6 +1434,62 @@ reads a pinned blob.
   ADR-467 gives each share class one key across renames and reorganisations, so the account no
   longer books a sale and a repurchase of an unchanged holding.
 
+**Month-end prices from SEC fund filings (ADR-474, 2026-12-17).** `app/data/fund_schedules.py` reads
+registered funds' schedules of investments; value / shares is the price on the report date. A mark is
+admitted only when two fund families agree. It covers departed index members, which no free vendor does.
+It does not unblock ADR-454, which requires daily adjusted closes. Pilot: `docs/evidence/ADR-474/`.
+
+**Splits from fund share counts (ADR-475, 2026-12-17).** `app/data/fund_splits.py` finds a split when
+most fund families' share counts moved by a simple ratio and the price moved by its inverse. Whole
+ratios are accepted; 3-for-2, 4-for-3 and 5-for-4 need a company filing. Evidence: `docs/evidence/ADR-475/`.
+
+**Separations (ADR-476, 2026-12-17).** 125 distributions with the ratio from an SEC filing and the price of
+the company received from the same fund filings. Dividends and terminal values are not covered. Data and
+builder: `docs/evidence/ADR-476/`.
+
+**Dividends (ADR-477, 2026-12-17).** `app/data/dividends.py` derives quarterly dividends per share from
+XBRL facts: declared and paid tags, and cash paid over average shares, voting on the year's total. A
+quarter's dividend is spread over its three months. Large specials need a filing in
+`docs/evidence/ADR-477/reviewed.json`.
+
+**Terminal values (ADR-478, 2026-12-18).** `app/data/terminal_values.py` values what holders received
+when a class ended: filed cash plus share legs, all valued in one month. A received class outside the
+panel is priced from ADR-474's fund rows when two families agree, but ADS legs never are (revision 2).
+Terms for 131 of 140 classes are in `docs/evidence/ADR-478/`; 122 are valued, 5 are lower bounds
+(contingent rights), 4 have an unpriced leg, and 9 are pending.
+
+**Monthly total returns (ADR-479, 2026-12-18).** `app/data/total_returns.py` combines ADR-474 to
+ADR-478 into one gross return per class and step (two consecutive marks, or the last mark and the
+ending value). Gaps, unconfirmed splits, unexplained large moves, dividends under review and ending
+statuses are carried as flags, never resolved. `docs/evidence/ADR-479/` has 89,200 steps for 805
+classes and publishes counts only, with no return statistic, until a study is registered.
+
+**Proposed monthly account boundary (FINDING-389, 2026-12-18).** ADR-480 remains unfrozen
+and unrun. Synthetic adapter→account review shows that a protected June last-mark fallback
+executes its sale/reinvestment/cost in July, contrary to its draft June-sale contract, and
+counts a following-year holding month in the carry denominator. The written finding and
+replay in `docs/evidence/FINDING-389/` retain historical conformance evidence, not GP economics
+or input qualification. Shared ADR-454 account semantics and all frozen studies stay unchanged.
+Peer 3cef02d86 mitigates the annual June wrapper by excluding June fallbacks from new targets
+after ranking. Independent invented account composition confirms June liquidation/cost for an
+existing lot and no July exposure/carry. This is a revised proposed construction requiring its
+own pre-freeze review; the historical low-level witness and all original evidence remain.
+Dot then showed that exclusion uses the later ending (paired worlds identical at June form
+different targets), so it was withdrawn. ADR-480's draft now follows ADR-454's own convention at
+monthly frequency: every fallback keeps its last mark, earns zero the next month, and is reinvested
+at that month's close, with the zero month counted as carried. A gap-carried June is never a
+purchase price (§2.4).
+
+**Proposed monthly archive custody (ADR-481, 2026-12-18).** Before the one-attempt claim,
+ADR-480's wrapper copies each external FSDS archive to a private anonymous temporary file and
+verifies its pinned hash. Parsing uses the same retained handle; the staging path is never reopened.
+Receipts bind ordered archive identities, and all handles close on exit. This implements Dot's
+existing custody checkpoint with invented ZIP tests only. No real input capture, source acceptance,
+freeze, economic run or alpha claim; owner/reviewer host/account and canonical receipt designation
+remain prerequisites, as does the exposed Codex role's ADR-454/successor abstention.
+ADR-482 / FINDING-391 records a completed fixed generated full-parser capacity attempt; it does
+not qualify actual-corpus geometry or the designated worker's resources, and its root is frozen.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for

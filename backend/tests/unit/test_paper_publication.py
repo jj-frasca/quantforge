@@ -22,6 +22,12 @@ WORKFLOW = ".github/workflows/paper-forward.yml"
         "rebased",
         "skip",
         "no change",
+        "no change dirty",
+        "no change executable",
+        "no change output failure",
+        "no change symlink",
+        "no change descendant",
+        "output failure",
         "failed",
         "wrong attempt",
         "wrong run",
@@ -48,12 +54,14 @@ def test_publication(tmp_path: Path, case: str) -> None:
     book = tmp_path / BOOK
     book.parent.mkdir()
     book.write_text("old")
+    if case == "no change executable":
+        book.chmod(0o755)
     git("add", BOOK)
     git("commit", "-qm", "base")
     base = git("rev-parse", "HEAD")
     if case == "rebased":
         git("checkout", "-qb", "writer")
-    if case not in ("no change", "skip"):
+    if not case.startswith("no change") and case != "skip":
         book.write_text("new")
 
     source = (ROOT / WORKFLOW).read_text()
@@ -67,7 +75,7 @@ def test_publication(tmp_path: Path, case: str) -> None:
         env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
         check=True,
     )
-    if case in ("no change", "skip"):
+    if case.startswith("no change") or case == "skip":
         assert git("rev-parse", "HEAD") == base
     if case == "rebased":
         git("checkout", "-q", "master")
@@ -89,6 +97,15 @@ def test_publication(tmp_path: Path, case: str) -> None:
         book.write_text("other")
         if case == "moved book":
             git("commit", "-qam", "replacement")
+    if case == "no change dirty":
+        book.write_text("dirty")
+    if case == "no change symlink":
+        book.unlink()
+        target = tmp_path / "target"
+        target.write_text("old")
+        book.symlink_to(target)
+    if case == "no change descendant":
+        git("commit", "--allow-empty", "-qm", "unrelated")
     workflow = {"id": 7, "path": WORKFLOW}
     run = {
         "id": 13 if case == "wrong run" else 12,
@@ -115,6 +132,9 @@ def test_publication(tmp_path: Path, case: str) -> None:
             }
         )
     )
+    output = tmp_path / "output"
+    if case in ("output failure", "no change output failure"):
+        output.mkdir()
     result = subprocess.run(
         [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
         cwd=tmp_path,
@@ -123,9 +143,20 @@ def test_publication(tmp_path: Path, case: str) -> None:
             "GITHUB_EVENT_PATH": str(event),
             "GITHUB_EVENT_NAME": "workflow_run",
             "GITHUB_REPOSITORY": REPO,
+            "GITHUB_OUTPUT": str(output),
         },
+        capture_output=True,
+        text=True,
     )
-    assert (result.returncode == 0) == (case in ("published", "unrelated descendant", "rebased"))
+    authorized = case in ("published", "unrelated descendant", "rebased")
+    no_publication = case in ("no change", "skip")
+    assert (result.returncode == 0) == (authorized or no_publication)
+    if no_publication:
+        assert "NO_PUBLICATION: unchanged HEAD; automatic broker not authorized" in result.stdout
+    if authorized or no_publication:
+        assert output.read_text() == f"authorized={str(authorized).lower()}\n"
+    elif output.is_file():
+        assert "authorized=true" not in output.read_text()
 
 
 def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
@@ -155,3 +186,22 @@ def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
             ]
         )
         assert result.returncode == 37
+
+
+def test_every_post_verification_step_requires_explicit_authorization() -> None:
+    source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
+    downstream = source.split("      - name: Install uv", 1)[1]
+    steps = ["      - name: Install uv" + downstream.split("      - name:", 1)[0]]
+    steps.extend("      - name:" + step for step in downstream.split("      - name:")[1:])
+    assert len(steps) == 5
+    for step in steps:
+        condition = next(
+            line.strip() for line in step.splitlines() if line.strip().startswith("if:")
+        )
+        assert "github.event_name == 'workflow_dispatch'" in condition
+        assert "steps.publication.outputs.authorized == 'true'" in condition
+        if "always()" in condition:
+            assert (
+                "steps.publication.outcome == 'success' && steps.publication.outputs.authorized"
+                in condition
+            )

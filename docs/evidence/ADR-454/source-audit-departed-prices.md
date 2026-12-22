@@ -269,3 +269,14 @@ the petition, or marks it as a delisting, would therefore put a false terminal e
 
 An event with an unknown field is refused under the one-payout checklist. No source is adopted, and the
 ADR-454 run stays blocked.
+
+## A month-end source exists, but it does not meet ADR-454 (session #414, 2026-12-17)
+
+Every route above was a price vendor or a copy of one. ADR-474 uses SEC filings by registered funds
+instead: the value of a holding divided by its shares is the price on the report date. It covers departed
+members, costs nothing and may be published. Two fund families agree on 97.7 % of the class-months needed
+from 2011-06 to 2026-06 (`../ADR-474/coverage.md`).
+
+ADR-454 requires daily adjusted closes. These are unadjusted month-end prices, without dividends, splits,
+volume or terminal values. **ADR-454 therefore stays blocked and unrun.** A protocol that uses monthly
+data would be a separate pre-registration.

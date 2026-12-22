@@ -1148,6 +1148,16 @@ Missing CIK, malformed payload and a snapshot followed by failed search are not
 proof of inapplicability. Counts do not explain historical absent evidence, pool
 retry passes, identify vendor causes, or change gates/serialized experiments.
 
+## Automatic paper-publication status (ADR-483 / FINDING-392)
+
+After trusted-event/history validation, no attempt marker at exact unchanged HEAD
+can return NO_PUBLICATION with authorized=false only after canonical book mode and
+working-byte checks. This is no accrual attestation. Only the existing complete
+changed-book verification emits true. All downstream setup/dependency/broker/message/
+equity steps require explicit true or manual recovery; always branches also require
+successful verification. Unrelated descendants without a marker still refuse.
+Historical failures remain failed; synthetic Git tests establish no paper or alpha outcome.
+
 ## Retained paper-evidence reporting (ADR-413)
 
 Retained paper-evidence evaluation is separately available through
@@ -1837,3 +1847,24 @@ or a financial gate. Its one-attempt capture/phase/clock evidence and actual
 terminal analysis are quarantined from ADR454; exposed roles must abstain from
 that study. Original protocol/root tag452 survives publication renumber453.
 Public FINDING380 routes to the restricted evidence without conveying its sign.
+
+
+## Proposed monthly study archive custody (ADR-481)
+
+ADR-480 remains unfrozen and unrun. Its run-once wrapper copies manifest FSDS
+archives into private anonymous temporary files and verifies those copied bytes
+before claiming. Parsing reads the same retained handles, not staging paths.
+Ordered quarter/hash identities travel in every claim/result receipt; handles
+close on all exits. Invented replacement/overwrite/mismatch tests are capability
+evidence only. Source acceptance, host/account designation and freeze remain
+outside prerequisites; exposed-role ADR-454/successor abstention stays unchanged.
+
+
+## Generated monthly-input parser capacity (ADR-482 / FINDING-391)
+
+The fixed one/four-quarter × 10k/50k/100k NUM-row capacity attempt completed
+all six generated cells once. It measures copied/verified ZIPs, whole-member
+decoding, filings/SIC parsing and retained lists, not real-corpus capacity.
+Source geometry, designated-worker quotas and outside acceptance remain open.
+The root `/tmp/qf-w51-s22-fsds-capacity` is closed/frozen; never rerun or add a
+scale. Exact receipts live in `docs/evidence/ADR-482/evaluation/`.

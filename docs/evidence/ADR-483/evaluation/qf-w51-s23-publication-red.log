@@ -1,0 +1,969 @@
+FFFFF...F...............F                                                [100%]
+=================================== FAILURES ===================================
+_________________________ test_publication[published] __________________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_published_0')
+case = 'published'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+        assert (result.returncode == 0) == (authorized or no_publication)
+        if authorized or no_publication:
+>           assert output.read_text() == f"authorized={str(authorized).lower()}\n"
+                   ^^^^^^^^^^^^^^^^^^
+
+backend/tests/unit/test_paper_publication.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_published_0/output')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_published_0/output'
+
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+----------------------------- Captured stdout call -----------------------------
+[master 77b255e] chore(paper): publish accrued book
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Verified paper publication 77b255e3d428a4154411f5e5667a65e61b050560 / blob 3e5126c4e761fd09582fc517918a1601b218dff0
+____________________ test_publication[unrelated descendant] ____________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_unrelated_des0')
+case = 'unrelated descendant'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+        assert (result.returncode == 0) == (authorized or no_publication)
+        if authorized or no_publication:
+>           assert output.read_text() == f"authorized={str(authorized).lower()}\n"
+                   ^^^^^^^^^^^^^^^^^^
+
+backend/tests/unit/test_paper_publication.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_unrelated_des0/output')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_unrelated_des0/output'
+
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+----------------------------- Captured stdout call -----------------------------
+[master 77b255e] chore(paper): publish accrued book
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Verified paper publication 77b255e3d428a4154411f5e5667a65e61b050560 / blob 3e5126c4e761fd09582fc517918a1601b218dff0
+__________________________ test_publication[rebased] ___________________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_rebased_0')
+case = 'rebased'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+        assert (result.returncode == 0) == (authorized or no_publication)
+        if authorized or no_publication:
+>           assert output.read_text() == f"authorized={str(authorized).lower()}\n"
+                   ^^^^^^^^^^^^^^^^^^
+
+backend/tests/unit/test_paper_publication.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_rebased_0/output')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_rebased_0/output'
+
+../../.local/share/uv/python/cpython-3.12.13-macos-x86_64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+----------------------------- Captured stdout call -----------------------------
+[writer 8829de5] chore(paper): publish accrued book
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Verified paper publication 39520308c4f000f260295bd0ddb8e8254f20215d / blob 3e5126c4e761fd09582fc517918a1601b218dff0
+----------------------------- Captured stderr call -----------------------------
+Rebasing (1/1)                                                                                Successfully rebased and updated refs/heads/writer.
+____________________________ test_publication[skip] ____________________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_skip_0')
+case = 'skip'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+>       assert (result.returncode == 0) == (authorized or no_publication)
+E       AssertionError: assert (1 == 0) == ((False or True))
+E        +  where 1 = CompletedProcess(args=['/Users/joefrasca/claude-work/quantforge-codex/backend/.venv/bin/python', '-I', PosixPath('/Users/joefrasca/claude-work/quantforge-codex/.github/scripts/verify_paper_publication.py')], returncode=1).returncode
+
+backend/tests/unit/test_paper_publication.py:147: AssertionError
+----------------------------- Captured stdout call -----------------------------
+no portfolio change
+----------------------------- Captured stderr call -----------------------------
+Missing, superseded or ambiguous publication
+_________________________ test_publication[no change] __________________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_no_change_0')
+case = 'no change'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+>       assert (result.returncode == 0) == (authorized or no_publication)
+E       AssertionError: assert (1 == 0) == ((False or True))
+E        +  where 1 = CompletedProcess(args=['/Users/joefrasca/claude-work/quantforge-codex/backend/.venv/bin/python', '-I', PosixPath('/Users/joefrasca/claude-work/quantforge-codex/.github/scripts/verify_paper_publication.py')], returncode=1).returncode
+
+backend/tests/unit/test_paper_publication.py:147: AssertionError
+----------------------------- Captured stdout call -----------------------------
+no portfolio change
+----------------------------- Captured stderr call -----------------------------
+Missing, superseded or ambiguous publication
+_______________________ test_publication[output failure] _______________________
+
+tmp_path = PosixPath('/private/var/folders/v9/33ly_cl50d90g4r3pr6pl_km0000gn/T/pytest-of-joefrasca/pytest-159/test_publication_output_failur0')
+case = 'output failure'
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            "published",
+            "unrelated descendant",
+            "rebased",
+            "skip",
+            "no change",
+            "no change dirty",
+            "no change symlink",
+            "no change descendant",
+            "output failure",
+            "failed",
+            "wrong attempt",
+            "wrong run",
+            "missing proof",
+            "duplicate trailer",
+            "malformed",
+            "duplicate commit",
+            "moved book",
+            "dirty checkout",
+            "fork",
+            "other workflow",
+            "other branch",
+            "unrelated head",
+            "missing attempt",
+        ],
+    )
+    def test_publication(tmp_path: Path, case: str) -> None:
+        def git(*args: str) -> str:
+            return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+    
+        git("init", "-q", "-b", "master")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.invalid")
+        book = tmp_path / BOOK
+        book.parent.mkdir()
+        book.write_text("old")
+        git("add", BOOK)
+        git("commit", "-qm", "base")
+        base = git("rev-parse", "HEAD")
+        if case == "rebased":
+            git("checkout", "-qb", "writer")
+        if not case.startswith("no change") and case != "skip":
+            book.write_text("new")
+    
+        source = (ROOT / WORKFLOW).read_text()
+        command = source.split("      - name: Commit accrued portfolio (if changed)", 1)[1]
+        command = command.split("        run: |\n", 1)[1]
+        # Exercise the actual publisher. Replace only remote operations; keep real local Git.
+        shim = 'git() { case "$1" in pull|push) return 0;; *) command git "$@";; esac; };\n'
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", shim + command],
+            cwd=tmp_path,
+            env={**os.environ, "GITHUB_RUN_ID": "12", "GITHUB_RUN_ATTEMPT": "1"},
+            check=True,
+        )
+        if case.startswith("no change") or case == "skip":
+            assert git("rev-parse", "HEAD") == base
+        if case == "rebased":
+            git("checkout", "-q", "master")
+            git("commit", "--allow-empty", "-qm", "unrelated")
+            git("checkout", "-q", "writer")
+            git("rebase", "master")
+        if case in ("unrelated descendant", "duplicate commit"):
+            msg = git("log", "-1", "--format=%B") if case == "duplicate commit" else "notes"
+            git("commit", "--allow-empty", "-qm", msg)
+        if case in ("missing proof", "duplicate trailer", "malformed"):
+            msg = git("log", "-1", "--format=%B")
+            msg = {
+                "missing proof": "plain",
+                "duplicate trailer": msg + "\nPaper-Attempt: 12/1",
+                "malformed": msg + "x",
+            }[case]
+            git("commit", "--amend", "-qm", msg)
+        if case in ("dirty checkout", "moved book"):
+            book.write_text("other")
+            if case == "moved book":
+                git("commit", "-qam", "replacement")
+        if case == "no change dirty":
+            book.write_text("dirty")
+        if case == "no change symlink":
+            book.unlink()
+            target = tmp_path / "target"
+            target.write_text("old")
+            book.symlink_to(target)
+        if case == "no change descendant":
+            git("commit", "--allow-empty", "-qm", "unrelated")
+        workflow = {"id": 7, "path": WORKFLOW}
+        run = {
+            "id": 13 if case == "wrong run" else 12,
+            "run_attempt": 2 if case == "wrong attempt" else 1,
+            "head_sha": "a" * 40 if case == "unrelated head" else base,
+            "workflow_id": 8 if case == "other workflow" else 7,
+            "path": WORKFLOW,
+            "head_repository": {"full_name": "fork/repo" if case == "fork" else REPO},
+            "head_branch": "topic" if case == "other branch" else "master",
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure" if case == "failed" else "success",
+        }
+        if case == "missing attempt":
+            del run["run_attempt"]
+        event = tmp_path / "event.json"
+        event.write_text(
+            json.dumps(
+                {
+                    "action": "completed",
+                    "workflow": workflow,
+                    "workflow_run": run,
+                    "repository": {"full_name": REPO, "default_branch": "master"},
+                }
+            )
+        )
+        output = tmp_path / "output"
+        if case == "output failure":
+            output.mkdir()
+        result = subprocess.run(
+            [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "GITHUB_EVENT_PATH": str(event),
+                "GITHUB_EVENT_NAME": "workflow_run",
+                "GITHUB_REPOSITORY": REPO,
+                "GITHUB_OUTPUT": str(output),
+            },
+        )
+        authorized = case in ("published", "unrelated descendant", "rebased")
+        no_publication = case in ("no change", "skip")
+>       assert (result.returncode == 0) == (authorized or no_publication)
+E       AssertionError: assert (0 == 0) == ((False or False))
+E        +  where 0 = CompletedProcess(args=['/Users/joefrasca/claude-work/quantforge-codex/backend/.venv/bin/python', '-I', PosixPath('/Users/joefrasca/claude-work/quantforge-codex/.github/scripts/verify_paper_publication.py')], returncode=0).returncode
+
+backend/tests/unit/test_paper_publication.py:147: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[master c884931] chore(paper): publish accrued book
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Verified paper publication c88493149daa72adccd6660d7a02630083ef669d / blob 3e5126c4e761fd09582fc517918a1601b218dff0
+______ test_every_post_verification_step_requires_explicit_authorization _______
+
+    def test_every_post_verification_step_requires_explicit_authorization() -> None:
+        source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
+        downstream = source.split("      - name: Install uv", 1)[1]
+        steps = ["      - name: Install uv" + downstream.split("      - name:", 1)[0]]
+        steps.extend("      - name:" + step for step in downstream.split("      - name:")[1:])
+        assert len(steps) == 5
+        for step in steps:
+>           condition = next(line.strip() for line in step.splitlines() if line.strip().startswith("if:"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+backend/tests/unit/test_paper_publication.py:190: StopIteration
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[published]
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[unrelated descendant]
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[rebased]
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[skip]
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[no change]
+FAILED backend/tests/unit/test_paper_publication.py::test_publication[output failure]
+FAILED backend/tests/unit/test_paper_publication.py::test_every_post_verification_step_requires_explicit_authorization
+7 failed, 18 passed, 1 warning in 7.41s

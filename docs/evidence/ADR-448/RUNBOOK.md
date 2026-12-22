@@ -53,6 +53,42 @@ A seal window opens at the close 5 sessions before entry.
 2. Commit `docs/evidence/ADR-448/cohort-<i>.json.gz` and push.
 3. Push CI must be green **before the deadline**. The evaluator later proves this from CI
    `createdAt`.
+4. **Disclose dead eligible names (FINDING-393), after the push.** The pool keeps a company until
+   SEC drops its ticker and the next weekly sweep runs, so a seal can admit a name that no longer
+   trades. That name later uses one of the 5 eligible cash-from-entry slots (ADR-449). Do not
+   select by ticker-map absence: a ticker can linger after the stock stops trading, and a
+   successor can reuse the symbol under a new CIK. Check every eligible issuer by its pool CIK
+   instead (~10 min, SEC metadata only, no prices or scores), from `backend/`:
+   ```
+   PYTHONPATH=. uv run python scripts/seal_exit_disclosure.py ../docs/evidence/ADR-448/cohort-<i>.json.gz
+   ```
+   It looks at filings accepted in the year before the seal and prints every name that is not
+   `none`: `same_symbol_successor` (SEC's map now gives the symbol another CIK),
+   `equity_removal_filed` (a Form 25/25-NSE for an equity class; whether holders got cash is NOT
+   read), `possible_issuer_succession` (an equity removal on the same CIK 0–30 days after an
+   8-K12B/8-K12G3, i.e. a successor issuer's registration; exchange ratio and price continuity
+   are NOT read; ADR-485). If the same equity removal also matches a transfer,
+   report possible succession first and review all matching filings (ADR-486). Other flags include
+   `possible_venue_transfer` (an issuer-filed Form 25 within three days of an 8-A12B
+   on the same CIK; matching security classes and the venue are unverified, and the removal
+   class may be unread), `notice_only` (8-K Item 3.01 or Form 15 without such a removal),
+   `unknown` (no CIK, a failed fetch, an unpaired removal whose class is unclear, or a
+   symbol missing from the map). Copy its
+   output into `RUNNING_STATE.md`. Acceptance time is filing metadata, not when the market knew.
+   This is a disclosure only. It never changes the seal.
+   Cohort 1 had two such names, AES and TECH. Both went private on 2026-12-02, six days before the
+   seal. Run on cohort 1 after the fact (session #429, 2026-12-20; 382 eligible): 370 `none`;
+   `equity_removal_filed` AES, TECH, OKE; `same_symbol_successor` SYY; `notice_only` BMY, CCL,
+   EXE (warrants only), TTD; `unknown` GM, HLT, KHC, WMT (issuer Form 25s filed as HTML, after an
+   8-K Item 3.01). Rerun with `venue_transfer_filed` (session #430, 2026-12-21): those four are
+   now `venue_transfer_filed` (each filed an 8-A12B minutes before its issuer Form 25), all other
+   names unchanged. A removal or 3.01 can still be a transfer the pairing misses, so read each
+   flagged filing before calling a name dead; OKE was not read further. ADR-484 qualifies
+   that historical `venue_transfer_filed` label as `possible_venue_transfer`: filing proximity
+   alone never verified class continuity or the venue. No new cohort collection was run.
+   Rerun with ADR-485 (session #434, 2026-12-21): OKE moves to `possible_issuer_succession`
+   (8-K12B 2026-09-10, 25-NSE on Common Stock 09-18; Dot's source review found a one-for-one
+   common-for-common succession with uninterrupted trading); all other 381 names unchanged.
 
 Not sealing is allowed only on a mechanical failure. Record it as
 `docs/evidence/ADR-448/cohort-<i>-MISSED.json` with receipts.
@@ -83,7 +119,8 @@ Not sealing is allowed only on a mechanical failure. Record it as
    14:30 in winter). Do not start earlier because the ETFs say `published`: the 2026-12-16 close was
    served all evening and withdrawn around 01:00 UTC (ADR-472).
 1. **On 2027-03-18 only:** run ADR-442 first, with `scripts/second_cohort_study.py`, which takes
-   about 16 minutes.
+   about 16 minutes. FINDING-393 expects it to end UNEVALUABLE at AES, because AES went private
+   on 2026-12-02. Run it anyway, exactly once, so that its status comes from the protocol.
 2. `scripts/evaluate_cohort_series.py <i>` takes about 13 minutes. It needs `gh` auth and a full
    (non-shallow) clone, and no uncommitted change in the ADR-448/449/450 docs or the series
    modules.

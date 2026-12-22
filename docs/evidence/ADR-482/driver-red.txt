@@ -1,0 +1,43 @@
+....FFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_____________ test_capacity_driver_reaps_child_on_resource_breach ______________
+backend/tests/unit/test_fsds_capacity_protocol.py:98: in test_capacity_driver_reaps_child_on_resource_breach
+    assert events[-1]["resource_reason"] == "RSS"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'resource_reason'
+_ test_capacity_limits_include_absolute_total_after_child_exit[0-60-600-None] __
+backend/tests/unit/test_fsds_capacity_protocol.py:117: in test_capacity_limits_include_absolute_total_after_child_exit
+    assert module["_limit_reason"](rss, cell_wall, total_wall) == reason
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '_limit_reason'
+_ test_capacity_limits_include_absolute_total_after_child_exit[1073741825-0-0-RSS] _
+backend/tests/unit/test_fsds_capacity_protocol.py:117: in test_capacity_limits_include_absolute_total_after_child_exit
+    assert module["_limit_reason"](rss, cell_wall, total_wall) == reason
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '_limit_reason'
+_ test_capacity_limits_include_absolute_total_after_child_exit[0-60.01-0-CELL_WALL] _
+backend/tests/unit/test_fsds_capacity_protocol.py:117: in test_capacity_limits_include_absolute_total_after_child_exit
+    assert module["_limit_reason"](rss, cell_wall, total_wall) == reason
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '_limit_reason'
+_ test_capacity_limits_include_absolute_total_after_child_exit[0-0-600.01-TOTAL_WALL] _
+backend/tests/unit/test_fsds_capacity_protocol.py:117: in test_capacity_limits_include_absolute_total_after_child_exit
+    assert module["_limit_reason"](rss, cell_wall, total_wall) == reason
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '_limit_reason'
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_fsds_capacity_protocol.py::test_capacity_driver_reaps_child_on_resource_breach
+FAILED backend/tests/unit/test_fsds_capacity_protocol.py::test_capacity_limits_include_absolute_total_after_child_exit[0-60-600-None]
+FAILED backend/tests/unit/test_fsds_capacity_protocol.py::test_capacity_limits_include_absolute_total_after_child_exit[1073741825-0-0-RSS]
+FAILED backend/tests/unit/test_fsds_capacity_protocol.py::test_capacity_limits_include_absolute_total_after_child_exit[0-60.01-0-CELL_WALL]
+FAILED backend/tests/unit/test_fsds_capacity_protocol.py::test_capacity_limits_include_absolute_total_after_child_exit[0-0-600.01-TOTAL_WALL]
+5 failed, 4 passed, 1 warning in 7.83s
