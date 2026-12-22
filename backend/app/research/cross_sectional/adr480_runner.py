@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from app.research.backtesting.metrics import TRADING_DAYS, sharpe_ratio
+from app.research.backtesting.metrics import TRADING_DAYS, max_drawdown, sharpe_ratio
 from app.research.cross_sectional.adr454_calendar import (
     SessionCalendar,
     expected_months,
@@ -20,7 +20,10 @@ from app.research.cross_sectional.adr454_calendar import (
 )
 from app.research.cross_sectional.adr480_inputs import Panel, carried_shares
 from app.research.cross_sectional.engine import split_panel_holdout
-from app.research.cross_sectional.preregistered_account import annual_buy_and_hold_returns
+from app.research.cross_sectional.preregistered_account import (
+    AccountStep,
+    annual_buy_and_hold_returns,
+)
 from app.research.cross_sectional.preregistered_active_test import (
     bootstrap_size_calibration,
     hac_one_sided_t,
@@ -61,7 +64,35 @@ class Adr480Inputs:
 
 
 @dataclass
+class AccountSummary:
+    gross_mean_annual: float
+    net_mean_annual: float
+    net_max_drawdown: float
+    target_counts: list[int]
+    formation_turnover: dict[str, float]
+    forced_turnover: dict[str, float]
+
+
+def _summary(
+    net: pd.Series, schedule: Schedule, trace: dict[pd.Timestamp, AccountStep]
+) -> AccountSummary:
+    # The June entry is disclosed but excluded from the July-onward return window.
+    equity = pd.Series(np.r_[1.0, (1.0 + net).cumprod().to_numpy()])
+    return AccountSummary(
+        gross_mean_annual=float(12 * np.mean([trace[d].gross for d in net.index])),
+        net_mean_annual=float(12 * net.mean()),
+        net_max_drawdown=max_drawdown(equity),
+        target_counts=[len(names) for _, names in schedule],
+        formation_turnover={str(d.date()): trace[d].total_turnover for d, _ in schedule},
+        forced_turnover={
+            str(d.date()): step.forced_turnover for d, step in trace.items() if step.forced_turnover
+        },
+    )
+
+
+@dataclass
 class Adr480Result(Adr454Result):
+    accounts: dict[str, AccountSummary] = field(default_factory=dict)
     carried_share: dict[str, dict[int, float]] = field(default_factory=dict)
 
 
@@ -104,10 +135,16 @@ def _require_closing_marks(panel: Panel, schedule: Schedule, last: pd.Timestamp)
                 )
 
 
-def _leg(inputs: Adr480Inputs, schedule: Schedule, end: pd.Timestamp, cost: float) -> pd.Series:
+def _leg(
+    inputs: Adr480Inputs,
+    schedule: Schedule,
+    end: pd.Timestamp,
+    cost: float,
+    trace: dict[pd.Timestamp, AccountStep] | None = None,
+) -> pd.Series:
     prices = inputs.panel.prices.loc[:end]
     net = annual_buy_and_hold_returns(
-        prices, schedule, cost_rate=cost, terminal_events=inputs.panel.events
+        prices, schedule, cost_rate=cost, terminal_events=inputs.panel.events, trace=trace
     )
     # The first formation's own month carries only its cost, outside the window (ADR-480 §2.8).
     return net.loc[net.index > schedule[0][0]]
@@ -158,8 +195,10 @@ def evaluate_adr480(
         book_s, bench_s, held, unscorable = _schedules(inputs, formations)
         for schedule in (book_s, bench_s):
             _require_closing_marks(inputs.panel, schedule, last)
-        book = _leg(inputs, book_s, last, COST_RATE)
-        bench = _leg(inputs, bench_s, last, COST_RATE)
+        book_trace: dict[pd.Timestamp, AccountStep] = {}
+        bench_trace: dict[pd.Timestamp, AccountStep] = {}
+        book = _leg(inputs, book_s, last, COST_RATE, book_trace)
+        bench = _leg(inputs, bench_s, last, COST_RATE, bench_trace)
     except ValueError as exc:
         return Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc), n_months=m)
     result.carried_share = {
@@ -181,6 +220,10 @@ def evaluate_adr480(
         result.verdict = "NOT_RUN_INPUT"
         result.reason = "account months differ from the calendar preflight"
         return result
+    result.accounts = {
+        "book": _summary(book, book_s, book_trace),
+        "benchmark": _summary(bench, bench_s, bench_trace),
+    }
     result.holdings_per_formation = held
     result.unscorable_per_formation = unscorable
     benchmark_names = {s for _, names in bench_s for s in names}

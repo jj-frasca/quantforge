@@ -1,5 +1,7 @@
 """ADR-454's test on ADR-480's monthly legs, on synthetic data only."""
 
+import dataclasses
+import json
 from collections.abc import Callable
 from datetime import date
 from itertools import pairwise
@@ -7,12 +9,19 @@ from itertools import pairwise
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from app.data.total_returns import Step
 from app.research.cross_sectional import adr480_runner as runner
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr480_inputs import total_return_panel
 from app.research.cross_sectional.adr480_runner import Adr480Inputs, evaluate_adr480
+from app.research.cross_sectional.preregistered_account import (
+    AccountStep,
+    TerminalEvent,
+    annual_buy_and_hold_returns,
+)
 from app.research.cross_sectional.preregistered_formation import AnnualFiling, Member
 
 
@@ -98,6 +107,7 @@ def test_carried_months_over_two_percent_of_a_leg_refuse(monkeypatch: pytest.Mon
     assert ok.carried_share["benchmark"][2012] == pytest.approx(3 / 300)
     refused = evaluate_adr480(_inputs(years=10, alpha=0.0, n=10, gap=True), resamples=99)
     assert refused.verdict == "NOT_RUN_INPUT"
+    assert refused.accounts == {}
     assert "carried" in refused.reason
 
 
@@ -225,3 +235,65 @@ def test_a_lot_ended_by_an_admitted_terminal_value_does_not_refuse(
             inputs.members_by_formation[formation] = [m for m in members if m.symbol != "S24"]
     result = evaluate_adr480(inputs, resamples=99)
     assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}, result.reason
+
+
+def test_monthly_receipt_reports_both_accounts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.30)
+    result = evaluate_adr480(inputs, resamples=99)
+    receipt = json.loads(json.dumps(dataclasses.asdict(result), allow_nan=False))
+    assert receipt["verdict"] == "LEAD"
+    legs = receipt["accounts"]
+    assert set(legs) == {"book", "benchmark"}
+    assert legs["book"]["net_mean_annual"] - legs["benchmark"]["net_mean_annual"] == pytest.approx(
+        result.active_mean_annual
+    )
+    for name, count in (("book", 5), ("benchmark", 25)):
+        leg = legs[name]
+        assert leg["target_counts"] == [count] * 10
+        turns = list(leg["formation_turnover"].values())
+        assert len(turns) == 10
+        assert turns[0] == pytest.approx(1)
+        assert leg["forced_turnover"] == {}
+        assert leg["gross_mean_annual"] - leg["net_mean_annual"] == pytest.approx(
+            sum(turns[1:]) * 0.001 / 10
+        )
+        assert -1 < leg["net_max_drawdown"] < 0
+
+
+def test_account_receipt_separates_forced_and_total_turnover() -> None:
+    dates = pd.to_datetime(["2011-06-30", "2011-07-29", "2012-06-29", "2013-06-28"])
+    prices = pd.DataFrame(
+        {"A": [10, 8, np.nan, np.nan], "B": [10, 8, 8, 8], "C": [10, 10, 10, np.nan]},
+        index=dates,
+    )
+    schedule = [(dates[0], ["A", "B"]), (dates[2], ["C"])]
+    events = {"A": TerminalEvent(dates[1], None), "C": TerminalEvent(dates[2], 0.0)}
+    trace: dict[pd.Timestamp, AccountStep] = {}
+    net = annual_buy_and_hold_returns(
+        prices, schedule, cost_rate=0.001, terminal_events=events, trace=trace
+    )
+    # Half sold and reinvested into B, then rotate all B to C. Final C sale goes to cash.
+    assert net.tolist() == pytest.approx([-0.001, -0.2, -0.003, -0.001])
+    summary = runner._summary(net.iloc[1:], schedule, trace)
+    assert summary.formation_turnover == {"2011-06-30": 1, "2012-06-29": 3}
+    assert summary.forced_turnover == {"2012-06-29": 1, "2013-06-28": 1}
+    assert summary.net_max_drawdown == pytest.approx(0.8 * 0.997 * 0.999 - 1)
+    assert summary.gross_mean_annual == pytest.approx(-0.8)
+    assert summary.net_mean_annual == pytest.approx(-0.816)
+
+
+@given(st.lists(st.integers(1, 1000), min_size=2, max_size=15))
+def test_trace_preserves_net_and_reconciles_costs(levels: list[int]) -> None:
+    dates = pd.date_range("2000-06-30", periods=len(levels), freq="ME")
+    prices = pd.DataFrame({"A": levels, "B": 100}, index=dates)
+    schedule = [(d, ["A", "B"]) for d in dates[::2]]
+    trace: dict[pd.Timestamp, AccountStep] = {}
+    net = annual_buy_and_hold_returns(prices, schedule, cost_rate=0.001, trace=trace)
+    plain = annual_buy_and_hold_returns(prices, schedule, cost_rate=0.001)
+    assert net.to_numpy().tobytes() == plain.to_numpy().tobytes()
+    summary = runner._summary(net.iloc[1:], schedule, trace)
+    turns = sum(trace[d].total_turnover for d in dates[1:])
+    assert summary.gross_mean_annual - summary.net_mean_annual == pytest.approx(
+        12 * 0.001 * turns / (len(levels) - 1), abs=1e-10
+    )
