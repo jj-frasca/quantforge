@@ -90,7 +90,25 @@ publish script against a temporary git remote. The scheduled workflow itself has
 
 ## How to reverse
 
-Before the first hunt after the merge, revert the commit. Later, export the pool, replace the single
-file with the result, delete the folder and the seal, and revert the code. The export is the old format exactly, so
-this only works while the result is under 100 MB, which is about five hunts. After that, stay on
-pieces or move to another format.
+Before the first hunt after the merge, revert the merge commit.
+
+After any hunt has published, **reverting the code alone is not safe, and nothing reports it.** The
+old code reads only the frozen file, so it misses every later hunt and counts too few trials. Do it in
+one commit, from a clean checkout of current master, with no hunt running:
+
+```
+(cd backend && PYTHONPATH=. uv run python scripts/cross_sectional_pool.py export \
+    ../data/cross_sectional_pool.json /tmp/xs-export.json)
+git revert --no-commit <merge commit>
+git rm -rq data/cross_sectional_pool data/cross_sectional_pool.frozen.json
+cp /tmp/xs-export.json data/cross_sectional_pool.json
+git add data/cross_sectional_pool.json && git commit
+```
+
+The export is the old format exactly, so this works only while it is under GitHub's limit: about four
+hunts from the 94,458,655-byte pool of 2026-12-22. After that, stay on pieces or move to another format.
+
+`docs/evidence/ADR-473/rollback_rehearsal.py` rehearses the merge, two hunts, this rollback and the
+next old-format hunt with both workflows' real publish scripts and a temporary remote. The rolled-back
+pool equals, byte for byte, the file the old writer would have produced. A new-format hunt that
+finishes after the rollback is refused and must be run again.
