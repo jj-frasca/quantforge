@@ -5,6 +5,7 @@ ADR-454's own runner is left as it is. This one reads the monthly total-return p
 the pre-registered values; overrides exist for tests only.
 """
 
+from collections import Counter
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -64,6 +65,34 @@ class Adr480Inputs:
 
 
 @dataclass
+class FormationSources:
+    booked_flags: dict[str, int]
+    fallback_flags: dict[str, int]
+    fallbacks: list[str]
+
+
+def _sources(panel: Panel, schedule: Schedule, last: pd.Timestamp) -> dict[str, FormationSources]:
+    """Count held step occurrences. Fallback flags describe excluded proceeds only."""
+    result = {}
+    candidates = set(panel.fallbacks)
+    for i, (start, names) in enumerate(schedule):
+        end = schedule[i + 1][0] if i + 1 < len(schedule) else last
+        fallbacks = sorted(
+            key
+            for key in candidates.intersection(names)
+            if start <= panel.events[key].last_close < end
+        )
+        booked = Counter(
+            flag for key in names for flag in panel.booked_flags.get((key, end.year), [])
+        )
+        excluded = Counter(
+            flag for key in fallbacks for flag in panel.fallback_flags.get((key, end.year), [])
+        )
+        result[str(start.date())] = FormationSources(dict(booked), dict(excluded), fallbacks)
+    return result
+
+
+@dataclass
 class AccountSummary:
     gross_mean_annual: float
     net_mean_annual: float
@@ -71,6 +100,7 @@ class AccountSummary:
     target_counts: list[int]
     formation_turnover: dict[str, float]
     forced_turnover: dict[str, float]
+    sources: dict[str, FormationSources] = field(default_factory=dict)
 
 
 def _summary(
@@ -226,8 +256,16 @@ def evaluate_adr480(
     }
     result.holdings_per_formation = held
     result.unscorable_per_formation = unscorable
-    benchmark_names = {s for _, names in bench_s for s in names}
-    result.last_close_fallbacks = sorted(set(inputs.panel.fallbacks) & benchmark_names)
+    result.accounts["book"].sources = _sources(inputs.panel, book_s, last)
+    result.accounts["benchmark"].sources = _sources(inputs.panel, bench_s, last)
+    result.last_close_fallbacks = sorted(
+        {
+            key
+            for leg in result.accounts.values()
+            for year in leg.sources.values()
+            for key in year.fallbacks
+        }
+    )
 
     values = active.to_numpy()
     observed = hac_one_sided_t(values)

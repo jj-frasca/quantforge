@@ -297,3 +297,62 @@ def test_trace_preserves_net_and_reconciles_costs(levels: list[int]) -> None:
     assert summary.gross_mean_annual - summary.net_mean_annual == pytest.approx(
         12 * 0.001 * turns / (len(levels) - 1), abs=1e-10
     )
+
+
+def test_earlier_holding_does_not_inherit_later_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.3)
+    dates = runner.formation_dates_for(inputs.calendar)
+    for d in dates[1:]:
+        inputs.members_by_formation[d] = [
+            m for m in inputs.members_by_formation[d] if m.symbol != "S00"
+        ]
+    # S00 leaves at June 2012. S01 remains in the benchmark when July's fallback occurs.
+    for key, last in (("S00", dates[1]), ("S01", dates[1]), ("S24", dates[-1])):
+        inputs.panel.events[key] = TerminalEvent(last, None)
+        inputs.panel.fallbacks.append(key)
+        inputs.panel.fallback_flags[key, last.year + 1] = ["ending unpriced"]
+        inputs.panel.carried[key, last.year + 1] = 1
+        inputs.panel.prices.loc[inputs.panel.prices.index > last, key] = np.nan
+    for d in dates[2:]:
+        inputs.members_by_formation[d] = [
+            m for m in inputs.members_by_formation[d] if m.symbol != "S01"
+        ]
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict == "LEAD"
+    assert result.last_close_fallbacks == ["S01"]
+    source = result.accounts["benchmark"].sources[str(dates[1].date())]
+    assert source.fallbacks == ["S01"]
+    assert source.fallback_flags == {"ending unpriced": 1}
+    assert source.booked_flags == {}
+    assert all(not year.fallbacks for year in result.accounts["book"].sources.values())
+
+
+def test_step_flags_follow_the_held_leg_without_changing_returns(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runner, "hac_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.3, gap=True)
+    result = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict == "LEAD"
+    bench = result.accounts["benchmark"].sources
+    assert len(bench) == 10
+    assert bench["2011-06-30"].booked_flags == {"gap": 1}
+    assert all(not year.booked_flags for year in result.accounts["book"].sources.values())
+    dates = runner.formation_dates_for(inputs.calendar)
+    schedules = runner._schedules(inputs, dates)[:2]
+
+    def leg_bytes() -> list[bytes]:
+        return [
+            runner._leg(inputs, schedule, dates[-1], runner.COST_RATE).to_numpy().tobytes()
+            for schedule in schedules
+        ]
+
+    before = leg_bytes()
+    inputs.panel.booked_flags.clear()
+    assert leg_bytes() == before
+    plain = evaluate_adr480(inputs, resamples=99)
+    assert result.verdict == plain.verdict
+    assert result.p_value == pytest.approx(plain.p_value, rel=1e-12, abs=0)
+    assert result.active_mean_annual == plain.active_mean_annual
+    assert result.gate_conditions == plain.gate_conditions

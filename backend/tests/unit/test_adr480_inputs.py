@@ -178,3 +178,24 @@ def test_a_fallback_changes_nothing_at_or_before_its_last_mark() -> None:
     seen = slice(None, month_end("2012-08"))
     assert ending.prices["k"].loc[seen].tolist() == going.prices["k"].loc[seen].tolist()
     assert ending.events["k"].last_close == month_end("2012-08")
+
+
+def test_flags_distinguish_booked_steps_from_late_fallback_provenance() -> None:
+    def flagged(after: str, by: str, *flags: str, ending: bool = False) -> Step:
+        import dataclasses
+
+        return dataclasses.replace(_step(after, by, 0.1, ending=ending), flags=flags)
+
+    first = flagged("2015-12", "2016-01", "large move", "split unconfirmed")
+    second = flagged("2016-01", "2016-02", "large move")
+    late = flagged("2016-02", "2016-07", "ending after effective month", ending=True)
+    panel = total_return_panel({"k": [first, second, late]})
+    assert panel.booked_flags == {("k", 2016): ["large move", "split unconfirmed", "large move"]}
+    assert panel.fallback_flags == {("k", 2016): ["ending after effective month"]}
+    usable = flagged("2016-02", "2016-06", "ending lower bound", ending=True)
+    booked = total_return_panel({"k": [first, second, usable]})
+    assert booked.booked_flags["k", 2016][-1] == "ending lower bound"
+    assert booked.fallback_flags == {}
+    pending = total_return_panel({"k": [first, second]}, pending_acquisitions={"k"})
+    assert pending.fallbacks == ["k"]
+    assert pending.fallback_flags == {}

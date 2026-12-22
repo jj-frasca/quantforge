@@ -41,6 +41,9 @@ class Panel:
     carried: dict[tuple[str, int], int] = field(default_factory=dict)
     carried_marks: set[tuple[str, pd.Timestamp]] = field(default_factory=set)
     fallbacks: list[str] = field(default_factory=list)
+    # Sparse source occurrences by class and June-ending year, separate from carry duration.
+    booked_flags: dict[tuple[str, int], list[str]] = field(default_factory=dict)
+    fallback_flags: dict[tuple[str, int], list[str]] = field(default_factory=dict)
 
 
 def _closes(sessions: pd.DatetimeIndex | None) -> Callable[[str], pd.Timestamp]:
@@ -90,6 +93,8 @@ def total_return_panel(
             if step.gross is None:
                 raise ValueError(f"{key} {step.by}: a held step has no computed return")
             start, stop = _index(step.after), _index(step.by)
+            if step.flags:
+                panel.booked_flags.setdefault((key, _year_end(stop)), []).extend(step.flags)
             for i in range(start + 1, stop):
                 values[i] = level
                 panel.carried[key, _year_end(i)] = panel.carried.get((key, _year_end(i)), 0) + 1
@@ -99,6 +104,8 @@ def total_return_panel(
         if ending is not None:
             start, stop = _index(ending.after), _index(ending.by)
             if ending.gross is not None and stop <= _year_end(start + 1) * 12 + 5:
+                if ending.flags:
+                    panel.booked_flags.setdefault((key, _year_end(stop)), []).extend(ending.flags)
                 for i in range(start + 1, stop):
                     values[i] = level
                     panel.carried_marks.add((key, close(_month(i))))
@@ -111,6 +118,8 @@ def total_return_panel(
                 panel.fallbacks.append(key)
                 panel.events[key] = TerminalEvent(close(ending.after), None)
                 year = (key, _year_end(start + 1))
+                if ending.flags:
+                    panel.fallback_flags[year] = list(ending.flags)
                 panel.carried[year] = panel.carried.get(year, 0) + 1
         columns[key] = values
     first = min(min(v) for v in columns.values())
