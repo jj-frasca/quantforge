@@ -27,6 +27,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
 | [Carter's](CRI-2026-12-23/README.md) | 2026-12-23 | $33.49 | +12.9 % | $36 | Wait; tariff refunds hide thin cash, −22 % if sales slip | February 2027 |
 | [MillerKnoll](MLKN-2026-12-23/README.md) | 2026-12-23 | $13.10 | +11.4 % at 12 times cash | $14 | Wait; heavy debt, −24 % or worse if furniture demand keeps slipping | March 2027 |
+| [Winnebago](WGO-2026-12-23/README.md) | 2026-12-23 | $22.61 | +15.5 % at 11 times cash | $26 | Wait; camper demand is falling, −33 % if it keeps falling | March 2027 |
+| [Addus HomeCare](ADUS-2026-12-23/README.md) | 2026-12-23 | $116.83 | +11.6 %, only if a federal pay rule is dropped | $122 | Watch closely; −15 % if the rule stays | February 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
