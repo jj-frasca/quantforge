@@ -57,6 +57,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 | [RH](RH-2026-12-23/README.md) | 2026-12-23 | $56.53 | +17.7 % | $69 | Avoid for now; −32 % if housing stays weak, and $2.4B of loans fall due in October 2028 | End of March 2027 |
 | [AZZ](AZZ-2026-12-23/README.md) | 2026-12-23 | $126.71 | +12.2 % | $134 | Watch closely; full price, −10 % if construction stalls | Early January 2027 |
+| [Veracyte](VCYT-2026-12-23/README.md) | 2026-12-23 | $36.37 | +11.8 % | $38 | Watch; needs a multiple of 38 to last, −12 % if prostate testing stalls | February 2027 |
+| [Gray Media](GTN-2026-12-23/README.md) | 2026-12-23 | $7.61 | +10.2 % | $8 | Avoid; the shares are worth nothing in the model if pay-TV fees fall somewhat faster | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
