@@ -45,6 +45,24 @@ the midpoint because interest income on the cash is inside operating cash, and t
 separately. The base multiple is the company's own today, so the base case needs no better opinion from
 the market. Claims are payments still owed for past acquisitions. The bear case adds $150M for lawsuits.
 
+## Is the 19.5 % margin real?
+
+*Added the same day, after a reviewer asked for a lower case.* Cash is flattered in one clear way: taxes paid in the
+trailing year were $70M, against a tax charge of $142M, partly because of accelerated deductions.
+
+Building the margin from profit avoids that. Net income, less interest income, plus amortisation of past
+purchases, with depreciation set against capital spending, is 21.0 % of revenue. Inventory and receivables growing with
+sales at 3 % a year would take about 1.3 points, leaving about 19.7 %. So 19.5 % holds up, but only for one year of
+history, and a small miss is costly:
+
+| Base case with a 17.5 % margin throughout | Return a year | Price that earns 10 % |
+|---|---|---|
+| Same exit multiple, 16.5 | +4.3 % | $68 |
+| Exit multiple falls to 14 | 0.0 % | $59 |
+
+These two cases are in `inputs-lower-margin.json`. The three cases above are unchanged. The view stays "watch closely",
+and I would now want a price nearer $68 than $77 before calling it attractive.
+
 ## What would change the view
 
 **It becomes attractive if** the price falls below about $77 with the facts unchanged, or if base-business
