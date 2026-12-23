@@ -35,7 +35,7 @@ Pool Corporation is the largest wholesaler of swimming-pool supplies. It sells t
 | Revenue growth a year | −2 % | +4 % | +6.5 % |
 | Final owner-earnings margin before interest (7.8 % today) | 6.2 % | 8.0 % | 9.0 % |
 | Exit multiple of owner earnings | 13 | 19.4 | 20 |
-| Value per share in 2029, including dividends paid | $112 | $271 | $341 |
+| Value per share in 2029, including all cash earned until then | $112 | $271 | $341 |
 | **Return a year from $199.62** | **−17.6 %** | **+10.7 %** | **+19.5 %** |
 | Highest price today that earns 10 % a year | $84 | $203 | $256 |
 

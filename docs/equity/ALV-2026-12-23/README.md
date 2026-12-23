@@ -37,7 +37,7 @@ Autoliv makes airbags, seatbelts and steering wheels for carmakers. It estimates
 | Final owner-earnings margin before interest (6.8 % today) | 4.6 % | 7.0 % | 8.2 % |
 | Exit multiple of owner earnings | 9.5 | 13.9 | 14 |
 | Restructuring bills after tax, $M | 150 | 80 | 50 |
-| Value per share in 2029, including dividends paid | $54 | $165 | $212 |
+| Value per share in 2029, including all cash earned until then | $54 | $165 | $212 |
 | **Return a year from $117.09** | **−22.9 %** | **+12.2 %** | **+21.8 %** |
 | Highest price today that earns 10 % a year | $40 | $124 | $159 |
 

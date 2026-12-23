@@ -69,6 +69,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Astec Industries](ASTE-2026-12-23/README.md) | 2026-12-23 | $37.14 | +14.2 % | $42 | Wait for orders to become profit; −30 % if no long highway law passes | February 2027, then after March 19 |
 | [SiteOne](SITE-2026-12-23/README.md) | 2026-12-23 | $110.55 | +15.0 % | $126 | Sound business at a full price; −12 % if housing stays weak and the multiple falls to 15 | February 2027, then July |
 | [Zumiez](ZUMZ-2026-12-23/README.md) | 2026-12-23 | $11.41 | +16.1 % | $13.40 | Watch; cash covers much of the price, but −16 % to −20 % if sales keep falling | March 2027 |
+| [Yelp](YELP-2026-12-23/README.md) | 2026-12-23 | $17.76 | +10.6 % | $18.07 | Cheap but shrinking; −9 % to −18 % if advertising falls 9 % a year | February 2027 |
+| [Maximus](MMS-2026-12-23/README.md) | 2026-12-23 | $60.60 | +10.6 % | $62 | Wait for the veterans' exam contract; −12 % if it loses half of that work | Contract award, or February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 

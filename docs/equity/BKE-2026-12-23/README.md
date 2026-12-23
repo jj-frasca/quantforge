@@ -34,7 +34,7 @@ Buckle sells jeans and casual clothes from 450 stores in 42 states. Fiscal years
 | Sales growth a year | −4 % | +2.5 % | +5 % |
 | Final owner-earnings margin (11.7 % today) | 7 % | 11.7 % | 14 % |
 | Exit multiple of owner earnings | 7 | 10.8 | 12 |
-| Value per share in 2029, including dividends paid | $23 | $51 | $68 |
+| Value per share in 2029, including all cash earned until then | $23 | $51 | $68 |
 | **Return a year from $38.60** | **−15.4 %** | **+9.6 %** | **+20.7 %** |
 | Highest price today that earns 10 % a year | $17 | $38 | $51 |
 

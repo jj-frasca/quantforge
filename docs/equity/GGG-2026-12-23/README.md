@@ -32,7 +32,7 @@ Graco makes paint sprayers for contractors, and pumps and dispensers for factori
 | Revenue growth a year | −1 % | +5 % | +7.5 % |
 | Final owner-earnings margin before interest (23 % today) | 19 % | 23.5 % | 25 % |
 | Exit multiple of owner earnings | 14 | 20.4 | 21 |
-| Value per share in 2029, including dividends paid | $45.60 | $95.10 | $111.60 |
+| Value per share in 2029, including all cash earned until then | $45.60 | $95.10 | $111.60 |
 | **Return a year from $69.95** | **−13.3 %** | **+10.8 %** | **+16.8 %** |
 | Highest price today that earns 10 % a year | $34.30 | $71.50 | $83.80 |
 

@@ -46,7 +46,7 @@ in mid-2027.
 | Final owner-earnings margin before interest (8.4 % today) | 7.0 % | 8.6 % | 9.6 % |
 | Exit multiple of owner earnings | 9 | 12.4 | 12.5 |
 | Plant closures and deal costs, $M | 150 | 50 | 50 |
-| Value per share in 2029, including dividends paid | $17.50 | $56.30 | $69.30 |
+| Value per share in 2029, including all cash earned until then | $17.50 | $56.30 | $69.30 |
 | **Return a year from $37.42** | **−22.4 %** | **+14.6 %** | **+22.8 %** |
 | Highest price today that earns 10 % a year | $13.10 | $42.30 | $52.00 |
 

@@ -34,7 +34,7 @@ Spok runs pager networks for hospitals and sells them communication software. It
 | Revenue growth a year | −6 % | −2.5 % | +1 % |
 | Final owner-earnings margin after normal tax (11.3 % today) | 6 % | 10.5 % | 14 % |
 | Exit multiple of owner earnings | 6 | 12.1 | 12 |
-| Value per share in 2029, including dividends paid | $5.50 | $11.60 | $15.70 |
+| Value per share in 2029, including all cash earned until then | $5.50 | $11.60 | $15.70 |
 | **Return a year from $10.91** | **−20.5 %** | **+2.2 %** | **+13.0 %** |
 | Highest price today that earns 10 % a year | $4 | $8.70 | $11.80 |
 
