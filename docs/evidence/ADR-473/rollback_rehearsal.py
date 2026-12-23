@@ -21,6 +21,7 @@ REPO, BRANCH, MASTER, PYTHON = sys.argv[1:5]
 RECORDS = sys.argv[5] if len(sys.argv) > 5 else "1"
 POOL = "data/cross_sectional_pool.json"
 FOLDER, SEAL = "data/cross_sectional_pool", "data/cross_sectional_pool.frozen.json"
+MARKER = "refs/tags/xs-pool-pieces-started"
 ADD = """
 import sys
 from uuid import UUID
@@ -109,6 +110,10 @@ def head(top):
     return git(top / "origin.git", "rev-parse", "master").stdout.strip()
 
 
+def marked(top):
+    return bool(git(top, "ls-remote", "origin.git", MARKER).stdout)
+
+
 def check(label, condition):
     print("PASS" if condition else "FAIL", label, flush=True)
     if not condition:
@@ -160,6 +165,7 @@ with tempfile.TemporaryDirectory(prefix="qf-adr473-") as name:
         check(
             f"new workflow publishes hunt {n}", publish(work, bin_dir).returncode == 0
         )
+    check("the first piece set the marker", marked(top))
     full = store(work, "pieces", work / POOL)
     check("all hunts counted after the merge", full == (base[0] + 3, base[1] + 41))
 
@@ -191,7 +197,8 @@ with tempfile.TemporaryDirectory(prefix="qf-adr473-") as name:
     (back / POOL).write_bytes(out.read_bytes())
     git(back, "add", POOL)
     git(back, "commit", "-q", "--no-verify", "-m", "roll back ADR-473")
-    git(back, "push", "-q", "origin", "HEAD:master")
+    git(back, "push", "-q", "--atomic", "origin", "HEAD:master", f":{MARKER}")
+    check("the rollback removed the marker", not marked(top))
     check(
         "rolled-back file equals one the old writer would have made",
         (back / POOL).read_bytes() == control.read_bytes(),

@@ -16,6 +16,7 @@ from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.lab.gate import GateConfig
 
 ROOT = Path(__file__).resolve().parents[3]
+MARKER = "refs/tags/xs-pool-pieces-started"
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -156,6 +157,52 @@ def test_a_damaged_pool_is_never_published(repo, damage):
     assert done.returncode == 1 and "DAMAGED" in done.stdout
     assert _remote_head(repo) == before
     assert "result=NOT PUBLISHED" in _result(repo)
+
+
+def _lose_the_pieces(work: Path) -> None:
+    """Another writer deletes the folder and the seal in one published commit."""
+    _git(work, "rm", "-rq", "data/cross_sectional_pool", "data/cross_sectional_pool.frozen.json")
+    _git(work, "commit", "-q", "-m", "lose the pieces")
+    _git(work, "push", "-q", "origin", "HEAD:master")
+
+
+def test_the_first_piece_marks_the_remote_once(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    store.add(_exp(20))
+    assert _publish(repo).returncode == 0
+    first = _remote_head(repo)
+    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == first
+    store.add(_exp(30))
+    assert _publish(repo).returncode == 0
+    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == first != _remote_head(repo)
+
+
+def test_a_hunt_is_refused_after_the_folder_and_the_seal_are_both_lost(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    store.add(_exp(20))
+    assert _publish(repo).returncode == 0
+    _lose_the_pieces(repo)
+    before = _remote_head(repo)
+    assert store.prior_trials() == 10  # the silent fallback that the marker exists to catch
+    store.add(_exp(11))
+    done = _publish(repo)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "result=NOT PUBLISHED, earlier pieces are missing from master" in _result(repo)
+    assert _remote_head(repo) == before
+
+
+def test_an_unreadable_marker_is_not_taken_for_an_absent_one(repo):
+    PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json").add(_exp(20))
+    before = _remote_head(repo)
+    git = shutil.which("git")
+    shim = repo.parent / "bin" / "git"
+    shim.parent.mkdir()
+    shim.write_text(f'#!/bin/sh\n[ "$1" = ls-remote ] && exit 128\nexec "{git}" "$@"\n')
+    shim.chmod(0o755)
+    done = _publish(repo)
+    shim.unlink()
+    assert done.returncode == 1 and "result=NOT PUBLISHED" in _result(repo)
+    assert _remote_head(repo) == before
 
 
 @pytest.mark.parametrize("when", ["before the publish step", "while the commit is checked"])

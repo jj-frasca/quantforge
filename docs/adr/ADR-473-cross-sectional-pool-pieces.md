@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. Takes effect only if this pull request is merged
 - **Date:** 2026-12-17
-- **Deciders:** Dot or Joe. Prepared by autonomous Claude session 412, revised by session 413 after Dot's review
+- **Deciders:** Dot or Joe. Prepared by autonomous Claude session 412, revised by sessions 413 and 443 after Dot's reviews
 - **Trigger:** QF-XS-POOL-CAPACITY-01
 - **Related:** ADR-024, ADR-030 (single writer), ADR-032 (partitioned research pool), ADR-426 (compact JSON)
 
@@ -47,6 +47,10 @@ is 2.26 MB of JSON, or 98 KB with gzip. The largest is 17.3 MB, or 0.7 MB.
    the job fails without pushing.
 8. **The Slack report is sent after the push** and says either `published as <commit>`, that there was
    nothing to publish, or `NOT PUBLISHED` with the reason.
+9. **A tag on the remote records that pieces exist.** The first piece is pushed together with
+   `refs/tags/xs-pool-pieces-started`, both or neither. From then on the workflow refuses to publish if
+   master has no seal, or if the tag cannot be read. A commit can delete the folder and the seal, but
+   not the tag. (Added 2026-12-23, from Dot's review.)
 
 ## Evidence
 
@@ -81,9 +85,12 @@ publish script against a temporary git remote. The scheduled workflow itself has
 
 - A tool that opens `cross_sectional_pool.json` directly will keep working and will silently miss every
   hunt after the merge. Use the store, or `cross_sectional_pool.py export`.
-- If the folder and the seal both disappear, the pool reads as the frozen records alone. A manifest
-  rolled back together with its newest pieces also reads as valid. Either takes a commit that removes
-  several files consistently.
+- If one commit deletes both the folder and the seal, the next hunt is not published (decision 9). Until
+  that commit is reverted, the API and local scripts still read the frozen records alone, because they
+  do not check the tag.
+- A manifest rolled back together with its newest pieces reads as valid, and nothing detects it. It
+  takes a commit that removes several files consistently.
+- The tag does not protect against reverting the code alone. The old workflow does not look at it.
 - The workflow's own check cannot stop other writers. If one changes the frozen file after the merge,
   master is damaged, every read raises, and hunts fail until that change is reverted.
 - The checks detect accidents. They are not signatures and do not stop a deliberate edit.
@@ -103,7 +110,11 @@ git revert --no-commit <merge commit>
 git rm -rq data/cross_sectional_pool data/cross_sectional_pool.frozen.json
 cp /tmp/xs-export.json data/cross_sectional_pool.json
 git add data/cross_sectional_pool.json && git commit
+git push --atomic origin HEAD:master :refs/tags/xs-pool-pieces-started
 ```
+
+The last line also removes the tag. If it stays, the old workflow is unaffected, but a later return to
+pieces is refused until it is removed.
 
 The export is the old format exactly, so this works only while it is under GitHub's limit: about four
 hunts from the 94,458,655-byte pool of 2026-12-22. After that, stay on pieces or move to another format.

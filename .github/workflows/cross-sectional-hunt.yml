@@ -71,7 +71,11 @@ jobs:
           # ADR-473: each hunt adds one piece under data/cross_sectional_pool/ and updates its
           # manifest. data/cross_sectional_pool.json is frozen and must never change.
           pool="data/cross_sectional_pool.json"
-          added=(data/cross_sectional_pool data/cross_sectional_pool.frozen.json)
+          seal="data/cross_sectional_pool.frozen.json"
+          added=(data/cross_sectional_pool "$seal")
+          # Set on the remote with the first piece. No commit can remove it, so it still shows that
+          # pieces existed when a commit deletes both the folder and the seal.
+          marker="refs/tags/xs-pool-pieces-started"
           finish() {
             echo "$2"
             echo "result=$2" >> "$GITHUB_OUTPUT"
@@ -96,12 +100,18 @@ jobs:
                 git rebase --abort || true
                 finish 1 "NOT PUBLISHED, the result conflicts with master"
               fi
+              started="$(git ls-remote origin "$marker")" || finish 1 "NOT PUBLISHED, could not read $marker"
+              if [ -n "$started" ] && ! git cat-file -e "FETCH_HEAD:$seal"; then
+                finish 1 "NOT PUBLISHED, earlier pieces are missing from master"
+              fi
               commit="$(git rev-parse HEAD)"
+              refs=("$commit:refs/heads/master")
+              [ -n "$started" ] || refs+=("$commit:$marker")
               tree="$(mktemp -d)"
               git archive -o "$tree/pool.tar" "$commit" "$pool" "${added[@]}"
               tar -xf "$tree/pool.tar" -C "$tree"
               verify "$tree/$pool" || finish 1 "NOT PUBLISHED, the pool is damaged once combined with master"
-              if git push origin "$commit:refs/heads/master"; then
+              if git push --atomic origin "${refs[@]}"; then
                 finish 0 "published as $commit"
               fi
             fi
