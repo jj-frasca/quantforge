@@ -1,6 +1,8 @@
 """Company dossiers (ADR-489): filed facts and scenario returns."""
 
 import json
+import math
+from decimal import Context, Decimal, localcontext
 from pathlib import Path
 from typing import Any
 
@@ -163,4 +165,56 @@ def test_an_unknown_tag_is_an_error_not_an_empty_series() -> None:
 def test_each_committed_dossier_reproduces_from_its_inputs(path: Path) -> None:
     inputs = DossierInputs.model_validate_json(path.read_text())
     expected = json.loads(path.with_name(path.name.replace("inputs", "result")).read_text())
-    assert {k: v.model_dump() for k, v in evaluate(inputs).items()} == expected
+    actual = evaluate(inputs)
+    assert actual.keys() == expected.keys()
+    for name, result in actual.items():
+        row = result.model_dump()
+        saved = expected[name]
+        for record in (row, saved):
+            _assert_annual_return(
+                result.value_per_share / inputs.price,
+                inputs.years,
+                record.pop("annual_return"),
+                record.pop("excess_over_index"),
+                inputs.index_return,
+            )
+        assert row == saved
+
+
+def _assert_annual_return(
+    ratio: float, years: int, annual: float, excess: float, index: float
+) -> None:
+    # libm pow can round differently on macOS and Linux (FINDING-407).
+    # Bracket the gross factor before cancellation in the subtraction of 1.
+    with localcontext(Context(prec=80)):
+        reference = Decimal.from_float(ratio) ** Decimal.from_float(1 / years)
+    nearest = float(reference)
+    rounded = Decimal.from_float(nearest)
+    allowed = {nearest - 1.0}
+    if rounded != reference:
+        direction = math.inf if rounded < reference else -math.inf
+        allowed.add(math.nextafter(nearest, direction) - 1.0)
+    assert annual in allowed
+    assert excess == annual - index
+
+
+def test_dossier_replay_accepts_only_bracketing_growth_factors() -> None:
+    # A non-exact square root. Both adjacent floats bracket the true root.
+    upper = math.sqrt(2.0)
+    lower = math.nextafter(upper, 0.0)
+    for growth in (lower, upper):
+        annual = growth - 1
+        _assert_annual_return(2.0, 2, annual, annual - 0.08, 0.08)
+    for growth in (math.nextafter(lower, 0.0), math.nextafter(upper, math.inf)):
+        annual = growth - 1
+        with pytest.raises(AssertionError):
+            _assert_annual_return(2.0, 2, annual, annual - 0.08, 0.08)
+    with pytest.raises(AssertionError):
+        _assert_annual_return(2.0, 2, upper - 1, lower - 1 - 0.08, 0.08)
+    with pytest.raises(AssertionError):
+        _assert_annual_return(1.0, 3, upper - lower, upper - lower - 0.08, 0.08)
+
+
+@pytest.mark.parametrize("annual", [-0.08411385262634063, -0.08411385262634075])
+def test_dossier_replay_accepts_both_observed_nrds_roundings(annual: float) -> None:
+    _assert_annual_return(6.215455950540957 / 8.09, 3, annual, annual - 0.08, 0.08)
