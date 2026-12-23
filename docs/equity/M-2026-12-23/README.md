@@ -11,11 +11,11 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 Macy's runs department stores under three names: Macy's, Bloomingdale's and Bluemercury. Fiscal years end around the end of January of
 the following year.
 
-| | FY2023 | FY2024 | FY2025 | Year to October 2026, without tariff refunds |
+| | FY2023 | FY2024 | FY2025 | Year to October 2026, without one-off receipts |
 |---|---|---|---|---|
 | Revenue, $M | 23,866 | 23,006 | 22,621 | 22,795 |
-| Owner earnings before interest, $M (operating cash + after-tax interest − stores and equipment − software − stock pay) | 383 | 454 | 756 | 974 |
-| Owner earnings before interest, % of revenue | 1.6 | 2.0 | 3.3 | 4.3 |
+| Owner earnings before interest, $M (operating cash + after-tax interest − stores and equipment − software − stock pay) | 383 | 454 | 756 | about 730 |
+| Owner earnings before interest, % of revenue | 1.6 | 2.0 | 3.3 | 3.2 |
 
 - **Software spending is easy to miss.** The company spends about $365M a year on it, as much as on stores and equipment. The filing
   lists it on a separate line. A screen that skips it overstates last year's cash by about half.
@@ -28,7 +28,10 @@ the following year.
 - **Third-quarter profit was weaker.** Without property sales and other items, the company lost $15M, against a $14M profit a year
   earlier. It spent more ahead of the holidays.
 - **Debt is well spread.** It owes $2,433M and has $1,220M of cash. Nothing large is due until 2030.
-- **It received $117M of tariff refunds.** I leave them out.
+- **Two one-off receipts lift this year's cash.** It received $117M of tariff refunds, and $328M in the first quarter from a lawsuit over
+  card fees. I leave both out, the second after an assumed 25 % tax.
+- **Correction, 2026-12-23:** the first version of this page missed the lawsuit money and showed $974M and 4.3 % for the last year. The
+  base case started from 3.3 %, so its result does not change. The bull case's 4.3 % margin now has no recent year behind it.
 
 ## Three cases to late 2029
 
@@ -53,8 +56,8 @@ then returns to its fiscal 2024 level of 2 %:
 
 They are in `inputs-card-income.json`, written before either file was run.
 
-- **The 3.3 % starting margin** is below the last twelve months. Those gained from the timing of inventory, taxes and interest.
-  It matches this year's profit forecast without tariff refunds.
+- **The 3.3 % starting margin** is fiscal 2025's, and close to the last twelve months without one-off receipts.
+  It also matches this year's profit forecast without tariff refunds.
 - **Starting revenue** is the middle of the company's sales forecast plus my estimate of card and advertising income.
 - **Property sales are left out.** They brought in $107M last year and $128M so far this year. Each $100M a year would add about
   $1.10 a share by 2029.
@@ -64,7 +67,7 @@ They are in `inputs-card-income.json`, written before either file was run.
 ## What would change the view
 
 **It earns a fresh valuation, and may be attractive, if** the March report shows fiscal 2026 cash supporting a margin of at least 3.5 %
-without refunds, card income still growing, and sales at the Macy's stores rising. A price near $13 would also do it, since the shares
+without one-off receipts, card income still growing, and sales at the Macy's stores rising. A price near $13 would also do it, since the shares
 then earn 10 % even at the three-year average margin.
 
 **The base case is broken if** any of these happens:

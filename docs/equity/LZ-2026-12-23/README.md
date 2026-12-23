@@ -1,8 +1,8 @@
 # LegalZoom (LZ): 2026-12-23
 
-**View: wait for the customer count to stop falling.** At $4.00 (close of 2026-12-21) the base case returns about 19.7 % a year for
-three years, against an assumed 8 % for the index. That depends on a rising margin. Subscribers fell 5 % in a year, and higher
-prices hid it. If they keep leaving, the return is about −15 % a year. The shares have lost 60 % in a year.
+**View: wait for the number of subscriptions to stop falling.** At $4.00 (close of 2026-12-21) the base case returns about 19.7 % a year for
+three years, against an assumed 8 % for the index. That depends on a rising margin. Subscriptions fell 5 % in a year, and higher
+prices hid it. If they keep falling, the return is about −15 % a year. The shares have lost 60 % in a year.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -18,8 +18,9 @@ LegalZoom helps small businesses form companies and stay in line with the rules,
 
 - **Stock pay takes most of the cash.** The company reports free cash flow of $109M for nine months, before $64M of pay in stock. It
   spent $103M on buybacks. Stock pay is falling, down 28 % from a year earlier.
-- **Fewer customers pay more.** Subscriptions fell 5 % to 1.85M, and revenue from each rose 9 %. So subscription revenue grew 11 % in
-  the third quarter.
+- **Fewer subscriptions bring in more.** They fell 5 % in a year to 1.85M. Average revenue from each over twelve months rose 9 %.
+  Third-quarter subscription revenue grew 11 %. One customer can hold several subscriptions, and the company does not give a count of
+  customers.
 - **New business is shrinking.** The company formed 13 % fewer businesses in the third quarter, and one-time revenue fell 14 %.
 - **Finding customers costs more.** It spent $159M on this in nine months, up 17 %. It says AI summaries in Google search
   reduce its free traffic.
@@ -68,7 +69,7 @@ weaker business then earns 10 % if the multiple holds.
 **The base case is broken if** any of these happens:
 - subscriptions fall more than 5 % again over the next year;
 - subscription revenue growth drops below 5 %;
-- the company makes another purchase before customer numbers recover;
+- the company makes another purchase before subscription numbers recover;
 - stock pay rises again.
 
 **Next review:** late February 2027, with full-year results.
