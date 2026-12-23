@@ -11,6 +11,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −3.0 % if US demand stalls | February 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
+| [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
 | [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely; 4.3 % if the margin is two points lower | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
