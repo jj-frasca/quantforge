@@ -1489,6 +1489,12 @@ remain prerequisites, as does the exposed Codex role's ADR-454/successor abstent
 ADR-482 / FINDING-391 records a completed fixed generated full-parser capacity attempt; it does
 not qualify actual-corpus geometry or the designated worker's resources, and its root is frozen.
 
+**Company research dossiers (ADR-489, 2026-12-23).** `app/research/equity/` turns one company's filed
+figures and stated assumptions into bear, base and bull returns against an index hurdle, with the
+highest entry price that earns a required return. Dossiers live in `docs/equity/`. They are research
+only: no signal, order, trial count or paper book reads them, and none may cover a name in a sealed
+cohort roster.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for
