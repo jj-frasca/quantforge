@@ -1,9 +1,11 @@
 # CarGurus (CARG): 2026-12-23
 
-**View: attractive on the base case, with a wide range.** At $33.64 (close of 2026-12-21) the base case
-returns about 12.2 % a year for three years, against an assumed 8 % for the index. It earns 10 % a year at
-any price up to about **$36**. The bear case loses 24 % a year, because AI search could take the visitors
-that dealers pay for.
+**View: watch closely; attractive only if marketing stops outgrowing revenue.** At $33.64 (close of 2026-12-21)
+the base case returns about 12.2 % a year for three years, against an assumed 8 % for the index. That
+depends on a flat margin. If marketing keeps outgrowing revenue at this year's pace, the return is 7.9 %. The
+bear case loses 24 % a year, because AI search could take the visitors that dealers pay for.
+
+*Changed the same day.* The first version said "attractive". The quarterly figures below were added later.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -46,10 +48,35 @@ Cash figures for 2023 to 2025 include CarOffer, a wholesale business that lost m
 - **Starting revenue** is the midpoint of 2026 guidance, $1,014M.
 - **Base multiple** is the company's own today, after cash.
 
+## Is CarGurus paying more for each visitor?
+
+Yes, so far in 2026. Changes are against the same quarter a year earlier.
+
+| | Q1 2026 | Q2 2026 | Q3 2026 |
+|---|---|---|---|
+| Marketing and sales spending | +16.5 % | +18.2 % | +14.0 % |
+| US monthly visitors | +4.5 % | +11.1 % | −3.4 % |
+| US monthly visits | +5.7 % | +7.3 % | +0.1 % |
+| Revenue | +15 % | +13 % | +12 % |
+
+- **It looks like an industry problem.** Rival Cars.com lost 10 % of its visitors in the first nine months of 2026,
+  and 3 % in the third quarter. It says it chose to spend less on low-value traffic.
+- **CarGurus is still gaining ground.** Its US visits held level last quarter while Cars.com's visits fell 4 %. It gained
+  dealers over the year and Cars.com lost some.
+- **The cost matters.** Marketing and sales took 39.1 % of revenue in nine months, up from 38.0 %. Three more
+  years of that cuts the final margin from 20.5 % to about 18 %.
+
+| Base case with that drift | Return a year | Price that earns 10 % |
+|---|---|---|
+| Same exit multiple, 13.8 | +7.9 % | $32 |
+| Exit multiple falls to 10 | −0.5 % | $25 |
+
+These two cases are in `inputs-marketing.json`. The three cases above are unchanged.
+
 ## What would change the view
 
-**It becomes more attractive if** US visitors return to growth without marketing rising faster than revenue.
-**It stops being attractive** above about $36 with the facts unchanged.
+**It becomes attractive if** marketing and sales spending grows no faster than revenue for two quarters while US
+visits hold, or if the price falls below about $30 with the facts unchanged.
 
 **The base case is broken if** any of these happens:
 - US paying dealers fall for two quarters in a row;
@@ -61,8 +88,8 @@ Cash figures for 2023 to 2025 include CarOffer, a wholesale business that lost m
 
 ## Limits
 
-- **The AI risk is the whole question, and I cannot size it.** One quarter of falling visitors is weak evidence
-  either way. The filings do not give the share of visits that comes from search engines.
+- **I cannot separate AI search from other causes.** The filings do not give the share of visits that comes from
+  search engines. One quarter of falling visitors is weak evidence, but rising marketing cost is not.
 - Management's record outside listings is poor. CarOffer and related businesses lost $219M after tax in
   2023–2025. I treat that as closed.
 - A tax payment on staff shares ($21M in nine months) is a real cash cost. It is partly covered by counting
@@ -77,3 +104,5 @@ SEC EDGAR, CIK 1494259 (`facts.json` holds annual figures with accession numbers
 - 10-Q for the quarter to 2026-09-30: 0001193125-26-449875
 - Earnings release, 2026-11-05: 0001193125-26-449825
 - 10-K for 2025, filed 2026-02-19: 0001193125-26-059435
+- 10-Qs for March and June 2026: 0001193125-26-211983, 0001193125-26-338067
+- Cars.com (CIK 1683606), 10-Q for the quarter to 2026-09-30: 0001193125-26-449769
