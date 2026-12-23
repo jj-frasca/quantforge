@@ -26,6 +26,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
 | [Carter's](CRI-2026-12-23/README.md) | 2026-12-23 | $33.49 | +12.9 % | $36 | Wait; tariff refunds hide thin cash, −22 % if sales slip | February 2027 |
+| [MillerKnoll](MLKN-2026-12-23/README.md) | 2026-12-23 | $13.10 | +11.4 % at 12 times cash | $14 | Wait; heavy debt, −24 % or worse if furniture demand keeps slipping | March 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
@@ -33,6 +34,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Universal Display](OLED-2026-12-23/README.md) | 2026-12-23 | $74.84 | +9.5 %, only if Samsung renews; −0.6 % at a lower multiple | $74 | Not cheap enough before the Samsung licence is settled | February 2027 |
 | [Innoviva](INVA-2026-12-23/README.md) | 2026-12-23 | $18.12 | +9.6 % | $18 | Wait; its largest investment is running out of money, and royalties are falling | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
+| [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
@@ -53,9 +55,11 @@ The assumed index return is 8 % a year for all of them.
   value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
   Also read the earlier owner's filings for a bought drug. That is where I found Teva's 2027 date for
   Collegium's Belbuca.
+- If the base case needs a much better margin than today's, do not also keep today's multiple. A high multiple on weak cash
+  already expects the recovery. MillerKnoll's base case uses 12, not 16.4, and shows both.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice,
   software spending listed on its own line,
-  outside owners of a subsidiary, and stakes in other companies whose price has fallen since the balance sheet.
+  outside owners of a subsidiary, contracts that hold interest rates down and are about to end, and stakes in other companies whose price has fallen since the balance sheet.
   Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
   past drug purchases never pass through operating cash.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
