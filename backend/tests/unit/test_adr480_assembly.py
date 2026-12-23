@@ -107,7 +107,7 @@ def test_build_adr480_inputs_feeds_evaluate_adr480_end_to_end(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from app.research.cross_sectional import adr480_runner as runner
-    from app.research.cross_sectional.adr480_runner import evaluate_adr480
+    from app.research.cross_sectional.adr480_runner import decide_size, evaluate_adr480
     from app.research.cross_sectional.preregistered_formation import AnnualFiling
 
     monkeypatch.setattr(runner, "fixed_b_size_calibration", lambda *_, **__: {(0.0, "t5"): 0.05})
@@ -151,7 +151,7 @@ def test_build_adr480_inputs_feeds_evaluate_adr480_end_to_end(
         june_families=families,
         pending_acquisitions=frozenset({KEYS[99]}),
     )
-    result = evaluate_adr480(inputs, reference_draws=5_000)
+    result = evaluate_adr480(inputs, decide_size(calendar, reference_draws=5_000))
     assert result.n_months == 120
     assert result.verdict in {"NULL", "TEST_ONLY", "LEAD"}
     assert result.holdings_per_formation[4] == 20

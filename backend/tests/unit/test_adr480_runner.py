@@ -16,7 +16,12 @@ from app.data.total_returns import Step
 from app.research.cross_sectional import adr480_runner as runner
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
 from app.research.cross_sectional.adr480_inputs import total_return_panel
-from app.research.cross_sectional.adr480_runner import Adr480Inputs, evaluate_adr480
+from app.research.cross_sectional.adr480_runner import (
+    Adr480Inputs,
+    Adr480Result,
+    decide_size,
+    evaluate_adr480,
+)
 from app.research.cross_sectional.fixed_b_test import fixed_b_reference
 from app.research.cross_sectional.preregistered_account import (
     AccountStep,
@@ -84,21 +89,28 @@ def _sizes(value: float) -> Callable[..., dict[tuple[float, str], float]]:
     return fake
 
 
-def test_the_window_is_every_month_after_the_first_formation() -> None:
-    result = evaluate_adr480(
-        _inputs(years=3, alpha=0.0), calibration_reps=200, reference_draws=DRAWS
+def _evaluate(
+    inputs: Adr480Inputs, *, calibration_reps: int = 100, reference_draws: int = DRAWS
+) -> Adr480Result:
+    decision = decide_size(
+        inputs.calendar, calibration_reps=calibration_reps, reference_draws=reference_draws
     )
+    return evaluate_adr480(inputs, decision)
+
+
+def test_the_window_is_every_month_after_the_first_formation() -> None:
+    result = _evaluate(_inputs(years=3, alpha=0.0), calibration_reps=200, reference_draws=DRAWS)
     assert result.verdict == "NOT_RUN_SHORT"
     assert result.n_months == 36
 
 
 def test_a_planted_edge_is_a_lead_and_a_null_is_not(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
-    lead = evaluate_adr480(_inputs(years=10, alpha=0.30), reference_draws=DRAWS)
+    lead = _evaluate(_inputs(years=10, alpha=0.30), reference_draws=DRAWS)
     assert lead.n_months == 120
     assert lead.branch == "fixed_b"
     assert lead.verdict == "LEAD"
-    null = evaluate_adr480(_inputs(years=10, alpha=0.0, seed=3), reference_draws=DRAWS)
+    null = _evaluate(_inputs(years=10, alpha=0.0, seed=3), reference_draws=DRAWS)
     assert null.verdict == "NULL"
     assert null.p_value is not None and null.active_mean_annual is not None
     assert all(v == 0.0 for shares in null.carried_share.values() for v in shares.values())
@@ -108,7 +120,7 @@ def test_the_test_and_its_bound_come_from_one_fixed_b_reference(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
-    result = evaluate_adr480(_inputs(years=10, alpha=0.0, seed=3), reference_draws=DRAWS)
+    result = _evaluate(_inputs(years=10, alpha=0.0, seed=3), reference_draws=DRAWS)
     reference = fixed_b_reference(120, draws=DRAWS, seed=454)
     critical = reference.critical(0.05)
     assert result.test_lag == reference.lag == 14
@@ -125,10 +137,29 @@ def test_the_test_and_its_bound_come_from_one_fixed_b_reference(
 def test_a_failed_size_check_computes_no_return(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.0601))
     monkeypatch.setattr(runner, "_schedules", None)
-    result = evaluate_adr480(_inputs(years=10, alpha=0.3), reference_draws=DRAWS)
+    result = _evaluate(_inputs(years=10, alpha=0.3), reference_draws=DRAWS)
     assert result.verdict == "NOT_RUN_SIZE"
     assert result.size_calibration == {"0.0/t5": 0.0601}
     assert result.accounts == {} and result.p_value is None
+
+
+def test_a_size_decision_for_another_calendar_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
+    other = decide_size(_inputs(years=11, alpha=0.0).calendar, reference_draws=DRAWS)
+    with pytest.raises(ValueError, match="another calendar"):
+        evaluate_adr480(_inputs(years=10, alpha=0.0), other)
+
+
+def test_an_input_refusal_after_the_size_check_keeps_its_sizes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
+    inputs = _inputs(years=10, alpha=0.0)
+    del inputs.members_by_formation[runner.formation_dates_for(inputs.calendar)[3]]
+    result = _evaluate(inputs)
+    assert result.verdict == "NOT_RUN_INPUT" and "no membership" in result.reason
+    assert result.size_calibration == {"0.0/t5": 0.05}
+    assert result.n_months == 120
 
 
 def test_identical_legs_are_an_undefined_test_not_a_null(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -138,7 +169,7 @@ def test_identical_legs_are_an_undefined_test_not_a_null(monkeypatch: pytest.Mon
     prices = inputs.panel.prices
     for name in prices.columns:
         prices[name] = prices["S00"]
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "UNDEFINED_TEST"
     assert "no variation" in result.reason
     assert result.p_value is None and result.upper_bound_annual is None
@@ -151,10 +182,10 @@ def test_identical_legs_are_an_undefined_test_not_a_null(monkeypatch: pytest.Mon
 def test_carried_months_over_two_percent_of_a_leg_refuse(monkeypatch: pytest.MonkeyPatch) -> None:
     """S00, the lowest score, is held only by the benchmark: 3 of 25 x 12 months is 1 %."""
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
-    ok = evaluate_adr480(_inputs(years=10, alpha=0.0, gap=True), reference_draws=DRAWS)
+    ok = _evaluate(_inputs(years=10, alpha=0.0, gap=True), reference_draws=DRAWS)
     assert ok.verdict != "NOT_RUN_INPUT"
     assert ok.carried_share["benchmark"][2012] == pytest.approx(3 / 300)
-    refused = evaluate_adr480(_inputs(years=10, alpha=0.0, n=10, gap=True), reference_draws=DRAWS)
+    refused = _evaluate(_inputs(years=10, alpha=0.0, n=10, gap=True), reference_draws=DRAWS)
     assert refused.verdict == "NOT_RUN_INPUT"
     assert refused.accounts == {}
     assert "carried" in refused.reason
@@ -166,7 +197,7 @@ def test_a_held_class_whose_prices_stop_without_an_ending_refuses(
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
     inputs = _inputs(years=10, alpha=0.0)
     inputs.panel.prices.loc[pd.Timestamp("2015-01-01") : pd.Timestamp("2015-05-31"), "S03"] = np.nan
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "NOT_RUN_INPUT"
     assert "S03" in result.reason
 
@@ -228,7 +259,7 @@ def test_a_lot_held_into_a_june_it_has_no_mark_for_refuses(
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
     inputs = _inputs(years=10, alpha=0.0)
     _gap_over(inputs, key, "2015-05", "2015-07")
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "NOT_RUN_INPUT"
     assert key in result.reason and "closing mark" in result.reason
 
@@ -240,7 +271,7 @@ def test_a_lot_held_into_the_final_cutoff_without_its_mark_refuses(
     inputs = _inputs(years=10, alpha=0.0)
     _gap_over(inputs, "S24", "2021-05", "2021-07")
     assert pd.isna(inputs.panel.prices["S24"]).sum() == 0
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "NOT_RUN_INPUT"
     assert "S24" in result.reason and "2021-06-30" in result.reason
 
@@ -256,7 +287,7 @@ def test_a_carried_month_that_is_not_a_held_closing_mark_does_not_refuse(
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
     inputs = _inputs(years=10, alpha=0.0)
     _gap_over(inputs, key, after, by)
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}
 
 
@@ -282,14 +313,14 @@ def test_a_lot_ended_by_an_admitted_terminal_value_does_not_refuse(
     for formation, members in inputs.members_by_formation.items():
         if formation.year >= 2015:
             inputs.members_by_formation[formation] = [m for m in members if m.symbol != "S24"]
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict in {"NULL", "LEAD", "TEST_ONLY"}, result.reason
 
 
 def test_monthly_receipt_reports_both_accounts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
     inputs = _inputs(years=10, alpha=0.30)
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     receipt = json.loads(json.dumps(dataclasses.asdict(result), allow_nan=False))
     assert receipt["verdict"] == "LEAD"
     legs = receipt["accounts"]
@@ -367,7 +398,7 @@ def test_earlier_holding_does_not_inherit_later_fallback(monkeypatch: pytest.Mon
         inputs.members_by_formation[d] = [
             m for m in inputs.members_by_formation[d] if m.symbol != "S01"
         ]
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "LEAD"
     assert result.last_close_fallbacks == ["S01"]
     source = result.accounts["benchmark"].sources[str(dates[1].date())]
@@ -382,7 +413,7 @@ def test_step_flags_follow_the_held_leg_without_changing_returns(
 ) -> None:
     monkeypatch.setattr(runner, "fixed_b_size_calibration", _sizes(0.05))
     inputs = _inputs(years=10, alpha=0.3, gap=True)
-    result = evaluate_adr480(inputs, reference_draws=DRAWS)
+    result = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == "LEAD"
     bench = result.accounts["benchmark"].sources
     assert len(bench) == 10
@@ -400,7 +431,7 @@ def test_step_flags_follow_the_held_leg_without_changing_returns(
     before = leg_bytes()
     inputs.panel.booked_flags.clear()
     assert leg_bytes() == before
-    plain = evaluate_adr480(inputs, reference_draws=DRAWS)
+    plain = _evaluate(inputs, reference_draws=DRAWS)
     assert result.verdict == plain.verdict
     assert result.p_value == pytest.approx(plain.p_value, rel=1e-12, abs=0)
     assert result.active_mean_annual == plain.active_mean_annual

@@ -71,9 +71,13 @@
 12. **Carried June** (§2.4). A June price that a gap carries flat is in the panel, but it has no
     admitted mark, so the member is unpriced and never bought at it
     (`test_build_adr480_inputs_never_buys_at_a_carried_june_price`).
-13. **Order of the test steps** (§2.12). The reference and the size check run after the calendar and
-    length checks and before any portfolio is formed, so `NOT_RUN_SIZE` still means that no real-data
-    return was computed. `UNDEFINED_TEST` comes after the accounts, because only they can show it.
+13. **Order of the test steps** (§2.12). `adr480_runner.decide_size` takes only the calendar. It makes
+    the calendar and length checks, simulates the reference and runs the size check. `run_once` calls
+    it after the claim and before any financial reader, then writes `size_check` into the `claimed`
+    receipt. A refusal is recorded as `complete` with zero reader calls. A pass hands the same
+    `SizeDecision` to `evaluate_adr480`, which refuses a decision made for another calendar and does
+    not repeat the check. A later `NOT_RUN_INPUT` keeps the sizes. An earlier draft made this decision
+    after parsing, so an input failure could hide it (FINDING-404). `UNDEFINED_TEST` comes after the accounts, because only they can show it.
 
 ## Pre-freeze structural checks (prices and membership only; no fundamental read)
 

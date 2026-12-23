@@ -1,8 +1,9 @@
 """Run ADR-480 once on pinned inputs (§2.10). Synthetic-tested; the freeze commit supplies the pins.
 
 Every pinned file must match before anything is read. The result file is then claimed exclusively,
-so a second call refuses without evaluating, and an input that fails assembly is recorded as
-``NOT_RUN_INPUT``. No attempt is ever retried automatically, whatever its receipt says.
+so a second call refuses without evaluating. The size check is decided next, from the calendar and
+synthetic draws; if it refuses, no financial input is read (§2.12). An input that fails assembly is
+recorded as ``NOT_RUN_INPUT``. No attempt is ever retried automatically, whatever its receipt says.
 """
 
 import dataclasses
@@ -21,7 +22,13 @@ from typing import BinaryIO
 from app.research.cross_sectional.adr454_calendar import SessionCalendar, load_pinned_calendar
 from app.research.cross_sectional.adr454_classes import load_class_links
 from app.research.cross_sectional.adr480_assembly import build_adr480_inputs
-from app.research.cross_sectional.adr480_runner import Adr480Inputs, Adr480Result, evaluate_adr480
+from app.research.cross_sectional.adr480_runner import (
+    Adr480Inputs,
+    Adr480Result,
+    SizeDecision,
+    decide_size,
+    evaluate_adr480,
+)
 from app.research.cross_sectional.adr480_tables import (
     read_acquired,
     read_june_families,
@@ -143,6 +150,29 @@ def _replace(out: Path, receipt: Mapping[str, object]) -> None:
     os.replace(partial, out)
 
 
+def _read_and_evaluate(
+    repo: Path,
+    snapshots: Sequence[_FsdsSnapshot],
+    decision: SizeDecision,
+    evaluate: Callable[[Adr480Inputs, SizeDecision], Adr480Result],
+) -> Adr480Result:
+    try:
+        filings, sics = _read_fsds(snapshots)
+        inputs, _ = build_adr480_inputs(
+            calendar=decision.calendar,
+            membership=read_membership(repo / MEMBERSHIP),
+            class_links=load_class_links(repo / CLASS_LINKS),
+            filings=filings,
+            sic_records=sics,
+            steps=read_steps([repo / p for p in STEPS]),
+            june_families=read_june_families([repo / p for p in MARKS]),
+            pending_acquisitions=read_acquired(repo / TERMINALS),
+        )
+    except ValueError as exc:
+        return dataclasses.replace(decision.outcome, verdict="NOT_RUN_INPUT", reason=str(exc))
+    return evaluate(inputs, decision)
+
+
 def run_once(
     repo: Path,
     pins: Mapping[str, str],
@@ -150,7 +180,8 @@ def run_once(
     *,
     calendar: SessionCalendar,
     fsds_store: Path,
-    evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
+    decide: Callable[[SessionCalendar], SizeDecision] = decide_size,
+    evaluate: Callable[[Adr480Inputs, SizeDecision], Adr480Result] = evaluate_adr480,
     identity: Mapping[str, str] | None = None,
 ) -> Adr480Result:
     """The claim is written and synced first. Any later failure leaves an ``interrupted`` receipt
@@ -168,22 +199,13 @@ def run_once(
             handle.flush()
             os.fsync(handle.fileno())
         try:
-            try:
-                filings, sics = _read_fsds(snapshots)
-                inputs, _ = build_adr480_inputs(
-                    calendar=calendar,
-                    membership=read_membership(repo / MEMBERSHIP),
-                    class_links=load_class_links(repo / CLASS_LINKS),
-                    filings=filings,
-                    sic_records=sics,
-                    steps=read_steps([repo / p for p in STEPS]),
-                    june_families=read_june_families([repo / p for p in MARKS]),
-                    pending_acquisitions=read_acquired(repo / TERMINALS),
-                )
-            except ValueError as exc:
-                result = Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc))
+            decision = decide(calendar)
+            receipt["size_check"] = decision.outcome.size_calibration
+            _replace(out, {**receipt, "state": "claimed"})
+            if decision.reference is None:
+                result = decision.outcome
             else:
-                result = evaluate(inputs)
+                result = _read_and_evaluate(repo, snapshots, decision, evaluate)
         except BaseException as exc:
             _replace(out, {**receipt, "state": "interrupted", "error": repr(exc)})
             raise
@@ -200,7 +222,8 @@ def launch(
     code_root: Path | None = None,
     environment: Callable[[Path], None] | None = None,
     calendar: Callable[[Path], SessionCalendar] = load_pinned_calendar,
-    evaluate: Callable[[Adr480Inputs], Adr480Result] = evaluate_adr480,
+    decide: Callable[[SessionCalendar], SizeDecision] = decide_size,
+    evaluate: Callable[[Adr480Inputs, SizeDecision], Adr480Result] = evaluate_adr480,
 ) -> Adr480Result:
     """The single entry point after the freeze commit writes ``pins.json``; refused before it.
 
@@ -220,6 +243,7 @@ def launch(
         root / "result.json",
         calendar=calendar(repo),
         fsds_store=fsds_store,
+        decide=decide,
         evaluate=evaluate,
         identity=identity,
     )

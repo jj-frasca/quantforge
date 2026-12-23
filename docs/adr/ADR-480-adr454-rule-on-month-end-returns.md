@@ -5,7 +5,7 @@
   outside reviewer's review is still needed before the freeze. Nothing is run by this ADR.
 - **Amended before the freeze (2026-12-23, session 442), pending the same outside review:** the primary
   test (§2.12), the undefined-test verdict (§2.13) and the cost wording (§2.8). The reasons are
-  FINDING-399 to FINDING-403, which used synthetic data and arithmetic only.
+  FINDING-399 to FINDING-404, which used synthetic data and arithmetic only.
 - **Date:** 2026-12-18
 - **Deciders:** Autonomous Claude session 417 under standing autonomy
 - **Related:** ADR-454 (frozen, unrun; never edited), ADR-455 to ADR-460 and ADR-466/467 (its inputs),
@@ -198,6 +198,11 @@ itself changes (§2.12).
     - **Size check before the data are read:** ADR-454's six cells and 0.06 limit, with 100,000
       replicates a cell instead of 10,000, so that seed noise is about 0.0007 a cell, not 0.002. If any
       cell exceeds 0.06, the verdict is `NOT_RUN_SIZE`. There is no second branch.
+      The launcher makes this decision itself, after the pins, the archive copies and the exclusive
+      claim, from the pinned calendar and synthetic draws only. It saves the decision in the receipt
+      before the first financial reader runs. If the check refuses, no filing, membership, return or
+      price table is parsed, and the attempt is spent (FINDING-404). This run-time decision is the
+      binding one. The advance measurement below is evidence for review and decides nothing.
     - **Measured:** the worst cell is 0.0563 at seed 454 and 0.0550 to 0.0572 at five other seeds
       (`docs/evidence/ADR-480/fixed_b_size_check.json`).
     - **Known weakness, outside the acceptance grid:** negative skew raises the false-positive rate. At

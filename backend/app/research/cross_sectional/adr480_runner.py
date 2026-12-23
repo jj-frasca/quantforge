@@ -6,7 +6,7 @@ fixed-b one of §2.12. Defaults are the pre-registered values; overrides exist f
 """
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
@@ -24,6 +24,7 @@ from app.research.cross_sectional.engine import split_panel_holdout
 from app.research.cross_sectional.fixed_b_test import (
     CALIBRATION_REPS,
     REFERENCE_DRAWS,
+    FixedBReference,
     UndefinedTestError,
     fixed_b_reference,
     fixed_b_size_calibration,
@@ -48,7 +49,14 @@ from app.research.cross_sectional.preregistered_runner import (
     Adr454Result,
 )
 
-__all__ = ["Adr480Inputs", "Adr480Result", "evaluate_adr480", "formation_dates_for"]
+__all__ = [
+    "Adr480Inputs",
+    "Adr480Result",
+    "SizeDecision",
+    "decide_size",
+    "evaluate_adr480",
+    "formation_dates_for",
+]
 
 CARRIED_LIMIT = 0.02
 # metrics.sharpe_ratio annualises by sqrt(252); monthly series are reported by sqrt(12).
@@ -190,41 +198,71 @@ def _cells(grid: dict[tuple[float, str], float]) -> dict[str, float]:
     return {f"{phi}/{innovation}": size for (phi, innovation), size in grid.items()}
 
 
-def evaluate_adr480(
-    inputs: Adr480Inputs,
+@dataclass(frozen=True)
+class SizeDecision:
+    """Whether the test may run (§2.12), from the calendar and synthetic draws alone.
+
+    ``reference`` is None exactly when ``outcome`` is already a terminal verdict.
+    """
+
+    calendar: SessionCalendar
+    outcome: Adr480Result
+    reference: FixedBReference | None
+
+
+def decide_size(
+    calendar: SessionCalendar,
     *,
     calibration_reps: int = CALIBRATION_REPS,
     reference_draws: int = REFERENCE_DRAWS,
-) -> Adr480Result:
+) -> SizeDecision:
+    """Made before any financial input is read, so a refusal cannot depend on one (FINDING-404)."""
+
+    def refused(outcome: Adr480Result) -> SizeDecision:
+        return SizeDecision(calendar, outcome, None)
+
     try:
-        validate_calendar(inputs.calendar)
+        validate_calendar(calendar)
     except ValueError as exc:
-        return Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc))
-    formations = formation_dates_for(inputs.calendar)
+        return refused(Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc)))
+    formations = formation_dates_for(calendar)
     if len(formations) < 2:
-        return Adr480Result(verdict="NOT_RUN_SHORT", reason="fewer than two formations")
+        return refused(Adr480Result(verdict="NOT_RUN_SHORT", reason="fewer than two formations"))
+    m = len(expected_months(calendar, formations[0], formations[-1]))
+    if m < MIN_MONTHS:
+        return refused(Adr480Result(verdict="NOT_RUN_SHORT", reason=f"{m} months", n_months=m))
+
+    reference = fixed_b_reference(m, draws=reference_draws, seed=CALIBRATION_SEED)
+    sizes = fixed_b_size_calibration(reference, reps=calibration_reps, seed=CALIBRATION_SEED)
+    outcome = Adr480Result(
+        verdict="",
+        n_months=m,
+        branch="fixed_b",
+        test_lag=reference.lag,
+        critical_value=reference.critical(ALPHA),
+        size_calibration=_cells(sizes),
+    )
+    if max(sizes.values()) > SIZE_LIMIT:
+        reason = "the test does not hold size <= 0.06 at this length"
+        return refused(replace(outcome, verdict="NOT_RUN_SIZE", reason=reason))
+    return SizeDecision(calendar, outcome, reference)
+
+
+def evaluate_adr480(inputs: Adr480Inputs, decision: SizeDecision) -> Adr480Result:
+    if decision.calendar is not inputs.calendar:
+        raise ValueError("the size decision was made for another calendar")
+    reference = decision.reference
+    if reference is None:
+        return decision.outcome
+    formations = formation_dates_for(inputs.calendar)
     missing = [f for f in formations if f not in inputs.members_by_formation]
     if missing:
-        return Adr480Result(
-            verdict="NOT_RUN_INPUT", reason=f"no membership for {missing[0].date()}"
-        )
-    first, last = formations[0], formations[-1]
-    months = expected_months(inputs.calendar, first, last)
-    m = len(months)
-    if m < MIN_MONTHS:
-        return Adr480Result(verdict="NOT_RUN_SHORT", reason=f"{m} months", n_months=m)
-
-    result = Adr480Result(verdict="", n_months=m, branch="fixed_b")
-    reference = fixed_b_reference(m, draws=reference_draws, seed=CALIBRATION_SEED)
+        reason = f"no membership for {missing[0].date()}"
+        return replace(decision.outcome, verdict="NOT_RUN_INPUT", reason=reason)
+    last = formations[-1]
+    months = expected_months(inputs.calendar, formations[0], last)
     critical = reference.critical(ALPHA)
-    result.test_lag = reference.lag
-    result.critical_value = critical
-    sizes = fixed_b_size_calibration(reference, reps=calibration_reps, seed=CALIBRATION_SEED)
-    result.size_calibration = _cells(sizes)
-    if max(sizes.values()) > SIZE_LIMIT:
-        result.verdict = "NOT_RUN_SIZE"
-        result.reason = "the test does not hold size <= 0.06 at this length"
-        return result
+    result = replace(decision.outcome)
 
     try:
         book_s, bench_s, held, unscorable = _schedules(inputs, formations)
@@ -235,7 +273,7 @@ def evaluate_adr480(
         book = _leg(inputs, book_s, last, COST_RATE, book_trace)
         bench = _leg(inputs, bench_s, last, COST_RATE, bench_trace)
     except ValueError as exc:
-        return Adr480Result(verdict="NOT_RUN_INPUT", reason=str(exc), n_months=m)
+        return replace(result, verdict="NOT_RUN_INPUT", reason=str(exc))
     result.carried_share = {
         "book": carried_shares(inputs.panel, book_s),
         "benchmark": carried_shares(inputs.panel, bench_s),
