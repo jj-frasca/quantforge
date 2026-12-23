@@ -16,6 +16,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
+| [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
@@ -25,6 +26,8 @@ The assumed index return is 8 % a year for all of them.
   after seeing the result.
 - Use the company's own multiple today as the base case's exit multiple. Boston Beer was done before this
   rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
+- If a patent or contract ends near the end of the forecast, do not hold today's multiple. Build the final
+  value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
