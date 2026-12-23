@@ -14,6 +14,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
 | [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink | March 2027 |
 | [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, and up to $350M more owed to Lilly | February 2027 |
+| [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for the customer count to stop falling; −15 % if it does not | February 2027 |
+| [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
