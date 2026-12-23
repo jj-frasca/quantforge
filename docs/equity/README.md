@@ -22,5 +22,7 @@ The assumed index return is 8 % a year for all of them.
   rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
+- Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
+  meaningless for averages. No valuation used it. Take shares from the latest filing.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
   right or wrong against what was known on its date.

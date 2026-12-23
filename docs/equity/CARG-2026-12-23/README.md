@@ -48,9 +48,9 @@ Cash figures for 2023 to 2025 include CarOffer, a wholesale business that lost m
 - **Starting revenue** is the midpoint of 2026 guidance, $1,014M.
 - **Base multiple** is the company's own today, after cash.
 
-## Is CarGurus paying more for each visitor?
+## Is marketing outgrowing revenue and visitors?
 
-Yes, so far in 2026. Changes are against the same quarter a year earlier.
+Yes, in every quarter of 2026. Changes are against the same quarter a year earlier.
 
 | | Q1 2026 | Q2 2026 | Q3 2026 |
 |---|---|---|---|
@@ -59,9 +59,12 @@ Yes, so far in 2026. Changes are against the same quarter a year earlier.
 | US monthly visits | +5.7 % | +7.3 % | +0.1 % |
 | Revenue | +15 % | +13 % | +12 % |
 
-- **It looks like an industry problem.** Rival Cars.com lost 10 % of its visitors in the first nine months of 2026,
-  and 3 % in the third quarter. It says it chose to spend less on low-value traffic.
-- **CarGurus is still gaining ground.** Its US visits held level last quarter while Cars.com's visits fell 4 %. It gained
+- **It is not all advertising.** Of the nine-month increase, $27M was advertising and brand campaigns, and $12M was
+  pay and commissions. So this is not a clean measure of cost per visitor.
+- **The cause is not proven.** Rival Cars.com lost 10 % of its visitors in the first nine months of 2026,
+  and 3 % in the third quarter. It says it chose better-quality traffic and that leads grew.
+  The two companies count visitors differently, and early 2025 demand was lifted by buyers rushing ahead of tariffs.
+- **CarGurus is not losing dealers.** Its US visits held level last quarter while Cars.com's visits fell 4 %. It gained
   dealers over the year and Cars.com lost some.
 - **The cost matters.** Marketing and sales took 39.1 % of revenue in nine months, up from 38.0 %. Three more
   years of that cuts the final margin from 20.5 % to about 18 %.
