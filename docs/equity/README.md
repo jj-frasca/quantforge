@@ -16,6 +16,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, and up to $350M more owed to Lilly | February 2027 |
 | [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for the customer count to stop falling; −15 % if it does not | February 2027 |
 | [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
+| [Macy's](M-2026-12-23/README.md) | 2026-12-23 | $17.95 | +12.1 % | $19 | Watch closely; thin margin, −18 % if credit-card income falls | March 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
@@ -30,6 +31,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
 | [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
+| [Spok](SPOK-2026-12-23/README.md) | 2026-12-23 | $10.91 | +2.2 % | $9 | Avoid; the 11 % dividend is more than it earns | February 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
@@ -41,7 +43,8 @@ The assumed index return is 8 % a year for all of them.
   rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
 - If a patent or contract ends near the end of the forecast, do not hold today's multiple. Build the final
   value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
-- Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
+- Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice,
+  software spending listed on its own line.
   Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
   past drug purchases never pass through operating cash.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
