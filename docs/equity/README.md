@@ -23,6 +23,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
+| [Silgan](SLGN-2026-12-23/README.md) | 2026-12-23 | $37.42 | +14.6 %, without the Trivium deal | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal | February 2027 |
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
 | [Autoliv](ALV-2026-12-23/README.md) | 2026-12-23 | $117.09 | +12.2 % | $124 | Watch closely; margins are already high, −11 % if global car brands keep losing sales to Chinese rivals | February 2027 |
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
@@ -32,6 +33,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Addus HomeCare](ADUS-2026-12-23/README.md) | 2026-12-23 | $116.83 | +11.6 %, only if a federal pay rule is dropped | $122 | Watch closely; −15 % if the rule stays | February 2027 |
 | [Koppers](KOP-2026-12-23/README.md) | 2026-12-23 | $31.30 | +13.6 % at 11 times cash | $35 | Wait; heavy debt and falling profit, −7 % to −23 % if savings are used up by costs | February 2027 |
 | [Pool Corporation](POOL-2026-12-23/README.md) | 2026-12-23 | $199.62 | +10.7 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too | February 2027 |
+| [Graco](GGG-2026-12-23/README.md) | 2026-12-23 | $69.95 | +10.8 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls | February 2027 |
 | [Flexsteel](FLXS-2026-12-23/README.md) | 2026-12-23 | $57.83 | +10.7 % | $59 | Wait; sofa tariff due to rise in January, −18 % if it cannot be passed on | April 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
