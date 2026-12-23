@@ -1,0 +1,166 @@
+"""Company dossiers (ADR-489): filed facts and scenario returns."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from app.research.equity.facts import annual_series, trailing_year
+from app.research.equity.scenario import Case, DossierInputs, evaluate
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+def _inputs(**changes: Any) -> DossierInputs:
+    case = {"revenue_growth": 0.0, "final_margin": 0.1, "exit_multiple": 10.0, "claims": 0.0}
+    base: dict[str, Any] = {
+        "symbol": "XYZ",
+        "price": 10.0,
+        "price_date": "2026-12-21",
+        "shares": 100.0,
+        "cash": 0.0,
+        "debt": 0.0,
+        "after_tax_interest": 0.0,
+        "revenue": 1000.0,
+        "current_margin": 0.1,
+        "years": 3,
+        "index_return": 0.08,
+        "required_return": 0.10,
+        "cases": {"base": case},
+    }
+    return DossierInputs.model_validate({**base, **changes})
+
+
+def _case(**changes: float) -> dict[str, Case]:
+    values = {"revenue_growth": 0.0, "final_margin": 0.1, "exit_multiple": 10.0, "claims": 0.0}
+    return {"base": Case.model_validate({**values, **changes})}
+
+
+def test_flat_business_returns_its_earnings_yield_without_interest() -> None:
+    """100 a year for 3 years plus a 10x exit: 1,300 against a 1,000 market value."""
+    row = evaluate(_inputs())["base"]
+    assert row.owner_earnings == pytest.approx([100.0, 100.0, 100.0])
+    assert row.value_per_share == pytest.approx(13.0)
+    assert row.annual_return == pytest.approx(1.3 ** (1 / 3) - 1)
+    assert row.excess_over_index == pytest.approx(row.annual_return - 0.08)
+    assert row.price_for_required_return == pytest.approx(13.0 / 1.1**3)
+    assert row.price_for_index_return == pytest.approx(13.0 / 1.08**3)
+    assert row.exit_multiple_needed == pytest.approx((1000 * 1.1**3 - 300) / 100)
+
+
+def test_margin_moves_in_a_straight_line_to_the_final_margin() -> None:
+    row = evaluate(_inputs(cases=_case(final_margin=0.04)))["base"]
+    assert row.owner_earnings == pytest.approx([80.0, 60.0, 40.0])
+
+
+def test_claims_and_debt_reduce_value_and_cash_adds_to_it() -> None:
+    row = evaluate(
+        _inputs(cash=300.0, debt=50.0, after_tax_interest=1.0, cases=_case(claims=200.0))
+    )["base"]
+    assert row.value_per_share == pytest.approx(13.47)
+
+
+def test_interest_is_taken_from_cash_and_debt_from_value_once_each() -> None:
+    """Earnings are before interest: 10x values the whole business, then its debt comes off once."""
+    row = evaluate(_inputs(debt=400.0, after_tax_interest=20.0))["base"]
+    assert row.owner_earnings == pytest.approx([100.0, 100.0, 100.0])
+    assert row.value_per_share == pytest.approx((1000 + 300 - 60 - 400) / 100)
+
+
+def test_debt_without_its_interest_is_refused() -> None:
+    with pytest.raises(ValueError, match="interest"):
+        _inputs(debt=400.0)
+
+
+def test_equity_worth_less_than_its_claims_is_a_total_loss() -> None:
+    row = evaluate(_inputs(cases=_case(claims=5000.0)))["base"]
+    assert row.value_per_share == 0.0
+    assert row.annual_return == -1.0
+    assert row.price_for_required_return == 0.0
+
+
+def test_no_exit_multiple_can_rescue_a_final_loss() -> None:
+    row = evaluate(_inputs(cases=_case(final_margin=-0.02)))["base"]
+    assert row.exit_multiple_needed is None
+    assert row.value_per_share == pytest.approx((60 + 20 - 20) / 100)
+
+
+@pytest.mark.parametrize(
+    "bad", [{"price": 0.0}, {"shares": 0.0}, {"years": 0}, {"cash": float("nan")}, {"cases": {}}]
+)
+def test_unusable_inputs_are_refused(bad: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        _inputs(**bad)
+
+
+@given(
+    growth=st.floats(-0.2, 0.3),
+    margin=st.floats(0.01, 0.4),
+    multiple=st.floats(1, 40),
+    claims=st.floats(0, 300),
+)
+def test_paying_the_required_price_earns_exactly_the_required_return(
+    growth: float, margin: float, multiple: float, claims: float
+) -> None:
+    cases = _case(revenue_growth=growth, final_margin=margin, exit_multiple=multiple, claims=claims)
+    first = evaluate(_inputs(cash=300.0, cases=cases))["base"]
+    again = evaluate(_inputs(cash=300.0, cases=cases, price=first.price_for_required_return))
+    assert again["base"].annual_return == pytest.approx(0.10, abs=1e-9)
+    assert again["base"].exit_multiple_needed == pytest.approx(multiple, rel=1e-6)
+
+
+def _fact(start: str | None, end: str, val: float, accn: str, filed: str) -> dict[str, Any]:
+    row: dict[str, Any] = {"end": end, "val": val, "accn": accn, "filed": filed}
+    return {**row, "start": start} if start else row
+
+
+FACTS = {
+    "facts": {
+        "us-gaap": {
+            "Cash": {
+                "units": {
+                    "USD": [
+                        _fact("2024-12-29", "2025-12-27", 100.0, "a", "2026-02-24"),
+                        _fact("2024-12-29", "2025-12-27", 101.0, "b", "2026-03-24"),
+                        _fact("2024-12-29", "2025-09-27", 80.0, "c", "2025-10-23"),
+                        _fact("2025-06-29", "2025-09-27", 30.0, "c", "2025-10-23"),
+                        _fact("2025-12-28", "2026-09-26", 70.0, "d", "2026-10-22"),
+                        _fact("2026-06-28", "2026-09-26", 25.0, "d", "2026-10-22"),
+                    ]
+                }
+            }
+        }
+    }
+}
+
+
+def test_annual_series_keeps_full_years_and_the_latest_filing() -> None:
+    series = annual_series(FACTS, "Cash")
+    assert list(series) == ["2025-12-27"]
+    assert (series["2025-12-27"].value, series["2025-12-27"].accession) == (101.0, "b")
+
+
+def test_trailing_year_adds_this_year_to_date_and_drops_last_years() -> None:
+    assert trailing_year(FACTS, "Cash") == pytest.approx(101.0 + 70.0 - 80.0)
+
+
+def test_trailing_year_without_a_matching_prior_period_refuses() -> None:
+    rows = FACTS["facts"]["us-gaap"]["Cash"]["units"]["USD"]
+    cut = {"facts": {"us-gaap": {"Cash": {"units": {"USD": [rows[0], rows[4]]}}}}}
+    with pytest.raises(ValueError, match="prior year"):
+        trailing_year(cut, "Cash")
+
+
+def test_an_unknown_tag_is_an_error_not_an_empty_series() -> None:
+    with pytest.raises(ValueError, match="Nope"):
+        annual_series(FACTS, "Nope")
+
+
+@pytest.mark.parametrize("path", sorted((REPO / "docs" / "equity").glob("*/inputs*.json")))
+def test_each_committed_dossier_reproduces_from_its_inputs(path: Path) -> None:
+    inputs = DossierInputs.model_validate_json(path.read_text())
+    expected = json.loads(path.with_name(path.name.replace("inputs", "result")).read_text())
+    assert {k: v.model_dump() for k, v in evaluate(inputs).items()} == expected

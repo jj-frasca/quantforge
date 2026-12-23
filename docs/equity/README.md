@@ -1,0 +1,26 @@
+# Company dossiers
+
+One folder per company and date, built as [ADR-489](../adr/ADR-489-company-research-dossiers.md)
+describes. They are research, not orders or signals. No name here is in a sealed cohort roster.
+
+| Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
+|---|---|---|---|---|---|---|
+| [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
+| [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
+| [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
+| [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely; 4.3 % if the margin is two points lower | February 2027 |
+| [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
+| [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
+| [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
+
+The assumed index return is 8 % a year for all of them.
+
+**Rules for the next one**
+- Write the assumptions and their reasons in `inputs.json` before running the script. Do not tune them
+  after seeing the result.
+- Use the company's own multiple today as the base case's exit multiple. Boston Beer was done before this
+  rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
+- Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
+- Test the base case against the one trend most likely to break it before calling a company attractive.
+- At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
+  right or wrong against what was known on its date.
