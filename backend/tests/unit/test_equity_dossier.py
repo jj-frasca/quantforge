@@ -218,3 +218,31 @@ def test_dossier_replay_accepts_only_bracketing_growth_factors() -> None:
 @pytest.mark.parametrize("annual", [-0.08411385262634063, -0.08411385262634075])
 def test_dossier_replay_accepts_both_observed_nrds_roundings(annual: float) -> None:
     _assert_annual_return(6.215455950540957 / 8.09, 3, annual, annual - 0.08, 0.08)
+
+
+@given(
+    years=st.integers(1, 5),
+    entry=st.integers(0, 9999),
+    sale=st.integers(0, 9999),
+    claims=st.integers(0, 2000),
+)
+def test_net_ceiling_funds_hurdles_and_costs_cannot_help(years, entry, sale, claims):
+    from app.research.equity.trading_costs import net_preview
+
+    inputs = _inputs(years=years, cases=_case(claims=claims))
+    gross = evaluate(inputs)["base"]
+    zero = net_preview(inputs, 0, 0)["cases"]["base"]
+    assert zero["net_annual_return"] == gross.annual_return
+    assert zero["quoted_price_for_index"] == gross.price_for_index_return
+    assert zero["quoted_price_for_required"] == gross.price_for_required_return
+    row = net_preview(inputs, entry, sale)["cases"]["base"]
+    assert row["net_annual_return"] <= gross.annual_return
+    if gross.value_per_share == 0:
+        assert row["net_annual_return"] == -1
+        assert row["quoted_price_for_index"] == row["quoted_price_for_required"] == 0
+        return
+    for field, hurdle in [("quoted_price_for_index", 0.08), ("quoted_price_for_required", 0.1)]:
+        funded = row[field] * (1 + entry / 10000)
+        assert funded * (1 + hurdle) ** years == pytest.approx(
+            gross.value_per_share * (1 - sale / 10000), rel=1e-12, abs=0
+        )

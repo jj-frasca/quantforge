@@ -50,3 +50,20 @@ matching result once and accepts an identical replay. If the bytes differ,
 even from platform rounding, it refuses to overwrite the file. Use a new
 suffix for a separate sensitivity or a new dated folder for a fresh review.
 This protects scenario results only. See [ADR-490](../adr/ADR-490-preserve-dossier-results.md).
+
+## Include trading costs
+
+For a single purchase and liquidation, specify **entry then exit** in
+basis points. This example uses 10 bp on each side. Neither has a default.
+
+```sh
+PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/CROX-2026-12-23/inputs.json 10 10
+```
+
+The command reads the input and prints a fresh calculation. It leaves
+saved results alone. Returns are annual fractions. Excess subtracts the
+assumed net index return. The two quoted price ceilings already allow for
+purchase and sale costs. For the Crocs base case, $162.03 gross becomes
+$161.70 for a 10% net return. The index table above uses gross scenarios
+unless stated otherwise. These illustrative costs exclude investor taxes.
+See [ADR-491](../adr/ADR-491-dossier-trading-costs.md).

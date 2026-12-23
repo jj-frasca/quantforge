@@ -126,3 +126,26 @@ def test_concurrent_first_publication_retains_winner(source, monkeypatch):
         main(["evaluate", str(source)])
     assert result.read_bytes() == b"another publication"
     assert set(source.parent.iterdir()) == {source, result}
+
+
+def test_net_charges_each_side_once_without_publishing(source, capsys):
+    main(["net", str(source), "100", "250"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["entry_bps"] == 100 and report["exit_bps"] == 250
+    assert report["funded_price"] == pytest.approx(10.1)
+    case = report["cases"]["flat"]
+    assert case["gross_annual_return"] == 1
+    assert case["sale_proceeds"] == 19.5
+    assert case["net_annual_return"] == pytest.approx(19.5 / 10.1 - 1)
+    assert case["net_excess_over_index"] == pytest.approx(19.5 / 10.1 - 1.08)
+    assert list(source.parent.iterdir()) == [source]
+
+
+@pytest.mark.parametrize("bad", ["-1", "nan", "inf", "10000", "oops"])
+@pytest.mark.parametrize("side", [0, 1])
+def test_net_rejects_invalid_fees(source, capsys, bad, side):
+    fees = ["10", "10"]
+    fees[side] = bad
+    with pytest.raises(SystemExit, match="basis points"):
+        main(["net", str(source), *fees])
+    assert capsys.readouterr().out == ""

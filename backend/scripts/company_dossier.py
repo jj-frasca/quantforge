@@ -4,6 +4,7 @@ From backend/, with a saved SEC companyfacts response:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <dossier dir> TAG...
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
+    PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
 """
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from app.research.equity.facts import annual_series, trailing_year
 from app.research.equity.scenario import DossierInputs, evaluate
+from app.research.equity.trading_costs import net_preview
 
 
 def _write(path: Path, content: object) -> None:
@@ -56,6 +58,17 @@ def main(argv: list[str]) -> None:
                 Path(folder) / "facts.json",
                 {"entity": facts["entityName"], "cik": facts["cik"], "figures": table},
             )
+        case ["net", source, entry, sale] if Path(source).name.startswith("inputs"):
+            inputs = DossierInputs.model_validate_json(Path(source).read_text())
+            try:
+                entry_bps, exit_bps = float(entry), float(sale)
+            except ValueError as exc:
+                raise SystemExit("Expected entry and exit basis points in [0, 10000)") from exc
+            try:
+                report = net_preview(inputs, entry_bps, exit_bps)
+                print(json.dumps(report, indent=1, allow_nan=False))
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from exc
         case ["evaluate" | "preview" as action, source] if Path(source).name.startswith("inputs"):
             path = Path(source)
             inputs = DossierInputs.model_validate_json(path.read_text())
