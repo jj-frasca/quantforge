@@ -3,6 +3,9 @@
 - **Status:** Proposed. **Not frozen and not runnable.** Blind research-expert pre-review (session
   417): APPROVE WITH CHANGES. All 10 required changes and 3 of the 4 optional ones are applied. The
   outside reviewer's review is still needed before the freeze. Nothing is run by this ADR.
+- **Amended before the freeze (2026-12-23, session 442), pending the same outside review:** the primary
+  test (§2.12), the undefined-test verdict (§2.13) and the cost wording (§2.8). The reasons are
+  FINDING-399 to FINDING-403, which used synthetic data and arithmetic only.
 - **Date:** 2026-12-18
 - **Deciders:** Autonomous Claude session 417 under standing autonomy
 - **Related:** ADR-454 (frozen, unrun; never edited), ADR-455 to ADR-460 and ADR-466/467 (its inputs),
@@ -47,9 +50,9 @@ the June formation, the five-session filing lag, the 18-month fiscal-year limit,
 quintile (`k = max(1, int(0.2 · n_valid))`), equal weight, the benchmark as the scorable eligible set
 (implementation choice 5), membership and CIKs (ADR-455 to ADR-459, ADR-466), share-class keys
 (ADR-467), costs (10 bp per unit of one-way turnover; 25 and 50 bp as description only), H₀ (E[a] ≤ 0
-on raw active return), the HAC test and its lag rule, the size calibration grid and both branches with
-seed 454, α = 0.05, the Bonferroni line for three candidates, the verdict classes, and the reported
-quantities.
+on raw active return), the size calibration grid, its 0.06 limit and seed 454, α = 0.05, the Bonferroni
+line for three candidates, the verdict classes (§2.13 adds one), and the reported quantities. The test
+itself changes (§2.12).
 
 ### 2. Forced changes
 
@@ -142,6 +145,11 @@ quantities.
    - `separation unpriced`, or any held step that is not an ending and has no computed return:
      `NOT_RUN_INPUT`.
 8. **Costs, months and annualisation.**
+   - The charge is 10 bp of the leg's **wealth at the start of the month** per unit of one-way turnover,
+     with turnover measured in closing weights: net = r − cT. It is ADR-454's additive convention, not
+     a fee on the dollars traded at the close. For a full switch after a ±10 % month the two differ by
+     about ±2 bp of opening wealth (FINDING-403). Both legs use the same convention, but the
+     difference does not cancel when their turnover or returns differ.
    - The rebalancing cost at formation F is deducted from the month that ends at F (June). The first
      formation's cost falls in June 2011, outside the window, as in ADR-454's implementation choices
      3 and 8. The 2026-06 formation is not traded and costs nothing.
@@ -175,24 +183,54 @@ quantities.
 11. **Execution.** A June mark is a filed month-end valuation, not a fill. The result is retrospective
     only and makes no claim that the trades could have been made at those prices (the outside
     reviewer's acceptance gate 5).
+12. **Primary test.** ADR-454 §6 has two branches, and neither holds its size at 180 months. The HAC
+    t-test's worst size is 0.0778 against the 0.06 limit. The bootstrap passes the registered check at
+    seed 454 but at only 14 of 40 other seeds, and a full double loop on the seed-454 series gives
+    0.0652 (FINDING-400). One published test replaces both:
+    - **Statistic:** the same Newey-West t (Bartlett kernel) with lag ⌈1.3·√M⌉ − 1, which is 17 at
+      M = 180 (Lazarus, Lewis, Stock & Watson 2018).
+    - **Reference:** the distribution of that t on Gaussian white noise of length M, from 400,000 draws
+      with seed 454. Both tails are pooled, because the distribution is symmetric. With B draws and
+      c = #{|t*| ≥ |t|}, p = (1 + c) / (2(1 + B)) for t ≥ 0, and one minus that for t < 0.
+    - **Upper bound:** 12 × (mean + q·SE), where q is the 5 % critical value of the same reference
+      (about 1.84). The reference is symmetric, so FINDING-399's question about which tail to use does
+      not arise.
+    - **Size check before the data are read:** ADR-454's six cells and 0.06 limit, with 100,000
+      replicates a cell instead of 10,000, so that seed noise is about 0.0007 a cell, not 0.002. If any
+      cell exceeds 0.06, the verdict is `NOT_RUN_SIZE`. There is no second branch.
+    - **Measured:** the worst cell is 0.0563 at seed 454 and 0.0550 to 0.0572 at five other seeds
+      (`docs/evidence/ADR-480/fixed_b_size_check.json`).
+    - **Known weakness, outside the acceptance grid:** negative skew raises the false-positive rate. At
+      innovation skewness −1 the worst size is 0.063, and at −2 it is 0.073. Positive skew makes the
+      upper bound too low: its 5 % miss rate reaches 0.064 at +1 and 0.074 at +2 (FINDING-401). The
+      sample skewness of a_m is therefore reported beside p, and any verdict quotes it.
+13. **`UNDEFINED_TEST`.** ADR-454 §9 calls its verdict classes exhaustive, but none covers active
+    returns with no variation, where the t statistic does not exist. If the range of a_m is at most
+    10⁻¹², the verdict is `UNDEFINED_TEST`. The account summaries are reported. There is no p-value,
+    no bound and no claim about the effect, and the attempt is spent and never retried. The Bartlett
+    variance is positive for any series that varies, so this is the only case.
 
 ### 3. Window and power
 
 Monthly legs change the meaning of three things. Drawdown is measured at month-ends only. ADR-477's
 even dividend spread and §2.6's lump booking add autocorrelation to a_m. The size calibration covers
-AR(1) up to φ = 0.4, and its result decides the branch, as in ADR-454.
+AR(1) up to φ = 0.4.
 
 Formations run from 2011-06 to 2025-06, and returns from 2011-07 to 2026-06, so M = 180 months. ADR-474
 has no price after 2026-06-30. With ADR-454's assumed tracking error of 4–8 % a year, the 80 %-power
 detectable effect is about 2.6–5.1 % a year. That is still several times the roughly 1 % that ADR-454
-§10 expects, so the likely honest outcome is `NULL` with an upper bound.
+§10 expects, so the likely honest outcome is `NULL` with an upper bound. At a 1 % premium even a test
+that knew the true volatility would detect it only 12–25 % of the time (FINDING-402), so a `NULL` says
+little about whether a premium of that size exists. The fixed-b test's mean power at 2.49 standard
+errors is 0.786 (FINDING-401), so its own detectable effect is slightly larger than the range above.
 
 ### 4. Trial count
 
 N = 1. A trial count prices configurations that were evaluated, and ADR-454 never has been. Changing
-the input or its frequency changes the measurement, not the hypothesis or the selection rule. This
-holds only if ADR-454 is closed first. **The freeze commit records ADR-454 as `NOT_RUN_INPUT`** (no daily
-departed-name prices) in its implementation record, before the run. A later run of ADR-454 would not
+the input or its frequency changes the measurement, not the hypothesis or the selection rule. The
+replacement test (§2.12) was chosen on synthetic series, by a rule written before that run, so it adds
+no trial either. All this holds only if ADR-454 is closed first. **The freeze commit records ADR-454 as
+`NOT_RUN_INPUT`** (no daily departed-name prices) in its implementation record, before the run. A later run of ADR-454 would not
 be blind. It would be reported only as a robustness check that cannot upgrade this verdict, and counted
 with this one at N = 2 with the Bonferroni line.
 
@@ -221,6 +259,13 @@ with this one at N = 2 with the Bonferroni line.
 - **Wait for a daily departed-name source.** None is free. The paid candidates fail the outside
   reviewer's rights and identity checks. Waiting leaves the question unanswered indefinitely.
 - **Run ADR-454 on survivors only.** ADR-454 §3 forbids it, rightly.
+- **Equal-weighted cosine test (12 terms, Student-t(12)).** It has a lower worst size on the registered
+  grid (0.052) and still meets 0.06 at skewness −1, with slightly less power (0.770 against 0.786).
+  FINDING-401's contract said to recommend the more powerful of the tests that hold their size, so
+  this draft follows it. A reviewer who wants skewed cells in the acceptance grid should choose this
+  one: Newey-West would fail at skewness −1.
+- **Keep ADR-454's bootstrap with a corrected bound.** Its size check depends on the seed (§2.12).
+- **Raise the 0.06 limit.** That would weaken a gate to let a test through.
 - **Daily returns interpolated from month-end marks.** That would invent the path. Monthly is what the
   input supports, and ADR-454's own statistic is monthly.
 

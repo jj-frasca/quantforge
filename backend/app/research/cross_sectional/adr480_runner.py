@@ -1,8 +1,8 @@
 """ADR-454's test on ADR-480's monthly legs (ADR-480 §2 and §3), in memory.
 
 ADR-454's own runner is left as it is. This one reads the monthly total-return panel from
-``adr480_inputs`` and keeps ADR-454's calibration, test, gate conditions and verdicts. Defaults are
-the pre-registered values; overrides exist for tests only.
+``adr480_inputs`` and keeps ADR-454's calibration grid, gate conditions and verdicts. The test is the
+fixed-b one of §2.12. Defaults are the pre-registered values; overrides exist for tests only.
 """
 
 from collections import Counter
@@ -21,15 +21,17 @@ from app.research.cross_sectional.adr454_calendar import (
 )
 from app.research.cross_sectional.adr480_inputs import Panel, carried_shares
 from app.research.cross_sectional.engine import split_panel_holdout
+from app.research.cross_sectional.fixed_b_test import (
+    CALIBRATION_REPS,
+    REFERENCE_DRAWS,
+    UndefinedTestError,
+    fixed_b_reference,
+    fixed_b_size_calibration,
+    fixed_b_test,
+)
 from app.research.cross_sectional.preregistered_account import (
     AccountStep,
     annual_buy_and_hold_returns,
-)
-from app.research.cross_sectional.preregistered_active_test import (
-    bootstrap_size_calibration,
-    hac_one_sided_t,
-    hac_size_calibration,
-    stationary_bootstrap_t,
 )
 from app.research.cross_sectional.preregistered_formation import (
     AnnualFiling,
@@ -40,7 +42,6 @@ from app.research.cross_sectional.preregistered_runner import (
     ALPHA,
     CALIBRATION_SEED,
     COST_RATE,
-    MEAN_BLOCK,
     MIN_MONTHS,
     SENSITIVITY_COSTS,
     SIZE_LIMIT,
@@ -124,6 +125,11 @@ def _summary(
 class Adr480Result(Adr454Result):
     accounts: dict[str, AccountSummary] = field(default_factory=dict)
     carried_share: dict[str, dict[int, float]] = field(default_factory=dict)
+    size_calibration: dict[str, float] = field(default_factory=dict)
+    test_lag: int | None = None
+    critical_value: float | None = None
+    t_statistic: float | None = None
+    active_skewness: float | None = None
 
 
 def _schedules(
@@ -185,7 +191,10 @@ def _cells(grid: dict[tuple[float, str], float]) -> dict[str, float]:
 
 
 def evaluate_adr480(
-    inputs: Adr480Inputs, *, calibration_reps: int = 10_000, resamples: int = 10_000
+    inputs: Adr480Inputs,
+    *,
+    calibration_reps: int = CALIBRATION_REPS,
+    reference_draws: int = REFERENCE_DRAWS,
 ) -> Adr480Result:
     try:
         validate_calendar(inputs.calendar)
@@ -205,21 +214,17 @@ def evaluate_adr480(
     if m < MIN_MONTHS:
         return Adr480Result(verdict="NOT_RUN_SHORT", reason=f"{m} months", n_months=m)
 
-    result = Adr480Result(verdict="", n_months=m)
-    hac_grid = hac_size_calibration(m=m, reps=calibration_reps, seed=CALIBRATION_SEED)
-    result.hac_calibration = _cells(hac_grid)
-    if max(hac_grid.values()) <= SIZE_LIMIT:
-        result.branch = "hac"
-    else:
-        boot_grid = bootstrap_size_calibration(
-            m=m, reps=calibration_reps, seed=CALIBRATION_SEED, mean_block=MEAN_BLOCK
-        )
-        result.bootstrap_calibration = _cells(boot_grid)
-        if max(boot_grid.values()) > SIZE_LIMIT:
-            result.verdict = "NOT_RUN_SIZE"
-            result.reason = "neither test holds size <= 0.06 at this length"
-            return result
-        result.branch = "bootstrap"
+    result = Adr480Result(verdict="", n_months=m, branch="fixed_b")
+    reference = fixed_b_reference(m, draws=reference_draws, seed=CALIBRATION_SEED)
+    critical = reference.critical(ALPHA)
+    result.test_lag = reference.lag
+    result.critical_value = critical
+    sizes = fixed_b_size_calibration(reference, reps=calibration_reps, seed=CALIBRATION_SEED)
+    result.size_calibration = _cells(sizes)
+    if max(sizes.values()) > SIZE_LIMIT:
+        result.verdict = "NOT_RUN_SIZE"
+        result.reason = "the test does not hold size <= 0.06 at this length"
+        return result
 
     try:
         book_s, bench_s, held, unscorable = _schedules(inputs, formations)
@@ -268,16 +273,15 @@ def evaluate_adr480(
     )
 
     values = active.to_numpy()
-    observed = hac_one_sided_t(values)
-    if result.branch == "hac":
-        result.p_value = observed.p
-        critical = float(stats.t.isf(ALPHA, m - 1))
-    else:
-        _, t_star = stationary_bootstrap_t(
-            values, mean_block=MEAN_BLOCK, n_resamples=resamples, seed=CALIBRATION_SEED
-        )
-        result.p_value = (1 + int((t_star >= observed.t).sum())) / (1 + resamples)
-        critical = float(np.quantile(t_star, 1.0 - ALPHA))
+    try:
+        observed = fixed_b_test(values, reference)
+    except UndefinedTestError as exc:
+        result.verdict = "UNDEFINED_TEST"
+        result.reason = str(exc)
+        return result
+    result.p_value = observed.p
+    result.t_statistic = observed.t
+    result.active_skewness = float(stats.skew(values))
     result.p_bonferroni_3_passes = result.p_value < ALPHA / 3
     result.active_mean_annual = 12.0 * observed.mean
     result.upper_bound_annual = 12.0 * (observed.mean + critical * observed.se)
