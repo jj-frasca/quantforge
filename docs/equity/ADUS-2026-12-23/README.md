@@ -81,7 +81,7 @@ They are in `inputs-payrule.json`, written before either file was run.
 
 - One point of margin changes the 2029 value by about $21 a share.
 - The $126M applies the 80 % test to all personal-care revenue, including AccentCare's, and counts all direct staff costs as pay.
-  The real figure depends on exclusions and on which programmes are covered.
+  The rule counts only covered Medicaid payments, so the real figure depends on exclusions and on which programmes are covered.
 - Growth in the table includes past purchases. Money spent on them is not in owner earnings.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 

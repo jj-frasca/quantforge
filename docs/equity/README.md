@@ -55,6 +55,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [AMC Global Media](AMCX-2026-12-23/README.md) | 2026-12-23 | $9.12 | −24.0 %; −0.9 % at today's multiple | $3 | Avoid; heavy debt, and the shares may be worth nothing if cable keeps falling this fast | February 2027 |
 | [Interparfums](IPAR-2026-12-23/README.md) | 2026-12-23 | $124.63 | +0.5 % | $95 | Not cheap enough; licences behind 47 % of sales end by 2031 | March 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
+| [RH](RH-2026-12-23/README.md) | 2026-12-23 | $56.53 | +17.7 % | $69 | Avoid for now; −32 % if housing stays weak, and $2.4B of loans fall due in October 2028 | End of March 2027 |
+| [AZZ](AZZ-2026-12-23/README.md) | 2026-12-23 | $126.71 | +12.2 % | $134 | Watch closely; full price, −10 % if construction stalls | Early January 2027 |
 
 The assumed index return is 8 % a year for all of them.
 

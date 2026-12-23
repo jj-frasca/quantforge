@@ -19,7 +19,8 @@ Flexsteel sells sofas and reclining chairs to independent furniture shops. It ma
   and suppliers may ask for a share of the refunds.
 - **The tariff on most of its sofas is due to rise from 25 % to 30 % on 1 January 2027.** I found no sign of a delay by mid-December. If
   about half the value of its sofa sales is taxed, that is roughly $10M a year before price rises, against $34M of adjusted
-  operating profit last year. The company does not publish the figure.
+  operating profit last year. The company does not publish the figure. The rise excepts goods from some countries with trade
+  agreements, so the real cost depends on where each sofa is made.
 - **Margins are already lower.** Operating margin was 6.0 % last quarter, against 8.1 % a year before. Sea freight rates nearly doubled in
   six months, and currency moves cost 0.7 points.
 - **Sales keep growing.** They have risen for 12 quarters in a row. Orders rose 5 % last quarter.
