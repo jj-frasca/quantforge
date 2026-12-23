@@ -67,6 +67,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [J.Jill](JILL-2026-12-23/README.md) | 2026-12-23 | $11.66 | +7.3 % | $10.80 | Wait for sales in existing shops to stop falling; −30 % if they do not | April 2027 |
 | [Everforth](EFOR-2026-12-23/README.md) | 2026-12-23 | $36.04 | +16.9 % | $43 | Wait until the 2028 notes are replaced; −34 % if AI cuts outside staffing | February 2027 |
 | [Astec Industries](ASTE-2026-12-23/README.md) | 2026-12-23 | $37.14 | +14.2 % | $42 | Wait for orders to become profit; −30 % if no long highway law passes | February 2027, then after March 19 |
+| [SiteOne](SITE-2026-12-23/README.md) | 2026-12-23 | $110.55 | +15.0 % | $126 | Sound business at a full price; −12 % if housing stays weak and the multiple falls to 15 | February 2027, then July |
+| [Zumiez](ZUMZ-2026-12-23/README.md) | 2026-12-23 | $11.41 | +16.1 % | $13.40 | Watch; cash covers much of the price, but −16 % to −20 % if sales keep falling | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
