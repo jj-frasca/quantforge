@@ -63,6 +63,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Willdan](WLDN-2026-12-23/README.md) | 2026-12-23 | $76.56 | +16.0 % | $90 | Wait for cash to follow profit; −17 % if utilities trim programmes | February 2027 |
 | [Emergent BioSolutions](EBS-2026-12-23/README.md) | 2026-12-23 | $5.51 | −1.2 % | $4.00 | Avoid for now; worth nothing if orders shrink, and the 2028 notes can pull the bank loan forward | February 2027 |
 | [Envela](ELA-2026-12-23/README.md) | 2026-12-23 | $10.97 | +8.9 % | $10.60 | Wait; strong cash, but profit follows gold, and −15 % if metals keep falling | March 2027 |
+| [Nutex Health](NUTX-2026-12-23/README.md) | 2026-12-23 | $158.03 | +3.8 % | $133 | Avoid for now; 6 times cash earnings, but −31 % a year if Congress ends billing arbitration | March 2027, or a committee hearing |
+| [J.Jill](JILL-2026-12-23/README.md) | 2026-12-23 | $11.66 | +7.3 % | $10.80 | Wait for sales in existing shops to stop falling; −30 % if they do not | April 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
