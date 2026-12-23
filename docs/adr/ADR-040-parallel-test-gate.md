@@ -77,3 +77,17 @@ shared state rather than pinning the test.
 ## Reversal
 Drop `-n auto` from the `test` target in the `Makefile` and remove `pytest-xdist` from the dev
 dependency group. Nothing else depends on it.
+
+## Addendum, 2026-12-23: a faster coverage tracer
+With 11 workers on this machine the backend run had grown to 6 min 05 s, and most of the CPU time was
+coverage's line tracer. `backend/pyproject.toml` now sets coverage's `core = "sysmon"`, which uses
+Python 3.12's `sys.monitoring`.
+
+| 11 workers, full suite | tests | time | coverage |
+|---|---:|---:|---:|
+| C tracer (previous default) | 19,495 | 6 min 05 s | 96.52% |
+| `sysmon` | 19,495 | 3 min 13 s | 96.52% |
+
+One run each. The covered lines were identical in all 216 measured files. The gate measures lines, not
+branches. Before turning on branch coverage, check that this core supports it on the Python version in
+use. To reverse, delete the `core` line.

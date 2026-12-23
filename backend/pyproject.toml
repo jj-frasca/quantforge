@@ -41,6 +41,8 @@ dev = [
 package = false
 
 [tool.coverage.run]
+# sys.monitoring reports the same lines as the default C tracer in under half the CPU time.
+core = "sysmon"
 # DB-glue modules are exercised by integration tests (`make test-integration`, needs Docker),
 # not the unit run — keep them out of the unit coverage gate rather than count them as missed.
 omit = [
