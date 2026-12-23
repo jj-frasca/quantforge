@@ -71,6 +71,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Zumiez](ZUMZ-2026-12-23/README.md) | 2026-12-23 | $11.41 | +16.1 % | $13.40 | Watch; cash covers much of the price, but −16 % to −20 % if sales keep falling | March 2027 |
 | [Yelp](YELP-2026-12-23/README.md) | 2026-12-23 | $17.76 | +10.6 % | $18.07 | Cheap but shrinking; −9 % to −18 % if advertising falls 9 % a year | February 2027 |
 | [Maximus](MMS-2026-12-23/README.md) | 2026-12-23 | $60.60 | +10.6 % | $62 | Wait for the veterans' exam contract; −12 % if it loses half of that work | Contract award, or February 2027 |
+| [Gentex](GNTX-2026-12-23/README.md) | 2026-12-23 | $19.86 | +14.2 % | $22 | Worth a closer look; no debt, and −4 % to +2 % if car makers cut back | Late January 2027 |
+| [ICF](ICFI-2026-12-23/README.md) | 2026-12-23 | $77.23 | +15.6 % | $90 | Recovering but not cheap on cash; −14 % if utilities cut back and the multiple falls to 10 | Late February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
