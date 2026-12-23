@@ -14,7 +14,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
 | [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink | March 2027 |
 | [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, and up to $350M more owed to Lilly | February 2027 |
-| [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for the customer count to stop falling; −15 % if it does not | February 2027 |
+| [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for subscriptions to stop falling; −15 % if it does not | February 2027 |
 | [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
 | [Macy's](M-2026-12-23/README.md) | 2026-12-23 | $17.95 | +12.1 % | $19 | Watch closely; thin margin, −18 % if credit-card income falls | March 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
@@ -23,6 +23,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
+| [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
@@ -34,6 +35,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
 | [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
 | [Spok](SPOK-2026-12-23/README.md) | 2026-12-23 | $10.91 | +2.2 % | $9 | Avoid; the 11 % dividend is more than it earns | February 2027 |
+| [Collegium](COLL-2026-12-23/README.md) | 2026-12-23 | $25.99 | −7.8 % | $15 | Avoid; Teva may sell a generic of its top drug from 23 January 2027, and debt is heavy | February 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
@@ -45,6 +47,8 @@ The assumed index return is 8 % a year for all of them.
   rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
 - If a patent or contract ends near the end of the forecast, do not hold today's multiple. Build the final
   value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
+  Also read the earlier owner's filings for a bought drug. That is where I found Teva's 2027 date for
+  Collegium's Belbuca.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice,
   software spending listed on its own line.
   Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
