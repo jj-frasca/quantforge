@@ -29,6 +29,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
 | [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely; 4.3 % if the margin is two points lower | February 2027 |
 | [Universal Display](OLED-2026-12-23/README.md) | 2026-12-23 | $74.84 | +9.5 %, only if Samsung renews; −0.6 % at a lower multiple | $74 | Not cheap enough before the Samsung licence is settled | February 2027 |
+| [Innoviva](INVA-2026-12-23/README.md) | 2026-12-23 | $18.12 | +9.6 % | $18 | Wait; its largest investment is running out of money, and royalties are falling | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
@@ -36,6 +37,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
 | [Spok](SPOK-2026-12-23/README.md) | 2026-12-23 | $10.91 | +2.2 % | $9 | Avoid; the 11 % dividend is more than it earns | February 2027 |
 | [Collegium](COLL-2026-12-23/README.md) | 2026-12-23 | $25.99 | −7.8 % | $15 | Avoid; Teva may sell a generic of its top drug from 23 January 2027, and debt is heavy | February 2027 |
+| [Interparfums](IPAR-2026-12-23/README.md) | 2026-12-23 | $124.63 | +0.5 % | $95 | Not cheap enough; licences behind 47 % of sales end by 2031 | March 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
@@ -50,7 +52,8 @@ The assumed index return is 8 % a year for all of them.
   Also read the earlier owner's filings for a bought drug. That is where I found Teva's 2027 date for
   Collegium's Belbuca.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice,
-  software spending listed on its own line.
+  software spending listed on its own line,
+  outside owners of a subsidiary, and stakes in other companies whose price has fallen since the balance sheet.
   Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
   past drug purchases never pass through operating cash.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
