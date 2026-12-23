@@ -3,11 +3,16 @@
 From backend/, with a saved SEC companyfacts response:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <dossier dir> TAG...
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
-The result is written beside the inputs, as result.json (inputs-x.json gives result-x.json).
+    PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
+Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
+Preview prints the computation without writing a result (ADR-490).
 """
 
 import json
+import os
+import stat
 import sys
+import tempfile
 from pathlib import Path
 
 from app.research.equity.facts import annual_series, trailing_year
@@ -16,6 +21,24 @@ from app.research.equity.scenario import DossierInputs, evaluate
 
 def _write(path: Path, content: object) -> None:
     path.write_text(json.dumps(content, indent=1) + "\n")
+
+
+def _publish_result(path: Path, payload: bytes) -> None:
+    """Link complete bytes once. Never replace a saved scenario on replay."""
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.") as temp:
+        temp.write(payload)
+        temp.flush()
+        try:
+            os.link(temp.name, path)
+        except FileExistsError:
+            if path.is_file() and not path.is_symlink():
+                fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                with os.fdopen(fd, "rb") as saved:
+                    if stat.S_ISREG(os.fstat(fd).st_mode) and saved.read() == payload:
+                        return
+            raise SystemExit(
+                f"Refusing to replace {path}. Use preview for a read-only comparison."
+            ) from None
 
 
 def main(argv: list[str]) -> None:
@@ -33,12 +56,16 @@ def main(argv: list[str]) -> None:
                 Path(folder) / "facts.json",
                 {"entity": facts["entityName"], "cik": facts["cik"], "figures": table},
             )
-        case ["evaluate", source] if Path(source).name.startswith("inputs"):
+        case ["evaluate" | "preview" as action, source] if Path(source).name.startswith("inputs"):
             path = Path(source)
             inputs = DossierInputs.model_validate_json(path.read_text())
             rows = {name: row.model_dump() for name, row in evaluate(inputs).items()}
-            _write(path.with_name(path.name.replace("inputs", "result")), rows)
-            print(json.dumps(rows, indent=1))
+            output = json.dumps(rows, indent=1) + "\n"
+            if action == "evaluate":
+                _publish_result(
+                    path.with_name(path.name.replace("inputs", "result")), output.encode()
+                )
+            sys.stdout.write(output)
         case _:
             raise SystemExit(__doc__)
 

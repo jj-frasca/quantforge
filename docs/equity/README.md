@@ -34,3 +34,18 @@ The assumed index return is 8 % a year for all of them.
   meaningless for averages. No valuation used it. Take shares from the latest filing.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
   right or wrong against what was known on its date.
+
+## Reproduce a scenario
+
+From `backend/`, use the read-only command to compare a published result
+without changing it.
+
+```sh
+PYTHONPATH=. uv run python scripts/company_dossier.py preview ../docs/equity/SAM-2026-12-23/inputs.json
+```
+
+For a new input, use `evaluate` in place of `preview`. It creates the
+matching result once and accepts an identical replay. If the bytes differ,
+even from platform rounding, it refuses to overwrite the file. Use a new
+suffix for a separate sensitivity or a new dated folder for a fresh review.
+This protects scenario results only. See [ADR-490](../adr/ADR-490-preserve-dossier-results.md).

@@ -1,0 +1,128 @@
+"""ADR-490 publication and read-only replay through the actual command handler."""
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+from scripts.company_dossier import main
+
+
+@pytest.fixture
+def source(tmp_path: Path) -> Path:
+    path = tmp_path / "inputs-stress.json"
+    path.write_text(
+        json.dumps(
+            {
+                "symbol": "EXAMPLE",
+                "price_date": "2026-12-21",
+                "price": 10,
+                "shares": 1,
+                "cash": 0,
+                "debt": 0,
+                "after_tax_interest": 0,
+                "revenue": 100,
+                "current_margin": 0.1,
+                "years": 1,
+                "index_return": 0.08,
+                "required_return": 0.1,
+                "cases": {
+                    "flat": {
+                        "revenue_growth": 0,
+                        "final_margin": 0.1,
+                        "exit_multiple": 1,
+                        "claims": 0,
+                    }
+                },
+            }
+        )
+    )
+    return path
+
+
+def test_preview_never_publishes(source, capsys):
+    main(["preview", str(source)])
+    assert json.loads(capsys.readouterr().out)["flat"]["value_per_share"] == 20
+    assert list(source.parent.iterdir()) == [source]
+
+
+def test_evaluate_identical_bytes_does_not_rewrite(source, capsys):
+    result = source.with_name("result-stress.json")
+    main(["evaluate", str(source)])
+    output = capsys.readouterr().out
+    assert result.read_bytes() == output.encode()
+    os.utime(result, (100, 100))
+    before = result.stat()
+    main(["evaluate", str(source)])
+    assert capsys.readouterr().out == output
+    assert result.stat().st_ino == before.st_ino
+    assert result.stat().st_mtime_ns == before.st_mtime_ns
+    assert set(source.parent.iterdir()) == {source, result}
+
+
+def test_replay_preserves_different_bytes_and_allows_preview(source, capsys):
+    result = source.with_name("result-stress.json")
+    main(["evaluate", str(source)])
+    original = capsys.readouterr().out
+    saved = original.replace("\n", "\r\n").encode()
+    result.write_bytes(saved)
+    with pytest.raises(SystemExit, match="preview"):
+        main(["evaluate", str(source)])
+    assert capsys.readouterr().out == ""
+    main(["preview", str(source)])
+    assert capsys.readouterr().out == original
+    assert result.read_bytes() == saved
+
+
+@pytest.mark.parametrize("exists", [True, False])
+def test_evaluate_refuses_link_without_touching_target(source, exists):
+    result = source.with_name("result-stress.json")
+    target = source.with_name("other")
+    if exists:
+        target.write_bytes(b"original")
+    result.symlink_to(target)
+    with pytest.raises(SystemExit):
+        main(["evaluate", str(source)])
+    assert result.is_symlink()
+    assert target.read_bytes() == b"original" if exists else not target.exists()
+
+
+def test_other_platforms_nrds_result_survives_replay(tmp_path, capsys):
+    folder = Path(__file__).resolve().parents[3] / "docs/equity/NRDS-2026-12-23"
+    path = tmp_path / "inputs.json"
+    path.write_bytes((folder / "inputs-traffic.json").read_bytes())
+    main(["preview", str(path)])
+    rows = json.loads(capsys.readouterr().out)
+    case = rows["margin_slips_lower_multiple"]
+    (other,) = {-0.08411385262634063, -0.08411385262634075} - {case["annual_return"]}
+    case.update(annual_return=other, excess_over_index=other - 0.08)
+    saved = (json.dumps(rows, indent=1) + "\n").encode()
+    result = tmp_path / "result.json"
+    result.write_bytes(saved)
+    with pytest.raises(SystemExit, match="preview"):
+        main(["evaluate", str(path)])
+    assert result.read_bytes() == saved
+
+
+def test_directory_destination_refused(source):
+    result = source.with_name("result-stress.json")
+    result.mkdir()
+    with pytest.raises(SystemExit, match="preview"):
+        main(["evaluate", str(source)])
+    assert result.is_dir()
+
+
+def test_concurrent_first_publication_retains_winner(source, monkeypatch):
+    link = os.link
+    result = source.with_name("result-stress.json")
+
+    def competing_link(temp, destination):
+        assert json.loads(Path(temp).read_bytes())["flat"]["value_per_share"] == 20
+        result.write_bytes(b"another publication")
+        link(temp, destination)
+
+    monkeypatch.setattr(os, "link", competing_link)
+    with pytest.raises(SystemExit, match="preview"):
+        main(["evaluate", str(source)])
+    assert result.read_bytes() == b"another publication"
+    assert set(source.parent.iterdir()) == {source, result}
