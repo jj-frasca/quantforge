@@ -34,6 +34,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Koppers](KOP-2026-12-23/README.md) | 2026-12-23 | $31.30 | +13.6 % at 11 times cash | $35 | Wait; heavy debt and falling profit, −7 % to −23 % if savings are used up by costs | February 2027 |
 | [Pool Corporation](POOL-2026-12-23/README.md) | 2026-12-23 | $199.62 | +10.7 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too | February 2027 |
 | [Graco](GGG-2026-12-23/README.md) | 2026-12-23 | $69.95 | +10.8 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls | February 2027 |
+| [Hayward](HAYW-2026-12-23/README.md) | 2026-12-23 | $14.92 | +11.5 % | $16 | Watch closely; growth is almost all price, −8 % if price rises stop | February 2027 |
 | [Flexsteel](FLXS-2026-12-23/README.md) | 2026-12-23 | $57.83 | +10.7 % | $59 | Wait; sofa tariff due to rise in January, −18 % if it cannot be passed on | April 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
@@ -51,6 +52,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
 | [Spok](SPOK-2026-12-23/README.md) | 2026-12-23 | $10.91 | +2.2 % | $9 | Avoid; the 11 % dividend is more than it earns | February 2027 |
 | [Collegium](COLL-2026-12-23/README.md) | 2026-12-23 | $25.99 | −7.8 % | $15 | Avoid; Teva may sell a generic of its top drug from 23 January 2027, and debt is heavy | February 2027 |
+| [AMC Global Media](AMCX-2026-12-23/README.md) | 2026-12-23 | $9.12 | −24.0 %; −0.9 % at today's multiple | $3 | Avoid; heavy debt, and the shares may be worth nothing if cable keeps falling this fast | February 2027 |
 | [Interparfums](IPAR-2026-12-23/README.md) | 2026-12-23 | $124.63 | +0.5 % | $95 | Not cheap enough; licences behind 47 % of sales end by 2031 | March 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
