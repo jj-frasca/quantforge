@@ -24,12 +24,14 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
+| [Autoliv](ALV-2026-12-23/README.md) | 2026-12-23 | $117.09 | +12.2 % | $124 | Watch closely; margins are already high, −11 % if global car brands keep losing sales to Chinese rivals | February 2027 |
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
 | [Carter's](CRI-2026-12-23/README.md) | 2026-12-23 | $33.49 | +12.9 % | $36 | Wait; tariff refunds hide thin cash, −22 % if sales slip | February 2027 |
 | [MillerKnoll](MLKN-2026-12-23/README.md) | 2026-12-23 | $13.10 | +11.4 % at 12 times cash | $14 | Wait; heavy debt, −24 % or worse if furniture demand keeps slipping | March 2027 |
 | [Winnebago](WGO-2026-12-23/README.md) | 2026-12-23 | $22.61 | +15.5 % at 11 times cash | $26 | Wait; camper demand is falling, −33 % if it keeps falling | March 2027 |
 | [Addus HomeCare](ADUS-2026-12-23/README.md) | 2026-12-23 | $116.83 | +11.6 %, only if a federal pay rule is dropped | $122 | Watch closely; −15 % if the rule stays | February 2027 |
 | [Koppers](KOP-2026-12-23/README.md) | 2026-12-23 | $31.30 | +13.6 % at 11 times cash | $35 | Wait; heavy debt and falling profit, −7 % to −23 % if savings are used up by costs | February 2027 |
+| [Pool Corporation](POOL-2026-12-23/README.md) | 2026-12-23 | $199.62 | +10.7 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too | February 2027 |
 | [Flexsteel](FLXS-2026-12-23/README.md) | 2026-12-23 | $57.83 | +10.7 % | $59 | Wait; sofa tariff due to rise in January, −18 % if it cannot be passed on | April 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |

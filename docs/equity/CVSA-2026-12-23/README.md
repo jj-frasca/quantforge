@@ -55,7 +55,8 @@ Covista, formerly Adtalem, trains nurses, doctors and vets at five schools with 
 
 They are in `inputs-loan-caps.json`, written before either file was run.
 
-- **Starting revenue** is $2,078M, the middle of management's forecast for FY2027.
+- **Starting revenue** is $2,078M, the middle of management's forecast for FY2027, which ends in June 2027. The third step is
+  therefore the year to June 2030. That is the year ahead that a buyer in late 2029 would be paying for.
 - **Normalised margin** is FY2026 cash at the full tax charge.
 - **Base multiple** is the company's own today, after debt and cash.
 - **Claims** stand for loans the government may forgive and then try to recover. Nothing in the filings supports a number.

@@ -53,7 +53,8 @@ They are in `inputs-software.json`, written before either file was run.
 - **The 11.3 % starting margin** is operating profit without severance, taxed at 25 %, plus depreciation, less capital spending.
   It leaves out the early customer payments.
 - **Cash** in the model is $48.6M. That is $30.1M in September, less the $6.5M dividend paid on 9 December, plus $25M for the tax
-  savings, which arrive over several years.
+  savings, which arrive over several years. If none of them arrived, the 2029 value would be about $1.20 a share lower and the base
+  return about −1.5 % a year.
 - **Base multiple** is the company's own today, after cash. It is generous for a business whose revenue is falling.
 - **Shares** are 21.4M: October's count plus my allowance for unvested stock.
 

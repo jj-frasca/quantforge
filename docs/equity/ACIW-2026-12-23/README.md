@@ -59,7 +59,10 @@ They are in `inputs-renewals.json`. I chose these cases before running either fi
 - **Base growth** of 5.5 % matches the average since 2019.
 - **Base multiple** is the company's own today, after debt and cash.
 - **Claims** of $20M in each case are the possible extra payment for a business bought in October.
-- **Shares** are 101.2M: November's count plus my allowance for unvested stock.
+- **Shares** are 101.2M: November's count of 100.2M plus my allowance for unvested stock.
+- **Cash** is September's $219M less the $24M paid for the October purchase. The company also bought back shares after September
+  and does not say how many. My cash figure is a little too high by that cost, against a share count that already reflects it.
+- **After-tax interest** of $37M is the third quarter's interest expense at a yearly rate, less tax at 25 %.
 
 ## What would change the view
 
