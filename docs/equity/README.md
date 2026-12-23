@@ -6,6 +6,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|
 | [Blackbaud](BLKB-2026-12-23/README.md) | 2026-12-23 | $47.08 | +16.8 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % | February 2027 |
+| [H&R Block](HRB-2026-12-23/README.md) | 2026-12-23 | $48.37 | +14.1 % | $54 | Watch closely; −2.1 % if price rises stop | February 2027, then May |
+| [Bright Horizons](BFAM-2026-12-23/README.md) | 2026-12-23 | $48.08 | +13.9 % | $53 | Wait; claims from nursery abuse cases cannot be sized | February 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
