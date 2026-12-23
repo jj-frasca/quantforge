@@ -5,6 +5,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|
+| [Blackbaud](BLKB-2026-12-23/README.md) | 2026-12-23 | $47.08 | +16.8 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % | February 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
@@ -18,6 +19,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
+| [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
 | [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
