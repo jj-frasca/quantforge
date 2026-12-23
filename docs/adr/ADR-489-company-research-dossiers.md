@@ -21,10 +21,12 @@ argument). `app/research/equity/` computes the first and third. `scripts/company
 
 1. Revenue grows at a constant rate. The owner-earnings margin moves in a straight line from today's
    normalised margin to the case's final margin.
-2. Owner earnings are operating cash flow minus capital spending minus stock compensation. Because
+2. Owner earnings are operating cash flow **before interest**, minus capital spending, minus stock
+   compensation. The debt and its after-tax interest are separate inputs, and debt without interest
+   is refused. Because
    stock compensation is charged as a cost, the share count is held flat. Charging both would count
    dilution twice.
-3. Every year's owner earnings are added to cash at no interest. Buybacks and dividends are not
+3. Every year's owner earnings, less the after-tax interest, are added to cash at no interest. Buybacks and dividends are not
    modelled, so no case depends on a guessed buyback price.
 4. Value at the horizon = exit multiple × final owner earnings + accumulated cash + opening cash −
    debt − named claims, floored at zero. Claims, such as a court judgment, are set per case.
@@ -40,6 +42,10 @@ names), because those protocols allow no interim look at prices.
 **What a dossier is not.** It is not a signal, an order, a backtest or evidence of alpha, and no
 dossier enters a trial count, pool or paper book. Each states its review date and the facts that would
 break the thesis, so that it can later be marked right or wrong.
+
+**Corrected the same day.** The first version did not say whether earnings were before or after
+interest. With after-interest earnings, subtracting debt would charge it twice. The first dossier
+(Boston Beer) has no debt, so its numbers did not change.
 
 ## Alternatives considered
 

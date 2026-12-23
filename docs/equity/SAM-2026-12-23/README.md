@@ -86,5 +86,5 @@ All from SEC EDGAR, CIK 949870. `facts.json` holds each annual figure with its a
 - 8-K on the chief executive, 2026-11-19: 0001193125-26-468550; on the finance chief, 2026-08-20:
   0001193125-26-359163
 
-Recompute with `scripts/company_dossier.py evaluate`. A test checks that `result.json` still follows
+Recompute with `scripts/company_dossier.py evaluate <this folder>/inputs.json`. A test checks that `result.json` still follows
 from `inputs.json`.

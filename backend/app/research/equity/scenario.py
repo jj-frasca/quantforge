@@ -1,12 +1,12 @@
 """Scenario returns for one company against an index hurdle (ADR-489).
 
-Owner earnings are after stock compensation, so shares stay flat. Cash accumulates at no interest and
-buybacks are not modelled. The cases are assumptions, never forecasts, and carry no probabilities.
+Owner earnings are before interest and after stock compensation, so shares stay flat and debt is
+charged once. Cash accumulates at no interest and buybacks are not modelled. The cases are assumptions, never forecasts, and carry no probabilities.
 """
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Strict(BaseModel):
@@ -30,12 +30,21 @@ class DossierInputs(_Strict):
     shares: float = Field(gt=0.0)
     cash: float = Field(ge=0.0)
     debt: float = Field(ge=0.0)
+    after_tax_interest: float = Field(ge=0.0)  # a year, on the debt above
     revenue: float = Field(gt=0.0)
     current_margin: float = Field(lt=1.0)
     years: int = Field(ge=1, le=5)
     index_return: float = Field(gt=-1.0)
     required_return: float = Field(gt=-1.0)
     cases: dict[str, Case] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _debt_has_interest(self) -> "DossierInputs":
+        if self.debt > 0.0 and self.after_tax_interest == 0.0:
+            raise ValueError(
+                "debt needs its after-tax interest; owner earnings are before interest"
+            )
+        return self
 
 
 class CaseResult(_Strict):
@@ -55,7 +64,8 @@ def _evaluate(inputs: DossierInputs, case: Case) -> CaseResult:
         inputs.revenue * (1 + case.revenue_growth) ** t * (inputs.current_margin + step * t)
         for t in range(1, n + 1)
     ]
-    cash = inputs.cash - inputs.debt - case.claims + sum(earnings)
+    cash = inputs.cash - inputs.debt - case.claims
+    cash += sum(earnings) - n * inputs.after_tax_interest
     value = max(0.0, case.exit_multiple * max(0.0, earnings[-1]) + cash) / inputs.shares
     annual = float((value / inputs.price) ** (1 / n)) - 1
     target = inputs.price * inputs.shares * (1 + inputs.required_return) ** n

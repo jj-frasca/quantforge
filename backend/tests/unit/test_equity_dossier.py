@@ -23,6 +23,7 @@ def _inputs(**changes: Any) -> DossierInputs:
         "shares": 100.0,
         "cash": 0.0,
         "debt": 0.0,
+        "after_tax_interest": 0.0,
         "revenue": 1000.0,
         "current_margin": 0.1,
         "years": 3,
@@ -56,8 +57,22 @@ def test_margin_moves_in_a_straight_line_to_the_final_margin() -> None:
 
 
 def test_claims_and_debt_reduce_value_and_cash_adds_to_it() -> None:
-    row = evaluate(_inputs(cash=300.0, debt=50.0, cases=_case(claims=200.0)))["base"]
-    assert row.value_per_share == pytest.approx(13.5)
+    row = evaluate(
+        _inputs(cash=300.0, debt=50.0, after_tax_interest=1.0, cases=_case(claims=200.0))
+    )["base"]
+    assert row.value_per_share == pytest.approx(13.47)
+
+
+def test_interest_is_taken_from_cash_and_debt_from_value_once_each() -> None:
+    """Earnings are before interest: 10x values the whole business, then its debt comes off once."""
+    row = evaluate(_inputs(debt=400.0, after_tax_interest=20.0))["base"]
+    assert row.owner_earnings == pytest.approx([100.0, 100.0, 100.0])
+    assert row.value_per_share == pytest.approx((1000 + 300 - 60 - 400) / 100)
+
+
+def test_debt_without_its_interest_is_refused() -> None:
+    with pytest.raises(ValueError, match="interest"):
+        _inputs(debt=400.0)
 
 
 def test_equity_worth_less_than_its_claims_is_a_total_loss() -> None:
@@ -144,8 +159,8 @@ def test_an_unknown_tag_is_an_error_not_an_empty_series() -> None:
         annual_series(FACTS, "Nope")
 
 
-@pytest.mark.parametrize("path", sorted((REPO / "docs" / "equity").glob("*/inputs.json")))
+@pytest.mark.parametrize("path", sorted((REPO / "docs" / "equity").glob("*/inputs*.json")))
 def test_each_committed_dossier_reproduces_from_its_inputs(path: Path) -> None:
     inputs = DossierInputs.model_validate_json(path.read_text())
-    expected = json.loads((path.parent / "result.json").read_text())
+    expected = json.loads(path.with_name(path.name.replace("inputs", "result")).read_text())
     assert {k: v.model_dump() for k, v in evaluate(inputs).items()} == expected

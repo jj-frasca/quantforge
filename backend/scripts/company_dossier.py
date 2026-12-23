@@ -2,7 +2,8 @@
 
 From backend/, with a saved SEC companyfacts response:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <dossier dir> TAG...
-    PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>
+    PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
+The result is written beside the inputs, as result.json (inputs-x.json gives result-x.json).
 """
 
 import json
@@ -32,10 +33,11 @@ def main(argv: list[str]) -> None:
                 Path(folder) / "facts.json",
                 {"entity": facts["entityName"], "cik": facts["cik"], "figures": table},
             )
-        case ["evaluate", folder]:
-            inputs = DossierInputs.model_validate_json((Path(folder) / "inputs.json").read_text())
+        case ["evaluate", source] if Path(source).name.startswith("inputs"):
+            path = Path(source)
+            inputs = DossierInputs.model_validate_json(path.read_text())
             rows = {name: row.model_dump() for name, row in evaluate(inputs).items()}
-            _write(Path(folder) / "result.json", rows)
+            _write(path.with_name(path.name.replace("inputs", "result")), rows)
             print(json.dumps(rows, indent=1))
         case _:
             raise SystemExit(__doc__)
