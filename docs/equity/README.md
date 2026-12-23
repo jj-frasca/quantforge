@@ -24,6 +24,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
+| [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
+| [Carter's](CRI-2026-12-23/README.md) | 2026-12-23 | $33.49 | +12.9 % | $36 | Wait; tariff refunds hide thin cash, −22 % if sales slip | February 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
