@@ -29,6 +29,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [MillerKnoll](MLKN-2026-12-23/README.md) | 2026-12-23 | $13.10 | +11.4 % at 12 times cash | $14 | Wait; heavy debt, −24 % or worse if furniture demand keeps slipping | March 2027 |
 | [Winnebago](WGO-2026-12-23/README.md) | 2026-12-23 | $22.61 | +15.5 % at 11 times cash | $26 | Wait; camper demand is falling, −33 % if it keeps falling | March 2027 |
 | [Addus HomeCare](ADUS-2026-12-23/README.md) | 2026-12-23 | $116.83 | +11.6 %, only if a federal pay rule is dropped | $122 | Watch closely; −15 % if the rule stays | February 2027 |
+| [Flexsteel](FLXS-2026-12-23/README.md) | 2026-12-23 | $57.83 | +10.7 % | $59 | Wait; sofa tariff due to rise in January, −18 % if it cannot be passed on | April 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
@@ -38,6 +39,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
+| [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
 | [Build-A-Bear](BBW-2026-12-23/README.md) | 2026-12-23 | $19.69 | +3.0 % | $16 | Avoid until sales stop falling | March 2027 |
@@ -59,11 +61,13 @@ The assumed index return is 8 % a year for all of them.
   Collegium's Belbuca.
 - If the base case needs a much better margin than today's, do not also keep today's multiple. A high multiple on weak cash
   already expects the recovery. MillerKnoll's base case uses 12, not 16.4, and shows both.
+- Check for a pending takeover before starting. Cars.com and LCI Industries were dropped for that reason.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice,
   software spending listed on its own line,
   outside owners of a subsidiary, contracts that hold interest rates down and are about to end, and stakes in other companies whose price has fallen since the balance sheet.
   Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
-  past drug purchases never pass through operating cash.
+  past drug purchases never pass through operating cash. Cash also jumps when sales collapse and old bills are collected, as at
+  Energy Recovery.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
   last year's figure. YETI's base case began at 8 % when the cash showed 5.4 %.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
