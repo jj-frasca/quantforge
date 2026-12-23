@@ -12,6 +12,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Covista](CVSA-2026-12-23/README.md) | 2026-12-23 | $117.23 | +9.8 % | $117 | Not cheap enough for the risk of new student-loan caps | Late January 2027 |
 | [Deluxe](DLX-2026-12-23/README.md) | 2026-12-23 | $21.28 | +20.8 % | $28 | Wait for proof the cash lasts; heavy debt, −18 % if check printing shrinks faster | February 2027 |
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
+| [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink | March 2027 |
+| [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, and up to $350M more owed to Lilly | February 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
@@ -38,6 +40,8 @@ The assumed index return is 8 % a year for all of them.
 - If a patent or contract ends near the end of the forecast, do not hold today's multiple. Build the final
   value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
+  Also remove one-off cash: many retailers received tariff refunds and card-fee settlements in 2026. Payments owed on
+  past drug purchases never pass through operating cash.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
   last year's figure. YETI's base case began at 8 % when the cash showed 5.4 %.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
