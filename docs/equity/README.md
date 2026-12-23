@@ -1,0 +1,21 @@
+# Company dossiers
+
+One folder per company and date, built as [ADR-489](../adr/ADR-489-company-research-dossiers.md)
+describes. They are research, not orders or signals. No name here is in a sealed cohort roster.
+
+| Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
+|---|---|---|---|---|---|---|
+| [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely | February 2027 |
+| [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
+| [Ingredion](INGR-2026-12-23/README.md) | 2026-12-23 | $84.42 | −1.9 % | $60 | Avoid while buying Tate & Lyle | February 2027 |
+
+The assumed index return is 8 % a year for all three.
+
+**Rules for the next one**
+- Write the assumptions and their reasons in `inputs.json` before running the script. Do not tune them
+  after seeing the result.
+- Use the company's own multiple today as the base case's exit multiple. Boston Beer was done before this
+  rule: it uses 15, and its own multiple is about 14, so its base return is slightly generous.
+- Look for what a screen misses: unpaid judgments, pending purchases, interest income counted twice.
+- At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
+  right or wrong against what was known on its date.
