@@ -9,7 +9,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
-| [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −3.0 % if US demand stalls | February 2027 |
+| [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
@@ -30,6 +30,8 @@ The assumed index return is 8 % a year for all of them.
 - If a patent or contract ends near the end of the forecast, do not hold today's multiple. Build the final
   value from what is left, and say so. For Harmony that turned +14.9 % a year into −1.2 %.
 - Look for what a screen misses: unpaid judgments, pending purchases, leased equipment, interest income counted twice.
+- Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
+  last year's figure. YETI's base case began at 8 % when the cash showed 5.4 %.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
   meaningless for averages. No valuation used it. Take shares from the latest filing.

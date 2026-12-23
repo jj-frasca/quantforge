@@ -1,8 +1,12 @@
 # YETI (YETI): 2026-12-23
 
-**View: watch closely; the nearest to attractive so far.** At $32.61 (close of 2026-12-21) the base case returns about
-13.3 % a year for three years, against an assumed 8 % for the index, and still 11.2 % if margins do not improve. But
-management cut its sales forecast in November. If demand in the United States stalls, the return is about −3 % a year.
+**View: watch closely, and wait for proof in cash.** At $32.61 (close of 2026-12-21) the base case returns about
+13.3 % a year for three years, against an assumed 8 % for the index. It needs an 8 % to 8.5 % owner-earnings margin. Without
+tariff refunds, the last year produced only 5.4 %. If the margin stays there, the return is about −2.5 % a year. It is about
+−3 % if demand in the United States stalls.
+
+*Changed the same day: this first said "nearest to attractive so far". A review of the cash figures
+([FINDING-408](../../findings/FINDING-408-yeti-cash-margin.md)) showed that the starting margin is not yet proven.*
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -52,15 +56,27 @@ its own websites and Amazon.
 
 These cases are in `inputs-demand.json`, written before either file was run.
 
+**The starting margin matters as much.** These cases begin at last year's 5.4 % instead of 8 %, with sales growing 5 % and the
+multiple at 15.3:
+
+| Margin in 2029 | Return a year | Price that earns 10 % |
+|---|---|---|
+| Stays at 5.4 % | −2.5 % | $23 |
+| Recovers to 7 % | +5.9 % | $29 |
+| Recovers to 8.5 %, as in the base case | +12.7 % | $35 |
+
+They are in `inputs-cash-margin.json`, added after the review.
+
 - **Starting sales** are $1,980M: 2025's sales plus the 6 % growth management forecasts.
 - **Normalised margin.** Management's 14.9 % adjusted profit margin, less stock pay, tax and the spending on intangibles,
-  gives about 8.5 %. The 2023 to 2025 cash average is 7.7 %. I used 8 %.
+  gives about 8.5 %. The 2023 to 2025 cash average is 7.7 % with every purchase of patents and trademarks counted, and 9.0 %
+  without two large ones. I used 8 %. Last year's 5.4 % was held down by stock-building, which may reverse.
 - **Base multiple** is the company's own today, after debt and cash.
 
 ## What would change the view
 
-**It becomes attractive if** the February report guides to at least 5 % growth in 2027, sales on its own channels stop
-falling, and inventory grows no faster than sales. A price near $27 would also do it, since the weaker case then earns 10 %
+**It becomes attractive if** cash earnings for 2026, without refunds, support a margin near 8 %, the February
+report guides to at least 5 % growth in 2027, sales on its own channels stop falling, and inventory grows no faster than sales. A price near $27 would also do it, since the weaker case then earns 10 %
 if the multiple holds.
 
 **The base case is broken if** any of these happens:
