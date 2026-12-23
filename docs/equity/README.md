@@ -29,6 +29,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [MillerKnoll](MLKN-2026-12-23/README.md) | 2026-12-23 | $13.10 | +11.4 % at 12 times cash | $14 | Wait; heavy debt, −24 % or worse if furniture demand keeps slipping | March 2027 |
 | [Winnebago](WGO-2026-12-23/README.md) | 2026-12-23 | $22.61 | +15.5 % at 11 times cash | $26 | Wait; camper demand is falling, −33 % if it keeps falling | March 2027 |
 | [Addus HomeCare](ADUS-2026-12-23/README.md) | 2026-12-23 | $116.83 | +11.6 %, only if a federal pay rule is dropped | $122 | Watch closely; −15 % if the rule stays | February 2027 |
+| [Koppers](KOP-2026-12-23/README.md) | 2026-12-23 | $31.30 | +13.6 % at 11 times cash | $35 | Wait; heavy debt and falling profit, −7 % to −23 % if savings are used up by costs | February 2027 |
 | [Flexsteel](FLXS-2026-12-23/README.md) | 2026-12-23 | $57.83 | +10.7 % | $59 | Wait; sofa tariff due to rise in January, −18 % if it cannot be passed on | April 2027 |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | 2026-12-23 | $22.26 | +11.8 % | $23 | Watch closely; 7.8 % if margins do not recover | February 2027 |
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
@@ -39,6 +40,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
+| [eGain](EGAN-2026-12-23/README.md) | 2026-12-23 | $4.74 | +5.9 % | $4 | Not cheap enough; cash is over half the price, −17 % if its newer product stalls | February 2027 |
 | [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |
 | [Upwork](UPWK-2026-12-23/README.md) | 2026-12-23 | $7.18 | +4.7 % | $6 | Not cheap enough; client spending is falling 10 % | February 2027 |
 | [Harmony Biosciences](HRMY-2026-12-23/README.md) | 2026-12-23 | $41.21 | −1.2 % | $30 | Avoid before the February patent rulings; generics due by March 2030 | Rulings by 14 February 2027 |
