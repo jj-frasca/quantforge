@@ -8,6 +8,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
 | [Stride](LRN-2026-12-23/README.md) | 2026-12-23 | $83.20 | +9.5 % | $82 | Watch closely | January–February 2027 |
 | [Progress Software](PRGS-2026-12-23/README.md) | 2026-12-23 | $29.52 | +14.1 % | $33 | Wait for results; debt makes a slow decline −8 % | 19 January 2027 |
+| [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely; 4.3 % if the margin is two points lower | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
