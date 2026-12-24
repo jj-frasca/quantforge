@@ -127,6 +127,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Six Flags](FUN-2026-12-23/README.md) | 2026-12-23 | $8.99 | −11.5 % | $5 | Avoid; debt is too large for what the parks earn | February 2027 |
 | [Sinclair](SBGI-2026-12-23/README.md) | 2026-12-23 | $17.81 | +6.3 % | $16 | Not attractive; near its high for the year on heavy debt | February 2027 |
 | [Wix.com](WIX-2026-12-23/README.md) | 2026-12-23 | $60.54 | +29.7 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints | March 2027 |
+| [Robert Half](RHI-2026-12-23/README.md) | 2026-12-23 | $33.58 | +15.7 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery | January 2027 |
+| [Angi](ANGI-2026-12-23/README.md) | 2026-12-23 | $5.17 | +17.6 % | $6 | Avoid until cost cuts reach cash; −34 to −100 % if requests keep falling | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
