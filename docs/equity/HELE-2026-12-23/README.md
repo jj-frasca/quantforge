@@ -76,7 +76,8 @@ stress case. The base case is therefore somewhat hopeful. The evidence for it is
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **All of the $677M debt falls due in February 2029, inside the forecast.** Cash plus three years of today's earnings would repay about $267M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The
+- **All of the $677M debt must be repaid or replaced by February 2029, inside the forecast.** About $25M a year is due before then. Cash plus today's earnings up to that date would
+  repay about $198M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The
   company must borrow again, sell something, or accept a bid. That makes the next two years of profit more important than the base return suggests.
 
 ## Sources

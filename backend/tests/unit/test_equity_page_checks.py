@@ -226,7 +226,8 @@ def test_debt_due_adds_three_years_at_the_newest_date_and_what_could_repay_it():
     assert debt_due(facts, _submissions(ANNUAL), model) == {
         "period_end": "2025-12-31",
         "due_by_year": [10.0, 20.0, 300.0],
-        "due_within_three_years": 330.0,
+        "due_in_years_shown": 330.0,
+        "every_year_shown": True,
         "cash_and_three_years_of_earnings": 575.0,
     }
 
@@ -237,6 +238,7 @@ def test_debt_due_never_counts_the_first_year_twice():
     found = debt_due(facts, _submissions(ANNUAL), MODEL)
     assert found is not None
     assert found["due_by_year"] == [40.0, None, None]
+    assert found["every_year_shown"] is False
 
 
 def test_debt_due_is_none_without_a_recent_table():

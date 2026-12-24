@@ -83,7 +83,7 @@ I checked taxes against the September report on 2026-12-24. No input changed.
 - **Low tax payments lift the starting margin.** ANI paid $25M of income tax in the last 12 months against a charge of $41M. In 2026 the gap was mostly
   refunds received and tax owed but not yet paid.
 - **With tax at the full charge,** the margins would be 1.5 points lower and the base case would return 5.6 % a year, not 10 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
-- **All of the $917M debt falls due in September 2029, inside the forecast.** Cash plus three years of today's earnings would repay about $606M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The $316M
+- **All of the $917M debt must be repaid or replaced by September 2029, inside the forecast.** Cash plus three years of today's earnings would repay about $606M, and a little less by that date ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The $316M
   of convertible notes turn into shares instead if the price stays above about $74.
 
 ## Sources

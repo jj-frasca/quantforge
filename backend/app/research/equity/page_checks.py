@@ -151,7 +151,10 @@ def hidden_debts(
 def debt_due(
     facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
 ) -> dict[str, object] | None:
-    """Debt falling due in each of three years, beside the cash and earnings that could repay it."""
+    """Debt falling due in each of three years, beside the cash and earnings that could repay it.
+
+    The years start at `period_end`. Some filers count from there and others by fiscal year.
+    """
     since = latest_period_end(submissions) - _RECENT
     years = [[row for tag in tags if (row := _newest(facts, tag, since))] for tags in _DUE]
     end = max((row["end"] for year in years for row in year), default=None)
@@ -165,7 +168,8 @@ def debt_due(
     return {
         "period_end": end,
         "due_by_year": due,
-        "due_within_three_years": sum(amount for amount in due if amount is not None),
+        "due_in_years_shown": sum(amount for amount in due if amount is not None),
+        "every_year_shown": None not in due,
         "cash_and_three_years_of_earnings": inputs.cash + 3 * yearly,
     }
 
