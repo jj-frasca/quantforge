@@ -139,6 +139,9 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Herbalife](HLF-2026-12-23/README.md) | 2026-12-23 | $18.15 | +16.6 % | $22 | Watch; all growth is from India; −26 to −10 % if distributors leave | February 2027 |
 | [Lear](LEA-2026-12-23/README.md) | 2026-12-23 | $101.62 | +14.4 % | $114 | Closer look; thin margins; −16 to −7 % if car production keeps falling | February 2027 |
 | [MasterCraft](MCFT-2026-12-23/README.md) | 2026-12-23 | $21.29 | +6.8 % | $19 | Watch; no debt, but recovery is in the price; −14 to −11 % if boat sales fall | February 2027 |
+| [Etsy](ETSY-2026-12-23/README.md) | 2026-12-23 | $74.41 | +13.0 % | $81 | Closer look; growing again, but sellers protest over AI; −11 to +1 % if the site shrinks | February 2027 |
+| [Abercrombie & Fitch](ANF-2026-12-23/README.md) | 2026-12-23 | $188.43 | +6.6 % | $172 | Watch; strong, but priced for it; −19 to −4 % if a brand fades | March 2027 |
+| [ACCO Brands](ACCO-2026-12-23/README.md) | 2026-12-23 | $4.80 | +9.0 % | $5 | Watch; heavy debt; near-total loss if sales keep falling | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
@@ -165,6 +168,8 @@ The assumed index return is 8 % a year for all of them.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
 - Compare the base case with history before publishing, using `scripts/dossier_base_rates.py` (ADR-492). If fewer than 35 % of
   similar companies did as well, say so in the dossier and give the evidence for expecting more.
+- When `trailing_year` is null in `facts.json`, `trailing_year_refused` says why (ADR-493). Work the figure out from the filing's
+  own statements. Never use the last annual value under a "12 months to" heading.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
   meaningless for averages. No valuation used it. Take shares from the latest filing.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
