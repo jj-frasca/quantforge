@@ -84,6 +84,13 @@ weaker business then earns 10 % if the multiple holds.
 - One point of margin changes the 2029 value by about $4 a share.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Banks pay $303M of its supplier bills early,** about the same as a year ago. If all of it counts as debt, the base case returns 10.7 % a year, not
+  11.9 %, and the worst stress case −6.7 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 39911 (`facts.json` holds annual figures with accession numbers):

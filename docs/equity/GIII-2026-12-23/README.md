@@ -73,6 +73,13 @@ stress case.
 - Corrected 2026-12-24: operating profit for the 12 months to October was shown as $179M, which was the figure to July. It is
   $142M. The cases start from cash, so they do not change.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Banks pay $158M of its supplier bills early,** up from $131M a year ago. That is 14 % of the company's market value. If all of it counts as debt,
+  the base case returns 9.8 % a year, not 13.5 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 The $360M licence figure comes from a [report on the March 2026 results](https://finance.yahoo.com/news/g-iii-apparel-group-q4-135331999.html).

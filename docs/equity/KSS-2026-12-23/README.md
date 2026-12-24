@@ -72,6 +72,13 @@ stress case. The base case is not demanding by that measure. But Kohl's own sale
 - October cash is before the holiday season, when suppliers are still owed money.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Banks pay $323M of its supplier bills early,** up from $255M a year ago. If all of it counts as debt, the base case returns 7.4 % a year, not
+  10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 885639 (`facts.json` holds annual figures with accession numbers):

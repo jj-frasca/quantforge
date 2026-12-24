@@ -32,7 +32,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
-| [Silgan](SLGN-2026-12-23/README.md) | 2026-12-23 | $37.42 | +14.6 %, without the Trivium deal | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal | February 2027 |
+| [Silgan](SLGN-2026-12-23/README.md) | 2026-12-23 | $37.42 | +14.6 %, without the Trivium deal | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if bank-paid supplier bills count as debt | February 2027 |
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
 | [Autoliv](ALV-2026-12-23/README.md) | 2026-12-23 | $117.09 | +12.2 % | $124 | Watch closely; margins are already high, −11 % if global car brands keep losing sales to Chinese rivals | February 2027 |
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
@@ -120,7 +120,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [TTEC](TTEC-2026-12-23/README.md) | 2026-12-23 | $3.82 | +31.7 % | $7 | Speculative; heavy debt could turn a small change into a total loss | February 2027 |
 | [Hilton Grand Vacations](HGV-2026-12-23/README.md) | 2026-12-23 | $38.05 | +20.9 % | $51 | Speculative; cheap if sales per visitor stop falling, but debt magnifies every change | February 2027 |
 | [Universal Electronics](UEIC-2026-12-23/README.md) | 2026-12-23 | $4.28 | +14.0 % | $4.77 | Speculative; thin profit, partly from a tariff refund | March 2027 |
-| [PVH](PVH-2026-12-23/README.md) | 2026-12-23 | $89.01 | +16.9 % | $107 | Worth watching; fair price if sales stop falling and savings last | March 2027 |
+| [PVH](PVH-2026-12-23/README.md) | 2026-12-23 | $89.01 | +16.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if bank-paid supplier bills count as debt | March 2027 |
 | [Fiverr](FVRR-2026-12-23/README.md) | 2026-12-23 | $7.09 | +16.9 % | $8.52 | Worth a closer look; costs less than its cash, but the core business is shrinking fast | February 2027 |
 | [Upbound Group](UPBD-2026-12-23/README.md) | 2026-12-23 | $30.13 | +8.9 % | $29 | Worth watching; fair price, but much debt and open lawsuits | February 2027 |
 | [Oxford Industries](OXM-2026-12-23/README.md) | 2026-12-23 | $24.40 | +18.7 % | $31 | Worth watching; cheap only if profits recover | March 2027 |
@@ -242,6 +242,8 @@ The assumed index return is 8 % a year for all of them.
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
 - Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
   what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
+- Look in the notes for supplier finance: bills a bank has already paid. If it is more than 5 % of market value, give the amount, the change in a year and
+  the return if it counts as debt ([FINDING-418](../findings/FINDING-418-supplier-finance.md)).
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

@@ -99,6 +99,9 @@ I checked the cash flow statement, the debt estimate and the 2026 forecast again
   also stays at 8.0 %.
 - The assumed margin of 8.6 % is close to the five-year average of 8.0 %. Halfway between today's margin and that average, the base case
   returns 12.0 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+- **I had missed $482M of bills that a bank pays early for Silgan,** up from $386M a year ago. Silgan can take up to 210 days to pay, and the bank can end the
+  arrangement on 10 days' notice. If all of it counts as debt, the base case returns 11.4 % a year and the worst stress case −13.4 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+- Silgan also sold $746M of its customers' bills to banks in nine months. That brings cash forward too. I have not measured the effect.
 
 ## Sources
 

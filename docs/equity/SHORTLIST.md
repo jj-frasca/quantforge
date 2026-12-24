@@ -50,7 +50,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points; +7 % at full taxes |
 | [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +7.9 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | $43.84 | +14.2 % | +8.5 % | −6.6 % | −22.3 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left |
-| [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal |
+| [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if bank-paid supplier bills count as debt |
 | [Sally Beauty](SBH-2026-12-23/README.md) | $16.96 | +12.8 % | +9.0 % | −8.2 % | −22.5 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling |
 | [Robert Half](RHI-2026-12-23/README.md) | $33.58 | +15.7 % | +11.2 % | −8.2 % | −22.6 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery |
 | [Columbia Sportswear](COLM-2026-12-23/README.md) | $66.04 | +12.7 % | +14.6 % | −9.4 % | −22.7 % | $71 | Worth watching; fair price if the United States stops shrinking |
@@ -60,7 +60,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [CarGurus](CARG-2026-12-23/README.md) | $33.64 | +12.2 % | +1.5 % | −0.5 % | −23.9 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue |
 | [Blackbaud](BLKB-2026-12-23/README.md) | $47.08 | +16.8 % | −4.8 % | −5.6 % | −25.7 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % |
 | [Crocs](CROX-2026-12-23/README.md) | $157.59 | +11.0 % | +15.0 % | +4.0 % | −26.1 % | $162 | Watch demand. Stagnation would yield 3.91% after costs |
-| [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last |
+| [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if bank-paid supplier bills count as debt |
 | [Bright Horizons](BFAM-2026-12-23/README.md) | $48.08 | +13.9 % | +12.3 % | −10.0 % | −37.2 % | $53 | Wait; claims from nursery abuse cases cannot be sized, and the regulator found more breaches in September |
 | [Wix.com](WIX-2026-12-23/README.md) | $60.54 | +29.7 % | not known | −7.4 % | −56.6 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints |
 | [Progress Software](PRGS-2026-12-23/README.md) | $29.52 | +14.1 % | +17.2 % | −8.3 % | −100.0 % | $33 | Wait for results; debt makes a slow decline −8 % |

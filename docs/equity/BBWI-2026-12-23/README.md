@@ -82,6 +82,14 @@ sales falling less than 2 %, and operating profit of at least 12 % of sales with
 - The figures without one-off receipts are mine, with an assumed 25 % tax rate. The company does not publish them.
 - Sales growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Banks pay $321M of its supplier bills early,** up from $231M a year ago. If all of it counts as debt, the base case returns 11.6 % a year, not
+  14.6 %. The debt was already the main risk here ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+- The 9 % starting margin holds up against profit. Operating profit after tax, without the one-off receipts, gives about 10 % of sales.
+
 ## Sources
 
 SEC EDGAR, CIK 701985 (`facts.json` holds annual figures with accession numbers):

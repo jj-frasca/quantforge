@@ -76,6 +76,8 @@ I checked debt and the share count against the November report on 2026-12-24. No
 
 - **A large loan falls due soon.** PVH must repay $681M in its 2027 business year, mostly €600M of notes that cost 3.1 % a year.
   Replacing them at 5 % would cost about $10M more a year after tax, against about $552M of owner earnings. That is small, but it is not in the cases.
+- **Banks pay $409M of its supplier bills early,** up from $363M a year ago. PVH usually has up to 90 days to pay. If all of it counts as debt, the
+  base case returns 14.3 % a year and the worst stress case −13.7 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 
 ## Sources
 
