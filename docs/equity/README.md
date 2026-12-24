@@ -58,6 +58,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Innoviva](INVA-2026-12-23/README.md) | 2026-12-23 | $18.12 | +9.6 % | $18 | Wait; its largest investment is running out of money, and royalties are falling | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
+| [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
+| [Mueller Industries](MLI-2026-12-24/README.md) | 2026-12-24 | $52.59 | +5.6 % | $47 | Strong and rich in cash, but not cheap enough; −6 % to −12 % if copper margins narrow | February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [eGain](EGAN-2026-12-23/README.md) | 2026-12-23 | $4.74 | +5.9 % | $4 | Not cheap enough; cash is over half the price, −17 % if its newer product stalls | February 2027 |
 | [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |

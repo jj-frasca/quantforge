@@ -2,7 +2,7 @@
 
 - **Date** 2026-12-24
 - **Session** Claude #448
-- **Data** SEC filings and one IRS table. No new prices: every price and forecast return below was already published in the dossiers.
+- **Data** SEC filings and one IRS table. For the nine survivors, every price and forecast return was already published in the dossiers. Prices are new only for the second group.
 - **Rows** [capital-years.json](../evidence/FINDING-420/capital-years.json), 235 company-years for 29 companies
 
 **Answer: for most, no. Of the nine companies that still pass with every recorded fault (Crocs left out), only H&R Block, Pool and Bright Horizons earned clearly more than
@@ -72,7 +72,8 @@ Both match within 7 %. Grand Canyon added only $36M since 2021, too little to te
 - **Rivals:** its own report says that "barriers to entry in our industry are relatively low". Home Depot has owned a rival pool wholesaler, Heritage, since 2024.
 - **New money:** 13 % since 2019, but that is what is left of the boom: half of the profit gained by 2021 has gone. Profit fell by $446M after 2022 while capital fell by only $296M.
 - **Price:** at $199.62 the base case returns 10.7 %. If the multiple falls from 19.4 to 15 it returns 1.8 %. If sales are slow as well, −5.7 %.
-- **Against SiteOne,** which does the same for landscapers: it earned 8 % on new money and has 12 % on all capital, so Pool is the better business. SiteOne is in a sealed test, so I do not compare prices.
+- **Against SiteOne,** which does the same for landscapers: it earned 8 % on new money and has 12 % on all capital, so Pool is the better business. Price does
+  not separate them: if its multiple falls from 23 to 15, SiteOne returns 0.8 %, though its base case is higher at 15.0 %. I first wrote that SiteOne was in a sealed test. That was wrong.
 - **What could help:** two quarters of volume growth, and the Team Horner purchase, if its price turns out to be fair.
 - **What ends it:** an operating margin below 10 % in 2027, sales growth under 2 % for a year, or a large maker selling directly.
 
@@ -86,6 +87,16 @@ Both match within 7 %. Grand Canyon added only $36M since 2021, too little to te
   faults, and two lawsuits cannot be sized. Grand Canyon's risk can at least be watched in GCU's accounts.
 - **What could help:** GCU refinances early, or the first forecast under the new contract in February is good.
 - **What ends it:** GCU has not refinanced its 2028 bonds by the end of 2027, or it asks to change the contract.
+
+## A second group, chosen on new money first
+
+I then searched all American filers for companies that earned at least 20 % on money added since 2019, with profit no lower than in 2022 and modest debt. 125 passed, and 55 of them are outside the
+sealed tests and have no dossier. No share price was used until after that step.
+
+- **Most are expensive.** About two thirds of those I priced offer less than 5 % a year in owner earnings.
+- **The cheaper ones are often being bought.** MarketAxess was taken over on December 18, Payoneer and Lantheus have agreed deals, and JBS has offered to buy the rest of Pilgrim's Pride. Their prices follow the deals.
+- **I valued two of the rest.** [Mueller Industries](../equity/MLI-2026-12-24/README.md) returns 5.6 % a year in the base case and [Primoris](../equity/PRIM-2026-12-24/README.md) 6.3 %. Neither passes.
+- **The measure can mislead.** Mueller's 61 % rests on copper margins that rose after 2020. Primoris showed 24 % in December 2025, just before six solar projects went wrong. A high past return on new money does not show that it lasts.
 
 ## What to do now
 
