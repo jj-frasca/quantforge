@@ -9,9 +9,6 @@ SEC filings only; no price, return, order or signal. From backend/:
 import gzip
 import json
 import sys
-import time
-import urllib.error
-import urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -20,11 +17,11 @@ from typing import Any
 
 from app.research.equity import base_rates as br
 from app.research.equity.scenario import DossierInputs
+from app.research.equity.sec_frames import fetch_frame
 
 EQUITY = Path(__file__).resolve().parents[2] / "docs" / "equity"
 YEARS = range(2009, 2026)
 START_YEARS = range(2010, 2023)
-INSTANT = {"RealEstateInvestmentPropertyNet"}
 TAGS = (
     *br.REVENUE,
     *br.OPERATING_CASH,
@@ -33,22 +30,7 @@ TAGS = (
     *br.INTEREST,
     *br.EXCLUDED_IF_REPORTED,
 )
-HEADERS = {"User-Agent": "QuantForge-research-bot"}
 DRAWS, SEED = 1000, 492
-
-
-def _fetch(folder: Path, tag: str, year: int) -> None:
-    period = f"CY{year}Q4I" if tag in INSTANT else f"CY{year}"
-    url = f"https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/USD/{period}.json"
-    time.sleep(0.5)
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as r:
-            body = r.read()
-    except urllib.error.HTTPError as error:
-        if error.code != 404:
-            raise
-        body = b'{"data": []}'  # no filer used this tag in this year
-    (folder / f"{tag}_{year}.json").write_bytes(body)
 
 
 def fetch(folder: Path) -> None:
@@ -56,7 +38,7 @@ def fetch(folder: Path) -> None:
         raise SystemExit(f"{folder} is not empty")
     jobs = [(folder, tag, year) for tag in TAGS for year in YEARS]
     with ThreadPoolExecutor(4) as pool:
-        list(pool.map(lambda job: _fetch(*job), jobs))
+        list(pool.map(lambda job: fetch_frame(*job), jobs))
 
 
 def build_windows(folder: Path) -> list[br.Window]:

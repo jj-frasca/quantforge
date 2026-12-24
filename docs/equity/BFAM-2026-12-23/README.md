@@ -96,7 +96,8 @@ I checked the cash flow statement and balance sheet against the September report
   regulator finds that the July breaches were not fixed.
 - On 10 December Ofsted said the company had met all three actions in that notice, but some nurseries still need to improve. It plans to
   put a condition on the company's registration. The company can object.
-- The law firm now represents more than 70 families, up from 45. A safeguarding review of the London case is expected in January 2027.
+- The law firm says it now represents more than 70 families, up from 45. No court has decided any of these claims. The firm also expects a
+  safeguarding review of the London case in January 2027.
 - The view stays "wait". The September finding counts against the base case, and the December one only partly answers it. Do not use the
   13.9 % until the review is out and the company has sized the claims.
 

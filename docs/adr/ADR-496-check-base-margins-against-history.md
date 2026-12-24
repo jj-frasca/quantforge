@@ -36,7 +36,9 @@ Halfway had the smallest typical miss when the latest margin was above average.
 It is milder than history, where only about a quarter of the gap was left.
 
 `scripts/margin_persistence.py` rebuilds the evidence in
-`docs/evidence/ADR-496/margins.json.gz` from the ADR-492 downloads.
+`docs/evidence/ADR-496/margins.json.gz` from the ADR-492 downloads. Its
+`build-dossier-tags` command does the same with the dossiers' own rules
+(software taken off, more tags accepted) and wrote `margins-dossier-tags.json.gz`.
 
 ## Consequences
 

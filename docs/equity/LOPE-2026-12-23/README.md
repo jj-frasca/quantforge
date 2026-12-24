@@ -106,7 +106,8 @@ Added 2026-12-24, after the peer agent found GCU's published accounts.
 - **It is not in trouble today.** It met its loan terms in June. Cash and investments rose to $611M in September, but most of that rise is
   autumn fees paid in advance.
 - **A fee cut would hurt.** If the company earned 5 % less from GCU and saved no costs, the base case would return about 5 % a year. With
-  10 % less it would lose about 2 %. I know of no talks about this. GCU cannot end the agreement early just because it wants to.
+  10 % less it would lose about 2 %. Both assume that lower profit cuts its tax by 20 % of the loss. With no tax saved, the results are about
+  3 % and −6 %. I know of no talks about this. GCU cannot end the agreement early just because it wants to.
 
 This does not change the inputs. It adds one sign that the base case is broken: GCU fails to refinance the 2028 bonds by the end of 2027.
 

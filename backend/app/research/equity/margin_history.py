@@ -21,14 +21,14 @@ _FALLBACK = {
     "PaymentsForCapitalImprovements": br.CAPITAL_SPENDING,
     "RestrictedStockExpense": br.STOCK_PAY,
 }
+DOSSIER_TAGS = (*_SOFTWARE, *_FALLBACK)
 _TAGS = (
     *br.REVENUE,
     *br.OPERATING_CASH,
     *br.CAPITAL_SPENDING,
     *br.STOCK_PAY,
     *br.INTEREST,
-    *_SOFTWARE,
-    *_FALLBACK,
+    *DOSSIER_TAGS,
 )
 WINDOW = 5
 AHEAD = 3
@@ -46,11 +46,23 @@ def _items_by_year(facts: Mapping[str, Any]) -> dict[str, dict[str, float]]:
     for tag in dollars:
         for end, figure in annual_series({"facts": {"us-gaap": dollars}}, tag).items():
             years.setdefault(end, {})[tag] = figure.value
-    for row in years.values():
-        for tag, usual in _FALLBACK.items():
-            if tag in row and not any(t in row for t in usual):
-                row[usual[0]] = row[tag]
-    return dict(sorted(years.items()))
+    return {end: _with_fallbacks(row) for end, row in sorted(years.items())}
+
+
+def _with_fallbacks(row: Mapping[str, float]) -> dict[str, float]:
+    filled = dict(row)
+    for tag, usual in _FALLBACK.items():
+        if tag in filled and not any(t in filled for t in usual):
+            filled[usual[0]] = filled[tag]
+    return filled
+
+
+def dossier_earnings(row: Mapping[str, float]) -> tuple[float, float] | None:
+    """(revenue, owner earnings before interest) for one year, by the dossiers' own rules."""
+    found = br.owner_earnings(_with_fallbacks(row))
+    if found is None:
+        return None
+    return found[0], found[1] - max((row[t] for t in _SOFTWARE if t in row), default=0.0)
 
 
 def owner_margins(
@@ -63,10 +75,9 @@ def owner_margins(
     margins = {}
     receipts = one_off or {}
     for end, row in _items_by_year(facts).items():
-        found = br.owner_earnings(row)
+        found = dossier_earnings(row)
         if found is not None and found[0] > 0:
-            software = max((row[t] for t in _SOFTWARE if t in row), default=0.0)
-            margins[end] = (found[1] - software - receipts.get(end, 0.0)) / found[0]
+            margins[end] = (found[1] - receipts.get(end, 0.0)) / found[0]
     if unknown := receipts.keys() - margins.keys():
         raise ValueError(f"no margin for {sorted(unknown)}, so no one-off can be taken out")
     return margins
@@ -100,6 +111,24 @@ class Later(NamedTuple):
     later: float
 
 
+def _qualifies(by_year: Mapping[int, float], year: int) -> bool:
+    return (
+        all(year - k in by_year for k in range(WINDOW)) and MARGINS[0] <= by_year[year] < MARGINS[1]
+    )
+
+
+def without_later(margins: Mapping[int, Mapping[int, float]], last: int = 2025) -> int:
+    """Company-years that would count, but whose margin three years later is not known.
+
+    Years whose later figure falls after `last` are too recent to count as missing.
+    """
+    return sum(
+        _qualifies(by_year, year) and year + AHEAD <= last and year + AHEAD not in by_year
+        for by_year in margins.values()
+        for year in by_year
+    )
+
+
 def persistence(margins: Mapping[int, Mapping[int, float]]) -> list[Later]:
     """Every company-year with five years behind it and the margin three years later."""
     return [
@@ -112,7 +141,5 @@ def persistence(margins: Mapping[int, Mapping[int, float]]) -> list[Later]:
         )
         for cik, by_year in margins.items()
         for year in sorted(by_year)
-        if all(year - k in by_year for k in range(WINDOW))
-        and year + AHEAD in by_year
-        and MARGINS[0] <= by_year[year] < MARGINS[1]
+        if _qualifies(by_year, year) and year + AHEAD in by_year
     ]

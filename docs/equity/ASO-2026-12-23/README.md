@@ -72,7 +72,7 @@ They are in `inputs-stores.json`, written before either file was run.
 
 I checked the cash flow statement, share count and spending forecast against the October report on 2026-12-24. No input changed.
 
-- Cash, debt and the share count come from the same date.
+- Cash and debt are from October 31. The share count is from December 1, and it had barely moved since October 31 (60.7M on both dates).
 - **The holiday quarter decides this one.** If the margin starts and stays at the 3.7 % of the last twelve months, the base case returns
   1.6 % a year, not 11.5 %.
 - Capital spending was $191M in nine months, and the company expects $200M to $220M for the year.

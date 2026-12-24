@@ -14,6 +14,7 @@ from app.research.equity.margin_history import (
     halfway,
     owner_margins,
     persistence,
+    without_later,
 )
 
 EQUITY = Path(__file__).resolve().parents[3] / "docs" / "equity"
@@ -221,3 +222,57 @@ def test_study_builds_from_saved_filings_and_reports_the_misses(
     out = capsys.readouterr().out
     assert "1 cases; typical miss: latest year 4.0, average 4.0, halfway 0.0" in out
     assert "gap at the start 8.0, three years later 4.0" in out
+
+
+def _save_frames(folder: Path, tags: tuple[str, ...], **values: dict[int, float]) -> None:
+    for tag in tags:
+        for year in margin_persistence.YEARS:
+            data = [{"cik": 7, "val": values[tag][year]}] if year in values.get(tag, {}) else []
+            (folder / f"{tag}_{year}.json").write_text(json.dumps({"data": data}))
+
+
+def test_study_with_dossier_tags_takes_off_software_and_accepts_other_cash_tags(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    years = range(2015, 2024)
+    _save_frames(
+        tmp_path,
+        (*margin_persistence.TAGS, *margin_persistence.DOSSIER_TAGS),
+        **{
+            REVENUE: dict.fromkeys(years, 1e9),
+            f"{CASH}ContinuingOperations": dict.fromkeys(years, 0.2e9),
+            CAPEX: dict.fromkeys(years, 0.05e9),
+            "RestrictedStockExpense": dict.fromkeys(years, 0.01e9),
+            "PaymentsForSoftware": dict.fromkeys(years, 0.04e9),
+        },
+    )
+    assert margin_persistence.build(tmp_path) == {}
+    margins = margin_persistence.build(tmp_path, dossier_tags=True)
+    assert margins == {7: dict.fromkeys(years, pytest.approx(0.10))}
+    saved = tmp_path / "out.json.gz"
+    margin_persistence.main(["build-dossier-tags", str(tmp_path), str(saved)])
+    margin_persistence.main(["report", str(saved)])
+    out = capsys.readouterr().out
+    assert "all: 2 cases" in out
+    assert "2 more cases have no margin three years later" in out
+
+
+def test_cases_without_a_later_margin_are_counted_only_if_they_would_have_qualified() -> None:
+    steady = dict.fromkeys(range(2015, 2020), 0.10)
+    assert without_later({1: steady}) == 1
+    assert without_later({1: {**steady, 2022: 0.10}}) == 0
+    assert without_later({1: {**steady, 2019: 0.01}}) == 0
+    assert without_later({1: {**steady, 2024: 0.10}}, last=2021) == 0
+
+
+def test_dossier_tags_are_fetched_into_a_folder_that_has_the_base_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[tuple[str, int]] = []
+    monkeypatch.setattr(
+        margin_persistence, "fetch_frame", lambda _folder, tag, year: asked.append((tag, year))
+    )
+    margin_persistence.main(["fetch-dossier-tags", str(tmp_path)])
+    wanted = {(t, y) for t in margin_persistence.DOSSIER_TAGS for y in margin_persistence.YEARS}
+    assert set(asked) == wanted
+    assert len(asked) == len(wanted)

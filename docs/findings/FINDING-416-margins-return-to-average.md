@@ -79,7 +79,8 @@ when interest rates are high, and they were near zero in 2021. Each of these now
   the payout taken out, its base case returns 7.9 % at the halfway margin. I looked for other jumps like this only by eye, so some may remain.
 - The study leaves out spending on software and accepts fewer tags than the dossier files do. I reran it the dossier way on 2026-12-24
   and the result holds. The typical good gap fell from 2.9 points to 1.0 (7,943 cases, 1,678 companies), against 3.0 to 0.8 above. The
-  typical misses were the same: 4.3 for the latest year, 3.9 for the average and 3.9 for halfway.
+  typical misses were the same: 4.3 for the latest year, 3.9 for the average and 3.9 for halfway. Of the 7,943, 4,927 started above their
+  average and 3,016 below it. Another 1,699 cases have no figure three years later.
 - "About a quarter was left" compares two medians. It does not mean that each company keeps a quarter of its gap.
 - The guesses differ little: 3.8 or 3.9 points against 4.3. I did not test that on data I had not seen.
 - The results can stack. Central Garden survives here, but returns only 8.6 % a year if its seasonal cash is removed too. The peer agent
@@ -88,3 +89,6 @@ when interest rates are high, and they were near zero in 2021. Each of these now
 
 To repeat it, from `backend/`:
 `PYTHONPATH=. uv run python scripts/margin_persistence.py report ../docs/evidence/ADR-496/margins.json.gz`
+
+For the rerun with the dossiers' own tags, use `margins-dossier-tags.json.gz` in the same folder. The tags are listed in
+`app/research/equity/margin_history.py`, and the script's first lines say how to rebuild both files from SEC data.
