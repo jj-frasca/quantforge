@@ -80,6 +80,8 @@ I read the latest quarterly and annual reports again on 2026-12-24. No input cha
 - **The margin is the weak point.** Owner earnings averaged 3.0 % of sales over the last five full years, which include the overstocked year to January 2023. If the margin ends halfway back to
   that average, the return is about zero.
 - **Cash had help from tax.** Of $514M of operating cash in nine months, $79M is tax put off to later years. The starting margin does not count it.
+- **The base case needs spending to fall.** If capital spending stays at this year's $475M instead of my $325M, the base case returns −5.4 % a year, with the cash correction above. That is a test, not a forecast: next year's plan comes in March.
+- **It still owes $19M to a housing tax-credit fund.** Its books value the stake at $20M, so I count neither.
 - **It has signed 34 more store leases** worth $120M that had not begun by January.
 - No debt, supplier-finance programme or large disputed tax appears in the filings.
 
