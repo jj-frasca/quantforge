@@ -95,6 +95,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [TaskUs](TASK-2026-12-23/README.md) | 2026-12-23 | $9.99 | +10.7 % | $10 | Watch closely; largest client leaving, AI could help or hurt | Late February 2027 |
 | [KBR](KBR-2026-12-23/README.md) | 2026-12-23 | $35.84 | +8.4 % | $34 | Watch; splits in two on January 4, one gas project flatters profit | After January 4, 2027 |
 | [Booz Allen Hamilton](BAH-2026-12-23/README.md) | 2026-12-23 | $106.32 | +8.8 % | $103 | Avoid at this price; sales falling, high multiple | Late January 2027 |
+| [Perdoceo Education](PRDO-2026-12-23/README.md) | 2026-12-23 | $27.95 | +10.5 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules | February 2027 |
+| [Teradata](TDC-2026-12-23/README.md) | 2026-12-23 | $32.33 | +7.9 % | $31 | Watch; looks cheap only because of a one-time payment | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
