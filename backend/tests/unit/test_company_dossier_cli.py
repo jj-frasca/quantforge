@@ -215,3 +215,34 @@ def test_shortlist_command_writes_the_page_from_published_results(source, capsys
     main(["shortlist", str(root)])
     assert "1 of 1 companies" in (root / "SHORTLIST.md").read_text()
     assert "[Abc](ABC-2026-12-23/README.md)" in (root / "SHORTLIST.md").read_text()
+
+
+def test_capital_prints_every_year_and_the_return_on_money_added_since(tmp_path, capsys):
+    def rows(first, last, **start):
+        return [
+            {"end": f"{y}-12-31", "val": v * 1e6, "accn": "a", "filed": f"{y + 1}-02-01"}
+            | {"form": "10-K"}
+            | ({"start": f"{y}-01-01"} if start else {})
+            for y, v in ((2024, first), (2025, last))
+        ]
+
+    tags = {
+        "OperatingIncomeLoss": rows(100, 140, flow=True),
+        "StockholdersEquity": rows(1000, 1200),
+    }
+    saved = tmp_path / "facts.json"
+    saved.write_text(
+        json.dumps(
+            {
+                "entityName": "Example",
+                "cik": 1,
+                "facts": {"us-gaap": {t: {"units": {"USD": r}} for t, r in tags.items()}},
+            }
+        )
+    )
+    main(["capital", str(saved)])
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["years"]["2025-12-31"]["equity"] == 1200
+    assert printed["since"] == {
+        "2024-12-31": {"added": 200, "profit_change": 40, "return_on_added": 0.15}
+    }

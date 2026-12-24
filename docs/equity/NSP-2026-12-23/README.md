@@ -20,7 +20,7 @@ Insperity runs payroll, benefits and human resources for small and medium-sized 
 - **It costs some growth.** The number of workers fell 2 % last quarter, and the company expects a similar fall this quarter.
 - **A new insurance contract limits large claims.** From 2026 its share of one person's yearly claims stops at $500,000, instead of $1M. The contract with UnitedHealthcare covers about 85 % of its health insurance and runs to the end of 2028.
 - **The dividend is larger than today's owner earnings.** It costs about $92M a year. I estimate owner earnings of $79M before interest in 2026.
-- **Most of the cash belongs to others.** It shows $599M in cash and securities, but only $119M is its own. The rest is taxes and wages held for clients. It owes $420M.
+- **Most of the cash belongs to others.** It shows $599M in cash and securities, but only $119M is its own. The rest is taxes and wages held for clients. It owes $419M.
 
 ## Three cases to late 2029
 
@@ -72,7 +72,7 @@ that owner earnings were about 2.9 % of sales in 2023 and 1.9 % in 2024.
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **All $420M of its bank debt falls due on December 15, 2028, inside the forecast.** Cash and today's earnings up to that date would supply about $238M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The credit line has $330M
+- **All $419M of its bank debt falls due on December 15, 2028, inside the forecast.** A $1M letter of credit also uses the credit line, and the inputs count it as debt. Cash and today's earnings up to that date would supply about $238M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The credit line has $330M
   unused, but it ends on the same day. Insperity met its loan terms in September.
 
 ## Sources

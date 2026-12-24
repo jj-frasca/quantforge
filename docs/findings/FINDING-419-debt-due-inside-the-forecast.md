@@ -27,7 +27,7 @@ Last, I read the loan terms of 17 pages that have no table and named no date, or
 | Concentrix | $2.8B by September 2028, then $600M of notes in March 2029 (estimate) | about 3,400 | about 1,310 |
 | Helen of Troy | everything by February 2029, about $25M a year of it earlier | 677 | 198 |
 | **Silgan** (shortlist) | notes in February and June 2028 | 1,168 | 620 |
-| Insperity | the whole credit line in December 2028 | 420 | 238 |
+| Insperity | everything drawn on the credit line, in December 2028 | 419 | 238 |
 | Scholastic | bank loans by November 2029 | 300 | 206 |
 | Polaris | $500M in March 2029 and about $605M in December 2029 | 1,105 | 846 |
 | Parsons | $450M in 2028 and $800M in March 2029 | 1,250 | 816 |
