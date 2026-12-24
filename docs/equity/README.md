@@ -79,6 +79,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Innospec](IOSP-2026-12-23/README.md) | 2026-12-23 | $75.63 | +9.4 % | $74 | No debt but weak cash; −4 % to −7 % if raw material costs stay high | February 2027 |
 | [Strategic Education](STRA-2026-12-23/README.md) | 2026-12-23 | $50.67 | +12.2 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment | Late February 2027 |
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | 2026-12-23 | $111.78 | +11.6 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment | Mid-February 2027 |
+| [Scholastic](SCHL-2026-12-23/README.md) | 2026-12-23 | $34.23 | +6.9 % | $31 | Wait; thin cash and new debt, −23 % to −13 % if school budgets stay tight | March 2027 |
+| [Hackett Group](HCKT-2026-12-23/README.md) | 2026-12-23 | $12.52 | +6.4 % | $11 | Wait; −26 % to −15 % if AI replaces part of its advice | Mid-February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
