@@ -78,6 +78,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Moelis](MC-2026-12-24/README.md) | 2026-12-24 | $45.38 | +11.4 % | $47 | Wait for $39 to $45; grows faster, but made a loss in 2023, −25 % to −20 % in a deal slump | February 2027 |
 | [CVR Partners](UAN-2026-12-24/README.md) | 2026-12-24 | $93.90 | −1.1 % | $68 | Too expensive; needs war to keep fertiliser scarce, −24 % to −19 % if supply returns | February 2027 |
 | [LSB Industries](LXU-2026-12-24/README.md) | 2026-12-24 | $9.83 | +5.2 % | $8.60 | Wait; a $185M court award is under appeal and would lift the return to +10.8 %, −44 % to −38 % if fertiliser supply returns | February 2027 |
+| [Boyd Gaming](BYD-2026-12-24/README.md) | 2026-12-24 | $77.89 | +7.1 % | $72 | Wait for $56 to $72; steady and buying back shares, but Las Vegas is soft, −21 % to −13 % if gamblers spend less | February 2027 |
+| [Churchill Downs](CHDN-2026-12-24/README.md) | 2026-12-24 | $96.15 | +6.9 % | $88 | Wait for $69 to $88; selling its casinos helps only if the rest earns a higher multiple, −21 % to −12 % if gamblers spend less | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |

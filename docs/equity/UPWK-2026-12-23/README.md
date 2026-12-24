@@ -83,3 +83,13 @@ SEC EDGAR, CIK 1627475 (`facts.json` holds annual figures with accession numbers
 - 10-Q for the quarter to 2026-09-30: 0001627475-26-000055; results and forecast: 0001627475-26-000053
 - Workforce cuts, 2026-05-07: 0001627475-26-000033
 - 10-K for 2025: 0001627475-26-000012
+
+## Second check
+
+**I understated the job cuts.** The page says about a fifth of the workforce. The May plan was about 24 %, and on 10 November the company raised it to about 37 %, including cuts at a subsidiary. It should finish in early 2027.
+
+**Bigger cuts can lift profit, but I cannot yet tell by how much.** The company gives no savings figure. If they add 4 points to the final margin and cost another $15M, the base case returns about 11.9 % a year, not 4.7 %. If client spending also keeps revenue falling 10 % a year, it returns 7.2 %.
+
+**The view stays the same.** The cuts could also slow the marketplace further. February's profit forecast for 2027 will be the first real evidence. A price near $6 still earns 10 % without any help from the cuts.
+
+Source: 8-K/A of 2026-11-12, 0001627475-26-000058. No input changed.
