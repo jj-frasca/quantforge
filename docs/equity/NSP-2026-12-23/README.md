@@ -68,6 +68,13 @@ that owner earnings were about 2.9 % of sales in 2023 and 1.9 % in 2024.
 - Cash from operations swings by hundreds of millions with the day on which clients pay, so I built owner earnings from adjusted EBITDA.
 - Growth, margins and multiples are my judgement. Yahoo had not yet published the daily close, so the price is its last trade of the day.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **All $420M of its bank debt falls due on December 15, 2028, inside the forecast.** Cash and today's earnings up to that date would supply about $238M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The credit line has $330M
+  unused, but it ends on the same day. Insperity met its loan terms in September.
+
 ## Sources
 
 SEC EDGAR, CIK 1000753 (`facts.json` holds annual figures with accession numbers):

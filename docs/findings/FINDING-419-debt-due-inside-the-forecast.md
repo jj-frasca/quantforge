@@ -4,7 +4,7 @@
 - **Session** Claude #447
 - **Data** SEC filings only; no prices or returns beyond those already in the dossiers
 
-**Answer: not always. Eight pages left out loans that fall due inside the three-year forecast and that the company could not repay, or only just, from
+**Answer: not always. Ten pages left out loans that fall due inside the three-year forecast and that the company could not repay, or only just, from
 its cash and three years of earnings.** Each now has a note. No published return changes.
 
 ## Why it matters
@@ -17,6 +17,7 @@ borrowing alone changes my returns little. The danger is having to sell shares o
 **Corrected later the same day.** The first version listed nine companies and compared every debt with three full years of earnings. Two were wrong. Gray and ANI had
 refinanced after their September balance sheets, and both pages already cited the new loans. For the other seven, the last column now stops at the date when the debt falls due.
 I then compared each year on its own for all 87 companies with a table, which added Concentrix.
+Last, I read the loan terms of 17 pages that have no table and named no date, or not every date. That added Insperity and Progress.
 
 "Ready by then" is the cash in the dossier plus its starting owner earnings after interest, up to the last date in the row.
 
@@ -26,6 +27,8 @@ I then compared each year on its own for all 87 companies with a table, which ad
 | Concentrix | $2.8B by September 2028, then $600M of notes in March 2029 (estimate) | about 3,400 | about 1,310 |
 | Helen of Troy | everything by February 2029, about $25M a year of it earlier | 677 | 198 |
 | **Silgan** (shortlist) | notes in February and June 2028 | 1,168 | 620 |
+| **Progress Software** (shortlist) | the bank loan by about November 30, 2029, unless its 2030 notes are dealt with first | 1,180 | 757 |
+| Insperity | the whole credit line in December 2028 | 420 | 238 |
 | Scholastic | bank loans by November 2029 | 300 | 206 |
 | Polaris | $500M in March 2029 and about $605M in December 2029 | 1,105 | 846 |
 | Parsons | $450M in 2028 and $800M in March 2029 | 1,250 | 816 |

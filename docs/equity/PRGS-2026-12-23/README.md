@@ -90,6 +90,9 @@ I checked this page against the December preliminary results again on 2026-12-24
   $300M, it returns 8.7 %. With both it returns 7.4 %.
 - The assumed margin of 22 % is below the five-year average of 24.0 % ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)). The margin is not the weak point. Sales
   and debt are.
+- **Nearly all the debt falls due around the end of the forecast** ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The bank loan of about $1.18B ends in July 2030. It ends about November 30, 2029 instead unless
+  Progress first repays or replaces its $450M of notes, which fall due on March 1, 2030, or passes a test of its cash. Cash and today's earnings up to that November would supply about $757M. So Progress
+  has to borrow again, and the price it pays will depend on whether revenue has recovered. No case shows that.
 
 ## Sources
 
