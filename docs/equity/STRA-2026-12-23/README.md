@@ -79,6 +79,22 @@ I checked cash, taxes and the share count against the September report on 2026-1
 - **The cash matters.** If none of the $138.6M were spare, because students pay before the teaching is done, the base case would return
   8.8 % a year, not 12.2 %. Tuition paid in advance was $96M in September.
 
+**First evidence on the loan limits, added 2026-12-24.** The Urban Institute compared federal loans paid out from July to September 2026 with a year earlier. The Clearinghouse counted students at 46 % of US colleges.
+
+| All US colleges | Change |
+|---|---|
+| Graduate loans paid out, dollars | −14 % |
+| Graduate students | −1.6 % |
+| Master's students | −3.7 % |
+
+- **Borrowing fell far more than student numbers,** so most students seem to have found another way to pay, or borrowed less.
+- **For-profit colleges saw a smaller percentage fall in loans** than public and nonprofit ones. The report gives no figure for them.
+- **Strategic Education's own count fell 1.1 %** in the same quarter. Its report does not say how graduate students did.
+- **It is early.** The limits apply mainly to new students, so the effect should grow as current ones finish. Both reports are preliminary, and neither names this company's schools.
+
+No input changes. Sources: [Urban Institute, 15 December](https://www.urban.org/urban-wire/federal-data-indicates-student-borrowing-down-13-percent-fall) and
+[National Student Clearinghouse](https://www.studentclearinghouse.org/news/total-higher-ed-enrollment-holds-steady-in-preliminary-fall-enrollment-trends-report/). The final student count is due in January 2027.
+
 ## Sources
 
 SEC EDGAR, CIK 1013934 (`facts.json` holds annual figures with accession numbers):

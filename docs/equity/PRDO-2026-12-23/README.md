@@ -90,6 +90,22 @@ The base case is only just above 10 %, and small changes push it below:
 | Advance tuition at December's level | +9.9 % | −13.2 % |
 | Also a $260M court loss, which is an example and not an estimate | +5.6 % | −20.3 % |
 
+**First evidence on the loan limits, added 2026-12-24.** The Urban Institute compared federal loans paid out from July to September 2026 with a year earlier. The Clearinghouse counted students at 46 % of US colleges.
+
+| All US colleges | Change |
+|---|---|
+| Graduate loans paid out, dollars | −14 % |
+| Graduate students | −1.6 % |
+| Master's students | −3.7 % |
+
+- **Borrowing fell far more than student numbers,** so most students seem to have found another way to pay, or borrowed less.
+- **For-profit colleges saw a smaller percentage fall in loans** than public and nonprofit ones. The report gives no figure for them.
+- **Perdoceo's forecast leans on private loans.** It assumes that the end of graduate PLUS loans is not material, because new students can borrow from private lenders. If those lenders refuse, that assumption fails.
+- **It is early.** The limits apply mainly to new students, so the effect should grow as current ones finish. Both reports are preliminary, and neither names this company's schools.
+
+No input changes. Sources: [Urban Institute, 15 December](https://www.urban.org/urban-wire/federal-data-indicates-student-borrowing-down-13-percent-fall) and
+[National Student Clearinghouse](https://www.studentclearinghouse.org/news/total-higher-ed-enrollment-holds-steady-in-preliminary-fall-enrollment-trends-report/). The final student count is due in January 2027.
+
 ## Sources
 
 SEC EDGAR, CIK 1046568 (`facts.json` holds annual figures with accession numbers; capital spending is read from the cash flow statements):
