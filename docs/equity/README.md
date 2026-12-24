@@ -87,6 +87,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Hackett Group](HCKT-2026-12-23/README.md) | 2026-12-23 | $12.52 | +6.4 % | $11 | Wait; −26 % to −15 % if AI replaces part of its advice | Mid-February 2027 |
 | [Mattel](MAT-2026-12-23/README.md) | 2026-12-23 | $13.81 | +10.6 % | $14 | Wait; needs a recovery, −17 % to −11 % if Barbie keeps shrinking; takeover interest reported, no offer | February 2027 |
 | [Open Text](OTEX-2026-12-23/README.md) | 2026-12-23 | $21.23 | +9.0 % | $21 | Watch closely; heavy debt, −25 % to −8 % if support income falls faster | 10 February 2027 |
+| [GoodRx](GDRX-2026-12-23/README.md) | 2026-12-23 | $2.12 | +9.0 % | $2.06 | Avoid for now; weak controls, one large customer, −35 % to −22 % if drug-maker fees fall | Late February 2027 |
+| [United Parks](PRKS-2026-12-23/README.md) | 2026-12-23 | $31.23 | +8.8 % | $30 | Avoid for now; heavy debt, near-total loss if attendance keeps falling | Late February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
