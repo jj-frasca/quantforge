@@ -75,7 +75,8 @@ I read the latest quarterly and annual reports again on 2026-12-24. No input cha
 
 - **The starting profit holds.** The company's own profit after tax without one-offs adds up to $530M over 12 months, against the $520M I used. Those one-offs are the tariff refunds, a
   $16M British tax benefit this year and a $46M gift to charity in the quarter to January.
-- **$25M of the cash belongs to staff pension savings.** Without it the base case returns 11.4 % a year, not 11.6 %.
+- **The cash is about $53M too high.** The company spent $28M on its own shares after October, and my December share count already reflects that. Another $25M sits in a trust for staff
+  deferred pay. Without both, the base case returns 11.3 % a year, not 11.6 %.
 - **The margin is the weak point.** Owner earnings averaged 3.0 % of sales over the last five full years, which include the overstocked year to January 2023. If the margin ends halfway back to
   that average, the return is about zero.
 - **Cash had help from tax.** Of $514M of operating cash in nine months, $79M is tax put off to later years. The starting margin does not count it.

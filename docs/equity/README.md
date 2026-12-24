@@ -11,7 +11,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md).
 
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
-It also shows what is left of each when every measured fault found later is applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).
+It also shows what is left of each when the faults recorded later are applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).
+Crocs is among the companies in bold only because its page has no file of recorded faults. About $640M of tax it may owe is counted in two of its bad cases but not in the base case. Counted there too, the base case returns 8.7 % a year and it fails.
 
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|

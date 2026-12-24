@@ -186,7 +186,7 @@ the base case again with the margin ending halfway between today's and the compa
 {lasting} of the {known} companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
-every measured fault together with the lower margin, and gives the base return and the worst stress return
+every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
 ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only {standing} of the {checked} with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
@@ -202,7 +202,7 @@ the price and the next review date, before anything else.
 
 Prices are those on each dossier's date. The smallest loss in any case comes first.
 
-| Company | Price | Base return a year | Same, margin halfway to its average | With every known fault: base / worst stress | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
+| Company | Price | Base return a year | Same, margin halfway to its average | With every recorded fault: base / worst stress | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
 |---|---|---|---|---|---|---|---|---|
 {rows}
 """

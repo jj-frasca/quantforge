@@ -19,18 +19,18 @@ class Corrections(BaseModel):
 
 
 def correct(inputs: DossierInputs, corrections: Corrections) -> DossierInputs:
-    """The same dossier with less cash, more owed and lower margins. Missing cash becomes debt."""
+    """The same dossier with less cash, more owed and lower margins. Missing cash becomes a claim."""
     cash = inputs.cash + corrections.cash
+    owed = corrections.claims + max(-cash, 0.0)
     return DossierInputs.model_validate(
         inputs.model_dump()
         | {
             "cash": max(cash, 0.0),
-            "debt": inputs.debt + max(-cash, 0.0),
             "current_margin": inputs.current_margin + corrections.margin,
             "cases": {
                 name: case.model_dump()
                 | {
-                    "claims": case.claims + corrections.claims,
+                    "claims": case.claims + owed,
                     "final_margin": case.final_margin + corrections.margin,
                 }
                 for name, case in inputs.cases.items()

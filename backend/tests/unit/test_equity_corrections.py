@@ -52,9 +52,12 @@ def test_each_correction_reaches_its_own_input() -> None:
     assert [c.final_margin for c in fixed.cases.values()] == pytest.approx([0.07, 0.12, 0.15])
 
 
-def test_cash_that_was_never_there_becomes_debt() -> None:
-    fixed = correct(_inputs(), Corrections(cash=-50, why="x"))
-    assert (fixed.cash, fixed.debt) == (0, 60)
+@pytest.mark.parametrize("own", [{}, {"debt": 0, "after_tax_interest": 0}])
+def test_more_cash_than_there_was_becomes_a_claim(own: dict[str, Any]) -> None:
+    before = _inputs(**own)
+    fixed = correct(before, Corrections(cash=-50, claims=5, why="x"))
+    assert (fixed.cash, fixed.debt) == (0, before.debt)
+    assert [c.claims for c in fixed.cases.values()] == [26, 26, 26]
 
 
 @given(st.floats(-60, 0), st.floats(0, 60), st.floats(-0.05, 0), st.floats(0, 0.3))
