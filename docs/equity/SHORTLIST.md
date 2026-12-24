@@ -1,6 +1,6 @@
 # Shortlist
 
-**36 of 202 companies pass both tests.** This page is made by a program from the
+**37 of 204 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,17 +10,17 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 2 of the 36 stay above
+case is usually worse, and for a company with debt it can be a total loss. Only 3 of the 37 stay above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-15 of the 33 companies with five years of figures still return 10 % a year.
+16 of the 34 companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
 every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
-([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 12 of the 34 with enough figures still pass both tests.
+([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 13 of the 35 with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
 
@@ -38,6 +38,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | Company | Price | Base return a year | Same, margin halfway to its average | With every recorded fault: base / worst stress | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
 |---|---|---|---|---|---|---|---|---|
 | [Gentex](GNTX-2026-12-23/README.md) | $19.86 | +14.2 % | +11.5 % | **+11.5 % / −4.2 %** | −4.2 % | −7.3 % | $22 | Worth a closer look; no debt, and −4 % to +2 % if car makers cut back |
+| [First American](FAF-2026-12-24/README.md) | $59.95 | +13.1 % | +12.6 % | **+12.6 % / −5.2 %** | −5.2 % | −7.3 % | $65 | Follow closely; title insurer at 8 times earnings, but orders are falling now, −5 % to −2 % if they stay low |
 | [Danaos](DAC-2026-12-24/README.md) | $150.70 | +18.4 % | not known | not known | −1.0 % | −8.4 % | $188 | Follow closely; two thirds of book value with half of 2029 already signed, −1 % to +6 % if charter rates halve, but only 16 % of its cash has reached holders |
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | $27.95 | +10.5 % | +9.9 % | +9.2 % / −5.4 % | −4.5 % | −12.2 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules |
 | [Central Garden & Pet](CENTA-2026-12-23/README.md) | $31.07 | +16.5 % | +10.7 % | +8.6 % / −9.2 % | −6.3 % | −12.2 % | $37 | Watch closely; a better balance than most, −6 % if retailers buy direct, but two purchases hide the numbers |

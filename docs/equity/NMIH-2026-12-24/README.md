@@ -94,3 +94,11 @@ SEC EDGAR, CIK 1547903 (`facts.json` holds annual figures with accession numbers
 - Rivals: Enact 10-Q 0001823529-26-000242; Essent 10-Q 0001448893-26-000032
 - Milliman, "PMI market trends and highlights: 3Q 2026"; Executive Order 14438
 - House prices: S&P Case-Shiller national index, from FRED (CSUSHPINSA). Share prices: Yahoo closes
+
+## Second check
+
+**One national price measure has now turned down.** The National Association of Realtors put the median price of an existing home at $409,400 in November, 0.1 % below a year before. "National house prices fall from a year before" is on my list of events that break the base case.
+
+I do not count it as broken yet. The median moves with the mix of homes sold, and sales were 15 % lower than a year before. The Case-Shiller index follows the same homes over time, and it was still 2.1 % higher in September. If that index falls too, use the housing slump returns in place of the base case.
+
+Source: National Association of Realtors figures for November 2026, as reported in the press. No input changed.
