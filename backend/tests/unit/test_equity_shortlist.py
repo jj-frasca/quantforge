@@ -19,6 +19,7 @@ def _entry(
     bear: float = -0.2,
     symbol: str = "XYZ",
     halfway: float | None = None,
+    corrected: tuple[float, float] | None = None,
 ) -> Entry:
     return Entry(
         symbol=symbol,
@@ -31,6 +32,7 @@ def _entry(
         ceiling=11.0,
         view="Watch",
         halfway=halfway,
+        corrected=corrected,
     )
 
 
@@ -128,7 +130,7 @@ def test_the_page_says_how_many_were_left_out_and_why() -> None:
     assert "1 of 3 companies" in page
     assert "1 has no stress case" in page
     assert (
-        "| [XYZ](XYZ-2026-12-23/README.md) | $10.00 | +20.0 % | not known | \N{MINUS SIGN}5.0 % "
+        "| [XYZ](XYZ-2026-12-23/README.md) | $10.00 | +20.0 % | not known | not known | \N{MINUS SIGN}5.0 % "
         "| \N{MINUS SIGN}20.0 % | $11 | Watch |" in page
     )
 
@@ -188,6 +190,57 @@ def test_the_page_counts_the_base_cases_that_survive_the_companys_own_history() 
     assert "| +12.0 % |" in page
     assert "| not known |" in page
     assert "FINDING-416" in page
+
+
+def _full_dossier(root: Path, folder: str) -> None:
+    _dossier(root, folder, 0.12, [-0.05, 0.05, 0.1])
+    case = {"revenue_growth": 0.0, "final_margin": 0.2, "exit_multiple": 10.0, "claims": 0.0}
+    inputs = {
+        "symbol": folder.split("-")[0],
+        "price": 10,
+        "price_date": "2026-12-23",
+        "shares": 10,
+        "cash": 0,
+        "debt": 0,
+        "after_tax_interest": 0,
+        "revenue": 50,
+        "current_margin": 0.2,
+        "years": 1,
+        "index_return": 0.08,
+        "required_return": 0.1,
+    }
+    for name, margin in (("inputs.json", 0.2), ("inputs-x.json", 0.1)):
+        cases = {"base": case | {"final_margin": margin}}
+        (root / folder / name).write_text(json.dumps(inputs | {"cases": cases}))
+
+
+def test_corrections_and_the_faded_margin_count_together(tmp_path: Path) -> None:
+    _full_dossier(tmp_path, "ABC-2026-12-23")
+    [entry] = read_entries(tmp_path)
+    assert entry.corrected is None
+    folder = tmp_path / "ABC-2026-12-23"
+    (folder / "corrections.json").write_text(json.dumps({"claims": 30, "why": "x"}))
+    (folder / "margins.json").write_text(json.dumps({"five_year_average": 0.1}))
+    [entry] = read_entries(tmp_path)
+    assert entry.base == 0.12
+    # Margin 20 % fades to 15 %: 75 of value + 7.5 earned - 30 owed; the stress case ends at 10 %.
+    assert entry.corrected == pytest.approx((-0.475, -0.75))
+
+
+def test_the_page_counts_who_still_passes_with_every_correction() -> None:
+    page = render(
+        [
+            _entry(0.2, 0.0, symbol="AAA", halfway=0.12, corrected=(0.11, -0.05)),
+            _entry(0.2, 0.0, symbol="BBB", halfway=0.12, corrected=(0.09, -0.05)),
+            _entry(0.2, 0.0, symbol="CCC", halfway=0.12, corrected=(0.11, -0.12)),
+            _entry(0.2, 0.0, symbol="DDD"),
+        ]
+    )
+    assert "1 of the 3" in page
+    assert "| +9.0 % / \N{MINUS SIGN}5.0 % |" in page
+    assert "| **+11.0 % / \N{MINUS SIGN}5.0 %** |" in page
+    assert "| +11.0 % / \N{MINUS SIGN}12.0 % |" in page
+    assert page.count("not known") == 2
 
 
 def test_the_committed_page_matches_the_dossiers() -> None:

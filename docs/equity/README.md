@@ -11,6 +11,7 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md).
 
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
+It also shows what is left of each when every measured fault found later is applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).
 
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|
@@ -256,6 +257,8 @@ The assumed index return is 8 % a year for all of them.
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.
+- When a later check finds a fault with a filed figure behind it, add it to `corrections.json` in the dossier folder as well as to the page (ADR-497).
+  Copy the format of another one. Money is in millions, and `margin` is a share, so 1 point is `-0.01`. Then rebuild the shortlist.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
   right or wrong against what was known on its date.
 
