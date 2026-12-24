@@ -119,6 +119,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Fiverr](FVRR-2026-12-23/README.md) | 2026-12-23 | $7.09 | +16.9 % | $8.52 | Worth a closer look; costs less than its cash, but the core business is shrinking fast | February 2027 |
 | [Upbound Group](UPBD-2026-12-23/README.md) | 2026-12-23 | $30.13 | +8.9 % | $29 | Worth watching; fair price, but much debt and open lawsuits | February 2027 |
 | [Oxford Industries](OXM-2026-12-23/README.md) | 2026-12-23 | $24.40 | +18.7 % | $31 | Worth watching; cheap only if profits recover | March 2027 |
+| [Harley-Davidson](HOG-2026-12-23/README.md) | 2026-12-23 | $29.53 | +4.2 % | $25 | Not attractive; most of a recovery is already in the price | February 2027 |
+| [Dropbox](DBX-2026-12-23/README.md) | 2026-12-23 | $35.80 | +7.3 % | $33 | Fairly priced; steady but flat, with rising debt | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
