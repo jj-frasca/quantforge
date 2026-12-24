@@ -142,6 +142,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Etsy](ETSY-2026-12-23/README.md) | 2026-12-23 | $74.41 | +13.0 % | $81 | Closer look; growing again, but sellers protest over AI; −11 to +1 % if the site shrinks | February 2027 |
 | [Abercrombie & Fitch](ANF-2026-12-23/README.md) | 2026-12-23 | $188.43 | +6.6 % | $172 | Watch; strong, but priced for it; −19 to −4 % if a brand fades | March 2027 |
 | [ACCO Brands](ACCO-2026-12-23/README.md) | 2026-12-23 | $4.80 | +9.0 % | $5 | Watch; heavy debt; near-total loss if sales keep falling | February 2027 |
+| [Energizer](ENR-2026-12-23/README.md) | 2026-12-23 | $27.22 | +6.3 % | $25 | Watch; heavy debt; −30 to −6 % if battery volumes keep falling | February 2027 |
+| [BorgWarner](BWA-2026-12-23/README.md) | 2026-12-23 | $49.94 | +9.5 % | $49 | Watch; low debt, unproven generators; −11 to +2 % if fewer cars are built | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
