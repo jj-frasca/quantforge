@@ -85,6 +85,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | 2026-12-23 | $111.78 | +11.6 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment | Mid-February 2027 |
 | [Scholastic](SCHL-2026-12-23/README.md) | 2026-12-23 | $34.23 | +6.9 % | $31 | Wait; thin cash and new debt, −23 % to −13 % if school budgets stay tight | March 2027 |
 | [Hackett Group](HCKT-2026-12-23/README.md) | 2026-12-23 | $12.52 | +6.4 % | $11 | Wait; −26 % to −15 % if AI replaces part of its advice | Mid-February 2027 |
+| [Mattel](MAT-2026-12-23/README.md) | 2026-12-23 | $13.81 | +10.6 % | $14 | Wait; needs a recovery, −17 % to −11 % if Barbie keeps shrinking; takeover interest reported, no offer | February 2027 |
+| [Open Text](OTEX-2026-12-23/README.md) | 2026-12-23 | $21.23 | +9.0 % | $21 | Watch closely; heavy debt, −25 % to −8 % if support income falls faster | 10 February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
