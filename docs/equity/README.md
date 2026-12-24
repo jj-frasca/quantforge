@@ -148,6 +148,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Jazz](JAZZ-2026-12-23/README.md) | 2026-12-23 | $238.90 | +7.3 % | $222 | Watch; main drug loses its first protection in January 2028; −23 to −3 % if its sales halve | February 2027 |
 | [Sally Beauty](SBH-2026-12-23/README.md) | 2026-12-23 | $16.96 | +12.8 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling | February 2027 |
 | [Academy Sports](ASO-2026-12-23/README.md) | 2026-12-23 | $57.41 | +11.5 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken | March 2027 |
+| [Polaris](PII-2026-12-23/README.md) | 2026-12-23 | $59.46 | +13.1 % | $65 | Watch; needs margins to recover; −20 to +3 % if demand stays flat | January 26, 2027 |
+| [HealthEquity](HQY-2026-12-23/README.md) | 2026-12-23 | $102.08 | +10.1 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
