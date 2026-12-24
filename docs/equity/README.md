@@ -101,6 +101,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Consensus Cloud Solutions](CCSI-2026-12-23/README.md) | 2026-12-23 | $35.40 | +13.1 % | $38 | Watch closely; cheap if fax lasts, heavy debt if it does not | February 2027 |
 | [Concentrix](CNXC-2026-12-23/README.md) | 2026-12-23 | $29.37 | +11.7 % | $31 | Speculative; cheap if AI replaces call-centre work slowly, near worthless if quickly | January 2027 |
 | [NetScout Systems](NTCT-2026-12-23/README.md) | 2026-12-23 | $39.54 | +9.3 % | $39 | Fairly priced; watch for a lower price | February 2027 |
+| [Euronet Worldwide](EEFT-2026-12-23/README.md) | 2026-12-23 | $70.82 | +13.9 % | $79 | Watch closely; good value if cash use fades slowly | February 2027 |
+| [Clear Secure](YOU-2026-12-23/README.md) | 2026-12-23 | $52.95 | +8.7 % | $51 | Growing fast at a full price; watch for a lower one | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
