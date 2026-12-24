@@ -68,6 +68,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [EZCORP](EZPW-2026-12-24/README.md) | 2026-12-24 | $22.72 | +7.9 % | $21 | Wait for $17 to $20; a growing pawn lender, but gold is down 25 % since spring, −11 % to −7 % if it falls to $2,500 | February 2027 |
 | [National MI](NMIH-2026-12-24/README.md) | 2026-12-24 | $38.25 | +11.3 % | $40 | Watch closely; cheapest and fastest-growing of four mortgage insurers, but loan defaults are up 21 %, and −11 % if housing slumps | February 2027 |
 | [MGIC](MTG-2026-12-24/README.md) | 2026-12-24 | $26.63 | +8.5 % | $26 | Wait for $21 to $25; lowest losses and most spare capital of its group, −9 % if housing slumps | February 2027 |
+| [AutoNation](AN-2026-12-24/README.md) | 2026-12-24 | $179.11 | +7.4 % | $167 | Wait for $130 to $165; buybacks hide falling profit, and −16 % to −7 % if car sales and loan commissions fall further | February 2027 |
+| [Asbury](ABG-2026-12-24/README.md) | 2026-12-24 | $207.96 | +2.6 % | $169 | Avoid at this price; profit per new car is still far above 2019, −31 % to −20 % if most of that goes | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |

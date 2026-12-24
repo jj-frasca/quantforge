@@ -1,6 +1,6 @@
 # Shortlist
 
-**36 of 200 companies pass both tests.** This page is made by a program from the
+**36 of 202 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
