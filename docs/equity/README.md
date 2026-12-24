@@ -97,6 +97,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Booz Allen Hamilton](BAH-2026-12-23/README.md) | 2026-12-23 | $106.32 | +8.8 % | $103 | Avoid at this price; sales falling, high multiple | Late January 2027 |
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | 2026-12-23 | $27.95 | +10.5 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules | February 2027 |
 | [Teradata](TDC-2026-12-23/README.md) | 2026-12-23 | $32.33 | +7.9 % | $31 | Watch; looks cheap only because of a one-time payment | February 2027 |
+| [DXC Technology](DXC-2026-12-23/README.md) | 2026-12-23 | $14.11 | +8.5 % | $14 | Avoid for now; falling sales, debt and a large tax dispute | Late January 2027 |
+| [Consensus Cloud Solutions](CCSI-2026-12-23/README.md) | 2026-12-23 | $35.40 | +13.1 % | $38 | Watch closely; cheap if fax lasts, heavy debt if it does not | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
