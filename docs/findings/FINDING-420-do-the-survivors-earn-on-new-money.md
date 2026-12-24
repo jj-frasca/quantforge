@@ -98,6 +98,8 @@ sealed tests and have no dossier. No share price was used until after that step.
 - **I valued three of the rest.** [Mueller Industries](../equity/MLI-2026-12-24/README.md) returns 5.6 % a year in the base case and [Primoris](../equity/PRIM-2026-12-24/README.md) 6.3 %.
   [Innovex](../equity/INVX-2026-12-24/README.md) returns 10.4 %, but it loses 6 % to 12 % if drilling slows, and an unsettled patent case could take it below 10 %.
 - **I also valued [Visteon](../equity/VC-2026-12-24/README.md), the match for Gentex.** It earned far more on new money, but its base case returns only 5.9 %, because cash is weak this year.
+- **The search missed companies that report no operating profit.** A second pass on profit before tax, at 15 % or more, found 34, and 19 of them were open to study. Most are banks, insurers or lenders.
+  I valued [Hamilton Lane](../equity/HLNE-2026-12-24/README.md) from that list: 10.9 % in the base case, −7 % to +1 % if investors withdraw as much as they add.
 - **The measure can mislead.** Mueller's 61 % rests on copper margins that rose after 2020. Primoris showed 24 % in December 2025, just before six solar projects went wrong. Innovex passed only because its older
   filings belong to the company it merged into. A high past return on new money does not show that it lasts.
 

@@ -1,6 +1,6 @@
 # Shortlist
 
-**33 of 190 companies pass both tests.** This page is made by a program from the
+**34 of 191 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,17 +10,17 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 33 stays above
+case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 34 stays above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-13 of the 31 companies with five years of figures still return 10 % a year.
+14 of the 32 companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
 every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
-([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 10 of the 32 with enough figures still pass both tests.
+([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 11 of the 33 with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
 
@@ -49,6 +49,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Alamo Group](ALG-2026-12-23/README.md) | $141.84 | +12.3 % | +2.6 % | +2.6 % / −4.8 % | −4.8 % | −16.9 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling |
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | **+11.6 % / −7.9 %** | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment |
 | [Pool Corporation](POOL-2026-12-23/README.md) | $199.62 | +10.7 % | +12.9 % | **+10.7 % / −5.7 %** | −5.7 % | −17.6 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too |
+| [Hamilton Lane](HLNE-2026-12-24/README.md) | $75.03 | +10.9 % | +14.2 % | **+10.9 % / −6.7 %** | −6.7 % | −18.3 % | $77 | Watch closely; fees are growing, but two open-ended funds are a third of revenue, −7 % to +1 % if withdrawals match new money |
 | [Academy Sports](ASO-2026-12-23/README.md) | $57.41 | +11.5 % | +15.8 % | **+11.5 % / −6.0 %** | −6.0 % | −18.9 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken |
 | [Photronics](PLAB-2026-12-23/README.md) | $19.05 | +12.1 % | not known | +5.5 % / −17.7 % | −7.6 % | −20.0 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts; +6 % in the base case if the ventures' cash cannot be used |
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | +8.4 % / −3.9 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
