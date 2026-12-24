@@ -5,8 +5,10 @@ From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
+    PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
+Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 
 import json
@@ -20,6 +22,7 @@ from typing import Any
 
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.scenario import DossierInputs, evaluate
+from app.research.equity.shortlist import read_entries, render
 from app.research.equity.trading_costs import net_preview
 
 
@@ -93,6 +96,9 @@ def main(argv: list[str]) -> None:
                     path.with_name(path.name.replace("inputs", "result")), output.encode()
                 )
             sys.stdout.write(output)
+        case ["shortlist", folder]:
+            root = Path(folder)
+            (root / "SHORTLIST.md").write_text(render(read_entries(root)))
         case _:
             raise SystemExit(__doc__)
 

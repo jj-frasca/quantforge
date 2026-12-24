@@ -7,6 +7,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 three years as a typical stress case here, and about one in four as badly as a bear case. As a group these
 companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
+**Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and also hold up under stress.
+
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|
 | [Blackbaud](BLKB-2026-12-23/README.md) | 2026-12-23 | $47.08 | +16.8 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % | February 2027 |
@@ -208,6 +210,8 @@ The assumed index return is 8 % a year for all of them.
   own statements. Never use the last annual value under a "12 months to" heading.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
   meaningless for averages. No valuation used it. Take shares from the latest filing.
+- After adding a dossier and its row above, rebuild the shortlist from `backend/` with
+  `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
   right or wrong against what was known on its date.
 

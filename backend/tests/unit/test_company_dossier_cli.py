@@ -199,3 +199,19 @@ def test_facts_refuses_the_filing_list_of_another_company(tmp_path):
     with pytest.raises(SystemExit, match="different companies"):
         main(["facts", str(saved), str(listed), str(tmp_path), "Live"])
     assert not (tmp_path / "facts.json").exists()
+
+
+def test_shortlist_command_writes_the_page_from_published_results(source, capsys):
+    root = source.parent
+    folder = root / "ABC-2026-12-23"
+    folder.mkdir()
+    (folder / "inputs.json").write_text('{"price": 10}')
+    case = {"annual_return": 0.2, "price_for_required_return": 13.0}
+    (folder / "result.json").write_text(json.dumps({"base": case, "bear": case}))
+    (folder / "result-x.json").write_text(json.dumps({"base": {**case, "annual_return": 0.0}}))
+    (root / "README.md").write_text(
+        "| [Abc](ABC-2026-12-23/README.md) | 2026-12-23 | $10 | +20 % | $13 | Watch | May |\n"
+    )
+    main(["shortlist", str(root)])
+    assert "1 of 1 companies" in (root / "SHORTLIST.md").read_text()
+    assert "[Abc](ABC-2026-12-23/README.md)" in (root / "SHORTLIST.md").read_text()
