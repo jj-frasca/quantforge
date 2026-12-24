@@ -72,6 +72,13 @@ multiple of 10.
 - A recession would hurt sales and loan repayments at the same time. The bear case shows the result.
 - Growth, margins and multiples are my judgement. Yahoo had not yet published the daily close, so the price is its last trade of the day.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **$400M of loans fall due in 2028 and $850M of notes in 2029.** Cash plus three years of today's earnings would repay about $1.23B, almost all of it ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). That
+  leaves nothing for buybacks.
+
 ## Sources
 
 SEC EDGAR, CIK 1674168 (`facts.json` holds annual figures with accession numbers):

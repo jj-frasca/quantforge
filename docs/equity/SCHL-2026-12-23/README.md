@@ -73,6 +73,13 @@ base business earns 10 % a year at a multiple of 10.
 - I left out $17.5M of film loans, which film income should repay, and the future rent is counted only as a yearly cost.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **$300M of bank loans fall due by November 2029.** Cash plus three years of today's earnings would repay about $207M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). November is
+  close to the yearly peak: the loan was $75M in May.
+
 ## Sources
 
 SEC EDGAR, CIK 866729 (`facts.json` holds annual figures with accession numbers):

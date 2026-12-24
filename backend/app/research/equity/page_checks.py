@@ -1,4 +1,4 @@
-"""What a dossier page may have left out, from saved SEC responses (FINDING-417, FINDING-418).
+"""What a dossier page may have left out, from saved SEC responses (FINDING-417 to FINDING-419).
 
 Prompts for reading the filing, never proof: a missing tag does not mean a zero amount.
 """
@@ -34,6 +34,13 @@ _DEBTS = {
         "BusinessCombinationContingentConsiderationLiabilityNoncurrent",
     ),
 }
+_MATURITY = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
+# Companies count either fiscal years or rolling twelve months, and name the first year differently.
+_DUE = (
+    ("InNextTwelveMonths", "RemainderOfFiscalYear", "InNextRollingTwelveMonths"),
+    ("InYearTwo", "InRollingYearTwo"),
+    ("InYearThree", "InRollingYearThree"),
+)
 _MILLION = 1e6
 # Many of these amounts appear only in annual reports, so the newest can be over a year old.
 _RECENT = timedelta(days=460)
@@ -104,6 +111,27 @@ def hidden_debts(
             "share_of_market_value": amount / market_value,
         }
     return report
+
+
+def debt_due(
+    facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
+) -> dict[str, object] | None:
+    """Debt falling due in about three years, beside the cash and earnings that could repay it."""
+    since = latest_period_end(submissions) - _RECENT
+    years = [
+        [row for name in names if (row := _newest(facts, _MATURITY + name, since))]
+        for names in _DUE
+    ]
+    end = max((row[1] for year in years for row in year), default=None)
+    if end is None:
+        return None
+    due = sum(max((row[0] for row in year if row[1] == end), default=0.0) for year in years)
+    yearly = inputs.revenue * inputs.current_margin - inputs.after_tax_interest
+    return {
+        "period_end": end,
+        "due_within_three_years": due,
+        "cash_and_three_years_of_earnings": inputs.cash + 3 * yearly,
+    }
 
 
 def leader_filings(submissions: dict[str, Any], inputs: DossierInputs) -> list[dict[str, str]]:

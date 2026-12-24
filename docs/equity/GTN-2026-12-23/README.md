@@ -78,6 +78,13 @@ before the 2028 election.
 - Purchased stations are in the 2026 figures for only part of the year, so the average slightly understates revenue.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **$739M of loans fall due in December 2028 and $350M of notes in July 2029.** Cash plus three years of today's earnings would repay about $872M
+  ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The loans at the end of 2028 come right after an election year, when cash is highest.
+
 ## Sources
 
 SEC EDGAR, CIK 43196 (`facts.json` holds annual figures with accession numbers):

@@ -9,7 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from scripts.company_dossier import main
 
-from app.research.equity.page_checks import hidden_debts, leader_filings, tax_gap
+from app.research.equity.page_checks import debt_due, hidden_debts, leader_filings, tax_gap
 from app.research.equity.scenario import DossierInputs
 
 INPUTS: dict[str, Any] = {
@@ -158,6 +158,41 @@ def test_share_of_market_value_scales_with_amount_over_price(amount, price):
     assert found["share_of_market_value"] == pytest.approx(amount / 1e6 / (price * 100))
 
 
+MATURITIES = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
+
+
+def test_debt_due_adds_three_years_at_the_newest_date_and_what_could_repay_it():
+    facts = _facts(
+        **{
+            f"{MATURITIES}InNextTwelveMonths": [_row("2025-12-31", 10e6)],
+            f"{MATURITIES}InYearTwo": [_row("2024-12-31", 999e6), _row("2025-12-31", 20e6)],
+            f"{MATURITIES}InYearThree": [_row("2025-12-31", 300e6)],
+            f"{MATURITIES}InYearFour": [_row("2025-12-31", 5000e6)],
+        }
+    )
+    model = DossierInputs.model_validate(
+        INPUTS | {"cash": 50, "debt": 500, "after_tax_interest": 25}
+    )
+    assert debt_due(facts, _submissions(ANNUAL), model) == {
+        "period_end": "2025-12-31",
+        "due_within_three_years": 330.0,
+        "cash_and_three_years_of_earnings": 575.0,
+    }
+
+
+def test_debt_due_never_counts_the_first_year_twice():
+    first = ("InNextTwelveMonths", "RemainderOfFiscalYear")
+    facts = _facts(**{MATURITIES + part: [_row("2025-12-31", 40e6)] for part in first})
+    found = debt_due(facts, _submissions(ANNUAL), MODEL)
+    assert found is not None
+    assert found["due_within_three_years"] == 40.0
+
+
+def test_debt_due_is_none_without_a_recent_table():
+    facts = _facts(**{f"{MATURITIES}InYearTwo": [_row("2021-12-31", 40e6)]})
+    assert debt_due(facts, _submissions(ANNUAL), MODEL) is None
+
+
 def test_leader_filings_list_item_502_in_the_year_before_the_price():
     listed = _submissions(
         ("8-K", "2026-11-02", "2026-11-04", "5.02,9.01"),
@@ -186,7 +221,7 @@ def test_check_command_prints_and_writes_nothing(tmp_path, capsys):
     before = sorted(tmp_path.iterdir())
     main(argv)
     printed = json.loads(capsys.readouterr().out)
-    assert set(printed) == {"tax", "hidden_debts", "leader_filings"}
+    assert set(printed) == {"tax", "hidden_debts", "debt_due", "leader_filings"}
     assert sorted(tmp_path.iterdir()) == before
 
 

@@ -102,6 +102,8 @@ I checked the cash flow statement, the debt estimate and the 2026 forecast again
 - **I had missed $482M of supplier bills in a programme that lets a bank pay the supplier early,** up from $386M a year ago. Silgan can take up to 210 days to pay, and the bank can end the
   arrangement on 10 days' notice. If all of it counts as debt, the base case returns 11.4 % a year and the worst stress case −13.4 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 - Silgan also sold $746M of its customers' bills to banks in nine months. That brings cash forward too, but it sold less than the $791M a year earlier, so it did not lift this year's cash.
+- **$1,168M of notes fall due in February and June 2028,** at interest rates of 4.125 % and 2.25 %. The credit line follows in November 2029. Cash plus three years of today's earnings
+  would repay about $1,287M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). Silgan can probably borrow again, but at a higher rate.
 
 ## Sources
 

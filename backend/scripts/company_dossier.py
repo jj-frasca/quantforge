@@ -11,8 +11,8 @@ From backend/, with saved SEC companyfacts and submissions responses:
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
 Margins saves the company's own margin history, which the shortlist uses (ADR-496).
-Check prints low tax payments, debts under other names and leadership filings to read about; it
-writes nothing. Inputs must be in millions (FINDING-417, FINDING-418).
+Check prints low tax payments, debts under other names, debt due soon and leadership filings to
+read about; it writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419).
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 
@@ -31,7 +31,7 @@ from app.research.equity.margin_history import (
     latest_full_year,
     owner_margins,
 )
-from app.research.equity.page_checks import hidden_debts, leader_filings, tax_gap
+from app.research.equity.page_checks import debt_due, hidden_debts, leader_filings, tax_gap
 from app.research.equity.scenario import DossierInputs, evaluate
 from app.research.equity.shortlist import read_entries, render
 from app.research.equity.trading_costs import net_preview
@@ -109,6 +109,7 @@ def main(argv: list[str]) -> None:
             found = {
                 "tax": tax_gap(facts, submissions, inputs),
                 "hidden_debts": hidden_debts(facts, submissions, inputs),
+                "debt_due": debt_due(facts, submissions, inputs),
                 "leader_filings": leader_filings(submissions, inputs),
             }
             print(json.dumps(found, indent=1, allow_nan=False))

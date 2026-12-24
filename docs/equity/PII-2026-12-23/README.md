@@ -68,6 +68,13 @@ They are in `inputs-demand.json`, written before either file was run.
 - The bear case leaves the shares worth only $6, because debt takes most of the value.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **$500M of notes fall due in March 2029 and about $605M of bank loans in December 2029.** Cash plus three years of today's earnings would repay about $850M
+  ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). If demand stays flat, Polaris would be refinancing with weak profits.
+
 ## Sources
 
 [Third-quarter call](https://s21.q4cdn.com/608247098/files/doc_financials/2026/q3/Polaris-IncPIIUS-Q3-2026-Earnings-Call-27October2026-900-ET-AM-26-10-2026-2026-10-26-0.pdf) and [dates of the next events](https://finviz.com/news/408946/polaris-crushes-q3-and-raises-guidance-a-third-time-but-a-q4-pull-forward-and-commodity-costs-cloud-2027).

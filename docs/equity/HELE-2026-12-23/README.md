@@ -72,6 +72,13 @@ stress case. The base case is therefore somewhat hopeful. The evidence for it is
 - One point of margin changes the value by about $10 a share.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **All of the $677M debt falls due in February 2029, inside the forecast.** Cash plus three years of today's earnings would repay about $267M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The
+  company must borrow again, sell something, or accept a bid. That makes the next two years of profit more important than the base return suggests.
+
 ## Sources
 
 [Spectrum Brands' statement on the offer](https://investor.spectrumbrands.com/news-releases/news-release-details/empower-brands-announces-proposal-acquire-helen-troy-ltd-3700).

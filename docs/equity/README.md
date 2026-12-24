@@ -242,7 +242,7 @@ The assumed index return is 8 % a year for all of them.
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
 - Run the reading prompts from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py check <companyfacts.json> <submissions.json> <dossier folder>/inputs.json`.
-  It lists low tax payments, debts under other names and leadership filings for the next three points. Inputs must be in millions.
+  It lists low tax payments, debts under other names, debt due soon and leadership filings. Inputs must be in millions.
   `null` means no figure was found, not that nothing is owed. It cannot see sold customer bills.
 - Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
   what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
@@ -250,6 +250,8 @@ The assumed index return is 8 % a year for all of them.
   the return if it counts as debt. Do the same for disputed tax in the annual report ("unrecognized tax benefits") ([FINDING-418](../findings/FINDING-418-supplier-finance.md)).
 - Add to the share count only the part of unvested stock that staff have earned: its value when granted, less the cost still to be charged,
   divided by the price at grant. Margins already charge the rest as stock pay, so adding every unvested share counts it twice.
+- Say when the debt falls due. If more is due inside the forecast than cash and three years of earnings could repay, say what the company must do
+  ([FINDING-419](../findings/FINDING-419-debt-due-inside-the-forecast.md)).
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

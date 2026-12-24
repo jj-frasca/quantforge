@@ -71,6 +71,16 @@ stress case. This is a strong warning: the stress case is closer to what usually
 - `facts.json` has only yearly figures. The 2026 figures come from company releases and are not audited. The 2024 and 2025 capital spending comes from the 20-F.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked when the debt falls due on 2026-12-24. No input changed.
+
+- **The $500M bank loan is short-term.** It comes from a facility that ends in March 2027, and September's balance sheet lists it as due within a year ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)).
+  Wix has pledged a $120M deposit and 1 billion shekels of Israeli government bills to the bank, so part of its $1.05B is not free to use. Repaying the
+  loan would leave about $545M of cash. The limit on the loan is two times yearly free cash flow, and Wix is at about 1.4 times by its own forecast.
+- **Wix raised $260M in March** by selling 3.3 million shares and rights to buy 0.8 million more at $104.73. My share count includes the shares. The rights matter only above
+  that price. The buyers may start selling in March 2027.
+
 ## Sources
 
 SEC EDGAR, CIK 1576789 (`facts.json` holds annual figures with accession numbers):
