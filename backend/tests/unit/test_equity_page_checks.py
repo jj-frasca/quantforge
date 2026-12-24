@@ -1,6 +1,7 @@
 """What a dossier page may have left out: tax, debts under other names, leaders (FINDING-417/418)."""
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,14 @@ from hypothesis import given
 from hypothesis import strategies as st
 from scripts.company_dossier import main
 
-from app.research.equity.page_checks import debt_due, hidden_debts, leader_filings, tax_gap
+from app.research.equity.page_checks import (
+    debt_due,
+    hidden_debts,
+    known_by,
+    leader_filings,
+    report,
+    tax_gap,
+)
 from app.research.equity.scenario import DossierInputs
 
 INPUTS: dict[str, Any] = {
@@ -52,6 +60,7 @@ def _submissions(*filings: tuple[str, str, str, str]) -> dict[str, Any]:
     form, report, filed, items = (list(c) for c in zip(*filings, strict=True))
     return {
         "cik": "7",
+        "tickers": ["EXAMPLE"],
         "filings": {
             "recent": {
                 "form": form,
@@ -72,10 +81,11 @@ def test_tax_gap_is_charge_less_payment_over_revenue():
     facts = _facts(IncomeTaxExpenseBenefit=[_year(90e6)], IncomeTaxesPaidNet=[_year(30e6)])
     gap = tax_gap(facts, _submissions(ANNUAL), MODEL)
     assert gap == {
+        "basis": "last 12 months",
         "period_end": "2025-12-31",
         "charge": 90.0,
         "paid": 30.0,
-        "gap_share_of_revenue": 0.03,
+        "gap_share_of_dossier_revenue": 0.03,
     }
 
 
@@ -89,6 +99,7 @@ def test_tax_gap_uses_the_last_shared_full_year_when_payments_are_annual_only():
     listed = _submissions(("10-Q", "2026-06-30", "2026-08-01", ""), ANNUAL)
     gap = tax_gap(facts, listed, MODEL)
     assert (gap["period_end"], gap["charge"], gap["paid"]) == ("2025-12-31", 90.0, 50.0)
+    assert gap["basis"] == "last full year with both"
 
 
 def test_tax_gap_uses_twelve_months_when_both_are_reported():
@@ -113,49 +124,88 @@ def test_tax_gap_says_so_when_there_is_no_recent_shared_year(stale):
     assert "read" in str(tax_gap(facts, _submissions(ANNUAL), MODEL)["not_found"])
 
 
-def test_hidden_debts_take_each_tags_newest_amount_and_the_largest_tag():
+def test_hidden_debts_show_the_newest_amount_under_every_tag():
     facts = _facts(
-        SupplierFinanceProgramObligationCurrent=[
-            _row("2024-12-31", 90e6),
-            _row("2025-12-31", 60e6),
-        ],
-        UnrecognizedTaxBenefits=[_row("2025-12-31", 200e6)],
-        LiabilityForUncertainTaxPositionsNoncurrent=[_row("2025-12-31", 120e6)],
+        SupplierFinanceProgramObligationCurrent=[_row("2024-12-31", 9e6), _row("2025-12-31", 10e6)],
+        SupplierFinanceProgramObligation=[_row("2025-06-30", 500e6)],
     )
     found = hidden_debts(facts, _submissions(ANNUAL), MODEL)
-    assert found["supplier_finance"] == {
-        "tag": "SupplierFinanceProgramObligationCurrent",
-        "period_end": "2025-12-31",
-        "amount": 60.0,
-        "share_of_market_value": 0.06,
-    }
-    assert found["disputed_tax"] is not None
-    assert found["disputed_tax"]["amount"] == 200.0
-    assert found["pension"] is None
+    assert found["supplier_finance"] == [
+        {
+            "tag": "SupplierFinanceProgramObligationCurrent",
+            "period_end": "2025-12-31",
+            "accession": "a",
+            "amount": 10.0,
+            "share_of_market_value": 0.01,
+        },
+        {
+            "tag": "SupplierFinanceProgramObligation",
+            "period_end": "2025-06-30",
+            "accession": "a",
+            "amount": 500.0,
+            "share_of_market_value": 0.5,
+        },
+    ]
+    assert found["pension"] == []
 
 
-def test_hidden_debts_ignore_old_and_foreign_currency_amounts():
-    listed = _submissions(ANNUAL)
+def test_hidden_debts_ignore_old_amounts():
     old = _facts(MinorityInterest=[_row("2022-12-31", 90e6)])
-    assert hidden_debts(old, listed, MODEL)["minority_interest"] is None
-    euros = _facts("EUR", MinorityInterest=[_row("2025-12-31", 90e6)])
-    assert hidden_debts(euros, listed, MODEL)["minority_interest"] is None
+    assert hidden_debts(old, _submissions(ANNUAL), MODEL)["minority_interest"] == []
 
 
 def test_a_later_filing_replaces_the_amount_for_the_same_date():
     rows = [_row("2025-12-31", 70e6, filed="2026-08-01"), _row("2025-12-31", 90e6)]
     found = hidden_debts(_facts(MinorityInterest=rows), _submissions(ANNUAL), MODEL)
-    assert found["minority_interest"] is not None
-    assert found["minority_interest"]["amount"] == 70.0
+    assert [row["amount"] for row in found["minority_interest"]] == [70.0]
 
 
 @given(st.floats(1e3, 1e12), st.floats(0.01, 1e4))
 def test_share_of_market_value_scales_with_amount_over_price(amount, price):
     model = DossierInputs.model_validate(INPUTS | {"price": price})
     facts = _facts(MinorityInterest=[_row("2025-12-31", amount)])
-    found = hidden_debts(facts, _submissions(ANNUAL), model)["minority_interest"]
-    assert found is not None
+    [found] = hidden_debts(facts, _submissions(ANNUAL), model)["minority_interest"]
     assert found["share_of_market_value"] == pytest.approx(amount / 1e6 / (price * 100))
+
+
+def _known(facts: dict[str, Any], *filings: tuple[str, str, str, str]) -> Any:
+    return known_by(facts, _submissions(ANNUAL, *filings), date(2026, 12, 21))
+
+
+@given(st.dates(date(2025, 12, 31), date(2028, 1, 1)))
+def test_nothing_filed_after_the_day_is_used(filed):
+    rows = [_row("2025-12-31", 60e6, filed="2025-12-31"), _row("2025-12-31", 200e6, filed="x")]
+    rows[1] |= {"filed": filed.isoformat(), "accn": "later"}
+    facts, _, _ = _known(_facts(MinorityInterest=rows))
+    kept = facts["facts"]["us-gaap"]["MinorityInterest"]["units"]["USD"]
+    assert len(kept) == (2 if filed <= date(2026, 12, 21) else 1)
+
+
+def test_a_report_filed_after_the_day_does_not_move_the_latest_period():
+    _, submissions, _ = _known(_facts(), ("10-K", "2026-12-31", "2027-02-01", ""))
+    assert submissions["filings"]["recent"]["reportDate"] == ["2025-12-31"]
+
+
+def test_other_currencies_are_dropped_so_tax_is_never_compared_across_them():
+    facts = _facts("EUR", IncomeTaxExpenseBenefit=[_year(90e6)])
+    facts["facts"]["us-gaap"] |= _facts(IncomeTaxesPaidNet=[_year(30e6)])["facts"]["us-gaap"]
+    kept, submissions, _ = _known(facts)
+    assert list(kept["facts"]["us-gaap"]) == ["IncomeTaxesPaidNet"]
+    assert "not_found" in tax_gap(kept, submissions, MODEL)
+
+
+@pytest.mark.parametrize("values", [(60e6, 90e6), (90e6, 60e6)])
+def test_a_filing_that_contradicts_itself_is_reported_not_guessed(values):
+    rows = [_row("2025-12-31", v) for v in values]
+    kept, _, conflicting = _known(_facts(MinorityInterest=rows))
+    assert kept["facts"]["us-gaap"] == {}
+    assert conflicting == ["MinorityInterest"]
+
+
+def test_report_flags_a_symbol_that_is_not_the_filers():
+    model = DossierInputs.model_validate(INPUTS | {"symbol": "OTHER"})
+    assert report(_facts(), _submissions(ANNUAL), model)["symbol_matches_filer"] is False
+    assert report(_facts(), _submissions(ANNUAL), MODEL)["symbol_matches_filer"] is True
 
 
 MATURITIES = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
@@ -175,6 +225,7 @@ def test_debt_due_adds_three_years_at_the_newest_date_and_what_could_repay_it():
     )
     assert debt_due(facts, _submissions(ANNUAL), model) == {
         "period_end": "2025-12-31",
+        "due_by_year": [10.0, 20.0, 300.0],
         "due_within_three_years": 330.0,
         "cash_and_three_years_of_earnings": 575.0,
     }
@@ -185,7 +236,7 @@ def test_debt_due_never_counts_the_first_year_twice():
     facts = _facts(**{MATURITIES + part: [_row("2025-12-31", 40e6)] for part in first})
     found = debt_due(facts, _submissions(ANNUAL), MODEL)
     assert found is not None
-    assert found["due_within_three_years"] == 40.0
+    assert found["due_by_year"] == [40.0, None, None]
 
 
 def test_debt_due_is_none_without_a_recent_table():
@@ -221,7 +272,8 @@ def test_check_command_prints_and_writes_nothing(tmp_path, capsys):
     before = sorted(tmp_path.iterdir())
     main(argv)
     printed = json.loads(capsys.readouterr().out)
-    assert set(printed) == {"tax", "hidden_debts", "debt_due", "leader_filings"}
+    assert printed["filed_by"] == "2026-12-21"
+    assert "not_found" in printed["tax"]
     assert sorted(tmp_path.iterdir()) == before
 
 

@@ -1,8 +1,10 @@
 """What a dossier page may have left out, from saved SEC responses (FINDING-417 to FINDING-419).
 
-Prompts for reading the filing, never proof: a missing tag does not mean a zero amount.
+Prompts for reading the filing, never proof: a missing tag does not mean a zero amount. Inputs must
+be in millions. Run `known_by` first: it keeps what had been filed by a date, in dollars.
 """
 
+from collections import defaultdict
 from datetime import date, timedelta
 from typing import Any
 
@@ -36,23 +38,54 @@ _DEBTS = {
 }
 _MATURITY = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
 # Companies count either fiscal years or rolling twelve months, and name the first year differently.
-_DUE = (
-    ("InNextTwelveMonths", "RemainderOfFiscalYear", "InNextRollingTwelveMonths"),
-    ("InYearTwo", "InRollingYearTwo"),
-    ("InYearThree", "InRollingYearThree"),
+_DUE = tuple(
+    tuple(_MATURITY + part for part in parts)
+    for parts in (
+        ("InNextTwelveMonths", "RemainderOfFiscalYear", "InNextRollingTwelveMonths"),
+        ("InYearTwo", "InRollingYearTwo"),
+        ("InYearThree", "InRollingYearThree"),
+    )
 )
+_TAGS = {_CHARGE, *_PAID, *(t for ts in (*_DEBTS.values(), *_DUE) for t in ts)}
 _MILLION = 1e6
 # Many of these amounts appear only in annual reports, so the newest can be over a year old.
 _RECENT = timedelta(days=460)
 _LEADERS = "5.02"
 
 
+def known_by(
+    facts: dict[str, Any], submissions: dict[str, Any], day: date
+) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    """Both responses as they stood on a day, and the tags dropped for contradicting themselves."""
+    limit = day.isoformat()
+    kept: dict[str, Any] = {}
+    conflicting = []
+    for tag in sorted(_TAGS & facts["facts"]["us-gaap"].keys()):
+        rows = facts["facts"]["us-gaap"][tag]["units"].get("USD", [])
+        rows = [r for r in rows if r["filed"] <= limit]
+        values = defaultdict(set)
+        for r in rows:
+            values[r.get("start"), r["end"], r["accn"]].add(r["val"])
+        if any(len(v) > 1 for v in values.values()):
+            conflicting.append(tag)
+        elif rows:
+            kept[tag] = {"units": {"USD": rows}}
+    recent = submissions["filings"]["recent"]
+    on_time = [i for i, filed in enumerate(recent["filingDate"]) if filed <= limit]
+    filings = {column: [values[i] for i in on_time] for column, values in recent.items()}
+    return (
+        {**facts, "facts": {"us-gaap": kept}},
+        {**submissions, "filings": {"recent": filings}},
+        conflicting,
+    )
+
+
 def _shared_period(
     facts: dict[str, Any], paid: str, latest_end: date
-) -> tuple[str, float, float] | None:
+) -> tuple[str, str, float, float] | None:
     try:
         both = trailing_year(facts, _CHARGE, latest_end), trailing_year(facts, paid, latest_end)
-        return latest_end.isoformat(), *both
+        return latest_end.isoformat(), "last 12 months", *both
     except ValueError:
         pass
     try:
@@ -62,74 +95,77 @@ def _shared_period(
     end = max(charges.keys() & payments.keys(), default=None)
     if end is None or date.fromisoformat(end) < latest_end - _RECENT:
         return None
-    return end, charges[end].value, payments[end].value
+    return end, "last full year with both", charges[end].value, payments[end].value
 
 
 def tax_gap(
     facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
 ) -> dict[str, object]:
-    """Tax charged less tax paid, over the dossier's revenue. Inputs must be in millions."""
+    """Tax charged less tax paid. The share is of the dossier's revenue, not the period's own."""
     latest_end = latest_period_end(submissions)
     found = [p for tag in _PAID if (p := _shared_period(facts, tag, latest_end))]
     if not found:
         return {"not_found": "no recent period has both figures; read the cash flow statement"}
-    end, charge, paid = max(found, key=lambda p: p[0])
+    end, basis, charge, paid = max(found, key=lambda p: p[0])
     return {
+        "basis": basis,
         "period_end": end,
         "charge": charge / _MILLION,
         "paid": paid / _MILLION,
-        "gap_share_of_revenue": (charge - paid) / _MILLION / inputs.revenue,
+        "gap_share_of_dossier_revenue": (charge - paid) / _MILLION / inputs.revenue,
     }
 
 
-def _newest(facts: dict[str, Any], tag: str, since: date) -> tuple[float, str, str] | None:
-    rows = facts["facts"]["us-gaap"].get(tag, {"units": {}})["units"].get("USD", [])
-    recent = [r for r in rows if date.fromisoformat(r["end"]) >= since]
-    if not recent:
-        return None
-    row = max(recent, key=lambda r: (r["end"], r["filed"]))
-    return row["val"] / _MILLION, row["end"], tag
+def _newest(facts: dict[str, Any], tag: str, since: date) -> dict[str, Any] | None:
+    rows = facts["facts"]["us-gaap"].get(tag, {"units": {"USD": []}})["units"]["USD"]
+    row: dict[str, Any] | None = max(
+        (r for r in rows if date.fromisoformat(r["end"]) >= since),
+        key=lambda r: (r["end"], r["filed"], r["accn"]),
+        default=None,
+    )
+    return row
 
 
 def hidden_debts(
     facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
-) -> dict[str, dict[str, object] | None]:
-    """The largest recent amount of each kind, in millions, or None when no tag has one."""
+) -> dict[str, list[dict[str, object]]]:
+    """The newest amount under each tag, in millions. An empty list means that no tag has one."""
     since = latest_period_end(submissions) - _RECENT
     market_value = inputs.price * inputs.shares
-    report: dict[str, dict[str, object] | None] = {}
-    for kind, tags in _DEBTS.items():
-        found = [row for tag in tags if (row := _newest(facts, tag, since))]
-        if not found:
-            report[kind] = None
-            continue
-        amount, end, tag = max(found)
-        report[kind] = {
-            "tag": tag,
-            "period_end": end,
-            "amount": amount,
-            "share_of_market_value": amount / market_value,
-        }
-    return report
+    return {
+        kind: [
+            {
+                "tag": tag,
+                "period_end": row["end"],
+                "accession": row["accn"],
+                "amount": row["val"] / _MILLION,
+                "share_of_market_value": row["val"] / _MILLION / market_value,
+            }
+            for tag in tags
+            if (row := _newest(facts, tag, since))
+        ]
+        for kind, tags in _DEBTS.items()
+    }
 
 
 def debt_due(
     facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
 ) -> dict[str, object] | None:
-    """Debt falling due in about three years, beside the cash and earnings that could repay it."""
+    """Debt falling due in each of three years, beside the cash and earnings that could repay it."""
     since = latest_period_end(submissions) - _RECENT
-    years = [
-        [row for name in names if (row := _newest(facts, _MATURITY + name, since))]
-        for names in _DUE
-    ]
-    end = max((row[1] for year in years for row in year), default=None)
+    years = [[row for tag in tags if (row := _newest(facts, tag, since))] for tags in _DUE]
+    end = max((row["end"] for year in years for row in year), default=None)
     if end is None:
         return None
-    due = sum(max((row[0] for row in year if row[1] == end), default=0.0) for year in years)
+    due = [
+        max((row["val"] / _MILLION for row in year if row["end"] == end), default=None)
+        for year in years
+    ]
     yearly = inputs.revenue * inputs.current_margin - inputs.after_tax_interest
     return {
         "period_end": end,
-        "due_within_three_years": due,
+        "due_by_year": due,
+        "due_within_three_years": sum(amount for amount in due if amount is not None),
         "cash_and_three_years_of_earnings": inputs.cash + 3 * yearly,
     }
 
@@ -146,3 +182,19 @@ def leader_filings(submissions: dict[str, Any], inputs: DossierInputs) -> list[d
         and _LEADERS in items.split(",")
         and first <= filed <= inputs.price_date.isoformat()
     ]
+
+
+def report(
+    facts: dict[str, Any], submissions: dict[str, Any], inputs: DossierInputs
+) -> dict[str, object]:
+    """Every check, using only what had been filed by the dossier's price date."""
+    facts, submissions, conflicting = known_by(facts, submissions, inputs.price_date)
+    return {
+        "filed_by": inputs.price_date.isoformat(),
+        "symbol_matches_filer": inputs.symbol in submissions["tickers"],
+        "contradictory_tags_ignored": conflicting,
+        "tax": tax_gap(facts, submissions, inputs),
+        "hidden_debts": hidden_debts(facts, submissions, inputs),
+        "debt_due": debt_due(facts, submissions, inputs),
+        "leader_filings": leader_filings(submissions, inputs),
+    }
