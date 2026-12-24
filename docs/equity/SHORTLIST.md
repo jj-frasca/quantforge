@@ -1,6 +1,6 @@
 # Shortlist
 
-**31 of 181 companies pass both tests.** This page is made by a program from the
+**33 of 185 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,13 +10,13 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 31 stays above
+case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 33 stays above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-13 of the 30 companies with five years of figures still return 10 % a year. Start with those.
+13 of the 31 companies with five years of figures still return 10 % a year. Start with those.
 
 3 have no stress case, so the second test cannot be done.
 
@@ -38,11 +38,13 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | +10.3 % | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | +8.9 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
+| [SEI Investments](SEIC-2026-12-23/README.md) | $100.14 | +12.2 % | +8.4 % | −6.1 % | −15.6 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low |
 | [H&R Block](HRB-2026-12-23/README.md) | $48.37 | +14.1 % | +16.2 % | −2.1 % | −16.9 % | $54 | Watch closely; −2.1 % if price rises stop |
 | [Alamo Group](ALG-2026-12-23/README.md) | $141.84 | +12.3 % | +2.6 % | −4.8 % | −16.9 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling |
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment |
 | [Pool Corporation](POOL-2026-12-23/README.md) | $199.62 | +10.7 % | +12.9 % | −5.7 % | −17.6 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too |
 | [Academy Sports](ASO-2026-12-23/README.md) | $57.41 | +11.5 % | +15.8 % | −6.0 % | −18.9 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken |
+| [Photronics](PLAB-2026-12-23/README.md) | $19.05 | +12.1 % | not known | −7.6 % | −20.0 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts |
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | $68.41 | +11.6 % | +0.3 % | −7.5 % | −20.4 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns |
 | [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points |
