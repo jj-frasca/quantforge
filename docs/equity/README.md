@@ -162,6 +162,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Service Corporation](SCI-2026-12-23/README.md) | 2026-12-23 | $75.15 | +9.6 % | $74 | Worth watching; steady funeral business; −5 to +2 % if funerals fall short | February 2027 |
 | [AMN Healthcare](AMN-2026-12-23/README.md) | 2026-12-23 | $31.13 | +3.2 % | $26 | Watch; strikes made this year's profit; −35 to −6 % if nurse demand stalls | February 2027 |
 | [Brinker](EAT-2026-12-23/README.md) | 2026-12-23 | $215.60 | +8.2 % | $205 | Watch; Chili's still winning guests; −9 to 0 % if they drift away | January 2027 |
+| [Paycom](PAYC-2026-12-23/README.md) | 2026-12-23 | $244.46 | +8.6 % | $235 | Watch; high margins, slower growth; −8 to +1 % if rivals win clients | February 2027 |
+| [SAIC](SAIC-2026-12-23/README.md) | 2026-12-23 | $147.92 | +7.0 % | $136 | Watch; good cash, weak orders; −13 to −3 % if orders stay weak | March 2027 |
+| [Laureate Education](LAUR-2026-12-23/README.md) | 2026-12-23 | $33.58 | +9.5 % | $33 | Worth watching; growing universities, currency risk; −8 to +1 % if the peso falls | February 2027 |
+| [Gates Industrial](GTES-2026-12-23/README.md) | 2026-12-23 | $23.15 | +8.5 % | $22 | Watch; belts and hoses at a fair price; −11 to +0.3 % if demand fades | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
