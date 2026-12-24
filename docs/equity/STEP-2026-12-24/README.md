@@ -67,6 +67,24 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 
 **Next review:** early February 2027, with third-quarter results.
 
+## Second check
+
+I checked StepStone's open-ended US funds on 2026-12-24 against their own SEC reports. No input changed.
+
+| Quarter to September, $M | New money 2025 | New money 2026 | Withdrawals 2025 | Withdrawals 2026 |
+|---|---|---|---|---|
+| Private Markets, $6.3B | 525 | 205 | 335 | 154 |
+| Venture & Growth, $9.5B | 717 | 798 | 28 | 71 |
+
+- **The older fund has almost stopped growing.** New money was 1.3 times withdrawals, and its investments lost about 0.5 %.
+- **The venture fund carries the growth, and it slowed too.** New money halved from $1,516M in the June quarter.
+- **That fund leans on one company.** SpaceX is about 5 % of it directly and 11 % through other funds.
+- **It pays StepStone a share of its gains once a year, in December.** $319M was owed in September. My starting revenue leaves this out, because it uses the September quarter. The December quarter will look
+  strong for this reason, but the fee ends if the gains do. The fund gained 14 % in the June quarter and 0.6 % in the next.
+- **The debt to the wealth team depends on these funds,** so slower growth lowers both the profit and the debt.
+
+Every quarter is in [`flows.json`](../../evidence/open-ended-fund-flows/flows.json).
+
 ## Limits
 
 - **The size and form of the payment decide the result.** The company says the final amount may differ materially from its estimate.
@@ -80,3 +98,4 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 SEC EDGAR, CIK 1796022 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30: 0001628280-26-071031; 10-Q (wealth-team agreement, funding): 0001628280-26-072165
 - 10-K for FY2026 (clients): 0001628280-26-038446; operating chief: 0001796022-26-000008
+- Venture & Growth fund, half-year to September 2026: 0001213900-26-126849; Private Markets: 0001213900-26-126854

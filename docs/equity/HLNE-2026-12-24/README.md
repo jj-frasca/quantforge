@@ -17,7 +17,7 @@ Hamilton Lane chooses private-market investments for pension funds and wealthy p
 
 - **Management fees are growing.** They rose 15 % last quarter, to $164M. Money that earns fees rose 12 %, to $86B.
 - **Nearly all of that growth comes from open-ended funds,** where investors can ask for their money back every month or quarter. They brought $17.8M of the $21.9M rise in fees.
-- **Two of these funds made 18 % and 15 % of all revenue** in FY2026. Withdrawals are rising: money leaving its funds rose 43 % last quarter from a year earlier, to $0.9B, against $2.3B coming in.
+- **Two of these funds made 18 % and 15 % of all revenue** in FY2026. New money into the larger one is slowing (see the second check).
 - **No client pays more than 2 % of management fees.** Separate accounts, its older business, grew only 2 %.
 - **Incentive fees swing.** They were $154M in the last six months, against $87M a year earlier, and only $40M in the last quarter.
 - **It has $855M in its own funds and other investments,** $336M of cash and $269M of debt. It put $110M into its funds in six months.
@@ -82,6 +82,28 @@ $273M of tax assets covers. If withdrawals match new money it returns −7 % to 
 
 **Next review:** early February 2027, with third-quarter results.
 
+## Second check
+
+I checked the open-ended funds on 2026-12-24 against their own SEC reports. No input changed, but the trend that would break the base case has started.
+
+**The US fund, Hamilton Lane Private Assets Fund,** paid $137.5M in fees in FY2026, which is 18 % of company revenue. So it is the larger of the two big funds. The other does not report to the SEC.
+
+| US fund, quarter to September | 2025 | 2026 |
+|---|---|---|
+| New money, $M | 503 | 346 |
+| Withdrawals, $M | 51 | 94 |
+| New money ÷ withdrawals | 9.8 | 3.7 |
+| Net new money, $M | 452 | 252 |
+| Net assets, $M | 4,757 | 6,714 |
+
+- **Net new money fell 44 %.** It is still about 4 % of the fund each quarter, so the fund is growing.
+- **The fund's investments gained about nothing last quarter,** after 6.7 % in the quarter before. Half of its FY2026 fees were a share of gains.
+- **The test above, new money at twice withdrawals, is still met.** December's figures are due at the end of February.
+- **Corrected:** the first version said that withdrawals rose to $0.9B against $2.3B coming in. Those figures cover all its funds, and the $0.9B includes money that older funds return to clients by design. Dot found this.
+- **It has promised $297M more to its own funds,** which I had not mentioned. If a quarter of that is lost, the base case returns 10.4 % instead of 10.9 %. Dot found this too.
+
+Every quarter for eight funds is in [`flows.json`](../../evidence/open-ended-fund-flows/flows.json).
+
 ## Limits
 
 - **The investments matter.** With no value for them the base case returns about 6.6 % a year.
@@ -95,4 +117,5 @@ $273M of tax assets covers. If withdrawals match new money it returns −7 % to 
 SEC EDGAR, CIK 1433642 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30: 0001433642-26-000053; 10-Q (fees, withdrawals, loans): 0001433642-26-000056
 - 10-K for FY2026 (large funds, clients): 0001433642-26-000019; new roles: 0001433642-26-000048
+- US fund: annual report 0001213900-26-066804; monthly flows (form N-PORT) for September 2026 and 2025, with accession numbers in `flows.json`
 - StepStone results for the same quarter: 0001628280-26-071031
