@@ -152,6 +152,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [HealthEquity](HQY-2026-12-23/README.md) | 2026-12-23 | $102.08 | +10.1 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points | March 2027 |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | 2026-12-23 | $68.41 | +11.6 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns | March 2027 |
 | [American Eagle](AEO-2026-12-23/README.md) | 2026-12-23 | $19.30 | +9.5 % | $19 | Watch; profit flattered by tariff refunds; −9 to +2 % if its main brand keeps shrinking | March 2027 |
+| [Blue Bird](BLBD-2026-12-23/README.md) | 2026-12-23 | $38.01 | +11.0 % | $39 | Watch; price halved on heavy spending; −12 to +1 % if school orders stay weak | February 2027 |
+| [Garrett Motion](GTX-2026-12-23/README.md) | 2026-12-23 | $22.41 | +5.7 % | $20 | Watch; turbos face battery cars; −16 to −5 % if they spread faster | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
