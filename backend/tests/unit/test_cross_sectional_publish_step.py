@@ -1,5 +1,6 @@
 """ADR-473: the hunt workflow's real publish script, run against a temporary git remote."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -17,7 +18,7 @@ from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.lab.gate import GateConfig
 
 ROOT = Path(__file__).resolve().parents[3]
-MARKER = "refs/tags/xs-pool-pieces-started"
+TAGS = "refs/tags/xs-pool/"
 
 
 def _git(cwd: Path, *args: str) -> str:
@@ -99,6 +100,12 @@ def _result(work: Path) -> str:
 
 def _remote_head(work: Path) -> str:
     return _git(work, "ls-remote", "origin", "master").split()[0]
+
+
+def _tags(work: Path) -> dict[str, str]:
+    """Each publication's tag on the remote, and the commit it points at."""
+    lines = _git(work, "ls-remote", "origin", f"{TAGS}*").splitlines()
+    return {name.removeprefix(TAGS): commit for commit, name in map(str.split, lines)}
 
 
 def _upstream_commit(work: Path, kind: str) -> Path:
@@ -184,15 +191,15 @@ def _lose_the_pieces(work: Path) -> None:
     _git(work, "push", "-q", "origin", "HEAD:master")
 
 
-def test_the_first_piece_marks_the_remote_once(repo):
+def test_every_publication_is_tagged_and_no_tag_moves(repo):
     store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
     store.add(_exp(20))
     assert _publish(repo).returncode == 0
     first = _remote_head(repo)
-    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == first
+    assert _tags(repo) == {"00002": first}
     store.add(_exp(30))
     assert _publish(repo).returncode == 0
-    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == first != _remote_head(repo)
+    assert _tags(repo) == {"00002": first, "00003": _remote_head(repo)}
 
 
 def test_a_hunt_is_refused_after_the_folder_and_the_seal_are_both_lost(repo):
@@ -201,7 +208,7 @@ def test_a_hunt_is_refused_after_the_folder_and_the_seal_are_both_lost(repo):
     assert _publish(repo).returncode == 0
     _lose_the_pieces(repo)
     before = _remote_head(repo)
-    assert store.prior_trials() == 10  # the silent fallback that the marker exists to catch
+    assert store.prior_trials() == 10  # the silent fallback that the tags exist to catch
     store.add(_exp(11))
     done = _publish(repo)
     assert done.returncode == 1, done.stdout + done.stderr
@@ -238,19 +245,76 @@ def test_a_pool_restarted_by_another_writer_is_refused(repo):
     assert _remote_head(repo) == before
 
 
-def test_pieces_can_start_again_after_a_rollback_that_removes_the_marker(repo):
+def test_a_hunt_is_refused_after_another_writer_drops_the_newest_piece(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    for lifetime in (20, 30):
+        store.add(_exp(lifetime))
+        assert _publish(repo).returncode == 0
+    _truncate(repo, 1)
+    _git(repo, "add", "data")
+    _git(repo, "commit", "-q", "-m", "drop the newest piece")
+    _git(repo, "push", "-q", "origin", "HEAD:master")
+    before = _remote_head(repo)
+    assert store.prior_trials() == 20
+    store.add(_exp(21))
+    done = _publish(repo)
+    assert done.returncode == 1 and "does not start with" in done.stdout, done.stdout + done.stderr
+    assert _remote_head(repo) == before
+
+
+def test_a_hunt_is_refused_after_the_frozen_file_and_its_seal_change_together(repo):
+    pool = repo / "data/cross_sectional_pool.json"
+    PiecedCrossSectionalStore(pool).add(_exp(20))
+    assert _publish(repo).returncode == 0
+    pool.write_text(pool.read_text().replace('"lifetime_trials":10', '"lifetime_trials":1'))
+    seal = repo / "data/cross_sectional_pool.frozen.json"
+    described = json.loads(seal.read_text())
+    described["frozen"]["sha256"] = hashlib.sha256(pool.read_bytes()).hexdigest()
+    seal.write_text(json.dumps(described))
+    _git(repo, "commit", "-q", "-a", "-m", "rewrite the frozen file")
+    _git(repo, "push", "-q", "origin", "HEAD:master")
+    before = _remote_head(repo)
+    store = PiecedCrossSectionalStore(pool)
+    assert [e.lifetime_trials for e in store.all()] == [1, 20]
+    store.add(_exp(21))
+    done = _publish(repo)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "result=NOT PUBLISHED, the frozen file or its seal changed" in _result(repo)
+    assert _remote_head(repo) == before
+
+
+def test_pieces_can_start_again_after_a_rollback_that_removes_the_tags(repo):
     store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
     store.add(_exp(20))
     assert _publish(repo).returncode == 0
     _lose_the_pieces(repo)
-    _git(repo, "push", "-q", "origin", f":{MARKER}")
+    _git(repo, "push", "-q", "origin", f":{TAGS}00002")
     store.add(_exp(30))
     done = _publish(repo)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == _remote_head(repo)
+    assert _tags(repo) == {"00002": _remote_head(repo)}
 
 
-def test_an_unreadable_marker_is_not_taken_for_an_absent_one(repo):
+def test_the_written_rollback_stops_before_any_change_if_the_export_is_too_large(repo):
+    text = (ROOT / "docs/adr/ADR-473-cross-sectional-pool-pieces.md").read_text()
+    block = text.split("## How to reverse")[1].split("```")[1]
+    assert block.count("104857600") == 1
+    export = repo.parent / "export.json"
+    block = block.replace("104857600", "10").replace("/tmp/xs-export.json", str(export))
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    store.add(_exp(20))
+    assert _publish(repo).returncode == 0
+    head, tags = _remote_head(repo), _tags(repo)
+    env = {**os.environ, "PATH": f"{repo.parent / 'bin'}{os.pathsep}{os.environ['PATH']}"}
+    # Pasted into a shell, so nothing but the block itself can stop it.
+    script = block.replace("<merge commit>", "HEAD") + "\necho AFTER"
+    done = subprocess.run(["bash", "-c", script], cwd=repo, env=env, capture_output=True, text=True)
+    assert export.exists() and "STOP" in done.stdout, done.stdout + done.stderr
+    assert _git(repo, "status", "--porcelain") == ""
+    assert (_remote_head(repo), _tags(repo), _git(repo, "rev-parse", "HEAD")) == (head, tags, head)
+
+
+def test_unreadable_tags_are_not_taken_for_absent_ones(repo):
     PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json").add(_exp(20))
     before = _remote_head(repo)
     git = shutil.which("git")

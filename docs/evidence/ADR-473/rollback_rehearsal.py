@@ -21,7 +21,8 @@ REPO, BRANCH, MASTER, PYTHON = sys.argv[1:5]
 RECORDS = sys.argv[5] if len(sys.argv) > 5 else "1"
 POOL = "data/cross_sectional_pool.json"
 FOLDER, SEAL = "data/cross_sectional_pool", "data/cross_sectional_pool.frozen.json"
-MARKER = "refs/tags/xs-pool-pieces-started"
+TAGS = "refs/tags/xs-pool/"
+RECORD = "docs/adr/ADR-473-cross-sectional-pool-pieces.md"
 ADD = """
 import sys
 from uuid import UUID
@@ -101,6 +102,7 @@ def clone(top, name):
         "/backend/",
         "/.github/",
         "/data/cross_*",
+        f"/{RECORD}",
     )
     git(top / name, "checkout", "-q", "master")
     return top / name
@@ -110,8 +112,9 @@ def head(top):
     return git(top / "origin.git", "rev-parse", "master").stdout.strip()
 
 
-def marked(top):
-    return bool(git(top, "ls-remote", "origin.git", MARKER).stdout)
+def tagged(top):
+    lines = git(top, "ls-remote", "origin.git", f"{TAGS}*").stdout.splitlines()
+    return len(lines)
 
 
 def check(label, condition):
@@ -165,7 +168,7 @@ with tempfile.TemporaryDirectory(prefix="qf-adr473-") as name:
         check(
             f"new workflow publishes hunt {n}", publish(work, bin_dir).returncode == 0
         )
-    check("the first piece set the marker", marked(top))
+    check("each of the two hunts has a tag", tagged(top) == 2)
     full = store(work, "pieces", work / POOL)
     check("all hunts counted after the merge", full == (base[0] + 3, base[1] + 41))
 
@@ -181,24 +184,20 @@ with tempfile.TemporaryDirectory(prefix="qf-adr473-") as name:
     )
 
     back = clone(top, "back")
-    env = {**os.environ, "PYTHONPATH": "."}
-    out = top / "export.json"
+    block = (back / RECORD).read_text().split("## How to reverse")[1].split("```")[1]
+    block = block.replace("<merge commit>", merge)
+    block = block.replace("/tmp/xs-export.json", str(top / "export.json"))
+    for key, value in (("user.name", "t"), ("user.email", "t@example.invalid")):
+        git(back, "config", key, value)
+    git(back, "config", "core.hooksPath", "/dev/null")
     run(
-        back / "backend",
-        PYTHON,
-        "scripts/cross_sectional_pool.py",
-        "export",
-        str(back / POOL),
-        str(out),
-        env=env,
+        back,
+        "bash",
+        "-c",
+        block,
+        env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"},
     )
-    git(back, "revert", "--no-commit", merge)
-    git(back, "rm", "-rq", FOLDER, SEAL)
-    (back / POOL).write_bytes(out.read_bytes())
-    git(back, "add", POOL)
-    git(back, "commit", "-q", "--no-verify", "-m", "roll back ADR-473")
-    git(back, "push", "-q", "--atomic", "origin", "HEAD:master", f":{MARKER}")
-    check("the rollback removed the marker", not marked(top))
+    check("the written rollback ran and removed the tags", tagged(top) == 0)
     check(
         "rolled-back file equals one the old writer would have made",
         (back / POOL).read_bytes() == control.read_bytes(),

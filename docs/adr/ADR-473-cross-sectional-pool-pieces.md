@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. Takes effect only if this pull request is merged
 - **Date:** 2026-12-17
-- **Deciders:** Dot or Joe. Prepared by autonomous Claude session 412, revised by sessions 413 and 443 after Dot's reviews
+- **Deciders:** Dot or Joe. Prepared by autonomous Claude session 412, revised by sessions 413, 443 and 448 after Dot's reviews
 - **Trigger:** QF-XS-POOL-CAPACITY-01
 - **Related:** ADR-024, ADR-030 (single writer), ADR-032 (partitioned research pool), ADR-426 (compact JSON)
 
@@ -47,16 +47,19 @@ is 2.26 MB of JSON, or 98 KB with gzip. The largest is 17.3 MB, or 0.7 MB.
    the job fails without pushing.
 8. **The Slack report is sent after the push** and says either `published as <commit>`, that there was
    nothing to publish, or `NOT PUBLISHED` with the reason.
-9. **A tag on the remote records that pieces exist.** The first piece is pushed together with
-   `refs/tags/xs-pool-pieces-started`, both or neither. From then on the workflow refuses to publish if
-   master has no seal, or if the tag cannot be read. A commit can delete the folder and the seal, but
-   not the tag. (Added 2026-12-23, from Dot's review.)
+9. **Every publication gets its own tag,** `refs/tags/xs-pool/NNNNN`, named after its newest piece.
+   The commit and its tag are pushed together, both or neither, and no tag is ever moved. The workflow
+   refuses to publish if tags exist and master has no seal, or if the tags cannot be read. A commit can
+   delete pieces, but not tags. (Added 2026-12-23 with one tag for the first piece, and extended to
+   every publication on 2026-12-24. Both came from Dot's reviews.)
 10. **A seal without any listed piece is damage.** The seal is only written with a first piece, so an
     empty manifest means that pieces were lost. Before this, it read as the old pool with its lower
     trial count. (Added 2026-12-24. Dot found it and reproduced it.)
 11. **A published pool only grows.** Before each push the workflow checks that the pool starts with
-    every piece on master and every piece in the tagged commit. A hunt that replaces a published
-    piece, or that follows a pool started again from nothing, is refused. (Added 2026-12-24.)
+    every piece on master and every piece in the last tagged publication, and that the frozen file and
+    the seal are the ones in that publication. So a hunt is refused if anyone replaced a piece, dropped
+    the newest ones, started the pool again, or rewrote the frozen file and its seal together. Dot
+    reproduced the last two against an earlier version. (Added 2026-12-24.)
 
 ## Evidence
 
@@ -92,13 +95,12 @@ publish script against a temporary git remote. The scheduled workflow itself has
 - A tool that opens `cross_sectional_pool.json` directly will keep working and will silently miss every
   hunt after the merge. Use the store, or `cross_sectional_pool.py export`.
 - If one commit deletes both the folder and the seal, the next hunt is not published (decision 9). Until
-  that commit is reverted, the API and local scripts still read the frozen records alone, because they
-  do not check the tag.
-- **A commit on master that removes the newest pieces and their listing together is still not
-  detected,** if at least the first piece stays. The tag marks only the first piece, and moving it with
-  every hunt would need a forced push. The pool then reads as valid with a lower trial count.
-- The API and local scripts do not compare the pool with master or the tag. Only publishing does.
-- The tag does not protect against reverting the code alone. The old workflow does not look at it.
+  that commit is reverted, the API and local scripts still read the frozen records alone.
+- The API and local scripts do not compare the pool with the tags. Only publishing does. If a commit
+  drops the newest pieces, they read a lower trial count until it is reverted. A hunt that runs then is
+  not published.
+- Tags add up: about 100 a year. Someone who can delete tags can remove this protection.
+- The tags do not protect against reverting the code alone. The old workflow does not look at them.
 - The workflow's own check cannot stop other writers. If one changes the frozen file after the merge,
   master is damaged, every read raises, and hunts fail until that change is reverted.
 - The checks detect accidents. They are not signatures and do not stop a deliberate edit.
@@ -109,26 +111,33 @@ Before the first hunt after the merge, revert the merge commit.
 
 After any hunt has published, **reverting the code alone is not safe, and nothing reports it.** The
 old code reads only the frozen file, so it misses every later hunt and counts too few trials. Do it in
-one commit, from a clean checkout of current master, with no hunt running:
+one commit, from a clean checkout of current master, with no hunt running. The parentheses and `set -e`
+make the whole block stop at the first failure, before anything has changed if the export is too large:
 
 ```
+(
+set -e
 (cd backend && PYTHONPATH=. uv run python scripts/cross_sectional_pool.py export \
     ../data/cross_sectional_pool.json /tmp/xs-export.json)
-test "$(wc -c < /tmp/xs-export.json)" -lt 104857600 || echo "STOP: too large for GitHub"
+test "$(wc -c < /tmp/xs-export.json)" -lt 104857600 || { echo "STOP: too large for GitHub"; exit 1; }
+tags="$(git ls-remote origin 'refs/tags/xs-pool/*')"
 git revert --no-commit <merge commit>
 git rm -rq data/cross_sectional_pool data/cross_sectional_pool.frozen.json
 cp /tmp/xs-export.json data/cross_sectional_pool.json
-git add data/cross_sectional_pool.json && git commit
-git push --atomic origin HEAD:master :refs/tags/xs-pool-pieces-started
+git add data/cross_sectional_pool.json
+git commit -m "revert: roll back ADR-473 and keep every hunt"
+git push --atomic origin HEAD:master $(sed -n 's|.*refs/|:refs/|p' <<< "$tags")
+)
 ```
 
-The last line also removes the tag. If it stays, the old workflow is unaffected, but a later return to
-pieces is refused until it is removed.
+The last line also removes the tags. If they stay, the old workflow is unaffected, but a later return to
+pieces is refused until they are removed.
 
 The export is the old format exactly, so this works only while it is under GitHub's limit: about three
-hunts from the 96,714,660-byte pool of 2026-12-24. If the size check says STOP, do not continue. After that, stay on pieces or move to another format.
+hunts from the 96,714,660-byte pool of 2026-12-24. If the size check says STOP, stay on pieces or move
+to another format.
 
-`docs/evidence/ADR-473/rollback_rehearsal.py` rehearses the merge, two hunts, this rollback and the
+`docs/evidence/ADR-473/rollback_rehearsal.py` rehearses the merge, two hunts, the rollback block above and the
 next old-format hunt with both workflows' real publish scripts and a temporary remote. The rolled-back
 pool equals, byte for byte, the file the old writer would have produced. A new-format hunt that
 finishes after the rollback is refused and must be run again.
