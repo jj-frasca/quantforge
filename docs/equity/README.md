@@ -174,6 +174,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Chemed](CHE-2026-12-23/README.md) | 2026-12-23 | $502.06 | +4.5 % | $431 | Watch; hospice growth already in the price; −10 to −2 % if Medicare rates lag wages | February 2027 |
 | [Brady](BRC-2026-12-23/README.md) | 2026-12-23 | $77.67 | +10.2 % | $78 | Near a fair entry price, but wait for proof its $1.4B purchase works; −11 to +1 % if scanner sales shrink | February 2027 |
 | [Tennant](TNC-2026-12-23/README.md) | 2026-12-23 | $73.52 | +7.8 % | $69 | Watch; recovery not yet in cash; −16 to −1 % if it stalls | February 2027 |
+| [OSI Systems](OSIS-2026-12-23/README.md) | 2026-12-23 | $184.63 | +4.9 % | $160 | Watch; record orders, year-low price, cash trails profit; −14 to −4 % if orders slip | January 2027 |
+| [Encompass Health](EHC-2026-12-23/README.md) | 2026-12-23 | $126.43 | +6.6 % | $115 | Watch; strong hospitals, wider Medicare review from January; −6 to +1 % if Medicare tightens | February 2027 |
+| [InterDigital](IDCC-2026-12-23/README.md) | 2026-12-23 | $265.08 | +2.4 % | $214 | Watch; new licences already in the price; −13 to −5 % if courts disappoint | February 2027 |
+| [ePlus](PLUS-2026-12-23/README.md) | 2026-12-23 | $105.67 | +4.1 % | $89 | Watch; good results near the high; −9 to −1 % if technology spending fades | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
