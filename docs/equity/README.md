@@ -91,6 +91,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [United Parks](PRKS-2026-12-23/README.md) | 2026-12-23 | $31.23 | +8.8 % | $30 | Avoid for now; heavy debt, near-total loss if attendance keeps falling | Late February 2027 |
 | [HealthStream](HSTM-2026-12-23/README.md) | 2026-12-23 | $25.27 | +9.6 % | $25 | Worth watching; near a fair price, no debt, older products shrinking | February 2027 |
 | [ANI Pharmaceuticals](ANIP-2026-12-23/README.md) | 2026-12-23 | $79.25 | +10.0 % | $79 | Watch closely; demanding base case after buying Egetis with debt | Late February 2027 |
+| [8x8](EGHT-2026-12-23/README.md) | 2026-12-23 | $1.88 | +8.1 % | $1.78 | Avoid for now; subscriptions shrinking, costly debt | Early February 2027 |
+| [TaskUs](TASK-2026-12-23/README.md) | 2026-12-23 | $9.99 | +10.7 % | $10 | Watch closely; largest client leaving, AI could help or hurt | Late February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
