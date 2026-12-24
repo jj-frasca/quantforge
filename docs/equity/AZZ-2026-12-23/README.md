@@ -82,6 +82,9 @@ I checked this page against the August report and the October filings on 2026-12
 - The company still expects $80M to $100M of capital spending, as this page assumes.
 - **The margin is above its past.** I assume 13 %, against a five-year average of 10.8 % without the joint-venture payout. If the margin ends
   halfway back, the base case returns 7.9 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+- **Construction has already been weak, and AZZ grew through it.** US spending on nonresidential building fell 2 % in the year to August 2026, while AZZ's sales rose 9 %. That spending has been rising again since July, by 2.4 % in
+  October. So a mild fall in building need not cause my stress case. The two have only moved together loosely since 2011 (correlation 0.49), partly because AZZ bought and sold businesses, so this is weak support. Data: series TLNRESCONS
+  from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/TLNRESCONS), which is not adjusted for prices.
 
 ## Sources
 
