@@ -76,7 +76,9 @@ the base business earns 10 % a year at a multiple of 8.
 
 I checked this page against the filings again on 2026-12-24, because Gentex was then the only company on the [shortlist](../SHORTLIST.md) that loses less than 10 % a year in every case. The figures match, and no input changed. No later results have been filed.
 
-The low loss comes from having no debt and a low multiple. It also depends on my bear case, which cuts the margin only to 11 %.
+The low loss comes from having no debt and a low multiple. It also depends on my bear case, which cuts the margin only to 11 %. The real margin has been lower: it was 8.4 % in 2022, when chips were short and stocks of parts rose. If the margin stayed at 8 % with a multiple of 8, the loss would be about 15 % a year. So this is not a floor.
+
+Buybacks and dividends took $348M in nine months, more than the $320M of owner earnings. That pace cannot last without debt.
 
 ## Sources
 

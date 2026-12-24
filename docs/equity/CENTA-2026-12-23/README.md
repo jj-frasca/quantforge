@@ -75,7 +75,7 @@ falling by the spring quarter.
 ## Limits
 
 - One point of margin changes the value by about $6.70 a share.
-- September is the best moment of the year for cash. In March 2026 it was $653M, against $1,092M in September. The cases both start and end in September. With seasonal cash of about $148M taken out, the base case returns 14.6 % a year and the worst stress case −9.3 % ([FINDING-415](../../findings/FINDING-415-dossier-seasonal-cash.md)).
+- September is the best moment of the year for cash. In March 2026 it was $653M, against $1,092M in September. The cases both start and end in September. With seasonal cash of about $148M taken out, the base case returns 14.6 % a year, the worst stress case −9.3 % and the bear case −15.6 %, not −12.2 % ([FINDING-415](../../findings/FINDING-415-dossier-seasonal-cash.md)).
 - I assume the purchases earn a modest return. Nothing in the filings I read lets me check that.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 

@@ -2,12 +2,14 @@
 
 From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <submissions.json> <dossier dir> TAG...
+    PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier dir>
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
     PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
+Margins saves the company's own margin history, which the shortlist uses (ADR-496).
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 
@@ -21,6 +23,11 @@ from pathlib import Path
 from typing import Any
 
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
+from app.research.equity.margin_history import (
+    five_year_average,
+    latest_full_year,
+    owner_margins,
+)
 from app.research.equity.scenario import DossierInputs, evaluate
 from app.research.equity.shortlist import read_entries, render
 from app.research.equity.trading_costs import net_preview
@@ -75,6 +82,15 @@ def main(argv: list[str]) -> None:
                     "figures": {tag: _figure(facts, tag, latest_end) for tag in tags},
                 },
             )
+        case ["margins", source, folder]:
+            facts = json.loads(Path(source).read_text())
+            annual = owner_margins(facts)
+            saved: dict[str, object] = {"cik": facts["cik"], "annual": annual}
+            try:
+                saved["five_year_average"] = five_year_average(annual, latest_full_year(facts))
+            except ValueError as exc:
+                saved |= {"five_year_average": None, "refused": str(exc)}
+            _write(Path(folder) / "margins.json", saved)
         case ["net", source, entry, sale] if Path(source).name.startswith("inputs"):
             inputs = DossierInputs.model_validate_json(Path(source).read_text())
             try:

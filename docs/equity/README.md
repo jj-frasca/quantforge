@@ -7,6 +7,9 @@ describes. They are research, not orders or signals. No name here is in a sealed
 three years as a typical stress case here, and about one in four as badly as a bear case. As a group these
 companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
+**Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
+mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md).
+
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
 
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
@@ -224,6 +227,11 @@ The assumed index return is 8 % a year for all of them.
   meaningless for averages. No valuation used it. Take shares from the latest filing.
 - If a company is measured just after its busy season, or holds money customers paid in advance, compare its cash with the average of
   the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
+- Save the company's margin history from `backend/` with
+  `PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier folder>` (ADR-496). Give the
+  five-year average in the dossier. If the base margin is well above it, say why it should last. Unusually good margins mostly fade
+  within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)).
+- Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked

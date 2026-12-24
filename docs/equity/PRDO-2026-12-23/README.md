@@ -82,6 +82,14 @@ do it: the base business then earns 10 % a year at a multiple of 4.
 
 I checked this page against the September report again on 2026-12-24. The figures match and no input changed. I found no ruling in the first lawsuit. The last papers were due on November 20, 2026.
 
+The base case is only just above 10 %, and small changes push it below:
+
+| Change | Base return a year | Bear return a year |
+|---|---|---|
+| As published | +10.5 % | −12.2 % |
+| Advance tuition at December's level | +9.9 % | −13.2 % |
+| Also a $260M court loss, which is an example and not an estimate | +5.6 % | −20.3 % |
+
 ## Sources
 
 SEC EDGAR, CIK 1046568 (`facts.json` holds annual figures with accession numbers; capital spending is read from the cash flow statements):

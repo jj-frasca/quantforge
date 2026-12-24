@@ -87,6 +87,16 @@ multiple holds.
 - The share count stays flat, although the company buys back stock. The model counts that cash at face value.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the annual report, the September report and the December forecast on 2026-12-24. The figures match, but the
+page mixes two dates. Cash and debt are from June, while the share count is from October.
+
+- From July to September the company spent $117M on its own shares and $53M on dividends. That $170M is still counted as cash.
+- Without it, the base case returns about 13.4 % a year, not 14.1 %. If price rises stop, the return is about −3.1 %, not −2.1 %.
+- The assumed margin of 18 % is below the five-year average of 20 %, so the base case does not need an unusually good year
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 12659 (`facts.json` holds annual figures with accession numbers):

@@ -6,6 +6,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
 
+from app.research.equity.margin_history import halfway
+from app.research.equity.scenario import DossierInputs, evaluate
+
 MIN_BASE = 0.10
 MIN_STRESS = -0.10
 _FOLDER = re.compile(r"(?P<symbol>[A-Z.]+)-(?P<day>\d{4}-\d{2}-\d{2})")
@@ -25,11 +28,24 @@ class Entry(NamedTuple):
     bear: float
     ceiling: float  # the highest price that earns the required return in the base case
     view: str
+    halfway: float | None  # base return if the margin ends halfway to its five-year average
 
     @property
     def worst(self) -> float:
         cases = [self.base, self.bear]
         return min(cases if self.stress is None else [*cases, self.stress])
+
+
+def _halfway_return(folder: Path) -> float | None:
+    path = folder / "margins.json"
+    average = json.loads(path.read_text())["five_year_average"] if path.is_file() else None
+    if average is None:
+        return None
+    inputs = DossierInputs.model_validate_json((folder / "inputs.json").read_text())
+    margin = halfway(inputs.current_margin, average)
+    base = inputs.cases["base"].model_copy(update={"final_margin": margin})
+    changed = inputs.model_copy(update={"cases": {**inputs.cases, "base": base}})
+    return evaluate(changed)["base"].annual_return
 
 
 def read_entries(root: Path) -> list[Entry]:
@@ -60,6 +76,7 @@ def read_entries(root: Path) -> list[Entry]:
                 bear=result["bear"]["annual_return"],
                 ceiling=result["base"]["price_for_required_return"],
                 view=index[folder]["view"],
+                halfway=_halfway_return(root / folder),
             )
         )
     return entries
@@ -82,8 +99,10 @@ def render(entries: list[Entry]) -> str:
     has = "has" if untested == 1 else "have"
     sturdy = sum(e.worst >= MIN_STRESS for e in kept)
     stays = "stays" if sturdy == 1 else "stay"
+    known = [e.halfway for e in kept if e.halfway is not None]
     rows = [
         f"| [{e.name}]({e.folder}/README.md) | ${e.price:,.2f} | {_percent(e.base)} "
+        f"| {'not known' if e.halfway is None else _percent(e.halfway)} "
         f"| {_percent(e.stress or 0.0)} | {_percent(e.worst)} | ${e.ceiling:,.0f} | {e.view} |"
         for e in kept
     ]
@@ -94,6 +113,8 @@ def render(entries: list[Entry]) -> str:
         has=has,
         sturdy=sturdy,
         stays=stays,
+        known=len(known),
+        lasting=sum(r >= MIN_BASE for r in known),
         rows="\n".join(rows),
     )
 
@@ -113,6 +134,11 @@ A company is listed when:
 case is usually worse, and for a company with debt it can be a total loss. Only {sturdy} of the {kept} {stays} above
 \N{MINUS SIGN}10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
+**Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
+within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
+the base case again with the margin ending halfway between today's and the company's five-year average. Only
+{lasting} of the {known} companies with five years of figures still return 10 % a year. Start with those.
+
 {untested} {has} no stress case, so the second test cannot be done.
 
 **This is a reading order, not a list to buy.** Every figure is my own assumption worked through, not a forecast
@@ -124,7 +150,7 @@ the price and the next review date, before anything else.
 
 Prices are those on each dossier's date. The smallest loss in any case comes first.
 
-| Company | Price | Base return a year | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
-|---|---|---|---|---|---|---|
+| Company | Price | Base return a year | Same, margin halfway to its average | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
+|---|---|---|---|---|---|---|---|
 {rows}
 """

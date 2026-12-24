@@ -13,7 +13,13 @@ from app.research.equity.shortlist import Entry, read_entries, render, shortlist
 EQUITY = Path(__file__).resolve().parents[3] / "docs" / "equity"
 
 
-def _entry(base: float, stress: float | None, bear: float = -0.2, symbol: str = "XYZ") -> Entry:
+def _entry(
+    base: float,
+    stress: float | None,
+    bear: float = -0.2,
+    symbol: str = "XYZ",
+    halfway: float | None = None,
+) -> Entry:
     return Entry(
         symbol=symbol,
         folder=f"{symbol}-2026-12-23",
@@ -24,6 +30,7 @@ def _entry(base: float, stress: float | None, bear: float = -0.2, symbol: str = 
         bear=bear,
         ceiling=11.0,
         view="Watch",
+        halfway=halfway,
     )
 
 
@@ -121,7 +128,7 @@ def test_the_page_says_how_many_were_left_out_and_why() -> None:
     assert "1 of 3 companies" in page
     assert "1 has no stress case" in page
     assert (
-        "| [XYZ](XYZ-2026-12-23/README.md) | $10.00 | +20.0 % | \N{MINUS SIGN}5.0 % "
+        "| [XYZ](XYZ-2026-12-23/README.md) | $10.00 | +20.0 % | not known | \N{MINUS SIGN}5.0 % "
         "| \N{MINUS SIGN}20.0 % | $11 | Watch |" in page
     )
 
@@ -132,6 +139,55 @@ def test_the_page_says_the_stress_test_leaves_out_the_bear_case() -> None:
     assert "The stress file does not include the bear case" in page
     assert "Only 1 of the 2 stays above" in page
     assert "| \N{MINUS SIGN}5.0 % | \N{MINUS SIGN}100.0 % |" in page
+
+
+def test_reading_works_out_the_base_case_with_the_margin_halfway_to_its_average(
+    tmp_path: Path,
+) -> None:
+    _dossier(tmp_path, "XYZ-2026-12-23", 0.2, [0.0, 0.1, 0.2])
+    [entry] = read_entries(tmp_path)
+    assert entry.halfway is None
+    folder = tmp_path / "XYZ-2026-12-23"
+    case = {
+        "revenue_growth": 0.0,
+        "final_margin": 0.3,
+        "exit_multiple": 10,
+        "claims": 0,
+        "why": "x",
+    }
+    inputs = {
+        "symbol": "XYZ", "price": 10, "price_date": "2026-12-23", "shares": 10, "cash": 0,
+        "debt": 0, "after_tax_interest": 0, "revenue": 100, "current_margin": 0.2, "years": 3,
+        "index_return": 0.08, "required_return": 0.1,
+        "cases": dict.fromkeys(("bear", "base", "bull"), case),
+    }  # fmt: skip
+    (folder / "inputs.json").write_text(json.dumps(inputs))
+    (folder / "margins.json").write_text(json.dumps({"annual": {}, "five_year_average": 0.1}))
+    [entry] = read_entries(tmp_path)
+    # Margin 20 % now, 10 % on average: it ends at 15 %. Value (150 + 18.33 + 16.67 + 15) / 10.
+    assert entry.halfway == pytest.approx((20 / 10) ** (1 / 3) - 1)
+
+
+def test_a_history_without_five_years_gives_no_halfway_figure(tmp_path: Path) -> None:
+    _dossier(tmp_path, "XYZ-2026-12-23", 0.2, [0.0, 0.1, 0.2])
+    saved = {"annual": {}, "five_year_average": None, "refused": "too few"}
+    (tmp_path / "XYZ-2026-12-23" / "margins.json").write_text(json.dumps(saved))
+    [entry] = read_entries(tmp_path)
+    assert entry.halfway is None
+
+
+def test_the_page_counts_the_base_cases_that_survive_the_companys_own_history() -> None:
+    page = render(
+        [
+            _entry(0.2, 0.0, symbol="AAA", halfway=0.12),
+            _entry(0.2, 0.0, symbol="BBB", halfway=0.03),
+            _entry(0.2, 0.0, symbol="CCC"),
+        ]
+    )
+    assert "1 of the 2" in page
+    assert "| +12.0 % |" in page
+    assert "| not known |" in page
+    assert "FINDING-416" in page
 
 
 def test_the_committed_page_matches_the_dossiers() -> None:

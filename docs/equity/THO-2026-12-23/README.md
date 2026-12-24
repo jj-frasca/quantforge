@@ -68,7 +68,7 @@ stress case.
 
 - One point of margin changes the value by about $27 a share, two fifths of the price.
 - This is a business that swings a lot: sales were $16.3B in the year to July 2022.
-- `facts.json` stops at July 2026 because the data feed did not yet hold the October quarter. I used the 10-Q for that quarter. Capital spending comes from the 10-K.
+- The SEC data feed stops at July 2026. The latest report ends on October 31, so `facts.json` uses that date and refuses to give 12-month totals. I took the October quarter from the 10-Q itself. Capital spending comes from the 10-K.
 - Thor announced a letter of intent to buy Carthago, a German motorhome maker, on December 17. I found no price and left it out.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 

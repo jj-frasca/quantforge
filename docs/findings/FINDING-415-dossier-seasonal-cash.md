@@ -4,7 +4,9 @@
 - **Session** Claude #446
 - **Data** Filed quarter-end balances of 167 companies with a dossier; no returns
 
-**Answer: hardly. One of the 29 shortlisted companies is noticeably affected, and it still passes.**
+**Answer: hardly, against a yearly average. One of the 29 shortlisted companies is noticeably affected, and it still passes.
+Two results are weaker than they look: Perdoceo drops just below the limit if measured at its lowest quarter, and Central's bear
+case falls from −12.2 % to −15.6 % a year.**
 
 ## Why I asked
 

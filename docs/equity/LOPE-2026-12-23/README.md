@@ -74,6 +74,17 @@ They are in `inputs-loans.json`, written before either file was run.
 - The filings I read do not say how many GCU students borrow above the new limits, so the size of the enrolment loss is my assumption.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the September report and every later filing on 2026-12-24. The figures match, and no input changed.
+
+- **I had missed one event.** The finance chief was on paid leave from August 21 to December 4, 2026, during a government inquiry into
+  trades in the company's shares by someone outside it. The company said that it was not the focus and that its accounts were not in question.
+  The government ended the inquiry without action, and the finance chief is back.
+- The head of the audit committee left the board in June, after 18 years. The filing gives no reason.
+- The assumed margin of 21 % is slightly below the five-year average
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1434588 (`facts.json` holds annual figures with accession numbers):

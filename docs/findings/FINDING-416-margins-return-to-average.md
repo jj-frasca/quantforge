@@ -1,0 +1,81 @@
+# FINDING-416: Do my base cases assume margins that will not last?
+
+- **Date** 2026-12-24
+- **Session** Claude #446
+- **Data** SEC filings only; no prices or returns
+
+**Answer: often, yes. In 116 of 172 dossiers the base case ends with a better margin than the company's own five-year
+average. History says an unusually good margin mostly fades within three years.**
+
+If the margin instead ends halfway between today's and that average, 14 of the 30 shortlisted companies I could check
+still return 10 % a year, not 30.
+
+## Why I asked
+
+A second check of Graco found that I had counted $60M of capital spending. The company expects about $80M this year.
+Graco's assumed margin was also far above its past. I wanted to know how common that is.
+
+"Margin" here means owner earnings before interest as a share of revenue: operating cash, less capital spending and
+stock pay.
+
+## What usually happens
+
+I used all US-listed companies in the [ADR-492](../adr/ADR-492-dossier-case-base-rates.md) data with revenue of
+$100M to $20B and a margin of 2 % to 40 %. That gave 5,693 cases from 1,430 companies, with starting years from 2013 to 2022.
+For each I compared the latest year's margin and the five-year average with the margin three years later.
+
+| | Cases | Gap from the average at the start | Gap three years later |
+|---|---|---|---|
+| Latest margin above the average | 3,497 | +3.0 points | +0.8 points |
+| Latest margin below the average | 2,196 | −2.0 points | −0.9 points |
+
+Which guess came closest? These are typical (median) misses, in points of margin:
+
+| Guess for three years later | All | Latest above average | Latest below average |
+|---|---|---|---|
+| Same as the latest year | 4.3 | 4.3 | 4.2 |
+| The five-year average | 3.9 | 3.9 | 3.9 |
+| Halfway between the two | 3.9 | 3.8 | 4.0 |
+
+- The good margins faded in nine of the ten starting years. The exception was 2017, when they rose.
+- Halfway is a mild test. After three years, about a quarter of a good gap was left, not half.
+- No guess is accurate. A typical miss of about 4 points is large next to a margin of 10 %.
+
+## What it does to the dossiers
+
+| | Dossiers checked | Base margin above the average | Base return of 10 % or more | Same, margin halfway |
+|---|---|---|---|---|
+| On the shortlist | 30 | 20 | 30 | 14 |
+| Not on the shortlist | 142 | 96 | 56 | 40 |
+
+The shortlist is no more hopeful about margins than the rest. The lean is in how I set margins everywhere: I started
+from the latest year.
+
+**Still at 10 % or more:** Gentex, Central Garden & Pet, La-Z-Boy, H&R Block, Grand Canyon, Pool, Academy, AZZ, Silgan,
+Robert Half, Columbia, Crocs, Bright Horizons and Progress Software.
+
+**Fall the furthest:** Blackbaud, HealthEquity, Urban Outfitters, CarGurus, Levi Strauss, Alamo and Omnicell. For some there is
+a real reason for a higher margin. CarGurus closed a business that lost money. HealthEquity earns more
+when interest rates are high, and they were near zero in 2021. Each of these now rests on that reason.
+
+## What changed
+
+- Each dossier folder holds the company's own margins by year in `margins.json`.
+- The shortlist has a new column with the halfway result. The two tests for joining the list are the same.
+- New dossiers must give the five-year average, and a reason if the base margin is far above it.
+- No published input or result changed.
+
+## Limits
+
+- For nine dossiers the filings do not give five full years on the same items, so there is no figure.
+- Only companies that still reported three years later can be counted. 1,329 cases have no later figure.
+- The five years to 2025 include 2021 and 2022, when stimulus, shortages and overstocked warehouses moved margins both ways.
+  That raises the average for some retailers, such as Academy, and lowers it for others.
+- The halfway test keeps my growth and exit multiple. A multiple often rises when profit is low, so some of the falls are
+  overstated.
+- The figures come from standard tags. A few differ by about a point from the tables in the dossiers, which adjust for
+  leases, refunds and interest received.
+- I chose the halfway rule after seeing the data. It is a check on my estimates, not a trading rule.
+
+To repeat it, from `backend/`:
+`PYTHONPATH=. uv run python scripts/margin_persistence.py report ../docs/evidence/ADR-496/margins.json.gz`

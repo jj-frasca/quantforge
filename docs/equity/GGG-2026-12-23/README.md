@@ -73,6 +73,19 @@ fast. A price near $57 would also do it, since the base business then earns 10 %
 - The buyback price and the share count are estimates until March.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the September report, the 2025 annual report and the November filings on 2026-12-24. The figures match, and
+no input changed. Three points make the base case look too hopeful:
+
+- **Capital spending is too low.** I counted $60M, the last twelve months. The company expects about $80M in 2026, and depreciation of
+  buildings and machines was $77M in 2025. With $80M, the base case returns about 9.4 % a year, not 10.8 %.
+- **The margin is far above its past.** Owner earnings before interest averaged about 19 % of revenue over five years. If the margin ends
+  halfway back, the base case returns 6.3 % ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+- **Smaller stocks added $55M to 2025's cash.** That cannot be repeated every year.
+
+Graco also raised its credit line from $750M to $1.25B in November, and bought another small business after September.
+
 ## Sources
 
 SEC EDGAR, CIK 42888 (`facts.json` holds annual figures with accession numbers):
