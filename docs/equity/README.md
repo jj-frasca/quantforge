@@ -150,6 +150,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Academy Sports](ASO-2026-12-23/README.md) | 2026-12-23 | $57.41 | +11.5 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken | March 2027 |
 | [Polaris](PII-2026-12-23/README.md) | 2026-12-23 | $59.46 | +13.1 % | $65 | Watch; needs margins to recover; −20 to +3 % if demand stays flat | January 26, 2027 |
 | [HealthEquity](HQY-2026-12-23/README.md) | 2026-12-23 | $102.08 | +10.1 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points | March 2027 |
+| [Urban Outfitters](URBN-2026-12-23/README.md) | 2026-12-23 | $68.41 | +11.6 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns | March 2027 |
+| [American Eagle](AEO-2026-12-23/README.md) | 2026-12-23 | $19.30 | +9.5 % | $19 | Watch; profit flattered by tariff refunds; −9 to +2 % if its main brand keeps shrinking | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
