@@ -16,7 +16,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 |---|---|---|---|---|---|---|
 | [Blackbaud](BLKB-2026-12-23/README.md) | 2026-12-23 | $47.08 | +16.8 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % | February 2027 |
 | [H&R Block](HRB-2026-12-23/README.md) | 2026-12-23 | $48.37 | +14.1 % | $54 | Watch closely; −2.1 % if price rises stop | February 2027, then May |
-| [Bright Horizons](BFAM-2026-12-23/README.md) | 2026-12-23 | $48.08 | +13.9 % | $53 | Wait; claims from nursery abuse cases cannot be sized | February 2027 |
+| [Bright Horizons](BFAM-2026-12-23/README.md) | 2026-12-23 | $48.08 | +13.9 % | $53 | Wait; claims from nursery abuse cases cannot be sized, and the regulator found more breaches in September | February 2027 |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | 2026-12-23 | $43.84 | +14.2 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left | February 2027 |
 | [Covista](CVSA-2026-12-23/README.md) | 2026-12-23 | $117.23 | +9.8 % | $117 | Not cheap enough for the risk of new student-loan caps | Late January 2027 |
 | [Deluxe](DLX-2026-12-23/README.md) | 2026-12-23 | $21.28 | +20.8 % | $28 | Wait for proof the cash lasts; heavy debt, −18 % if check printing shrinks faster | February 2027 |
@@ -87,7 +87,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Cimpress](CMPR-2026-12-23/README.md) | 2026-12-23 | $50.31 | +15.6 % | $58 | Recovery bet with heavy debt; −20 % to −47 % if print demand stays weak | Late January 2027 |
 | [Innospec](IOSP-2026-12-23/README.md) | 2026-12-23 | $75.63 | +9.4 % | $74 | No debt but weak cash; −4 % to −7 % if raw material costs stay high | February 2027 |
 | [Strategic Education](STRA-2026-12-23/README.md) | 2026-12-23 | $50.67 | +12.2 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment | Late February 2027 |
-| [Grand Canyon Education](LOPE-2026-12-23/README.md) | 2026-12-23 | $111.78 | +11.6 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment | Mid-February 2027 |
+| [Grand Canyon Education](LOPE-2026-12-23/README.md) | 2026-12-23 | $111.78 | +11.6 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment | Mid-February 2027 |
 | [Scholastic](SCHL-2026-12-23/README.md) | 2026-12-23 | $34.23 | +6.9 % | $31 | Wait; thin cash and new debt, −23 % to −13 % if school budgets stay tight | March 2027 |
 | [Hackett Group](HCKT-2026-12-23/README.md) | 2026-12-23 | $12.52 | +6.4 % | $11 | Wait; −26 % to −15 % if AI replaces part of its advice | Mid-February 2027 |
 | [Mattel](MAT-2026-12-23/README.md) | 2026-12-23 | $13.81 | +10.6 % | $14 | Wait; needs a recovery, −17 % to −11 % if Barbie keeps shrinking; takeover interest reported, no offer | February 2027 |

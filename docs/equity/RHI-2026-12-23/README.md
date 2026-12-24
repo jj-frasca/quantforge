@@ -77,6 +77,7 @@ I checked this page against the September report on 2026-12-24. The figures matc
 
 - **Cash is falling fast.** In nine months, operating cash less capital spending was $38M, while dividends took $180M. Cash fell from $464M to $321M.
 - At that pace the cash would last about two more years. Then the company would have to borrow or cut the dividend, unless profit recovers.
+- The base case counts all $321M of cash as spare. If the business needs $200M to run, it returns 14.3 % a year, not 15.7 %.
 - The base margin of 5 % is more than twice today's, but below the company's own five-year average
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 

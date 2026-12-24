@@ -73,6 +73,8 @@ They are in `inputs-stores.json`, written before either file was run.
 I checked the cash flow statement, share count and spending forecast against the October report on 2026-12-24. No input changed.
 
 - Cash, debt and the share count come from the same date.
+- **The holiday quarter decides this one.** If the margin starts and stays at the 3.7 % of the last twelve months, the base case returns
+  1.6 % a year, not 11.5 %.
 - Capital spending was $191M in nine months, and the company expects $200M to $220M for the year.
 - The assumed margin of 4.8 % is below the five-year average of 6.1 %. That average includes the 2021 boom, so it is not strong support
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).

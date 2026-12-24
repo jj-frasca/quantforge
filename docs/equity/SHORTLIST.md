@@ -40,7 +40,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | +8.9 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
 | [H&R Block](HRB-2026-12-23/README.md) | $48.37 | +14.1 % | +16.2 % | −2.1 % | −16.9 % | $54 | Watch closely; −2.1 % if price rises stop |
 | [Alamo Group](ALG-2026-12-23/README.md) | $141.84 | +12.3 % | +2.6 % | −4.8 % | −16.9 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling |
-| [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment |
+| [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment |
 | [Pool Corporation](POOL-2026-12-23/README.md) | $199.62 | +10.7 % | +12.9 % | −5.7 % | −17.6 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too |
 | [Academy Sports](ASO-2026-12-23/README.md) | $57.41 | +11.5 % | +15.8 % | −6.0 % | −18.9 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken |
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
@@ -59,6 +59,6 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Blackbaud](BLKB-2026-12-23/README.md) | $47.08 | +16.8 % | −4.8 % | −5.6 % | −25.7 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % |
 | [Crocs](CROX-2026-12-23/README.md) | $157.59 | +11.0 % | +15.0 % | +4.0 % | −26.1 % | $162 | Watch demand. Stagnation would yield 3.91% after costs |
 | [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last |
-| [Bright Horizons](BFAM-2026-12-23/README.md) | $48.08 | +13.9 % | +12.3 % | −10.0 % | −37.2 % | $53 | Wait; claims from nursery abuse cases cannot be sized |
+| [Bright Horizons](BFAM-2026-12-23/README.md) | $48.08 | +13.9 % | +12.3 % | −10.0 % | −37.2 % | $53 | Wait; claims from nursery abuse cases cannot be sized, and the regulator found more breaches in September |
 | [Wix.com](WIX-2026-12-23/README.md) | $60.54 | +29.7 % | not known | −7.4 % | −56.6 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints |
 | [Progress Software](PRGS-2026-12-23/README.md) | $29.52 | +14.1 % | +17.2 % | −8.3 % | −100.0 % | $33 | Wait for results; debt makes a slow decline −8 % |

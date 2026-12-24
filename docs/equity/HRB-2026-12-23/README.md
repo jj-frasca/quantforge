@@ -94,7 +94,8 @@ page mixes two dates. Cash and debt are from June, while the share count is from
 
 - From July to September the company spent $117M on its own shares and $53M on dividends. That $170M is still counted as cash.
 - Without it, the base case returns about 13.4 % a year, not 14.1 %. If price rises stop, the return is about −3.1 %, not −2.1 %.
-- The assumed margin of 18 % is below the five-year average of 20 %, so the base case does not need an unusually good year
+- The five-year average margin is 20 %, or about 19 % after buying franchises, which that average leaves out. The assumed 18 % is
+  below both, so the base case does not need an unusually good year
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
 ## Sources

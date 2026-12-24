@@ -85,6 +85,11 @@ no input changed. Three points make the base case look too hopeful:
   halfway back, the base case returns 6.3 % ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 - **Smaller stocks added $55M to 2025's cash.** That cannot be repeated every year.
 
+The 6.3 % is too harsh, though. Graco built factories in 2021 to 2023, and built up stock and then ran it down. If I set capital spending at $80M
+in all five years and take out every rise and fall in stock, the average is 21.6 %, and 2025 falls from 27.1 % to 23.1 %. Ending halfway
+between those two, with $80M of capital spending, the base case returns about 9 % a year. It still misses 10 %. This leaves out customer and
+supplier balances, and a growing company needs some extra stock.
+
 Graco also raised its credit line from $750M to $1.25B in November, and bought another small business after September.
 
 ## Sources

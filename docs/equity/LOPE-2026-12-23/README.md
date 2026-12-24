@@ -70,7 +70,8 @@ They are in `inputs-loans.json`, written before either file was run.
 ## Limits
 
 - One point of margin changes the value by about $7 a share.
-- GCU's own accounts are not in these filings, so I could not check how easily it can pay.
+- GCU's own accounts are not in the company's filings. I first wrote that I could not check how easily it can pay. It publishes them on its
+  website; see below.
 - The filings I read do not say how many GCU students borrow above the new limits, so the size of the enrolment loss is my assumption.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
@@ -85,7 +86,34 @@ I checked this page against the September report and every later filing on 2026-
 - The assumed margin of 21 % is slightly below the five-year average
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+## Can GCU pay?
+
+Added 2026-12-24, after the peer agent found GCU's published accounts.
+
+| GCU, year to June 2026 | $M |
+|---|---|
+| Revenue | 1,744 |
+| Fee paid to Grand Canyon Education | 1,019 |
+| Surplus | 33 |
+| Operating cash − capital spending | 79 |
+| Cash and investments, June 2026 | 445 |
+| Bonds and loans, June 2026 | 1,193 |
+
+- **GCU has little room.** The fee takes 58 % of its revenue, and what is left after all costs is under 2 %. A fee cut of 5 % would more than
+  double its surplus.
+- **It must refinance soon.** Bonds of $400M fall due in October 2028 and $520M in October 2029. The second issue pays 7.375 %. Both dates
+  fall inside the three years I model.
+- **It is not in trouble today.** It met its loan terms in June. Cash and investments rose to $611M in September, but most of that rise is
+  autumn fees paid in advance.
+- **A fee cut would hurt.** If the company earned 5 % less from GCU and saved no costs, the base case would return about 5 % a year. With
+  10 % less it would lose about 2 %. I know of no talks about this. GCU cannot end the agreement early just because it wants to.
+
+This does not change the inputs. It adds one sign that the base case is broken: GCU fails to refinance the 2028 bonds by the end of 2027.
+
 ## Sources
+
+Grand Canyon University: [audited accounts to June 2026](https://www.gcu.edu/sites/default/files/media/documents/financial-disclosures/gcu-financial-statements-6-30-26-v1.pdf)
+and [unaudited September 2026 report](https://www.gcu.edu/sites/default/files/media/documents/financial-disclosures/bond-financial-report-q1-fye-2027-v1.pdf).
 
 SEC EDGAR, CIK 1434588 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30 and forecast: 0001104659-26-122660; 10-Q (GCU share, new agreement): 0001104659-26-122668

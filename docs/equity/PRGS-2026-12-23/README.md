@@ -86,6 +86,8 @@ still at least flat, and FY2027 guidance is consistent with revenue near $1.26B.
 
 I checked this page against the December preliminary results again on 2026-12-24. The figures match, and no input changed.
 
+- **Two risks can add up.** If bank rates rise by two points, the base case returns about 13 % a year, not 14.1 %. If the breach case costs
+  $300M, it returns 8.7 %. With both it returns 7.4 %.
 - The assumed margin of 22 % is below the five-year average of 24.0 % ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)). The margin is not the weak point. Sales
   and debt are.
 

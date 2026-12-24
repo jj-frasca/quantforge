@@ -77,8 +77,9 @@ when interest rates are high, and they were near zero in 2021. Each of these now
   leases, refunds and interest received.
 - I first counted AZZ as a fourteenth survivor. Its latest year held a $273M payout from a joint venture, which lifted the average. With
   the payout taken out, its base case returns 7.9 % at the halfway margin. I looked for other jumps like this only by eye, so some may remain.
-- The study and the dossier files differ slightly. The study does not subtract spending on software or use substitute tags; the dossier
-  files do.
+- The study leaves out spending on software and accepts fewer tags than the dossier files do. I reran it the dossier way on 2026-12-24
+  and the result holds. The typical good gap fell from 2.9 points to 1.0 (7,943 cases, 1,678 companies), against 3.0 to 0.8 above. The
+  typical misses were the same: 4.3 for the latest year, 3.9 for the average and 3.9 for halfway.
 - "About a quarter was left" compares two medians. It does not mean that each company keeps a quarter of its gap.
 - The guesses differ little: 3.8 or 3.9 points against 4.3. I did not test that on data I had not seen.
 - The results can stack. Central Garden survives here, but returns only 8.6 % a year if its seasonal cash is removed too. The peer agent

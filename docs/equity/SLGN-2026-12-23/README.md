@@ -94,6 +94,9 @@ I checked the cash flow statement, the debt estimate and the 2026 forecast again
 
 - The company still expects about $450M of free cash flow and $310M of capital spending in 2026. In nine months, operations used $646M, so the
   forecast rests on a very large fourth quarter. The February report will settle it.
+- **The company's free cash flow is not quite the same as mine.** It adds money from asset sales and changes in unpaid checks, worth $22M in
+  2025. Without a similar sum the starting margin is about 8.0 %, not 8.4 %. The base case then returns 14.4 % a year, or 10.4 % if the margin
+  also stays at 8.0 %.
 - The assumed margin of 8.6 % is close to the five-year average of 8.0 %. Halfway between today's margin and that average, the base case
   returns 12.0 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 

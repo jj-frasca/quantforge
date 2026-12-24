@@ -78,7 +78,7 @@ if the multiple holds.
 ## Limits
 
 - The claims could cost far less or far more than I assume. I found no court ruling against the company,
-  and I do not know what happened to the UK claim after February 2026 or to the inspections after July.
+  and no figure for the UK claim. The second check below covers the inspections after July.
 - Nobody can put a number on lost trust. It would show first in enrollment and contract renewals.
 - The $100M for the centers is my sum from the segment table, not a company figure.
 - Leases of $747M are left out of debt. Their cost is already in these cash figures.
@@ -91,6 +91,14 @@ I checked the cash flow statement and balance sheet against the September report
 - Fees paid in advance were $230M in September, against $331M in December. September is therefore a low point for cash and does not flatter the result.
 - The assumed margin of 9 % is close to the five-year average of 8.5 %. Halfway between today's margin and that average, the base case
   returns 12.3 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)). The abuse claims remain the main risk, and I found no newer figure for them.
+- **I had missed the regulator's later reports, and one of my own warning signs had already happened.** On 15 September Ofsted said it had
+  gone back to 68 nurseries, chosen by risk, and found breaches at 39. It served a second notice. The list above says the base case is broken if the
+  regulator finds that the July breaches were not fixed.
+- On 10 December Ofsted said the company had met all three actions in that notice, but some nurseries still need to improve. It plans to
+  put a condition on the company's registration. The company can object.
+- The law firm now represents more than 70 families, up from 45. A safeguarding review of the London case is expected in January 2027.
+- The view stays "wait". The September finding counts against the base case, and the December one only partly answers it. Do not use the
+  13.9 % until the review is out and the company has sized the claims.
 
 ## Sources
 
@@ -101,3 +109,6 @@ SEC EDGAR, CIK 1437578 (`facts.json` holds annual figures with accession numbers
 On the UK nursery cases:
 - [Leigh Day, for the families: notice of legal action, February 2026](https://www.leighday.co.uk/news/press-releases/2026-news/bright-horizons-nursery-families-put-company-on-notice-of-legal-action/)
 - [Ofsted: regulatory action, July 2026](https://www.gov.uk/government/news/bright-horizons-regulatory-action)
+- [Ofsted: second notice, September 2026](https://www.gov.uk/government/news/update-on-bright-horizons-regulatory-action)
+- [Ofsted: actions met, December 2026](https://www.gov.uk/government/news/bright-horizons-meets-all-actions-in-second-welfare-requirements-notice)
+- [Leigh Day: families call for an investigation, December 2026](https://www.leighday.co.uk/news/press-releases/2026-news/families-renew-calls-for-independent-investigation-into-bright-horizons-as-reports-reveal-further-alleged-safeguarding-failures/)
