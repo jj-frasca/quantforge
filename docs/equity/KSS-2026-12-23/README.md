@@ -78,6 +78,7 @@ Added 2026-12-24. No input changed.
 
 - **Banks pay $323M of its supplier bills early,** up from $255M a year ago. If all of it counts as debt, the base case returns 7.4 % a year, not
   10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+- **The page left out $178M of disputed tax,** the total of tax positions that the company says may not hold (annual report, January 2026). It may never have to pay. If it pays all of it, the base case returns 9.0 % a year, not 10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)). With the bank-paid bills counted too, it returns 5.4 %.
 
 ## Sources
 
@@ -86,3 +87,4 @@ SEC EDGAR, CIK 885639 (`facts.json` holds annual figures with accession numbers)
 - 10-Q (bonds, leases, refunds, shares): 0001193125-26-486968
 - New chief merchant: 0001193125-26-377068
 - 10-K for the year to 2026-01-31: 0001193125-26-115982
+- 10-K for the year to 2026-01-31 (disputed tax): 0001193125-26-115982

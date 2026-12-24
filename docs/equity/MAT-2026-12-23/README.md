@@ -74,6 +74,13 @@ $11.50. At that price the base business earns 10 % a year at a multiple of 10.
 - More than sixty lawsuits involve a Fisher-Price sleeper that was recalled. I could not size them and count nothing for them.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **The page left out $153M of disputed tax,** the total of tax positions that the company says may not hold (annual report, December 2025). It may never have to pay. If it pays all of it, the base case returns 9.5 % a year, not 10.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+- **Banks pay $165M of its supplier bills early,** about the same as a year ago. With both counted as debt, the base case returns 8.3 %.
+
 ## Sources
 
 SEC EDGAR, CIK 63276 (`facts.json` holds annual figures with accession numbers; tools and equipment spending comes from the cash-flow statements):
@@ -82,3 +89,4 @@ SEC EDGAR, CIK 63276 (`facts.json` holds annual figures with accession numbers; 
 - Note repayment: 0000063276-26-000016; EdgePoint agreement: 0001193125-26-428038; chief executive: 0001193125-26-408403; finance chief: 0001193125-26-424696
 - [Reuters report of the Wall Street Journal story, 2026-10-01](https://www.ksl.com/article/51631238/mattel-attracts-takeover-interest-from-authentic-brands-group-wsj-reports)
 - [Retail Dive on the forecast cut](https://retaildive.com/news/mattel-cuts-forecast-holidays-barbie-problem/873960)
+- 10-K for 2025 (disputed tax): 0001628280-26-010716

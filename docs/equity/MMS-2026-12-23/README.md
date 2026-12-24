@@ -83,6 +83,14 @@ business earns 10 % a year at a multiple of 9, but still loses money if half the
 - I read the results call through a published transcript, part of it in summary form.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Maximus sells customer bills to a bank and gets the cash early.** It sold $1,610M in 2026, against $732M in 2025. Up to $350M can be unpaid at one time, and the June figures
+  imply it was near that limit. So the late customer payments hurt cash even more than the table shows.
+- If $350M counts as debt, the base case returns 7.6 % a year, not 10.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1032220 (`facts.json` holds annual figures with accession numbers):

@@ -71,9 +71,16 @@ base business earns 10 % a year at a multiple of 4.
 - The filings do not say how much revenue comes from OpenAI or Meta, or when those contracts end.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **The page left out $81M of disputed tax,** the total of tax positions that the company says may not hold (annual report, December 2025). It may never have to pay. If it pays all of it, the base case returns 8.4 % a year, not 10.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1345016 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30: 0001345016-26-000072; 10-Q: 0001345016-26-000075
 - 10-K for 2025 (visits, search risk): 0001345016-26-000019
 - Job cuts, 2026-11-18: 0001345016-26-000077
+- 10-K for 2025 (disputed tax): 0001345016-26-000019

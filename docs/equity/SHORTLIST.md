@@ -35,7 +35,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | $27.95 | +10.5 % | +9.9 % | −4.5 % | −12.2 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules |
 | [Central Garden & Pet](CENTA-2026-12-23/README.md) | $31.07 | +16.5 % | +10.7 % | −6.3 % | −12.2 % | $37 | Watch closely; a better balance than most, −6 % if retailers buy direct, but two purchases hide the numbers |
 | [Graco](GGG-2026-12-23/README.md) | $69.95 | +10.8 % | +6.3 % | −3.0 % | −13.3 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls |
-| [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink |
+| [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if bank-paid bills and disputed tax count as debt |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | +10.3 % | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | +8.9 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
 | [SEI Investments](SEIC-2026-12-23/README.md) | $100.14 | +12.2 % | +8.4 % | −6.1 % | −15.6 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low |

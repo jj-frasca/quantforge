@@ -76,6 +76,8 @@ I checked taxes against the September report on 2026-12-24. No input changed.
 - **Low tax payments lift the starting margin.** Garrett paid $51M of income tax in the last 12 months against a charge of $89M. It also paid less
   than the charge in 2023 and 2025, by $26M and $20M, so part of the gap may last.
 - **With tax at the full charge,** the margins would be one point lower and the base case would return 1.7 % a year, not 5.7 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
+- **Garrett sold bank notes from customers early.** $36M were unpaid in September, against none in December, which lifted this year's cash by about one point of
+  revenue. That comes on top of the low taxes. As debt, it would change the base return only slightly ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 
 ## Sources
 

@@ -21,7 +21,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Covista](CVSA-2026-12-23/README.md) | 2026-12-23 | $117.23 | +9.8 % | $117 | Not cheap enough for the risk of new student-loan caps | Late January 2027 |
 | [Deluxe](DLX-2026-12-23/README.md) | 2026-12-23 | $21.28 | +20.8 % | $28 | Wait for proof the cash lasts; heavy debt, −18 % if check printing shrinks faster | February 2027 |
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
-| [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink | March 2027 |
+| [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if bank-paid bills and disputed tax count as debt | March 2027 |
 | [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, up to $350M more owed to Lilly, and −1 % at full taxes | February 2027 |
 | [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for subscriptions to stop falling; −15 % if it does not; +12 % at full taxes | February 2027 |
 | [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
@@ -79,7 +79,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [SiteOne](SITE-2026-12-23/README.md) | 2026-12-23 | $110.55 | +15.0 % | $126 | Sound business at a full price; −12 % if housing stays weak and the multiple falls to 15 | February 2027, then July |
 | [Zumiez](ZUMZ-2026-12-23/README.md) | 2026-12-23 | $11.41 | +16.1 % | $13.40 | Watch; cash covers much of the price, but −16 % to −20 % if sales keep falling | March 2027 |
 | [Yelp](YELP-2026-12-23/README.md) | 2026-12-23 | $17.76 | +10.6 % | $18.07 | Cheap but shrinking; −9 % to −18 % if advertising falls 9 % a year | February 2027 |
-| [Maximus](MMS-2026-12-23/README.md) | 2026-12-23 | $60.60 | +10.6 % | $62 | Wait for the veterans' exam contract; −12 % if it loses half of that work | Contract award, or February 2027 |
+| [Maximus](MMS-2026-12-23/README.md) | 2026-12-23 | $60.60 | +10.6 % | $62 | Wait for the veterans' exam contract; −12 % if it loses half of that work; +8 % if sold customer bills count as debt | Contract award, or February 2027 |
 | [Gentex](GNTX-2026-12-23/README.md) | 2026-12-23 | $19.86 | +14.2 % | $22 | Worth a closer look; no debt, and −4 % to +2 % if car makers cut back | Late January 2027 |
 | [ICF](ICFI-2026-12-23/README.md) | 2026-12-23 | $77.23 | +15.6 % | $90 | Recovering but not cheap on cash; −14 % if utilities cut back and the multiple falls to 10 | Late February 2027 |
 | [Evertec](EVTC-2026-12-23/README.md) | 2026-12-23 | $29.74 | +7.3 % | $27.61 | Not attractive; its main bank contract ends in 2028, and −25 % if half of that work goes | Late February 2027 |
@@ -112,7 +112,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [QuinStreet](QNST-2026-12-23/README.md) | 2026-12-23 | $20.75 | +13.2 % | $23 | Speculative; growing fast, but insurers can stop spending at any time | February 2027 |
 | [Playtika](PLTK-2026-12-23/README.md) | 2026-12-23 | $1.93 | +25.7 % | $2.88 | Speculative; debt could turn a small change into a large gain or a total loss | February 2027 |
 | [Insperity](NSP-2026-12-23/README.md) | 2026-12-23 | $41.83 | +10.2 % | $42 | Fairly priced for a recovery that has only started; watch it | February 2027 |
-| [Kontoor Brands](KTB-2026-12-23/README.md) | 2026-12-23 | $71.52 | +12.5 % | $77 | Worth watching; fair price if savings arrive as planned | March 2027 |
+| [Kontoor Brands](KTB-2026-12-23/README.md) | 2026-12-23 | $71.52 | +12.5 % | $77 | Worth watching; fair price if savings arrive as planned; +11 % if sold customer bills count as debt | March 2027 |
 | [Columbia Sportswear](COLM-2026-12-23/README.md) | 2026-12-23 | $66.04 | +12.7 % | $71 | Worth watching; fair price if the United States stops shrinking | February 2027 |
 | [TriNet](TNET-2026-12-23/README.md) | 2026-12-23 | $60.43 | +9.8 % | $60 | Fairly priced for a recovery that has not started | February 2027 |
 | [Match Group](MTCH-2026-12-23/README.md) | 2026-12-23 | $42.43 | +11.0 % | $44 | Worth watching; fair price if Tinder stops shrinking | February 2027 |
@@ -242,8 +242,8 @@ The assumed index return is 8 % a year for all of them.
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
 - Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
   what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
-- Look in the notes for supplier finance: bills a bank has already paid. If it is more than 5 % of market value, give the amount, the change in a year and
-  the return if it counts as debt ([FINDING-418](../findings/FINDING-418-supplier-finance.md)).
+- Look in the notes for supplier finance (bills a bank has already paid) and for customer bills sold to a bank. If either is more than 5 % of market value, give the amount, the change in a year and
+  the return if it counts as debt. Do the same for disputed tax in the annual report ("unrecognized tax benefits") ([FINDING-418](../findings/FINDING-418-supplier-finance.md)).
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

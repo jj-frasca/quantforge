@@ -70,6 +70,13 @@ stress case. A result like the stress case is therefore common.
 - I did not count the possible later payments for Lee, which the company values at $77M, about $1.50 a share.
 - Growth, margins and multiples are my judgement. Yahoo had not yet published the daily close, so the price is its last trade of the day.
 
+## Second check
+
+Added 2026-12-24. No input changed.
+
+- **Kontoor sells customer bills to banks and gets the cash early.** In September $259M of sold bills were still unpaid, up from $162M a year ago. They do not appear
+  as debt. If they count as debt, the base case returns 10.6 % a year, not 12.5 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1760965 (`facts.json` holds annual figures with accession numbers):
