@@ -158,6 +158,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [HNI](HNI-2026-12-23/README.md) | 2026-12-23 | $50.03 | +6.2 % | $45 | Watch; Steelcase savings are priced in; −22 to −6 % if offices stall | February 2027 |
 | [Cinemark](CNK-2026-12-23/README.md) | 2026-12-23 | $39.25 | +4.3 % | $33 | Watch; record film year is priced in; −21 to −7 % if films disappoint | February 2027 |
 | [TransUnion](TRU-2026-12-23/README.md) | 2026-12-23 | $71.81 | +9.3 % | $71 | Watch; steady growth at a fair price; −13 to −1 % if lending stays weak | February 2027 |
+| [Monarch Casino](MCRI-2026-12-23/README.md) | 2026-12-23 | $103.70 | +6.9 % | $95 | Watch; fine casinos at a fair price; −7 to +1 % if rivals gain | February 2027 |
+| [Service Corporation](SCI-2026-12-23/README.md) | 2026-12-23 | $75.15 | +9.6 % | $74 | Worth watching; steady funeral business; −5 to +2 % if funerals fall short | February 2027 |
+| [AMN Healthcare](AMN-2026-12-23/README.md) | 2026-12-23 | $31.13 | +3.2 % | $26 | Watch; strikes made this year's profit; −35 to −6 % if nurse demand stalls | February 2027 |
+| [Brinker](EAT-2026-12-23/README.md) | 2026-12-23 | $215.60 | +8.2 % | $205 | Watch; Chili's still winning guests; −9 to 0 % if they drift away | January 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
