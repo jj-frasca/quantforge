@@ -3,6 +3,7 @@
 From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <submissions.json> <dossier dir> TAG...
     PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier dir> [YEAR_END=ONE_OFF_DOLLARS]...
+    PYTHONPATH=. uv run python scripts/company_dossier.py check <companyfacts.json> <submissions.json> <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
@@ -10,6 +11,8 @@ From backend/, with saved SEC companyfacts and submissions responses:
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
 Margins saves the company's own margin history, which the shortlist uses (ADR-496).
+Check prints low tax payments, debts under other names and leadership filings to read about; it
+writes nothing. Inputs must be in millions (FINDING-417, FINDING-418).
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 
@@ -28,6 +31,7 @@ from app.research.equity.margin_history import (
     latest_full_year,
     owner_margins,
 )
+from app.research.equity.page_checks import hidden_debts, leader_filings, tax_gap
 from app.research.equity.scenario import DossierInputs, evaluate
 from app.research.equity.shortlist import read_entries, render
 from app.research.equity.trading_costs import net_preview
@@ -35,6 +39,14 @@ from app.research.equity.trading_costs import net_preview
 
 def _write(path: Path, content: object) -> None:
     path.write_text(json.dumps(content, indent=1) + "\n")
+
+
+def _same_company(source: str, filing_list: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    facts: dict[str, Any] = json.loads(Path(source).read_text())
+    submissions: dict[str, Any] = json.loads(Path(filing_list).read_text())
+    if int(facts["cik"]) != int(submissions["cik"]):
+        raise SystemExit("The two files describe different companies")
+    return facts, submissions
 
 
 def _figure(facts: dict[str, Any], tag: str, latest_end: date) -> dict[str, object]:
@@ -68,10 +80,7 @@ def _publish_result(path: Path, payload: bytes) -> None:
 def main(argv: list[str]) -> None:
     match argv:
         case ["facts", source, filing_list, folder, *tags] if tags:
-            facts = json.loads(Path(source).read_text())
-            submissions = json.loads(Path(filing_list).read_text())
-            if int(facts["cik"]) != int(submissions["cik"]):
-                raise SystemExit("The two files describe different companies")
+            facts, submissions = _same_company(source, filing_list)
             latest_end = latest_period_end(submissions)
             _write(
                 Path(folder) / "facts.json",
@@ -94,6 +103,15 @@ def main(argv: list[str]) -> None:
             except ValueError as exc:
                 saved |= {"five_year_average": None, "refused": str(exc)}
             _write(Path(folder) / "margins.json", saved)
+        case ["check", source, filing_list, inputs_file]:
+            facts, submissions = _same_company(source, filing_list)
+            inputs = DossierInputs.model_validate_json(Path(inputs_file).read_text())
+            found = {
+                "tax": tax_gap(facts, submissions, inputs),
+                "hidden_debts": hidden_debts(facts, submissions, inputs),
+                "leader_filings": leader_filings(submissions, inputs),
+            }
+            print(json.dumps(found, indent=1, allow_nan=False))
         case ["net", source, entry, sale] if Path(source).name.startswith("inputs"):
             inputs = DossierInputs.model_validate_json(Path(source).read_text())
             try:

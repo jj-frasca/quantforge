@@ -240,6 +240,10 @@ The assumed index return is 8 % a year for all of them.
 - Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.
 - Read every 8-K of the past year for changes of chief executive or finance chief, and name them. A check on 2026-12-24 found eleven
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
+- Run the reading prompts from `backend/` with
+  `PYTHONPATH=. uv run python scripts/company_dossier.py check <companyfacts.json> <submissions.json> <dossier folder>/inputs.json`.
+  It lists low tax payments, debts under other names and leadership filings for the next three points. Inputs must be in millions.
+  `null` means no figure was found, not that nothing is owed. It cannot see sold customer bills.
 - Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
   what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
 - Look in the notes for supplier finance (bills a bank has already paid) and for customer bills sold to a bank. If either is more than 5 % of market value, give the amount, the change in a year and
