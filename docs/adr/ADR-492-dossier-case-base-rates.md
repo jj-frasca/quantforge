@@ -88,3 +88,16 @@ added and must be labelled as unplanned.
 ## Reversal
 
 Delete the module, the script and the finding. No dossier depends on them.
+
+## Added after the planned results were seen, 2026-12-24
+
+**Unplanned look.** For each dossier, the growth ratio that would earn 8 % a year (the index) and 0 % (money
+back) at today's price, holding the base case's exit multiple and claims, and the share of matching
+windows that reached it. It answers the question a reader asks next. It has no threshold and decides
+nothing. No planned rule, band or tag was changed.
+
+**Source files.** `docs/evidence/ADR-492/windows.json.gz` holds every window as filer number, start year, start
+margin and ratio. `report.json` is rebuilt from it by `scripts/dossier_base_rates.py report`. Later
+dossiers or edits change the report, so it describes the dossiers of 2026-12-23.
+
+Results: [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).

@@ -3,6 +3,10 @@
 One folder per company and date, built as [ADR-489](../adr/ADR-489-company-research-dossiers.md)
 describes. They are research, not orders or signals. No name here is in a sealed cohort roster.
 
+**The bad cases are not rare.** Among listed companies with similar margins, about one in three did as badly over
+three years as a typical stress case here, and about one in four as badly as a bear case. As a group these
+companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
+
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|
 | [Blackbaud](BLKB-2026-12-23/README.md) | 2026-12-23 | $47.08 | +16.8 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % | February 2027 |
@@ -105,6 +109,8 @@ The assumed index return is 8 % a year for all of them.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
   last year's figure. YETI's base case began at 8 % when the cash showed 5.4 %.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
+- Compare the base case with history before publishing, using `scripts/dossier_base_rates.py` (ADR-492). If fewer than 35 % of
+  similar companies did as well, say so in the dossier and give the evidence for expecting more.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
   meaningless for averages. No valuation used it. Take shares from the latest filing.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked
