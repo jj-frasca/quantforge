@@ -1,0 +1,81 @@
+# Grand Canyon Education (LOPE): 2026-12-23
+
+**View: worth a closer look, with nearly all revenue from one university.** At $111.78 (close of 2026-12-23) the base case returns about 12 % a year for three years, against an assumed 8 % for the
+index. There is no debt. If new student-loan limits cut graduate enrolment, the result is between −8 % and 0 % a year.
+
+This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
+
+## What the filings say
+
+The company provides marketing, counselling and technology for universities in return for a share of their fees. Grand Canyon University (GCU), a separate non-profit, was 89.1 % of revenue in the
+first nine months of 2026.
+
+| Year | 2023 | 2024 | 2025 | To September 2026 |
+|---|---|---|---|---|
+| Revenue, $M | 961 | 1,033 | 1,106 | 1,148 |
+| Operating profit, $M | 249 | 275 | 266 | 313 |
+| Owner earnings, $M (operating cash − capital spending − stock pay) | 185 | 238 | 225 | 251 |
+
+- **Enrolment is growing, but more slowly on campus.** Partner enrolment rose about 5 % in the third quarter. Online rose 7.1 % and the nursing and healthcare sites 12.6 %. The GCU campus fell 4.1 %.
+- **Revenue grew less than enrolment.** It rose 2.4 %. A later start to the autumn term moved $7.5M into the fourth quarter. A new agreement with GCU also ended the company's share of
+  extra charges such as housing.
+- **The agreement is long.** It runs from July 2026 to June 2041. The company gets 60 % of tuition and academic fees, and no longer pays GCU for some academic costs. GCU
+  can no longer end it early just because it wants to.
+- **The 2026 forecast is steady.** It expects revenue of about $1,161M at an operating margin of about 27.6 %.
+- **Graduate loans changed in July 2026.** Most new graduate students can borrow at most $100,000 in total. GCU's master's programmes in mental and social health failed the new earnings test on
+  the government's early data, which covers 2015–16 graduates. All others the company serves passed.
+- **It buys back a lot of shares.** It spent about $278M in nine months. Cash and investments fell from $300M to $162M, and it arranged a $100M credit line.
+
+## Three cases to late 2029
+
+| | Bear | Base | Bull |
+|---|---|---|---|
+| Revenue growth a year | −5 % | +4 % | +7 % |
+| Final owner-earnings margin (21 % today) | 14 % | 21 % | 23 % |
+| Exit multiple of owner earnings | 7 | 11.2 | 14 |
+| Value per share | $64 | $155 | $218 |
+| **Return a year from $111.78** | **−17.0 %** | **+11.6 %** | **+24.9 %** |
+| Highest price today that earns 10 % a year | $48 | $117 | $163 |
+
+**The trend most likely to break the base case** is that loan limits and earnings tests cut graduate enrolment while the company keeps spending on support and marketing. Sales then fall 2 % a year and
+the margin drops to 17 %:
+
+| | Return a year | Price that earns 10 % |
+|---|---|---|
+| Enrolment falls, exit multiple 8 | −7.9 % | $65.62 |
+| Enrolment falls, exit multiple 11.2 | −0.4 % | $82.86 |
+| Base business, exit multiple 8 | +2.8 % | $91.31 |
+
+They are in `inputs-loans.json`, written before either file was run.
+
+- **Starting margin** of 21 % is about $244M, slightly below the $251M of the last year.
+- **Starting revenue** is the company's own 2026 forecast.
+- **Cash** is September's $162.1M of cash and investments. More buybacks since then would lower both cash and shares.
+- **Base multiple** is the company's own today, after cash.
+- **Shares** are 25.9M: 25.5M in early November plus an allowance for awards.
+
+## What would change the view
+
+**It earns a fresh valuation, and may be attractive, if** online enrolment still grows 6 % or more in the first half of 2027, or the price falls to about $91. At that price the base business earns
+10 % a year at a multiple of 8.
+
+**The base case is broken if** any of these happens:
+- online enrolment growth drops below 3 %;
+- GCU loses federal loans for a large programme;
+- the operating margin falls below 25 % for a year;
+- GCU asks to change the new agreement.
+
+**Next review:** mid-February 2027, with fourth-quarter results and the first full-year forecast under the new agreement.
+
+## Limits
+
+- One point of margin changes the value by about $7 a share.
+- GCU's own accounts are not in these filings, so I could not check how easily it can pay.
+- The filings I read do not say how many GCU students borrow above the new limits, so the size of the enrolment loss is my assumption.
+- Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Sources
+
+SEC EDGAR, CIK 1434588 (`facts.json` holds annual figures with accession numbers):
+- Results for the quarter to 2026-09-30 and forecast: 0001104659-26-122660; 10-Q (GCU share, new agreement): 0001104659-26-122668
+- 10-K for 2025 (loan limits, capital spending): 0001104659-26-017047; credit line: 0001104659-26-112835

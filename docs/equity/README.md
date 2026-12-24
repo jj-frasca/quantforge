@@ -77,6 +77,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Enerpac](EPAC-2026-12-23/README.md) | 2026-12-23 | $34.11 | +15.5 % | $39.51 | Good business at a high price; −13 % if industry stays flat and the multiple falls to 13 | First-quarter results |
 | [Cimpress](CMPR-2026-12-23/README.md) | 2026-12-23 | $50.31 | +15.6 % | $58 | Recovery bet with heavy debt; −20 % to −47 % if print demand stays weak | Late January 2027 |
 | [Innospec](IOSP-2026-12-23/README.md) | 2026-12-23 | $75.63 | +9.4 % | $74 | No debt but weak cash; −4 % to −7 % if raw material costs stay high | February 2027 |
+| [Strategic Education](STRA-2026-12-23/README.md) | 2026-12-23 | $50.67 | +12.2 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment | Late February 2027 |
+| [Grand Canyon Education](LOPE-2026-12-23/README.md) | 2026-12-23 | $111.78 | +11.6 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment | Mid-February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
