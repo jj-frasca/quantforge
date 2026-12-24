@@ -59,6 +59,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
 | [Hamilton Lane](HLNE-2026-12-24/README.md) | 2026-12-24 | $75.03 | +10.9 % | $77 | Watch closely; fees are growing, but two open-ended funds are a third of revenue, −7 % to +1 % if withdrawals match new money | February 2027 |
+| [StepStone](STEP-2026-12-24/README.md) | 2026-12-24 | $41.32 | +10.3 % | $42 | Wait; it owes its wealth team about $2.9B, more than half its market value, −12 % to −3 % if withdrawals match new money | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |

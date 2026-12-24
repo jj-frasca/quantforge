@@ -22,7 +22,7 @@ Start years differ, so I show three. A start in 2022 catches the boom in home go
 
 | Company | Since 2018 | Since 2019 | Since 2022 | On all capital now | Matched company, since 2019 |
 |---|---|---|---|---|---|
-| H&R Block | 12 % | 28 % | 181 % on only $65M | 113 % | Intuit 15 % |
+| H&R Block | 11 % | 27 % | 181 % on only $65M | 113 % | Intuit 15 % |
 | Pool | 14 % | 13 % | n/a, profit down $446M | 19 % | SiteOne 8 % |
 | Grand Canyon | n/a | n/a | n/a, profit up $28M | 46 % | Perdoceo 34 %, Stride 35 % |
 | Bright Horizons | 16 % | 19 % | n/a, profit up $165M | 14 % | KinderCare −11 % (since 2022) |
@@ -36,10 +36,10 @@ Start years differ, so I show three. A start in 2022 catches the boom in home go
 
 | $M | Capital spending | Purchases | Depreciation | Stock less supplier bills | Explained | Money added |
 |---|---|---|---|---|---|---|
-| H&R Block | 494 | 714 | −510 | not separated | 698 | 745 |
+| H&R Block | 500 | 687 | −498 | not separated | 689 | 781 |
 | Pool | 279 | 973 | −198 | +338 | 1,392 | 1,429 |
 
-Both match within 7 %. Grand Canyon added only $36M since 2021, too little to test. I did not reconcile the others.
+Pool matches within 3 %. For H&R Block, 12 % of the money added is not explained. Grand Canyon added only $36M since 2021, too little to test. I did not reconcile the others.
 
 ## Ranking by evidence, not by return
 
@@ -100,6 +100,7 @@ sealed tests and have no dossier. No share price was used until after that step.
 - **I also valued [Visteon](../equity/VC-2026-12-24/README.md), the match for Gentex.** It earned far more on new money, but its base case returns only 5.9 %, because cash is weak this year.
 - **The search missed companies that report no operating profit.** A second pass on profit before tax, at 15 % or more, found 34, and 19 of them were open to study. Most are banks, insurers or lenders.
   I valued [Hamilton Lane](../equity/HLNE-2026-12-24/README.md) from that list: 10.9 % in the base case, −7 % to +1 % if investors withdraw as much as they add.
+  It is now on the shortlist. Its rival [StepStone](../equity/STEP-2026-12-24/README.md) returns 10.3 %, but owes its wealth team $2.9B, more than half its market value.
 - **The measure can mislead.** Mueller's 61 % rests on copper margins that rose after 2020. Primoris showed 24 % in December 2025, just before six solar projects went wrong. Innovex passed only because its older
   filings belong to the company it merged into. A high past return on new money does not show that it lasts.
 
@@ -110,8 +111,11 @@ about $44 for H&R Block, $160 for Pool and $91 for Grand Canyon.
 
 ## Limits
 
-- **The start year changes the answer,** by 16 points for H&R Block. Its older years also end in April, when it holds more cash than in June.
-- **My first H&R Block figure was wrong.** It showed 77 % since 2019, because the company files amortization under an unusual tag. With it, the figure is 28 %.
+- **The start year changes the answer,** by about 15 points for H&R Block. Its older years also end in April, when it holds more cash than in June.
+- **My first H&R Block figure was wrong.** It showed 77 % since 2019, because the company files amortization under an unusual tag. With it, the figure was 28 %.
+- **The second one was slightly wrong too. Corrected 2026-12-24:** 27 % since 2019 and 11 % since 2018. H&R Block's 10-Ks for 2024 to 2026 label some other years' cash figures as the year to April 2021, and my program
+  used the latest label. It also skipped May and June 2021, when the year end moved. The cash check above had the same fault and looked closer than it is. Dot found both. I corrected the figures by hand from the 2022 10-K
+  (0001838862-22-000028), so `capital-years.json` still shows 28 % and 12 %. None of 377 companies I checked has the same labelling fault on this scale.
 - The change in profit is not caused only by the money added. Prices, wages and the cycle move it too.
 - Grand Canyon's capital before 2021 includes a loan to GCU, so I use later years.
 - Dick's bought Foot Locker in 2025, which adds capital before the profit shows. KinderCare's debt may be tagged incompletely. Gentex has no 2025 amortization tag. It was $18M in 2024,

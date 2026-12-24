@@ -50,7 +50,7 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 - **Starting margin** of 33 % is about $274M: last quarter's profit before investment gains, for a year, after 24 % tax. The company's five-year average for cash is 38 %, but that includes low cash taxes.
 - **Investments** are counted at 75 % of their stated value, together with cash. They are hard to sell. The bear and stress cases take off another $350M and $150M.
 - **Base multiple** is the company's own today, after cash, debt and those investments.
-- **Shares** are 56.3M. They include 11.8M units that partners can swap for shares, and an allowance for awards.
+- **Shares** are 56.3M. They are 44.0M shares, with those not yet vested, and 12.3M units that partners can swap for shares.
 - **Tax savings it must share** with earlier partners ($220M owed) are left out, together with the $273M tax asset that pays for them.
 
 ## Compared with StepStone
@@ -63,8 +63,12 @@ StepStone (STEP) is the closest listed rival. The same quarter, by each company'
 | Growth in money that earns fees | 12 % | 19 % |
 | Profit from fees, share of fee revenue | 51 % | 42 % |
 | Market value ÷ last quarter's profit from fees, for a year | 11.6 | 10.3 |
+| The same, with StepStone's $2.9B debt to its wealth team | 11.6 | 16.0 |
 
-StepStone is growing faster and costs a little less by this measure. Hamilton Lane keeps more of each dollar, and its accounts are simpler. StepStone reported net losses in most recent quarters. I have not valued it.
+[StepStone](../STEP-2026-12-24/README.md) is growing faster, but it costs more once that debt is counted. Hamilton Lane keeps more of each dollar. Its nearest equivalent is $220M owed to partners for tax savings, which
+$273M of tax assets covers. If withdrawals match new money it returns −7 % to +1 % a year, against −12 % to −3 % for StepStone.
+
+**Corrected 2026-12-24:** the first version said that StepStone cost a little less. It left out the $2.9B, which is filed under staff pay.
 
 ## What would change the view
 
