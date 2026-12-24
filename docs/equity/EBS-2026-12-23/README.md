@@ -11,7 +11,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 Emergent sells smallpox, anthrax and botulism products, mostly to the US government for its emergency stockpile. It also sells Narcan, a nasal spray that reverses
 opioid overdoses (naloxone).
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 1,049 | 1,044 | 743 | 649 |
 | Operating profit, $M | −726 | −109 | 100 | −180 |

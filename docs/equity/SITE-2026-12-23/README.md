@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 SiteOne sells plants, stone, irrigation parts and fertiliser to landscaping firms. It is the largest wholesaler of its kind in the United States.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 4,301 | 4,541 | 4,705 | 4,808 |
 | Operating profit, $M | 250 | 192 | 238 | 263 |

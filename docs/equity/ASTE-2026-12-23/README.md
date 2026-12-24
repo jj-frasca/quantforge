@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Astec makes asphalt and concrete plants, and machines that crush and sort rock. Its customers are mainly road builders and quarries.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 1,338 | 1,305 | 1,410 | 1,557 |
 | Operating profit, $M | 49 | 23 | 66 | 49 |

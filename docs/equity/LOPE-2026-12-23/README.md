@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 The company provides marketing, counselling and technology for universities in return for a share of their fees. Grand Canyon University (GCU), a separate non-profit, was 89.1 % of revenue in the
 first nine months of 2026.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 961 | 1,033 | 1,106 | 1,148 |
 | Operating profit, $M | 249 | 275 | 266 | 313 |

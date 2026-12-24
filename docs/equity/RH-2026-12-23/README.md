@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 RH sells expensive furniture through large galleries, many with restaurants, in the United States, Canada and Europe. Its years end around January 31.
 
-| Year | 2023 | 2024 | 2025 | To October 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to October 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 3,029 | 3,181 | 3,440 | 3,474 |
 | Operating profit, $M | 366 | 323 | 387 | 290 |

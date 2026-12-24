@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Gentex makes car mirrors that dim by themselves, and had about 79 % of that market in 2025. Non-car products, such as speakers and aircraft windows, are 15 % of revenue.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 2,299 | 2,313 | 2,534 | 2,619 |
 | Operating profit, $M | 496 | 460 | 474 | 500 |

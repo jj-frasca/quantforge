@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 AZZ dips fabricated steel in molten zinc to stop rust, and paints coils of steel and aluminium. It mostly coats metal that customers own. Its years end in February.
 
-| Year to February | 2024 | 2025 | 2026 | To August 2026 |
+| Year to February | 2024 | 2025 | 2026 | 12 months to August 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 1,538 | 1,578 | 1,650 | 1,746 |
 | Operating profit, $M | 222 | 236 | 265 | 287 |

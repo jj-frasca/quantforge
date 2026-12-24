@@ -11,7 +11,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 Nutex runs 28 small hospitals, mainly for emergencies, in 12 states. It has no contracts with insurers. When an insurer pays too little, Nutex takes the bill to a federal
 arbitrator under the No Surprises Act.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 248 | 480 | 875 | 797 |
 | Operating profit, $M | −32 | 131 | 276 | 311 |

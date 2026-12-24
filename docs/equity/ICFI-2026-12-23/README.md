@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 ICF advises governments and runs energy-saving programmes for 60 utilities. Federal work was 41 % of third-quarter revenue, commercial clients (mostly utilities) 34 %, and state, local and foreign
 governments the rest.
 
-| Year | 2024 | 2025 | To September 2026 |
+| Year | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|
 | Revenue, $M | 2,020 | 1,873 | 1,826 |
 | Operating profit, $M | 166 | 146 | 147 |

@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Graco makes paint sprayers for contractors, and pumps and dispensers for factories.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 2,196 | 2,113 | 2,237 | 2,310 |
 | Owner earnings, $M (operating cash − after-tax interest income − capital spending − stock pay) | 422 | 469 | 588 | 551 |

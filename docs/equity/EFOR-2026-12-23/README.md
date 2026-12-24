@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Everforth was called ASGN until this year. It supplies technology consultants and contract staff to large companies (70 % of sales) and the US government (30 %).
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 4,451 | 4,100 | 3,980 | 3,987 |
 | Operating profit, $M | 364 | 304 | 230 | 182 |

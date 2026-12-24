@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Koppers treats wooden railway ties and utility poles, sells the chemicals that preserve outdoor lumber, and distils coal tar.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 2,154 | 2,092 | 1,879 | 1,907 |
 | Owner earnings, $M (operating cash + after-tax interest − capital spending − stock pay) | 57 | 76 | 98 | 149 |

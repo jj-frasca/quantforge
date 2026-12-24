@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Evertec processes card payments in Puerto Rico and sells banking software in Latin America, mainly Brazil. Popular brought in about 29 % of 2025 revenue.
 
-| Year | 2024 | 2025 | To September 2026 |
+| Year | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|
 | Revenue, $M | 846 | 932 | 1,051 |
 | Operating profit, $M | 166 | 186 | 192 |

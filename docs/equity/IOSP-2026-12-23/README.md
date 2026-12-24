@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Innospec makes additives for fuel, ingredients for shampoo and other personal care products, and chemicals for oilfields.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 1,949 | 1,845 | 1,778 | 1,874 |
 | Operating profit, $M | 162 | 178 | 130 | 165 |

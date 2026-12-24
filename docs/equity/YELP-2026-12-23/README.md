@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Yelp sells advertising to local businesses such as plumbers and restaurants. Advertising was 91 % of third-quarter revenue.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 1,337 | 1,412 | 1,465 | 1,468 |
 | Operating profit, $M | 79 | 151 | 185 | 169 |

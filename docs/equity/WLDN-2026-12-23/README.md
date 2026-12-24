@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Willdan runs energy-saving programmes for utilities, manages building projects for cities and schools, and advises on power grids.
 
-| Year | 2023 | 2024 | 2025 | To October 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to October 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 510 | 566 | 682 | 774 |
 | Operating profit, $M | 22 | 31 | 44 | 54 |

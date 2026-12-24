@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Silgan makes metal food cans, bottle caps, plastic containers, and the pumps used on perfume, soap and medicine bottles.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 5,988 | 5,855 | 6,483 | 6,713 |
 | Owner earnings, $M (operating cash + after-tax interest − capital spending − stock pay) | 357 | 564 | 544 | 454 |

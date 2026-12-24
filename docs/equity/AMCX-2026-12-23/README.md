@@ -11,9 +11,9 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 AMC Global Media, called AMC Networks until April, owns the AMC, We TV and other cable channels, and streaming services such as AMC+, Acorn TV
 and Shudder. It made The Walking Dead.
 
-| Year | 2023 | 2024 | 2025 | To September 2026, without the lawsuit payment |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026, without the lawsuit payment |
 |---|---|---|---|---|
-| Revenue, $M | 2,712 | 2,421 | 2,312 | 2,251 |
+| Revenue, $M | 2,712 | 2,421 | 2,312 | 2,250 |
 | Owner earnings, $M (operating cash + after-tax interest − capital spending − stock pay) | 255 | 402 | 365 | 256 |
 | Owner earnings, % of revenue | 9.4 | 16.6 | 15.8 | 11.4 |
 

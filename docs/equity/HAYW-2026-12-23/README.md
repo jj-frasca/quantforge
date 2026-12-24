@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Hayward makes pumps, heaters, filters and controls for swimming pools.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 993 | 1,052 | 1,122 | 1,183 |
 | Owner earnings, $M (operating cash + after-tax net interest − capital spending − stock pay) | 203 | 226 | 251 | 182 |

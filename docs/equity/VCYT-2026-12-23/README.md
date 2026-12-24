@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Veracyte sells gene tests that help doctors decide how to treat prostate cancer (Decipher) and thyroid lumps (Afirma).
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 361 | 446 | 517 | 582 |
 | Operating profit, $M | −86 | 16 | 58 | 99 |

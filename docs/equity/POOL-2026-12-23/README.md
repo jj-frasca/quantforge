@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Pool Corporation is the largest wholesaler of swimming-pool supplies. It sells to pool builders, service companies and shops.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 5,542 | 5,311 | 5,289 | 5,448 |
 | Owner earnings, $M (operating cash + after-tax interest − capital spending − stock pay) | 852 | 619 | 323 | 452 |

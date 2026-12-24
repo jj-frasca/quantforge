@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Autoliv makes airbags, seatbelts and steering wheels for carmakers. It estimates its share of the world market at 44 %.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 10,475 | 10,390 | 10,815 | 11,066 |
 | Owner earnings, $M (operating cash + after-tax interest − capital spending − stock pay) | 460 | 540 | 768 | 780 |

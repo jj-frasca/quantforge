@@ -12,7 +12,7 @@ LegalZoom helps small businesses form companies and stay in line with the rules,
 
 | | 2023 | 2024 | 2025 | Year to September 2026 |
 |---|---|---|---|---|
-| Revenue, $M | 661 | 682 | 756 | 798 |
+| Revenue, $M | 661 | 682 | 756 | 797 |
 | Owner earnings, $M (operating cash − interest income − capital spending − stock pay) | 17 | 21 | 27 | 41 |
 | Owner earnings, % of revenue | 2.6 | 3.0 | 3.5 | 5.2 |
 

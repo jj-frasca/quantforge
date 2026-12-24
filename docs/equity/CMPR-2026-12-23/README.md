@@ -9,7 +9,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Cimpress owns VistaPrint and several European online printers. It prints business cards, flyers, signs, clothing and packaging for small firms.
 
-| Year to June | 2024 | 2025 | 2026 | To September 2026 |
+| Year to June | 2024 | 2025 | 2026 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 3,292 | 3,403 | 3,737 | 3,807 |
 | Operating profit, $M | 247 | 226 | 251 | 228 |

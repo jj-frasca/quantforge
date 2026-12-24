@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 from decimal import Context, Decimal, localcontext
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,7 @@ from app.research.equity.facts import annual_series, trailing_year
 from app.research.equity.scenario import Case, DossierInputs, evaluate
 
 REPO = Path(__file__).resolve().parents[3]
+REVENUE_TAGS = {"Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax"}
 
 
 def _inputs(**changes: Any) -> DossierInputs:
@@ -179,6 +181,44 @@ def test_each_committed_dossier_reproduces_from_its_inputs(path: Path) -> None:
                 inputs.index_return,
             )
         assert row == saved
+
+
+def _latest_column(readme: str) -> tuple[str, str] | None:
+    """The last heading of the yearly figures table and its revenue, in $M."""
+    rows = [line.strip("|").split("|") for line in readme.splitlines() if line.startswith("|")]
+    revenue = next((i for i, row in enumerate(rows) if row[0].strip() == "Revenue, $M"), None)
+    if revenue is None:
+        return None
+    heading = next(rows[i - 1] for i in range(revenue, 0, -1) if set(rows[i][0]) <= {"-", " "})
+    return heading[-1].strip(), rows[revenue][-1].strip()
+
+
+def _check_latest_column(readme: str, trailing: float | None) -> None:
+    column = _latest_column(readme)
+    if column is None:
+        return
+    heading, revenue = column
+    assert not re.match(r"To [A-Z]", heading), f"{heading!r} does not say how long it covers"
+    twelve_months = re.match(r"(12 months|(Trailing y|Y)ear) to .*20\d\d", heading)
+    if twelve_months and "without" not in heading and trailing is not None:
+        assert abs(float(revenue.replace(",", "")) - trailing / 1e6) <= 0.5
+
+
+@pytest.mark.parametrize("path", sorted((REPO / "docs" / "equity").glob("*/README.md")))
+def test_each_latest_column_states_its_length_and_matches_the_filed_revenue(path: Path) -> None:
+    figures = json.loads(path.with_name("facts.json").read_text())["figures"]
+    trailing = next((v["trailing_year"] for k, v in figures.items() if k in REVENUE_TAGS), None)
+    _check_latest_column(path.read_text(), trailing)
+
+
+@pytest.mark.parametrize(
+    ("heading", "revenue"),
+    [("To September 2026", "1,291"), ("12 months to September 2026", "968")],
+)
+def test_an_unclear_heading_or_a_nine_month_figure_is_caught(heading: str, revenue: str) -> None:
+    table = f"| Year | 2025 | {heading} |\n|---|---|---|\n| Revenue, $M | 1,268 | {revenue} |"
+    with pytest.raises(AssertionError):
+        _check_latest_column(table, 1_291_469_000.0)
 
 
 def _assert_annual_return(

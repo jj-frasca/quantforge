@@ -10,7 +10,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Envela buys and resells jewellery, gold, silver and watches through its shops. Its other half resells and recycles used electronics for companies.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 175 | 180 | 241 | 279 |
 | Operating profit, $M | 8.8 | 8.2 | 18.1 | 28.5 |

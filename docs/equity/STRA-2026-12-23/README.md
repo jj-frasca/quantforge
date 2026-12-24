@@ -9,9 +9,9 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 Strategic Education owns Strayer University and Capella University in the US, Torrens University in Australia, and Sophia, which sells low-cost online courses by subscription.
 
-| Year | 2023 | 2024 | 2025 | To September 2026 |
+| Year | 2023 | 2024 | 2025 | 12 months to September 2026 |
 |---|---|---|---|---|
-| Revenue, $M | 1,133 | 1,220 | 1,268 | 1,292 |
+| Revenue, $M | 1,133 | 1,220 | 1,268 | 1,291 |
 | Operating profit, $M | 95 | 156 | 174 | 56 |
 | Owner earnings, $M (operating cash − capital spending − stock pay) | 60 | 103 | 131 | 142 |
 
