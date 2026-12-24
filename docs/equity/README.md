@@ -180,6 +180,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Encompass Health](EHC-2026-12-23/README.md) | 2026-12-23 | $126.43 | +6.6 % | $115 | Watch; strong hospitals, wider Medicare review from January; −6 to +1 % if Medicare tightens | February 2027 |
 | [InterDigital](IDCC-2026-12-23/README.md) | 2026-12-23 | $265.08 | +2.4 % | $214 | Watch; new licences already in the price; −13 to −5 % if courts disappoint | February 2027 |
 | [ePlus](PLUS-2026-12-23/README.md) | 2026-12-23 | $105.67 | +4.1 % | $89 | Watch; good results near the high; −9 to −1 % if technology spending fades | February 2027 |
+| [LeMaitre Vascular](LMAT-2026-12-23/README.md) | 2026-12-23 | $75.81 | +7.7 % | $71 | Watch; steady growth, two profit forecast cuts; −8 to 0 % if hospitals resist price rises | February 2027 |
+| [McGrath RentCorp](MGRC-2026-12-23/README.md) | 2026-12-23 | $123.43 | +5.4 % | $109 | Watch; data center demand, slow classrooms and offices; −15 to −4 % if building stays weak | February 2027 |
+| [Qualys](QLYS-2026-12-23/README.md) | 2026-12-23 | $235.85 | −0.3 % | $176 | Not attractive; price almost tripled since spring; −13 to −6 % if rivals bundle | February 2027 |
+| [ScanSource](SCSC-2026-12-23/README.md) | 2026-12-23 | $45.64 | +8.3 % | $44 | Watch; cheap, profit halved, new debt; −13 to +2 % if margins stay thin | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
