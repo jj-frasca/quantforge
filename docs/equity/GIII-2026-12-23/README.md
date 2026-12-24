@@ -12,7 +12,7 @@ G-III sells clothing to department stores and online. It owns DKNY, Donna Karan 
 | Year | 2023 | 2024 | 2025 | 12 months to October 2026 |
 |---|---|---|---|---|
 | Revenue, $M | 3,098 | 3,181 | 2,957 | 2,794 |
-| Operating profit, $M | 283 | 293 | 108 | 179 |
+| Operating profit, $M | 283 | 293 | 108 | 142 |
 | Owner earnings, $M (operating cash − capital spending − stock pay) | 546 | 246 | 240 | 210 |
 
 - **It is losing two big licences.** Calvin Klein and Tommy Hilfiger were 28 % of sales in 2025. Their owner, PVH, is taking them back. The last ones end on December 31, 2026, so about $360M of this year's sales will be gone next year.
@@ -70,6 +70,8 @@ stress case.
 - No single quarter shows what Marc Jacobs earns yet. I assumed it makes about the same margin as the rest by 2029.
 - The refund still has to be taxed and may be checked by US customs. I did not take off an amount for that.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+- Corrected 2026-12-24: operating profit for the 12 months to October was shown as $179M, which was the figure to July. It is
+  $142M. The cases start from cash, so they do not change.
 
 ## Sources
 

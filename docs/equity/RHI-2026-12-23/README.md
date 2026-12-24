@@ -20,7 +20,7 @@ Robert Half supplies temporary and permanent staff, mostly for finance, technolo
 - **Hiring has turned up a little.** Staffing sales grew last quarter for the first time since 2022. Contract staff rose 2 % and permanent placements 6 %. Total sales rose 0.4 % and profit was $0.49 a share, up from $0.43.
 - **Consulting has turned down.** Protiviti's sales fell 3 %. Its head, Joseph Tarantino, changes role at the end of 2026.
 - **The next quarter looks much the same.** The company expects sales of $1.29B to $1.39B and profit of $0.36 to $0.46 a share.
-- **The dividend is larger than profit.** It pays $2.36 a share a year, a yield of 7 %, and that costs about twice what the company earns. Nine months of dividends cost about $180M, while cash flow after investment was about $47M.
+- **The dividend is larger than profit.** It pays $2.36 a share a year, a yield of 7 %, and that costs about twice what the company earns. Nine months of dividends cost about $180M, while operating cash less capital spending was about $38M.
 - **It has no debt** and $321M of cash, so it can keep paying for a while.
 
 ## Three cases to late 2029
@@ -68,6 +68,8 @@ stress case. The base case is therefore hopeful. The evidence for it is the comp
 - One point of margin changes the value by about $9 a share, so the result rests mostly on that one assumption.
 - The model counts all earnings as value for holders. Dividends above earnings use up cash and lower the later value.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+- Corrected 2026-12-24: cash after investment was shown as $47M, which included $9M taken out of an employee trust. No case
+  changes.
 
 ## Sources
 

@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from datetime import date
 from decimal import Context, Decimal, localcontext
 from pathlib import Path
 from typing import Any
@@ -11,7 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.research.equity.facts import annual_series, trailing_year
+from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.scenario import Case, DossierInputs, evaluate
 
 REPO = Path(__file__).resolve().parents[3]
@@ -117,7 +118,8 @@ def test_paying_the_required_price_earns_exactly_the_required_return(
 
 
 def _fact(start: str | None, end: str, val: float, accn: str, filed: str) -> dict[str, Any]:
-    row: dict[str, Any] = {"end": end, "val": val, "accn": accn, "filed": filed}
+    form = "10-K" if accn in "ab" else "10-Q"
+    row: dict[str, Any] = {"end": end, "val": val, "accn": accn, "filed": filed, "form": form}
     return {**row, "start": start} if start else row
 
 
@@ -132,6 +134,7 @@ FACTS = {
                         _fact("2024-12-29", "2025-09-27", 80.0, "c", "2025-10-23"),
                         _fact("2025-06-29", "2025-09-27", 30.0, "c", "2025-10-23"),
                         _fact("2025-12-28", "2026-09-26", 70.0, "d", "2026-10-22"),
+                        _fact("2024-12-29", "2025-09-27", 80.0, "d", "2026-10-22"),
                         _fact("2026-06-28", "2026-09-26", 25.0, "d", "2026-10-22"),
                     ]
                 }
@@ -152,10 +155,84 @@ def test_trailing_year_adds_this_year_to_date_and_drops_last_years() -> None:
 
 
 def test_trailing_year_without_a_matching_prior_period_refuses() -> None:
-    rows = FACTS["facts"]["us-gaap"]["Cash"]["units"]["USD"]
-    cut = {"facts": {"us-gaap": {"Cash": {"units": {"USD": [rows[0], rows[4]]}}}}}
     with pytest.raises(ValueError, match="prior year"):
-        trailing_year(cut, "Cash")
+        trailing_year(_filer(Cash=[ROWS[0], ROWS[4]]), "Cash")
+
+
+def _filer(**tags: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"facts": {"us-gaap": {k: {"units": {"USD": v}} for k, v in tags.items()}}}
+
+
+ROWS = FACTS["facts"]["us-gaap"]["Cash"]["units"]["USD"]
+
+
+def test_the_latest_period_is_the_one_the_newest_periodic_report_covers() -> None:
+    late = _fact("2026-10-01", "2026-10-20", 5.0, "d", "2026-10-22")
+    current_report = {**_fact("2026-01-01", "2026-11-30", 5.0, "e", "2026-12-01"), "form": "8-K"}
+    facts = _filer(Cash=ROWS, Other=[late, current_report])
+    assert latest_period_end(facts) == date(2026, 9, 26)
+    with pytest.raises(ValueError, match="no periodic report"):
+        latest_period_end(_filer(Cash=[current_report]))
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        pytest.param(ROWS[:2], id="last full year"),
+        pytest.param(
+            [
+                *ROWS[:2],
+                _fact("2025-12-28", "2026-06-27", 70.0, "q", "2026-07-20"),
+                _fact("2024-12-29", "2025-06-28", 80.0, "q", "2026-07-20"),
+            ],
+            id="earlier quarter",
+        ),
+        pytest.param([*ROWS[:2], ROWS[5]], id="restated comparative only"),
+    ],
+)
+def test_a_tag_missing_from_the_latest_report_is_refused(old: list[dict[str, Any]]) -> None:
+    with pytest.raises(ValueError, match="not reported to 2026-09-26"):
+        trailing_year(_filer(Stale=old, Cash=ROWS), "Stale")
+
+
+def test_a_reported_zero_is_a_value_not_a_missing_tag() -> None:
+    rows = [
+        ROWS[1],
+        _fact("2025-12-28", "2026-09-26", 0.0, "d", "2026-10-22"),
+        _fact("2024-12-29", "2025-09-27", 20.0, "d", "2026-10-22"),
+    ]
+    assert trailing_year(_filer(Cash=rows), "Cash") == pytest.approx(81.0)
+
+
+def test_a_report_that_ends_the_year_needs_no_bridge() -> None:
+    assert trailing_year(_filer(Cash=ROWS[:4]), "Cash") == pytest.approx(101.0)
+
+
+@given(st.permutations(range(4)))
+def test_two_possible_comparatives_are_refused_in_any_order(order: list[int]) -> None:
+    rows = [
+        ROWS[1],
+        ROWS[4],
+        ROWS[5],
+        _fact("2025-01-02", "2025-10-01", 55.0, "d", "2026-10-22"),
+    ]
+    with pytest.raises(ValueError, match="more than one"):
+        trailing_year(_filer(Cash=[rows[i] for i in order]), "Cash")
+
+
+def test_a_year_filed_before_a_division_was_sold_is_not_mixed_with_restated_quarters() -> None:
+    restated = _fact("2024-12-29", "2025-09-27", 60.0, "d", "2026-10-22")
+    rows = [*ROWS[:5], ROWS[6], restated]
+    with pytest.raises(ValueError, match="restated"):
+        trailing_year(_filer(Cash=rows), "Cash")
+    rounded = {**restated, "val": 80.4}
+    assert trailing_year(_filer(Cash=[*ROWS[:5], rounded]), "Cash") == pytest.approx(90.6)
+
+
+def test_restated_quarters_are_used_once_the_year_is_restated_too() -> None:
+    restated = _fact("2024-12-29", "2025-09-27", 60.0, "d", "2026-10-22")
+    recast = {**_fact("2024-12-29", "2025-12-27", 77.0, "r", "2026-11-05"), "form": "8-K"}
+    assert trailing_year(_filer(Cash=[*ROWS[:5], restated, recast]), "Cash") == pytest.approx(87.0)
 
 
 def test_an_unknown_tag_is_an_error_not_an_empty_series() -> None:
@@ -209,6 +286,12 @@ def test_each_latest_column_states_its_length_and_matches_the_filed_revenue(path
     figures = json.loads(path.with_name("facts.json").read_text())["figures"]
     trailing = next((v["trailing_year"] for k, v in figures.items() if k in REVENUE_TAGS), None)
     _check_latest_column(path.read_text(), trailing)
+
+
+@pytest.mark.parametrize("path", sorted((REPO / "docs" / "equity").glob("*/facts.json")))
+def test_each_missing_trailing_year_says_why(path: Path) -> None:
+    for tag, figure in json.loads(path.read_text())["figures"].items():
+        assert (figure["trailing_year"] is None) == bool(figure.get("trailing_year_refused")), tag
 
 
 @pytest.mark.parametrize(

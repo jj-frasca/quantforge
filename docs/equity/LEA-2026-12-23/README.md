@@ -13,7 +13,7 @@ Lear makes car seats and electrical systems. General Motors bought 22 % of its o
 |---|---|---|---|---|
 | Revenue, $M | 23,467 | 23,306 | 23,259 | 23,794 |
 | Net income, $M | 572 | 507 | 437 | 584 |
-| Owner earnings, $M (operating cash − capital spending − stock pay) | 555 | 497 | 461 | 635 |
+| Owner earnings, $M (operating cash − capital spending − stock pay) | 555 | 497 | 461 | 630 |
 | Shares bought back, $M | 296 | 417 | 325 | 525 |
 
 - **Profit is rising while car production falls.** Last quarter sales rose 2 % and core operating profit rose 6 %, although 2 % fewer cars were built.
@@ -72,6 +72,8 @@ stress case. The base case is about an even bet.
 - Buying back shares at a low price would add value that these cases leave out, because they hold the share count flat.
 - Tariff refunds pass through to customers, and I found no lasting effect on profit.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+- Corrected 2026-12-24: owner earnings for the 12 months to September were shown as $635M, using stock pay for 2025. With stock
+  pay to September they are $630M. The cases do not change.
 
 ## Sources
 

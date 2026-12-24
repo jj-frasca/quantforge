@@ -149,3 +149,41 @@ def test_net_rejects_invalid_fees(source, capsys, bad, side):
     with pytest.raises(SystemExit, match="basis points"):
         main(["net", str(source), *fees])
     assert capsys.readouterr().out == ""
+
+
+def test_facts_records_why_a_trailing_year_is_refused(tmp_path):
+    def row(start, end, val, accn, filed, form):
+        return {
+            "start": start,
+            "end": end,
+            "val": val,
+            "accn": accn,
+            "filed": filed,
+            "form": form,
+        }
+
+    year = row("2025-01-01", "2025-12-31", 100, "k", "2026-02-20", "10-K")
+    quarters = [
+        row("2026-01-01", "2026-09-30", 70, "q", "2026-10-22", "10-Q"),
+        row("2025-01-01", "2025-09-30", 80, "q", "2026-10-22", "10-Q"),
+    ]
+    tags = {"Live": [year, *quarters], "Stale": [year]}
+    saved = tmp_path / "companyfacts.json"
+    saved.write_text(
+        json.dumps(
+            {
+                "entityName": "Example",
+                "cik": 1,
+                "facts": {"us-gaap": {k: {"units": {"USD": v}} for k, v in tags.items()}},
+            }
+        )
+    )
+    main(["facts", str(saved), str(tmp_path), "Live", "Stale"])
+    table = json.loads((tmp_path / "facts.json").read_text())
+    assert table["period_end"] == "2026-09-30"
+    assert table["figures"]["Live"]["trailing_year"] == 90
+    assert "trailing_year_refused" not in table["figures"]["Live"]
+    stale = table["figures"]["Stale"]
+    assert stale["trailing_year"] is None
+    assert "not reported to 2026-09-30" in stale["trailing_year_refused"]
+    assert stale["annual"]["2025-12-31"]["value"] == 100

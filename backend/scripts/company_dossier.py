@@ -15,14 +15,25 @@ import stat
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
-from app.research.equity.facts import annual_series, trailing_year
+from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.scenario import DossierInputs, evaluate
 from app.research.equity.trading_costs import net_preview
 
 
 def _write(path: Path, content: object) -> None:
     path.write_text(json.dumps(content, indent=1) + "\n")
+
+
+def _figure(facts: dict[str, Any], tag: str) -> dict[str, object]:
+    figure: dict[str, object] = {
+        "annual": {end: row._asdict() for end, row in annual_series(facts, tag).items()}
+    }
+    try:
+        return {**figure, "trailing_year": trailing_year(facts, tag)}
+    except ValueError as exc:
+        return {**figure, "trailing_year": None, "trailing_year_refused": str(exc)}
 
 
 def _publish_result(path: Path, payload: bytes) -> None:
@@ -47,16 +58,14 @@ def main(argv: list[str]) -> None:
     match argv:
         case ["facts", source, folder, *tags] if tags:
             facts = json.loads(Path(source).read_text())
-            table = {
-                tag: {
-                    "annual": {k: v._asdict() for k, v in annual_series(facts, tag).items()},
-                    "trailing_year": trailing_year(facts, tag),
-                }
-                for tag in tags
-            }
             _write(
                 Path(folder) / "facts.json",
-                {"entity": facts["entityName"], "cik": facts["cik"], "figures": table},
+                {
+                    "entity": facts["entityName"],
+                    "cik": facts["cik"],
+                    "period_end": latest_period_end(facts).isoformat(),
+                    "figures": {tag: _figure(facts, tag) for tag in tags},
+                },
             )
         case ["net", source, entry, sale] if Path(source).name.startswith("inputs"):
             inputs = DossierInputs.model_validate_json(Path(source).read_text())
