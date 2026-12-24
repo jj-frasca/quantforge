@@ -146,6 +146,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [BorgWarner](BWA-2026-12-23/README.md) | 2026-12-23 | $49.94 | +9.5 % | $49 | Watch; low debt, unproven generators; −11 to +2 % if fewer cars are built | February 2027 |
 | [Halozyme](HALO-2026-12-23/README.md) | 2026-12-23 | $102.17 | +7.9 % | $97 | Watch; royalty rates step down from 2027; −11 to −1 % if newer products are slow | February 2027 |
 | [Jazz](JAZZ-2026-12-23/README.md) | 2026-12-23 | $238.90 | +7.3 % | $222 | Watch; main drug loses its first protection in January 2028; −23 to −3 % if its sales halve | February 2027 |
+| [Sally Beauty](SBH-2026-12-23/README.md) | 2026-12-23 | $16.96 | +12.8 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling | February 2027 |
+| [Academy Sports](ASO-2026-12-23/README.md) | 2026-12-23 | $57.41 | +11.5 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
