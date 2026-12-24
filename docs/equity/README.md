@@ -113,6 +113,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Match Group](MTCH-2026-12-23/README.md) | 2026-12-23 | $42.43 | +11.0 % | $44 | Worth watching; fair price if Tinder stops shrinking | February 2027 |
 | [Levi Strauss](LEVI-2026-12-23/README.md) | 2026-12-23 | $21.74 | +14.4 % | $24 | Worth watching; fair price if growth and savings both continue | January 2027 |
 | [TTEC](TTEC-2026-12-23/README.md) | 2026-12-23 | $3.82 | +31.7 % | $7 | Speculative; heavy debt could turn a small change into a total loss | February 2027 |
+| [Hilton Grand Vacations](HGV-2026-12-23/README.md) | 2026-12-23 | $38.05 | +20.9 % | $51 | Speculative; cheap if sales per visitor stop falling, but debt magnifies every change | February 2027 |
+| [Universal Electronics](UEIC-2026-12-23/README.md) | 2026-12-23 | $4.28 | +14.0 % | $4.77 | Speculative; thin profit, partly from a tariff refund | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
