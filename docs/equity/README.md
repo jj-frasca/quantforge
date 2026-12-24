@@ -125,6 +125,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Thor Industries](THO-2026-12-23/README.md) | 2026-12-23 | $66.65 | +15.0 % | $76 | Worth watching; modest recovery needed, but sales are still falling | March 2027 |
 | [Nexstar Media](NXST-2026-12-23/README.md) | 2026-12-23 | $210.93 | +17.7 % | $258 | Closer look after the July 2027 trial; cheap, but very heavy debt | February 2027, then July |
 | [Six Flags](FUN-2026-12-23/README.md) | 2026-12-23 | $8.99 | −11.5 % | $5 | Avoid; debt is too large for what the parks earn | February 2027 |
+| [Sinclair](SBGI-2026-12-23/README.md) | 2026-12-23 | $17.81 | +6.3 % | $16 | Not attractive; near its high for the year on heavy debt | February 2027 |
+| [Wix.com](WIX-2026-12-23/README.md) | 2026-12-23 | $60.54 | +29.7 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
