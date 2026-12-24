@@ -184,6 +184,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [McGrath RentCorp](MGRC-2026-12-23/README.md) | 2026-12-23 | $123.43 | +5.4 % | $109 | Watch; data center demand, slow classrooms and offices; −15 to −4 % if building stays weak | February 2027 |
 | [Qualys](QLYS-2026-12-23/README.md) | 2026-12-23 | $235.85 | −0.3 % | $176 | Not attractive; price almost tripled since spring; −13 to −6 % if rivals bundle | February 2027 |
 | [ScanSource](SCSC-2026-12-23/README.md) | 2026-12-23 | $45.64 | +8.3 % | $44 | Watch; cheap, profit halved, new debt; −13 to +2 % if margins stay thin | February 2027 |
+| [Alamo Group](ALG-2026-12-23/README.md) | 2026-12-23 | $141.84 | +12.3 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling | February 2027 |
+| [Paylocity](PCTY-2026-12-23/README.md) | 2026-12-23 | $177.00 | +6.7 % | $162 | Watch; strong business, demanding price; −9 to −1 % if interest rates and new sales fall | February 2027 |
+| [Parsons](PSN-2026-12-23/README.md) | 2026-12-23 | $55.80 | +6.1 % | $50 | Watch; record orders, no growth without purchases; −13 to −3 % if budgets tighten | February 2027 |
+| [Murphy USA](MUSA-2026-12-23/README.md) | 2026-12-23 | $487.42 | +4.8 % | $421 | Watch; fuel profit unusually high; −15 to −2 % if it falls below plan | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 

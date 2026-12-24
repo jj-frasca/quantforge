@@ -1,6 +1,6 @@
 # Shortlist
 
-**29 of 173 companies pass both tests.** This page is made by a program from the
+**30 of 177 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,7 +10,7 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 29 stays above
+case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 30 stays above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 3 have no stress case, so the second test cannot be done.
@@ -34,6 +34,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
 | [H&R Block](HRB-2026-12-23/README.md) | $48.37 | +14.1 % | −2.1 % | −16.9 % | $54 | Watch closely; −2.1 % if price rises stop |
+| [Alamo Group](ALG-2026-12-23/README.md) | $141.84 | +12.3 % | −4.8 % | −16.9 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling |
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue, and −8 % to 0 % if loan limits cut enrolment |
 | [Pool Corporation](POOL-2026-12-23/README.md) | $199.62 | +10.7 % | −5.7 % | −17.6 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too |
 | [Academy Sports](ASO-2026-12-23/README.md) | $57.41 | +11.5 % | −6.0 % | −18.9 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken |
