@@ -92,3 +92,11 @@ SEC EDGAR, CIK 94344 (`facts.json` holds annual figures with accession numbers):
 - Results for 2025: 0001104659-26-010325; 2024: 0001104659-25-009681; 2023: 0001104659-24-011641; 2019: 0001564590-20-003539
 - First American at the KBW title insurance day, 2026-12-03 (transcript, stockanalysis.com)
 - FRED: existing home sales (EXHOSLUSM495S). Share prices: Yahoo closes
+
+## Second check
+
+**Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
+
+Stewart gains less from higher rates than First American, because it holds less money. The $208M drawn from its bank line also costs more as rates rise. This makes the "orders stay low" cases more likely, and supports staying away at this price.
+
+Sources: Federal Reserve statement of 2026-12-09; FRED (DFEDTARU). No input changed.

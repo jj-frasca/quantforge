@@ -107,3 +107,13 @@ SEC EDGAR, CIK 1032033 (`facts.json` holds annual figures with accession numbers
 - Results call, 2026-10-22 (transcript, tradingkey.com); TD Cowen conference, 2026-11-17 (transcript, stockanalysis.com)
 - Sixth Street terms and forecast history: Earnings Whispers, 2026-10-22. Plan of December 2025: Zacks. Market figures: Enterval report of July 2026, as reported in the press
 - Share prices: Yahoo closes
+
+## Second check
+
+**Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
+
+This matters most here, because high rates stopped the loan sale. The five-year Treasury yield averaged about 5.0 % in the first half of October, when buyers offered too little. It was 4.86 % on 22 December, so conditions have improved only slightly.
+
+**With half the assumed gains on loan sales** ($100M a year, not $200M), the base case returns about 13.4 % a year. At a final multiple of 6 it returns 5.6 %. The view stays the same: wait for proof that loan sales are back.
+
+Sources: Federal Reserve statement of 2026-12-09; FRED (DFEDTARU, DGS5). No input changed.

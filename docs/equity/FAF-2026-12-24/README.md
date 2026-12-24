@@ -103,3 +103,13 @@ SEC EDGAR, CIK 1472787 (`facts.json` holds annual figures with accession numbers
 - Results for 2025: 0001193125-26-046587; 2024: 0000950170-25-018851; 2023: 0000950170-24-012211; 2019: 0001564590-20-004470
 - Management at the KBW title insurance day, 2026-12-03 (transcript, stockanalysis.com); Executive Order 14438
 - FRED: existing home sales (EXHOSLUSM495S), 30-year mortgage rate (MORTGAGE30US). Share prices: Yahoo closes
+
+## Second check
+
+**Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
+
+The two effects pull in opposite directions. Management says each quarter-point rise adds about $5M a year after interest it pays. But the 30-year mortgage rate was 7.21 % on 24 December, and high mortgage rates are why home sales are so low.
+
+Further rises would make the "orders stay low" cases more likely, which return −5.2 % to −2.0 % a year. The base case needs mortgage rates to stop rising by 2028.
+
+Sources: Federal Reserve statement of 2026-12-09; FRED (DFEDTARU, MORTGAGE30US). No input changed.

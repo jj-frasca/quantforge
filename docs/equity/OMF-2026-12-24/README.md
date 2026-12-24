@@ -92,3 +92,13 @@ SEC EDGAR, CIK 1584207 (`facts.json` holds annual figures with accession numbers
 - Bank approval, 2026-11-17: 0001584207-26-000044
 - Results call, 2026-10-30 (transcript, stockanalysis.com)
 - FRED: unemployment rate (UNRATE). Share prices: Yahoo closes
+
+## Second check
+
+**Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
+
+OneMain pays about 5.8 % on its debt now. In August it borrowed at 5.15 % for a two-year bond backed by loans, before the last two rises. Its old debt is replaced over several years, so higher rates reach profit slowly.
+
+If its average cost rose by half a point, profit would fall by about $90M a year after tax, or 12 %. It could charge new borrowers more, but it already charges 22.6 %.
+
+Sources: Federal Reserve statement of 2026-12-09; results call of 2026-10-30; FRED (DFEDTARU). No input changed.
