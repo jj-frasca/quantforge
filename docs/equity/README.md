@@ -170,6 +170,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Logitech](LOGI-2026-12-23/README.md) | 2026-12-23 | $98.61 | +6.7 % | $90 | Watch; strong company, fair price; −8 to 0 % if computer demand weakens | January 2027 |
 | [Embecta](EMBC-2026-12-23/README.md) | 2026-12-23 | $7.46 | +3.2 % | $6 | Avoid at this price; large debt, shrinking needles; −100 to −29 % if US sales keep falling | February 2027 |
 | [Oceaneering](OII-2026-12-23/README.md) | 2026-12-23 | $33.36 | +9.3 % | $33 | Worth watching; undersea robots tied to oil; −12 to +3 % if oil weakens | February 2027 |
+| [Cal-Maine Foods](CALM-2026-12-23/README.md) | 2026-12-23 | $64.14 | +4.3 % | $55 | Wait; egg glut, much cash; −13 to 0 % if the glut lasts | January 2027 |
+| [Chemed](CHE-2026-12-23/README.md) | 2026-12-23 | $502.06 | +4.5 % | $431 | Watch; hospice growth already in the price; −10 to −2 % if Medicare rates lag wages | February 2027 |
+| [Brady](BRC-2026-12-23/README.md) | 2026-12-23 | $77.67 | +10.2 % | $78 | Near a fair entry price, but wait for proof its $1.4B purchase works; −11 to +1 % if scanner sales shrink | February 2027 |
+| [Tennant](TNC-2026-12-23/README.md) | 2026-12-23 | $73.52 | +7.8 % | $69 | Watch; recovery not yet in cash; −16 to −1 % if it stalls | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
