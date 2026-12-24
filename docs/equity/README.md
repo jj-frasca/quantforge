@@ -103,6 +103,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [NetScout Systems](NTCT-2026-12-23/README.md) | 2026-12-23 | $39.54 | +9.3 % | $39 | Fairly priced; watch for a lower price | February 2027 |
 | [Euronet Worldwide](EEFT-2026-12-23/README.md) | 2026-12-23 | $70.82 | +13.9 % | $79 | Watch closely; good value if cash use fades slowly | February 2027 |
 | [Clear Secure](YOU-2026-12-23/README.md) | 2026-12-23 | $52.95 | +8.7 % | $51 | Growing fast at a full price; watch for a lower one | February 2027 |
+| [Ziff Davis](ZD-2026-12-23/README.md) | 2026-12-23 | $48.29 | +5.2 % | $42 | Fairly priced; another division sale could change that | February 2027 |
+| [QuinStreet](QNST-2026-12-23/README.md) | 2026-12-23 | $20.75 | +13.2 % | $23 | Speculative; growing fast, but insurers can stop spending at any time | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
