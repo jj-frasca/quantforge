@@ -105,6 +105,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Clear Secure](YOU-2026-12-23/README.md) | 2026-12-23 | $52.95 | +8.7 % | $51 | Growing fast at a full price; watch for a lower one | February 2027 |
 | [Ziff Davis](ZD-2026-12-23/README.md) | 2026-12-23 | $48.29 | +5.2 % | $42 | Fairly priced; another division sale could change that | February 2027 |
 | [QuinStreet](QNST-2026-12-23/README.md) | 2026-12-23 | $20.75 | +13.2 % | $23 | Speculative; growing fast, but insurers can stop spending at any time | February 2027 |
+| [Playtika](PLTK-2026-12-23/README.md) | 2026-12-23 | $1.93 | +25.7 % | $2.88 | Speculative; debt could turn a small change into a large gain or a total loss | February 2027 |
+| [Insperity](NSP-2026-12-23/README.md) | 2026-12-23 | $41.83 | +10.2 % | $42 | Fairly priced for a recovery that has only started; watch it | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
