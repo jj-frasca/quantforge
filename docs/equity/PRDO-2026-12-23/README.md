@@ -98,10 +98,19 @@ The base case is only just above 10 %, and small changes push it below:
 | Graduate students | −1.6 % |
 | Master's students | −3.7 % |
 
-- **Borrowing fell far more than student numbers,** so most students seem to have found another way to pay, or borrowed less.
-- **For-profit colleges saw a smaller percentage fall in loans** than public and nonprofit ones. The report gives no figure for them.
+- **Borrowing fell far more than student numbers.** The reports do not show why. Students may have borrowed less each, or paid another way.
+- **For-profit colleges lost far less graduate lending** than the others (table below).
+- **Perdoceo's schools are for-profit.** A 2 % fall is mild, but it covers all for-profit colleges.
 - **Perdoceo's forecast leans on private loans.** It assumes that the end of graduate PLUS loans is not material, because new students can borrow from private lenders. If those lenders refuse, that assumption fails.
 - **It is early.** The limits apply mainly to new students, so the effect should grow as current ones finish. Both reports are preliminary, and neither names this company's schools.
+
+| Loans paid out, July to September 2026 against 2025 | For-profit | Private nonprofit | Public |
+|---|---|---|---|
+| Graduate | −2.1 % | −15.7 % | −13.2 % |
+| Undergraduate | −0.4 % | −6.0 % | −8.5 % |
+| Parent PLUS | −18.3 % | −23.3 % | −22.2 % |
+
+These come from the data files behind the Urban Institute's charts: [graduate](https://datawrapper.dwcdn.net/haLQB/5/dataset.csv), [undergraduate](https://datawrapper.dwcdn.net/qxbwK/5/dataset.csv) and [parent](https://datawrapper.dwcdn.net/20qZQ/5/dataset.csv) loans. **Corrected:** this page first said that no figure was given for for-profit colleges, and that most students seemed to have found another way to pay. The second was a guess.
 
 No input changes. Sources: [Urban Institute, 15 December](https://www.urban.org/urban-wire/federal-data-indicates-student-borrowing-down-13-percent-fall) and
 [National Student Clearinghouse](https://www.studentclearinghouse.org/news/total-higher-ed-enrollment-holds-steady-in-preliminary-fall-enrollment-trends-report/). The final student count is due in January 2027.
