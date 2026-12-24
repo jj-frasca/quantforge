@@ -72,9 +72,15 @@ do it: the base business then earns 10 % a year at a multiple of 4.
 ## Limits
 
 - One point of margin changes the value by about $1 a share.
+- **Some of the cash is tuition paid in advance**: $81M in September, against $38M in December 2025. At the December level the base case returns 9.9 % a year, not 10.5 % ([FINDING-415](../../findings/FINDING-415-dossier-seasonal-cash.md)).
+- The bear case mentions a court loss, but no money is taken off for it.
 - I cannot size a court loss. Three times even a tenth of one year's revenue would be about $260M, or $4 a share.
 - The value of the cash depends on how it is used. Owners get it only through buybacks and dividends.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked this page against the September report again on 2026-12-24. The figures match and no input changed. I found no ruling in the first lawsuit. The last papers were due on November 20, 2026.
 
 ## Sources
 

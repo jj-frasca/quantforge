@@ -214,6 +214,8 @@ The assumed index return is 8 % a year for all of them.
   own statements. Never use the last annual value under a "12 months to" heading.
 - Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
   meaningless for averages. No valuation used it. Take shares from the latest filing.
+- If a company is measured just after its busy season, or holds money customers paid in advance, compare its cash with the average of
+  the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked

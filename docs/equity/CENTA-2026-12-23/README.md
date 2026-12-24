@@ -26,7 +26,7 @@ share with the same claim on profits. This file uses the class without votes (CE
 - **A few customers decide a lot.** Walmart is 18 % of sales and Home Depot 15 %. With Costco, Lowe's and Amazon they make up 58 %.
 - **It gave up a weak business.** In April it moved pet distribution into a partnership where it keeps 20 %. That lowers sales but lifts the margin.
 - **It is spending most of its spare cash.** It bought Burpee seeds for $129M on September 30. It has agreed to pay about €340M, and perhaps €60M more, for 80 % of
-  Trixie, a German maker of pet supplies. The deal should close by March.
+  Trixie, a German maker of pet supplies. The deal should close by March. Regulators have approved it.
 - **Debt is $1.19B at fixed low rates,** with $300M due in February 2028. Cash was $1.09B in September.
 - **One person controls it.** Chairman William Brown, aged 85, holds about 56 % of the votes. Holders of CENTA have almost none.
 
@@ -75,9 +75,13 @@ falling by the spring quarter.
 ## Limits
 
 - One point of margin changes the value by about $6.70 a share.
-- September is the best moment of the year for cash. In March 2026 it was $653M, against $1,092M in September. The cases both start and end in September.
+- September is the best moment of the year for cash. In March 2026 it was $653M, against $1,092M in September. The cases both start and end in September. With seasonal cash of about $148M taken out, the base case returns 14.6 % a year and the worst stress case −9.3 % ([FINDING-415](../../findings/FINDING-415-dossier-seasonal-cash.md)).
 - I assume the purchases earn a modest return. Nothing in the filings I read lets me check that.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked this page against the November release and annual report again on 2026-12-24. The figures match and no input changed. I added that regulators have approved the Trixie purchase.
 
 ## Sources
 
