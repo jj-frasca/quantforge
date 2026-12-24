@@ -7,7 +7,7 @@ describes. They are research, not orders or signals. No name here is in a sealed
 three years as a typical stress case here, and about one in four as badly as a bear case. As a group these
 companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
-**Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and also hold up under stress.
+**Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
 
 | Company | Date | Price | Base return a year | Price that earns 10 % | View | Next review |
 |---|---|---|---|---|---|---|

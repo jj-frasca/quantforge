@@ -16,15 +16,20 @@ the stress case loses everything.
 
 1. Sort the index by base return. It puts the most fragile companies on top.
 2. Combine the cases into one score. That needs odds, which ADR-489 rules out.
-3. Two plain tests, then order by the stress result. Chosen.
+3. Two plain tests, then order by the worst case. Chosen.
 
 ## Decision
 
 `company_dossier.py shortlist <dossier folder>` writes `SHORTLIST.md`. A company
 is listed when its base case returns at least 10 % a year, the return every
 dossier already asks for, and its worst stress return is no lower than −10 % a
-year. Only the latest dossier of each company counts. The smallest stress loss
-comes first.
+year. Only the latest dossier of each company counts.
+
+The stress test leaves out the bear case, so the page also shows the worst
+return in any case and puts the smallest such loss first. The page first showed
+the bear case only as a plain column, in stress order. That put companies whose
+bear case is a total loss near the top. The peer agent pointed this out the same
+day.
 
 A test fails when the page no longer matches the dossiers, and names the
 command that rebuilds it.

@@ -62,13 +62,24 @@ def test_a_dossier_without_a_stress_file_is_left_out() -> None:
     assert shortlisted([_entry(0.30, None)]) == []
 
 
-def test_the_smallest_stress_loss_comes_first() -> None:
-    a, b, c = (
-        _entry(0.2, -0.08, symbol="A"),
-        _entry(0.1, -0.02, symbol="B"),
-        _entry(0.3, -0.08, symbol="C"),
+def test_the_smallest_loss_in_any_case_comes_first() -> None:
+    a, b, c, d = (
+        _entry(0.2, -0.02, bear=-1.0, symbol="A"),
+        _entry(0.1, -0.08, bear=-0.05, symbol="B"),
+        _entry(0.3, -0.05, bear=-0.08, symbol="C"),
+        _entry(0.3, -0.05, bear=-0.3, symbol="D"),
     )
-    assert [e.symbol for e in shortlisted([a, b, c])] == ["B", "A", "C"]
+    assert [e.symbol for e in shortlisted([a, b, c, d])] == ["B", "C", "D", "A"]
+
+
+@given(st.floats(-1, 1), st.none() | st.floats(-1, 1), st.floats(-1, 1))
+def test_the_worst_case_is_no_better_than_any_case(
+    base: float, stress: float | None, bear: float
+) -> None:
+    entry = _entry(base, stress, bear=bear)
+    cases = [base, bear] if stress is None else [base, bear, stress]
+    assert entry.worst in cases
+    assert all(entry.worst <= case for case in cases)
 
 
 @given(st.lists(st.tuples(st.floats(-1, 1), st.none() | st.floats(-1, 1)), max_size=20))
@@ -113,6 +124,14 @@ def test_the_page_says_how_many_were_left_out_and_why() -> None:
         "| [XYZ](XYZ-2026-12-23/README.md) | $10.00 | +20.0 % | \N{MINUS SIGN}5.0 % "
         "| \N{MINUS SIGN}20.0 % | $11 | Watch |" in page
     )
+
+
+def test_the_page_says_the_stress_test_leaves_out_the_bear_case() -> None:
+    page = render([_entry(0.2, -0.05, bear=-0.07), _entry(0.2, -0.05, bear=-1.0, symbol="B")])
+    assert "| Worst return in the stress file | Worst return in any case |" in page
+    assert "The stress file does not include the bear case" in page
+    assert "Only 1 of the 2 stays above" in page
+    assert "| \N{MINUS SIGN}5.0 % | \N{MINUS SIGN}100.0 % |" in page
 
 
 def test_the_committed_page_matches_the_dossiers() -> None:

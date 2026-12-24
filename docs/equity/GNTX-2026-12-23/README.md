@@ -44,9 +44,11 @@ Gentex makes car mirrors that dim by themselves, and had about 79 % of that mark
 
 They are in `inputs-carmakers.json`, written before either file was run.
 
-- **Starting margin** of 14.2 % is about $376M, below the $410M of the last year. That year included about $38M of tariff refunds and low spending on equipment.
+**Compared with history** ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)): 38 % of companies with similar margins did as well as this base case over three years, and 34 % did as badly as the stress case.
+
+- **Starting margin** of 14.2 % is about $376M, below the $410M of the last year. That year included about $38M of tariff refunds and low spending on equipment. A second method gives about 15 %: operating profit without the $18M of refunds counted in it, less 16 % tax.
 - **Starting revenue** is the company's 2026 forecast of about $2,650M.
-- **Cash** of $245M is September's cash and short-term investments plus about $100M of long-term bonds. I left out $110M invested in small technology firms; Gentex wrote down investments by $17M this year.
+- **Cash** of $245M is September's cash and short-term investments plus about $100M of long-term bonds. I left out $110M invested in small technology firms; Gentex wrote down investments by $17M in nine months.
 - **Base multiple** is the company's own today, after cash.
 - **Shares** are 207M: about 205M in September plus an allowance for awards.
 
@@ -69,6 +71,12 @@ the base business earns 10 % a year at a multiple of 8.
 - Tariff refunds are uncertain, and I count no more of them.
 - I did not value the sun visor or other new products separately.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked this page against the filings again on 2026-12-24, because Gentex was then the only company on the [shortlist](../SHORTLIST.md) that loses less than 10 % a year in every case. The figures match, and no input changed. No later results have been filed.
+
+The low loss comes from having no debt and a low multiple. It also depends on my bear case, which cuts the margin only to 11 %.
 
 ## Sources
 

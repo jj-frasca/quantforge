@@ -1,4 +1,4 @@
-"""A short list of dossiers that hold up both in the base case and under stress (ADR-495)."""
+"""A short list of dossiers that pass in the base case and one added stress test (ADR-495)."""
 
 import json
 import re
@@ -25,6 +25,11 @@ class Entry(NamedTuple):
     bear: float
     ceiling: float  # the highest price that earns the required return in the base case
     view: str
+
+    @property
+    def worst(self) -> float:
+        cases = [self.base, self.bear]
+        return min(cases if self.stress is None else [*cases, self.stress])
 
 
 def read_entries(root: Path) -> list[Entry]:
@@ -62,11 +67,9 @@ def read_entries(root: Path) -> list[Entry]:
 
 def shortlisted(entries: Iterable[Entry]) -> list[Entry]:
     kept = [
-        (e.stress, e)
-        for e in entries
-        if e.stress is not None and e.base >= MIN_BASE and e.stress >= MIN_STRESS
+        e for e in entries if e.stress is not None and e.base >= MIN_BASE and e.stress >= MIN_STRESS
     ]
-    return [e for _, e in sorted(kept, key=lambda pair: (-pair[0], pair[1].symbol))]
+    return sorted(kept, key=lambda e: (-e.worst, e.symbol))
 
 
 def _percent(value: float) -> str:
@@ -77,13 +80,21 @@ def render(entries: list[Entry]) -> str:
     kept = shortlisted(entries)
     untested = sum(e.stress is None for e in entries)
     has = "has" if untested == 1 else "have"
+    sturdy = sum(e.worst >= MIN_STRESS for e in kept)
+    stays = "stays" if sturdy == 1 else "stay"
     rows = [
         f"| [{e.name}]({e.folder}/README.md) | ${e.price:,.2f} | {_percent(e.base)} "
-        f"| {_percent(e.stress or 0.0)} | {_percent(e.bear)} | ${e.ceiling:,.0f} | {e.view} |"
+        f"| {_percent(e.stress or 0.0)} | {_percent(e.worst)} | ${e.ceiling:,.0f} | {e.view} |"
         for e in kept
     ]
     return _PAGE.format(
-        kept=len(kept), total=len(entries), untested=untested, has=has, rows="\n".join(rows)
+        kept=len(kept),
+        total=len(entries),
+        untested=untested,
+        has=has,
+        sturdy=sturdy,
+        stays=stays,
+        rows="\n".join(rows),
     )
 
 
@@ -95,8 +106,12 @@ _PAGE = """# Shortlist
 A company is listed when:
 
 1. its base case returns at least 10 % a year, and
-2. its worst stress return is a loss of no more than 10 % a year, which is about a quarter of the money
-   over three years.
+2. the worst return in its stress file is a loss of no more than 10 % a year, which is about a quarter of
+   the money over three years.
+
+**The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
+case is usually worse, and for a company with debt it can be a total loss. Only {sturdy} of the {kept} {stays} above
+\N{MINUS SIGN}10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 {untested} {has} no stress case, so the second test cannot be done.
 
@@ -107,9 +122,9 @@ Among listed companies with similar margins, about one in three did as badly ove
 stress case ([FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md)). Read the dossier, and check
 the price and the next review date, before anything else.
 
-Prices are those on each dossier's date. The smallest stress loss comes first.
+Prices are those on each dossier's date. The smallest loss in any case comes first.
 
-| Company | Price | Base return a year | Worst stress return a year | Bear case | Price that earns 10 % | View |
+| Company | Price | Base return a year | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
 |---|---|---|---|---|---|---|
 {rows}
 """
