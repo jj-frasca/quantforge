@@ -74,6 +74,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Stewart](STC-2026-12-24/README.md) | 2026-12-24 | $46.47 | +3.2 % | $38 | Avoid, look again near $30; spends far more than depreciation, and −33 % to −24 % if orders stay low | February 2027 |
 | [Sallie Mae](SLM-2026-12-24/README.md) | 2026-12-24 | $15.52 | +19.9 % | $20 | Follow, wait for proof; needs loan sales to return, −13 % to −6 % if they do not and defaults rise | January 2027 |
 | [OneMain](OMF-2026-12-24/README.md) | 2026-12-24 | $54.91 | +16.2 % | $65 | Follow closely; late payments are falling, but heavy debt and −17 % to −11 % in a recession | February 2027 |
+| [Piper Sandler](PIPR-2026-12-24/README.md) | 2026-12-24 | $54.98 | +8.7 % | $53 | Wait for $43 to $50; record fees resting on fewer, larger deals, −17 % to −12 % in a deal slump | February 2027 |
+| [Moelis](MC-2026-12-24/README.md) | 2026-12-24 | $45.38 | +11.4 % | $47 | Wait for $39 to $45; grows faster, but made a loss in 2023, −25 % to −20 % in a deal slump | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
