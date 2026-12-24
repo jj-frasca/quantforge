@@ -22,8 +22,8 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Deluxe](DLX-2026-12-23/README.md) | 2026-12-23 | $21.28 | +20.8 % | $28 | Wait for proof the cash lasts; heavy debt, −18 % if check printing shrinks faster | February 2027 |
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
 | [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink | March 2027 |
-| [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, and up to $350M more owed to Lilly | February 2027 |
-| [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for subscriptions to stop falling; −15 % if it does not | February 2027 |
+| [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, up to $350M more owed to Lilly, and −1 % at full taxes | February 2027 |
+| [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for subscriptions to stop falling; −15 % if it does not; +12 % at full taxes | February 2027 |
 | [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
 | [Macy's](M-2026-12-23/README.md) | 2026-12-23 | $17.95 | +12.1 % | $19 | Watch closely; thin margin, −18 % if credit-card income falls | March 2027 |
 | [CarGurus](CARG-2026-12-23/README.md) | 2026-12-23 | $33.64 | +12.2 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue | February 2027 |
@@ -49,7 +49,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Crocs](CROX-2026-12-23/README.md) | 2026-12-23 | $157.59 (Dec 8 transaction average) | +11.0 % | $162 | Watch demand. Stagnation would yield 3.91% after costs | FY2026 release |
 | [NerdWallet](NRDS-2026-12-23/README.md) | 2026-12-23 | $8.09 | +11.0 % | $8 | Watch closely; −2.6 % if the margin slips to the forecast quarter's | February 2027 |
 | [Globus Medical](GMED-2026-12-23/README.md) | 2026-12-23 | $79.20 | +8.8 % | $77 | Watch closely; 4.3 % if the margin is two points lower | February 2027 |
-| [Universal Display](OLED-2026-12-23/README.md) | 2026-12-23 | $74.84 | +9.5 %, only if Samsung renews; −0.6 % at a lower multiple | $74 | Not cheap enough before the Samsung licence is settled | February 2027 |
+| [Universal Display](OLED-2026-12-23/README.md) | 2026-12-23 | $74.84 | +9.5 %, only if Samsung renews; −0.6 % at a lower multiple | $74 | Not cheap enough before the Samsung licence is settled; +2 % at normal taxes | February 2027 |
 | [Innoviva](INVA-2026-12-23/README.md) | 2026-12-23 | $18.12 | +9.6 % | $18 | Wait; its largest investment is running out of money, and royalties are falling | February 2027 |
 | [Cirrus Logic](CRUS-2026-12-23/README.md) | 2026-12-23 | $111.34 | +8.1 % | $106 | Not cheap enough; one customer | February 2027 |
 | [Dolby](DLB-2026-12-23/README.md) | 2026-12-23 | $51.47 | +8.4 % | $49 | Not cheap enough; no growth forecast for 2027, −10 % if older audio fades faster | February 2027 |
@@ -95,7 +95,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [GoodRx](GDRX-2026-12-23/README.md) | 2026-12-23 | $2.12 | +9.0 % | $2.06 | Avoid for now; weak controls, one large customer, −35 % to −22 % if drug-maker fees fall | Late February 2027 |
 | [United Parks](PRKS-2026-12-23/README.md) | 2026-12-23 | $31.23 | +8.8 % | $30 | Avoid for now; heavy debt, near-total loss if attendance keeps falling | Late February 2027 |
 | [HealthStream](HSTM-2026-12-23/README.md) | 2026-12-23 | $25.27 | +9.6 % | $25 | Worth watching; near a fair price, no debt, older products shrinking | February 2027 |
-| [ANI Pharmaceuticals](ANIP-2026-12-23/README.md) | 2026-12-23 | $79.25 | +10.0 % | $79 | Watch closely; demanding base case after buying Egetis with debt | Late February 2027 |
+| [ANI Pharmaceuticals](ANIP-2026-12-23/README.md) | 2026-12-23 | $79.25 | +10.0 % | $79 | Watch closely; demanding base case after buying Egetis with debt; +6 % at full taxes | Late February 2027 |
 | [8x8](EGHT-2026-12-23/README.md) | 2026-12-23 | $1.88 | +8.1 % | $1.78 | Avoid for now; subscriptions shrinking, costly debt | Early February 2027 |
 | [TaskUs](TASK-2026-12-23/README.md) | 2026-12-23 | $9.99 | +10.7 % | $10 | Watch closely; largest client leaving, AI could help or hurt | Late February 2027 |
 | [KBR](KBR-2026-12-23/README.md) | 2026-12-23 | $35.84 | +8.4 % | $34 | Watch; splits in two on January 4, one gas project flatters profit | After January 4, 2027 |
@@ -154,11 +154,11 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Sally Beauty](SBH-2026-12-23/README.md) | 2026-12-23 | $16.96 | +12.8 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling | February 2027 |
 | [Academy Sports](ASO-2026-12-23/README.md) | 2026-12-23 | $57.41 | +11.5 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken | March 2027 |
 | [Polaris](PII-2026-12-23/README.md) | 2026-12-23 | $59.46 | +13.1 % | $65 | Watch; needs margins to recover; −20 to +3 % if demand stays flat | January 26, 2027 |
-| [HealthEquity](HQY-2026-12-23/README.md) | 2026-12-23 | $102.08 | +10.1 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points | March 2027 |
+| [HealthEquity](HQY-2026-12-23/README.md) | 2026-12-23 | $102.08 | +10.1 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points; +7 % at full taxes | March 2027 |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | 2026-12-23 | $68.41 | +11.6 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns | March 2027 |
 | [American Eagle](AEO-2026-12-23/README.md) | 2026-12-23 | $19.30 | +9.5 % | $19 | Watch; profit flattered by tariff refunds; −9 to +2 % if its main brand keeps shrinking | March 2027 |
 | [Blue Bird](BLBD-2026-12-23/README.md) | 2026-12-23 | $38.01 | +11.0 % | $39 | Watch; price halved on heavy spending; −12 to +1 % if school orders stay weak | February 2027 |
-| [Garrett Motion](GTX-2026-12-23/README.md) | 2026-12-23 | $22.41 | +5.7 % | $20 | Watch; turbos face battery cars; −16 to −5 % if they spread faster | February 2027 |
+| [Garrett Motion](GTX-2026-12-23/README.md) | 2026-12-23 | $22.41 | +5.7 % | $20 | Watch; turbos face battery cars; −16 to −5 % if they spread faster; +2 % at full taxes | February 2027 |
 | [Allison Transmission](ALSN-2026-12-23/README.md) | 2026-12-23 | $123.89 | +9.1 % | $121 | Watch; record truck sales and a large purchase; −14 to −1 % if trucks slump | February 2027 |
 | [HNI](HNI-2026-12-23/README.md) | 2026-12-23 | $50.03 | +6.2 % | $45 | Watch; Steelcase savings are priced in; −22 to −6 % if offices stall | February 2027 |
 | [Cinemark](CNK-2026-12-23/README.md) | 2026-12-23 | $39.25 | +4.3 % | $33 | Watch; record film year is priced in; −21 to −7 % if films disappoint | February 2027 |
@@ -167,7 +167,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Service Corporation](SCI-2026-12-23/README.md) | 2026-12-23 | $75.15 | +9.6 % | $74 | Worth watching; steady funeral business; −5 to +2 % if funerals fall short | February 2027 |
 | [AMN Healthcare](AMN-2026-12-23/README.md) | 2026-12-23 | $31.13 | +3.2 % | $26 | Watch; strikes made this year's profit; −35 to −6 % if nurse demand stalls | February 2027 |
 | [Brinker](EAT-2026-12-23/README.md) | 2026-12-23 | $215.60 | +8.2 % | $205 | Watch; Chili's still winning guests; −9 to 0 % if they drift away | January 2027 |
-| [Paycom](PAYC-2026-12-23/README.md) | 2026-12-23 | $244.46 | +8.6 % | $235 | Watch; high margins, slower growth; −8 to +1 % if rivals win clients | February 2027 |
+| [Paycom](PAYC-2026-12-23/README.md) | 2026-12-23 | $244.46 | +8.6 % | $235 | Watch; high margins, slower growth; −8 to +1 % if rivals win clients; +1 % at full taxes | February 2027 |
 | [SAIC](SAIC-2026-12-23/README.md) | 2026-12-23 | $147.92 | +7.0 % | $136 | Watch; good cash, weak orders; −13 to −3 % if orders stay weak | March 2027 |
 | [Laureate Education](LAUR-2026-12-23/README.md) | 2026-12-23 | $33.58 | +9.5 % | $33 | Worth watching; growing universities, currency risk; −8 to +1 % if the peso falls | February 2027 |
 | [Gates Industrial](GTES-2026-12-23/README.md) | 2026-12-23 | $23.15 | +8.5 % | $22 | Watch; belts and hoses at a fair price; −11 to +0.3 % if demand fades | February 2027 |
@@ -239,6 +239,8 @@ The assumed index return is 8 % a year for all of them.
 - Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.
 - Read every 8-K of the past year for changes of chief executive or finance chief, and name them. A check on 2026-12-24 found eleven
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
+- Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
+  what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

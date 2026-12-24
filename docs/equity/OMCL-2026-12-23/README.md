@@ -68,7 +68,16 @@ They are in `inputs-hospitals.json`, written before either file was run.
 - The replacement wave is the company's hope, not a signed order book.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read a year of the company's announcements again on 2026-12-24. No input changed, but the page had left out a warning.
+
+- **Omnicell cut its forecast for recurring revenue in July.** It said some growth would "take longer to develop than previously projected" and
+  expected $660M to $680M a year by the end of 2026. In October it lowered the top end to $670M.
+- That weakens the claim above that service income supports the base case. If revenue grows 2.5 % a year instead of 4.5 %, the base case returns
+  12.0 % a year. If the margin also reaches only 7 %, it returns 7.6 %.
+
 ## Sources
 
-- Results for the quarter to 2026-09-30 and forecast: 0000926326-26-000024
+- Results for the quarter to 2026-09-30 and forecast: 0000926326-26-000024; July forecast cut: 8-K of 2026-07-30
 - 10-Q (awards, notes): 0000926326-26-000027

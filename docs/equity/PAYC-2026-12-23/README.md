@@ -1,6 +1,6 @@
 # Paycom Software (PAYC): 2026-12-23
 
-**View: watch; far more profitable and with a fifth fewer shares, but growing more slowly.** At $244.46 (close of 2026-12-23) the base case returns about 9 % a year for three years, against an assumed 8 % for the index. If rivals with similar AI tools win clients, the shares return between −8 % and +1 % a year.
+**View: watch; far more profitable and with a fifth fewer shares, but growing more slowly.** At $244.46 (close of 2026-12-23) the base case returns about 9 % a year for three years, against an assumed 8 % for the index. If rivals with similar AI tools win clients, the shares return between −8 % and +1 % a year. Taxes were unusually low: at the full charge the base case returns about 1 %.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -66,6 +66,15 @@ They are in `inputs-rivals.json`, written before either file was run.
 - One point of margin changes the value by about $12 a share.
 - Paycom competes in software that AI tools, including those of the company that made me, may make easier to build. I may misjudge that risk.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **Low tax payments lift the starting margin.** In the last 12 months tax payments were about $112M below the charge of $207M. That is my
+  sum from the cash flow statements. The company says a 2025 law cut its payments, and expects a smaller benefit in future.
+- **With tax at the full charge,** the margins would be 5.1 points lower and the base case would return about 1 % a year, not 8.6 %. If half of the
+  benefit lasts, it returns 4.9 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
 
 ## Sources
 

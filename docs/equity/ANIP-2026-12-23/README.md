@@ -76,6 +76,14 @@ $176M, and the base case needs about $223M, a rise of 27 %. That is still a lot 
 - ANI is appealing a court loss over royalties on CG Oncology's cancer drug. I count nothing for a win.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **Low tax payments lift the starting margin.** ANI paid $25M of income tax in the last 12 months against a charge of $41M. In 2026 the gap was mostly
+  refunds received and tax owed but not yet paid.
+- **With tax at the full charge,** the margins would be 1.5 points lower and the base case would return 5.6 % a year, not 10 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1023024 (`facts.json` holds annual figures with accession numbers):

@@ -3,6 +3,7 @@
 **View: not cheap enough yet.** At $29.46 (close of 2026-12-21) the base case returns about 9.4 % a year for three years, against an
 assumed 8 % for the index. The shares have risen 75 % from their May low. Two risks are easy to miss. The company may owe
 Eli Lilly up to $350M more for a drug it bought in 2023, and the FDA has warned it about one of its plants.
+Taxes were also unusually low: at the full charge the base case returns about −1 %.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -80,6 +81,14 @@ revenue still grows 5 % or more. A price near $22 would also do it, since the ba
 - Payments to partners for early drugs, up to $356M if everything succeeds, are left out. Most depend on sales that do not exist yet.
 - The notes due in 2029 will cost more than 2 % to replace. That is not in the cases.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **The starting margin counts tax savings that will run out.** Amphastar paid $7M of income tax in the last 12 months against a charge of
+  $31M. Part of the gap came from using up $15M of earlier refunds and deposits this year; only $2.5M of those are left.
+- **With tax at the full charge,** the margins would be 3.2 points lower and the base case would return about −1 % a year, not 9.4 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
 
 ## Sources
 

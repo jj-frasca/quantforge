@@ -1,6 +1,6 @@
 # HealthEquity (HQY): 2026-12-23
 
-**View: watch; a strong business at a full price, with profits that depend on interest rates.** At $102.08 (close of 2026-12-23) the base case returns about 10 % a year for three years, against an assumed 8 % for the index. If interest rates fall about two points, the shares return between −10 % and +1 % a year.
+**View: watch; a strong business at a full price, with profits that depend on interest rates.** At $102.08 (close of 2026-12-23) the base case returns about 10 % a year for three years, against an assumed 8 % for the index. If interest rates fall about two points, the shares return between −10 % and +1 % a year. Taxes were unusually low: at the full charge the base case returns about 7 %.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -68,6 +68,15 @@ They are in `inputs-rates.json`, written before either file was run.
 - One point of margin changes the value by about $5 a share.
 - Members move cash into investments when markets rise. The cases do not model that separately.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked taxes, debt and the share count against the October report on 2026-12-24. No input changed.
+
+- **Low tax payments lift the starting margin.** In the last 12 months HealthEquity paid about $50M of income tax against a charge of $81M,
+  mostly because tax was put off. If it paid the full charge, the margins would be 2.2 points lower and the base case would return 7.2 % a
+  year, not 10.1 %. The falling-rates cases would return −13 % to −2 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
+- The tax may stay low for some years while the company builds software, so 7.2 % is a strict reading.
 
 ## Sources
 

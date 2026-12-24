@@ -72,6 +72,13 @@ earns 10 % a year at a multiple of 5.5.
 - I did not value Sophia separately from the universities.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked cash, taxes and the share count against the September report on 2026-12-24. No input changed.
+
+- **The cash matters.** If none of the $138.6M were spare, because students pay before the teaching is done, the base case would return
+  8.8 % a year, not 12.2 %. Tuition paid in advance was $96M in September.
+
 ## Sources
 
 SEC EDGAR, CIK 1013934 (`facts.json` holds annual figures with accession numbers):

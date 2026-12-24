@@ -4,6 +4,7 @@
 year for three years, against an assumed 8 % for the index. That holds only if Samsung renews on similar terms and buyers still pay
 21 times earnings. The licence runs out at the end of 2027, or 2029 if Samsung uses its option. At a multiple of 14 the same business
 returns about −1 % a year, and with a worse contract about −18 %. The shares have lost 37 % in a year.
+Cash was also lifted by a one-time tax refund: with normal taxes the base case returns about 2 %.
 
 This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
@@ -85,6 +86,15 @@ multiple falls to 14.
 - Samsung is probably the largest customer, but the filing does not say so.
 - Revenue includes estimates of future volumes, which the company revises each quarter.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **I counted a one-time tax refund as normal cash.** The US Treasury paid the company $39M in January 2026. It paid $21M of income tax
+  in the last 12 months, after refunds, against a charge of $52M.
+- **With tax at the full charge,** the margins would be 4.9 points lower and the base case would return 2.2 % a year, not 9.5 %. A worse Samsung
+  contract would give about −24 % to −7 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
 
 ## Sources
 

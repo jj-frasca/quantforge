@@ -69,6 +69,14 @@ They are in `inputs-electric.json`, written before either file was run.
 - Debt makes the result sensitive: a small change in the multiple moves the return a lot.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **Low tax payments lift the starting margin.** Garrett paid $51M of income tax in the last 12 months against a charge of $89M. It also paid less
+  than the charge in 2023 and 2025, by $26M and $20M, so part of the gap may last.
+- **With tax at the full charge,** the margins would be one point lower and the base case would return 1.7 % a year, not 5.7 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
+
 ## Sources
 
 - Results for the quarter to 2026-09-30 and forecast: 0001735707-26-000033

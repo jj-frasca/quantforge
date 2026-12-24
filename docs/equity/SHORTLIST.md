@@ -47,7 +47,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Photronics](PLAB-2026-12-23/README.md) | $19.05 | +12.1 % | not known | −7.6 % | −20.0 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts |
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | $68.41 | +11.6 % | +0.3 % | −7.5 % | −20.4 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns |
-| [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points |
+| [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points; +7 % at full taxes |
 | [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +7.9 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | $43.84 | +14.2 % | +8.5 % | −6.6 % | −22.3 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left |
 | [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal |

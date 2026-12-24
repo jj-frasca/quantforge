@@ -81,6 +81,14 @@ weaker business then earns 10 % if the multiple holds.
 - I give no value to Nav beyond removing its price from cash, so the cases may be slightly low.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked taxes against the September report on 2026-12-24. No input changed.
+
+- **Part of the starting margin is tax put off.** Deferred tax was about $12M in the last 12 months, which is 1.5 points of margin.
+- **With tax at the full charge,** the base case would return 11.9 % a year, not 19.7 %. Without the assumed margin gain it would return about −2 %,
+  not 8 % ([FINDING-417](../../findings/FINDING-417-low-cash-taxes.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1286139 (`facts.json` holds annual figures with accession numbers):

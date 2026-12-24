@@ -83,6 +83,9 @@ falling by the spring quarter.
 
 I checked this page against the November release and annual report again on 2026-12-24. The figures match and no input changed. I added that regulators have approved the Trixie purchase.
 
+- **The head of the garden business has left.** John D. Walker retired as president of Garden Consumer Products on September 26, 2026, before
+  the season that matters most to this case (0001193125-26-397048).
+
 ## Sources
 
 SEC EDGAR, CIK 887733 (`facts.json` holds annual figures with accession numbers):

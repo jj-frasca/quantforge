@@ -70,6 +70,13 @@ stress case.
 - Cash is high after the summer and low before it; I used the November figure.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked debt and the share count against the November report on 2026-12-24. No input changed.
+
+- **A large loan falls due soon.** PVH must repay $681M in its 2027 business year, mostly €600M of notes that cost 3.1 % a year.
+  Replacing them at 5 % would cost about $10M more a year after tax, against about $552M of owner earnings. That is small, but it is not in the cases.
+
 ## Sources
 
 SEC EDGAR, CIK 78239 (`facts.json` holds annual figures with accession numbers):
