@@ -166,6 +166,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [SAIC](SAIC-2026-12-23/README.md) | 2026-12-23 | $147.92 | +7.0 % | $136 | Watch; good cash, weak orders; −13 to −3 % if orders stay weak | March 2027 |
 | [Laureate Education](LAUR-2026-12-23/README.md) | 2026-12-23 | $33.58 | +9.5 % | $33 | Worth watching; growing universities, currency risk; −8 to +1 % if the peso falls | February 2027 |
 | [Gates Industrial](GTES-2026-12-23/README.md) | 2026-12-23 | $23.15 | +8.5 % | $22 | Watch; belts and hoses at a fair price; −11 to +0.3 % if demand fades | February 2027 |
+| [Exelixis](EXEL-2026-12-23/README.md) | 2026-12-23 | $67.13 | +3.0 % | $55 | Not attractive at this price; copies of its main drug from 2030; −14 to −2 % if the new drug sells slowly | FDA decision, March 3, 2027 |
+| [Logitech](LOGI-2026-12-23/README.md) | 2026-12-23 | $98.61 | +6.7 % | $90 | Watch; strong company, fair price; −8 to 0 % if computer demand weakens | January 2027 |
+| [Embecta](EMBC-2026-12-23/README.md) | 2026-12-23 | $7.46 | +3.2 % | $6 | Avoid at this price; large debt, shrinking needles; −100 to −29 % if US sales keep falling | February 2027 |
+| [Oceaneering](OII-2026-12-23/README.md) | 2026-12-23 | $33.36 | +9.3 % | $33 | Worth watching; undersea robots tied to oil; −12 to +3 % if oil weakens | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
