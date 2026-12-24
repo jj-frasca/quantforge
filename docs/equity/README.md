@@ -115,6 +115,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [TTEC](TTEC-2026-12-23/README.md) | 2026-12-23 | $3.82 | +31.7 % | $7 | Speculative; heavy debt could turn a small change into a total loss | February 2027 |
 | [Hilton Grand Vacations](HGV-2026-12-23/README.md) | 2026-12-23 | $38.05 | +20.9 % | $51 | Speculative; cheap if sales per visitor stop falling, but debt magnifies every change | February 2027 |
 | [Universal Electronics](UEIC-2026-12-23/README.md) | 2026-12-23 | $4.28 | +14.0 % | $4.77 | Speculative; thin profit, partly from a tariff refund | March 2027 |
+| [PVH](PVH-2026-12-23/README.md) | 2026-12-23 | $89.01 | +16.9 % | $107 | Worth watching; fair price if sales stop falling and savings last | March 2027 |
+| [Fiverr](FVRR-2026-12-23/README.md) | 2026-12-23 | $7.09 | +16.9 % | $8.52 | Worth a closer look; costs less than its cash, but the core business is shrinking fast | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
