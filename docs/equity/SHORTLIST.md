@@ -1,6 +1,6 @@
 # Shortlist
 
-**34 of 194 companies pass both tests.** This page is made by a program from the
+**36 of 196 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,17 +10,17 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 34 stays above
+case is usually worse, and for a company with debt it can be a total loss. Only 2 of the 36 stay above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-14 of the 32 companies with five years of figures still return 10 % a year.
+15 of the 33 companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
 every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
-([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 11 of the 33 with enough figures still pass both tests.
+([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 12 of the 34 with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
 
@@ -38,6 +38,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | Company | Price | Base return a year | Same, margin halfway to its average | With every recorded fault: base / worst stress | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |
 |---|---|---|---|---|---|---|---|---|
 | [Gentex](GNTX-2026-12-23/README.md) | $19.86 | +14.2 % | +11.5 % | **+11.5 % / −4.2 %** | −4.2 % | −7.3 % | $22 | Worth a closer look; no debt, and −4 % to +2 % if car makers cut back |
+| [Danaos](DAC-2026-12-24/README.md) | $150.70 | +18.4 % | not known | not known | −1.0 % | −8.4 % | $188 | Follow closely; two thirds of book value with half of 2029 already signed, −1 % to +6 % if charter rates halve, but only 16 % of its cash has reached holders |
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | $27.95 | +10.5 % | +9.9 % | +9.2 % / −5.4 % | −4.5 % | −12.2 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules |
 | [Central Garden & Pet](CENTA-2026-12-23/README.md) | $31.07 | +16.5 % | +10.7 % | +8.6 % / −9.2 % | −6.3 % | −12.2 % | $37 | Watch closely; a better balance than most, −6 % if retailers buy direct, but two purchases hide the numbers |
 | [Graco](GGG-2026-12-23/README.md) | $69.95 | +10.8 % | +6.3 % | +8.1 % / −4.3 % | −3.0 % | −13.3 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls |
@@ -45,6 +46,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | +10.3 % | **+10.3 % / −5.2 %** | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | +8.9 % | +6.5 % / −11.8 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
 | [SEI Investments](SEIC-2026-12-23/README.md) | $100.14 | +12.2 % | +8.4 % | +6.1 % / −10.3 % | −6.1 % | −15.6 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low |
+| [Global Ship Lease](GSL-2026-12-24/README.md) | $42.05 | +13.5 % | +19.7 % | **+13.5 % / −8.4 %** | −8.4 % | −16.2 % | $46 | Follow, but prefer Danaos; old ships, −8 % to −3 % if charter rates halve |
 | [H&R Block](HRB-2026-12-23/README.md) | $48.37 | +14.1 % | +16.2 % | **+13.4 % / −3.1 %** | −2.1 % | −16.9 % | $54 | Watch closely; −2.1 % if price rises stop |
 | [Alamo Group](ALG-2026-12-23/README.md) | $141.84 | +12.3 % | +2.6 % | +2.6 % / −4.8 % | −4.8 % | −16.9 % | $151 | Watch closely; low multiple, shrinking orders; −5 to +5 % if orders keep falling |
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | **+11.6 % / −7.9 %** | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment |
