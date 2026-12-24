@@ -135,6 +135,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Helen of Troy](HELE-2026-12-23/README.md) | 2026-12-23 | $34.21 | +13.4 % | $37 | Watch; it refused a $37 bid; −22 to −11 % if beauty sales keep falling | January 2027 |
 | [John Wiley & Sons](WLY-2026-12-23/README.md) | 2026-12-23 | $45.67 | +13.0 % | $49 | Watch; −15 to −1 % if AI licence sales fade and textbooks shrink faster | March 2027 |
 | [Kohl's](KSS-2026-12-23/README.md) | 2026-12-23 | $22.70 | +10.9 % | $23 | Watch; one-off gains flatter this year; −14 to −7 % if shopper numbers fall again | March 2027 |
+| [SS&C Technologies](SSNC-2026-12-23/README.md) | 2026-12-23 | $80.92 | +12.4 % | $86 | Closer look; steady growth, but −10 to +1 % if AI lets clients do more themselves | February 2027 |
+| [Herbalife](HLF-2026-12-23/README.md) | 2026-12-23 | $18.15 | +16.6 % | $22 | Watch; all growth is from India; −26 to −10 % if distributors leave | February 2027 |
+| [Lear](LEA-2026-12-23/README.md) | 2026-12-23 | $101.62 | +14.4 % | $114 | Closer look; thin margins; −16 to −7 % if car production keeps falling | February 2027 |
+| [MasterCraft](MCFT-2026-12-23/README.md) | 2026-12-23 | $21.29 | +6.8 % | $19 | Watch; no debt, but recovery is in the price; −14 to −11 % if boat sales fall | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
