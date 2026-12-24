@@ -188,6 +188,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Paylocity](PCTY-2026-12-23/README.md) | 2026-12-23 | $177.00 | +6.7 % | $162 | Watch; strong business, demanding price; −9 to −1 % if interest rates and new sales fall | February 2027 |
 | [Parsons](PSN-2026-12-23/README.md) | 2026-12-23 | $55.80 | +6.1 % | $50 | Watch; record orders, no growth without purchases; −13 to −3 % if budgets tighten | February 2027 |
 | [Murphy USA](MUSA-2026-12-23/README.md) | 2026-12-23 | $487.42 | +4.8 % | $421 | Watch; fuel profit unusually high; −15 to −2 % if it falls below plan | February 2027 |
+| [Five Below](FIVE-2026-12-23/README.md) | 2026-12-23 | $176.16 | +9.7 % | $175 | Watch; boom year, no debt, slowdown expected; −8 to +2 % if popular items fade | January 2027 |
+| [Federated Hermes](FHI-2026-12-23/README.md) | 2026-12-23 | $58.78 | +9.1 % | $57 | Watch; cheap, half of revenue from cash funds; −5 to +3 % if those shrink | January 2027 |
+| [Omnicell](OMCL-2026-12-23/README.md) | 2026-12-23 | $31.50 | +13.9 % | $35 | Watch closely; near year low, little profit yet; −8 to +6 % if hospitals put off buying | February 2027 |
+| [Korn Ferry](KFY-2026-12-23/README.md) | 2026-12-23 | $67.40 | +10.8 % | $69 | Watch; large purchase, new debt; −12 to +3 % if companies hire less | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 

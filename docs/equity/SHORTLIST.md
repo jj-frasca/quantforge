@@ -1,6 +1,6 @@
 # Shortlist
 
-**30 of 177 companies pass both tests.** This page is made by a program from the
+**31 of 181 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,7 +10,7 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 30 stays above
+case is usually worse, and for a company with debt it can be a total loss. Only 1 of the 31 stays above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 3 have no stress case, so the second test cannot be done.
@@ -47,6 +47,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Sally Beauty](SBH-2026-12-23/README.md) | $16.96 | +12.8 % | −8.2 % | −22.5 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling |
 | [Robert Half](RHI-2026-12-23/README.md) | $33.58 | +15.7 % | −8.2 % | −22.6 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery |
 | [Columbia Sportswear](COLM-2026-12-23/README.md) | $66.04 | +12.7 % | −9.4 % | −22.7 % | $71 | Worth watching; fair price if the United States stops shrinking |
+| [Omnicell](OMCL-2026-12-23/README.md) | $31.50 | +13.9 % | −8.4 % | −23.3 % | $35 | Watch closely; near year low, little profit yet; −8 to +6 % if hospitals put off buying |
 | [Hayward](HAYW-2026-12-23/README.md) | $14.92 | +11.5 % | −8.2 % | −23.4 % | $16 | Watch closely; growth is almost all price, −8 % if price rises stop |
 | [Levi Strauss](LEVI-2026-12-23/README.md) | $21.74 | +14.4 % | −8.9 % | −23.5 % | $24 | Worth watching; fair price if growth and savings both continue |
 | [CarGurus](CARG-2026-12-23/README.md) | $33.64 | +12.2 % | −0.5 % | −23.9 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue |
