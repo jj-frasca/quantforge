@@ -121,6 +121,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Oxford Industries](OXM-2026-12-23/README.md) | 2026-12-23 | $24.40 | +18.7 % | $31 | Worth watching; cheap only if profits recover | March 2027 |
 | [Harley-Davidson](HOG-2026-12-23/README.md) | 2026-12-23 | $29.53 | +4.2 % | $25 | Not attractive; most of a recovery is already in the price | February 2027 |
 | [Dropbox](DBX-2026-12-23/README.md) | 2026-12-23 | $35.80 | +7.3 % | $33 | Fairly priced; steady but flat, with rising debt | February 2027 |
+| [G-III Apparel](GIII-2026-12-23/README.md) | 2026-12-23 | $26.21 | +13.5 % | $29 | Worth watching; cheap if its own brands replace two lost licences | March 2027 |
+| [Thor Industries](THO-2026-12-23/README.md) | 2026-12-23 | $66.65 | +15.0 % | $76 | Worth watching; modest recovery needed, but sales are still falling | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
