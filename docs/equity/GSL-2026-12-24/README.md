@@ -3,7 +3,7 @@
 **View: follow, but prefer Danaos; it costs about four times earnings, and its ships are old.** At $42.05 (close of 2026-12-24) the base case returns about 13.5 % a year for three years, against an assumed 8 % for the index.
 If charter rates halve when today's contracts end, the loss is 3 % to 8 % a year.
 
-This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities. This page has had no second check yet.
+This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
 ## What the filings say
 
@@ -82,6 +82,11 @@ The comparison with Danaos is on [its page](../DAC-2026-12-24/README.md).
 - The broker's $3.5B is a year old and falls as contracts run off. I do not rely on it.
 - The five-year average margin in `margins.json`, 61.8 %, is above my starting margin. Those were unusually good years for ships, so I do not count on it.
 - Growth, margins and multiples are my judgement. Prices are Yahoo closes.
+
+## Second check
+
+I tested signed contracts alone on 2026-12-24, with every ship sold when its contract ends. That would leave holders $41 to $51 a share over many years, worth $21 to $27 today at 10 % a year. The price is $42.05, so a third to a half of
+it depends on renting ships again. The method and the comparison are on [Danaos's page](../DAC-2026-12-24/README.md). No input changed.
 
 ## Sources
 

@@ -3,7 +3,7 @@
 **View: follow closely; the cheapest result in this group, but holders have seen little of its cash.** At $150.70 (close of 2026-12-24) the base case returns about 18.4 % a year for three years, against an assumed 8 % for the index.
 If charter rates halve when today's contracts end, it returns −1 % to +6 % a year. The shares have sold for less than half of book value at most year ends since 2019, and the return depends on that gap closing.
 
-This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities. This page has had no second check yet.
+This is research, not an order or a signal (ADR-489). The cases are assumptions with no probabilities.
 
 ## What the filings say
 
@@ -93,6 +93,25 @@ They are in `inputs-charter-rates.json`, written before either file was run.
 - My estimate of 2029 revenue from new ships uses their contract rates and mid-quarter delivery dates.
 - `margins.json` is empty, because the program does not find five usable years in the annual reports.
 - Growth, margins and multiples are my judgement. Prices are Yahoo closes.
+
+## Second check
+
+I read the contracts, the managers' agreement and the insider filings again on 2026-12-24. No input changed.
+
+**What if no ship is ever rented again?** I counted only signed contracts, paid for the ships on order, and sold every ship when its contract ends: old ones for scrap, new ones at 50 % to 65 % of cost.
+
+| | Danaos | Global Ship Lease |
+|---|---|---|
+| Price today | $150.70 | $42.05 |
+| Cash left for holders | $153 to $182 | $41 to $51 |
+| The same, worth today at 10 % a year | $89 to $107 | $21 to $27 |
+
+- **Signed contracts and scrap alone would return about today's price,** but only over many years. At 10 % a year they are worth 60 % to 70 % of it. The rest of the price depends on renting ships again.
+- **Both companies come out alike on this test,** so Danaos's advantage rests on its younger ships and not on its contracts.
+- **New contracts are still being signed.** The total rose from $4,308M in June to $4,633M in September, although a quarter of it was used up.
+- **The family's management fees stay the same in 2027.** They rose about 16 % per ship in 2026, and $4.3M in nine months.
+- Danaos has lent $60M to its manager as advances for running costs.
+- Assumptions and results are in [contracts-only.json](../../evidence/container-ship-owners/contracts-only.json). The weight of its ships and the resale values are my estimates.
 
 ## Sources
 

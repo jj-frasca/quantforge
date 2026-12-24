@@ -21,7 +21,7 @@ Virtus owns several fund managers. The largest, Kayne Anderson Rudnick, picks sh
 - **Another $7B left in October.** One institution ended its mandate. It paid a lower fee than most.
 - **What it owes adds up to about $790M,** against a market value of $700M: $411M of loans, $116M of later payments for purchases, and $259M for the shares that managers of its firms own.
 - **Cash was spent on a purchase.** It bought 56 % of Keystone, a private-credit manager, in March for $199M in cash and up to $109M later. Cash fell from $386M to $187M.
-- **The loan is not urgent.** It runs to 2032 and only $4M a year is due before then.
+- **The loan is not urgent.** Most of it runs to 2032 and only $4M a year is due before then.
 - **New products are growing,** but exchange-traded funds and private credit are still small.
 
 ## Three cases to late 2029
@@ -74,6 +74,14 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 - Its adjusted earnings per share include tax savings from past purchases. I leave those out, which makes my figures lower than a simple price-to-earnings ratio suggests.
 - `margins.json` includes trades inside funds it controls, so its yearly figures jump around.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+The peer agent replayed the arithmetic and checked the claims on 2026-12-24. The claims of $375M match the September report. No input changed.
+
+- **I counted $29M of investments that belong to a staff retirement plan.** Without them the base case loses about 4.9 % a year, not 3.7 %.
+- $15M of the borrowing is due in 2030, not 2032.
+- Some of the managers' stakes can be paid for in shares, so not all of the $790M is due in cash.
 
 ## Sources
 

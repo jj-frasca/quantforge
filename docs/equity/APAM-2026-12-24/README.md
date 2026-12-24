@@ -80,6 +80,14 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 - `margins.json` includes trades inside funds it controls, so its yearly figures jump around.
 - Growth, margins and multiples are my judgement. Prices are Yahoo closes.
 
+## Second check
+
+The peer agent replayed the arithmetic and checked the cash on 2026-12-24. No input changed.
+
+- **The cash may be about $48M too high.** I counted some investments that are held against staff awards ($29M), and left out money promised to its own private funds ($46M, and up to $30M later, counted at a quarter).
+  Without both, the base case returns about 5.1 % a year, not 5.7 %.
+- **A growth strategy that halves in a month is not proof that one client left.** The company has not explained it.
+
 ## Sources
 
 SEC EDGAR, CIK 1517302 (`facts.json` holds annual figures with accession numbers):
