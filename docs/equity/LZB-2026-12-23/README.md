@@ -75,6 +75,15 @@ grow, or the price falls to about $17, where even the weaker case earns 10 % if 
 - Growth, margins and multiples are my judgement. The company was chosen because it scored well in the fundamentals
   pool outside the sealed cohorts and had fallen. The price is a Yahoo close.
 
+## Second check
+
+I checked the cash flow statement and balance sheet against the October report on 2026-12-24. No input changed.
+
+- **Cash is weaker than a year ago.** In six months, operations brought in $58M, down from $86M, and capital spending took $55M. Buybacks and dividends of
+  $67M were paid from savings.
+- The assumed margin of 3.7 % is close to the five-year average of 3.8 %. Halfway between today's margin and that average, the base case
+  returns 10.3 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 57131 (`facts.json` holds annual figures with accession numbers):

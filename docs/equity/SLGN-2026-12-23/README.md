@@ -88,6 +88,15 @@ multiple of 10.
 - The deal figures are management's, from a presentation. I did not read Trivium's accounts.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked the cash flow statement, the debt estimate and the 2026 forecast against the September filings on 2026-12-24. No input changed.
+
+- The company still expects about $450M of free cash flow and $310M of capital spending in 2026. In nine months, operations used $646M, so the
+  forecast rests on a very large fourth quarter. The February report will settle it.
+- The assumed margin of 8.6 % is close to the five-year average of 8.0 %. Halfway between today's margin and that average, the base case
+  returns 12.0 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 849869 (`facts.json` holds annual figures with accession numbers):

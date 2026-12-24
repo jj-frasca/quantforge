@@ -68,6 +68,15 @@ They are in `inputs-stores.json`, written before either file was run.
 - The company does not publish the profit of new stores separately.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked the cash flow statement, share count and spending forecast against the October report on 2026-12-24. No input changed.
+
+- Cash, debt and the share count come from the same date.
+- Capital spending was $191M in nine months, and the company expects $200M to $220M for the year.
+- The assumed margin of 4.8 % is below the five-year average of 6.1 %. That average includes the 2021 boom, so it is not strong support
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 - Results for the quarter to 2026-10-31 and forecast: 0001817358-26-000160

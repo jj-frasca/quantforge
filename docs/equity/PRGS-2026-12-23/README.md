@@ -82,6 +82,13 @@ still at least flat, and FY2027 guidance is consistent with revenue near $1.26B.
   just fallen. A fresh fall is not evidence of a bargain. Growth, margins and multiples are my judgement.
 - The price is a Yahoo close. The company pays no dividend, and the module models no buybacks.
 
+## Second check
+
+I checked this page against the December preliminary results again on 2026-12-24. The figures match, and no input changed.
+
+- The assumed margin of 22 % is below the five-year average of 24.0 % ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)). The margin is not the weak point. Sales
+  and debt are.
+
 ## Sources
 
 SEC EDGAR, CIK 876167 (`facts.json` holds annual figures with accession numbers):

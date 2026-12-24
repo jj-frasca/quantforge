@@ -84,6 +84,14 @@ if the multiple holds.
 - Leases of $747M are left out of debt. Their cost is already in these cash figures.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked the cash flow statement and balance sheet against the September report on 2026-12-24. No input changed.
+
+- Fees paid in advance were $230M in September, against $331M in December. September is therefore a low point for cash and does not flatter the result.
+- The assumed margin of 9 % is close to the five-year average of 8.5 %. Halfway between today's margin and that average, the base case
+  returns 12.3 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)). The abuse claims remain the main risk, and I found no newer figure for them.
+
 ## Sources
 
 SEC EDGAR, CIK 1437578 (`facts.json` holds annual figures with accession numbers):
