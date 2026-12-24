@@ -35,7 +35,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | $27.95 | +10.5 % | +9.9 % | −4.5 % | −12.2 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules |
 | [Central Garden & Pet](CENTA-2026-12-23/README.md) | $31.07 | +16.5 % | +10.7 % | −6.3 % | −12.2 % | $37 | Watch closely; a better balance than most, −6 % if retailers buy direct, but two purchases hide the numbers |
 | [Graco](GGG-2026-12-23/README.md) | $69.95 | +10.8 % | +6.3 % | −3.0 % | −13.3 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls |
-| [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if bank-paid bills and disputed tax count as debt |
+| [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if supplier-finance bills and disputed tax count as debt |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | +10.3 % | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
 | [Strategic Education](STRA-2026-12-23/README.md) | $50.67 | +12.2 % | +8.9 % | −8.3 % | −15.0 % | $54 | Worth a closer look; no debt, and −8 % to −3 % if loan limits cut enrolment |
 | [SEI Investments](SEIC-2026-12-23/README.md) | $100.14 | +12.2 % | +8.4 % | −6.1 % | −15.6 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low |
@@ -44,13 +44,13 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Grand Canyon Education](LOPE-2026-12-23/README.md) | $111.78 | +11.6 % | +12.8 % | −7.9 % | −17.0 % | $117 | Worth a closer look; one university is 89 % of revenue and must refinance $920M by October 2029; −8 % to 0 % if loan limits cut enrolment |
 | [Pool Corporation](POOL-2026-12-23/README.md) | $199.62 | +10.7 % | +12.9 % | −5.7 % | −17.6 % | $203 | Sound company at a full price; 1.8 % if the multiple falls to 15, −6 % if upgrades stay weak too |
 | [Academy Sports](ASO-2026-12-23/README.md) | $57.41 | +11.5 % | +15.8 % | −6.0 % | −18.9 % | $60 | Watch; growth comes from new stores; −6 to +3 % if existing stores weaken |
-| [Photronics](PLAB-2026-12-23/README.md) | $19.05 | +12.1 % | not known | −7.6 % | −20.0 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts |
+| [Photronics](PLAB-2026-12-23/README.md) | $19.05 | +12.1 % | not known | −7.6 % | −20.0 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts; +6 % in the base case if the ventures' cash cannot be used |
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | $68.41 | +11.6 % | +0.3 % | −7.5 % | −20.4 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns |
 | [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points; +7 % at full taxes |
 | [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +7.9 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | $43.84 | +14.2 % | +8.5 % | −6.6 % | −22.3 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left |
-| [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if bank-paid supplier bills count as debt |
+| [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if supplier-finance bills count as debt |
 | [Sally Beauty](SBH-2026-12-23/README.md) | $16.96 | +12.8 % | +9.0 % | −8.2 % | −22.5 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling |
 | [Robert Half](RHI-2026-12-23/README.md) | $33.58 | +15.7 % | +11.2 % | −8.2 % | −22.6 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery |
 | [Columbia Sportswear](COLM-2026-12-23/README.md) | $66.04 | +12.7 % | +14.6 % | −9.4 % | −22.7 % | $71 | Worth watching; fair price if the United States stops shrinking |
@@ -60,7 +60,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [CarGurus](CARG-2026-12-23/README.md) | $33.64 | +12.2 % | +1.5 % | −0.5 % | −23.9 % | $36 | Watch closely; 7.9 % if marketing keeps outgrowing revenue |
 | [Blackbaud](BLKB-2026-12-23/README.md) | $47.08 | +16.8 % | −4.8 % | −5.6 % | −25.7 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % |
 | [Crocs](CROX-2026-12-23/README.md) | $157.59 | +11.0 % | +15.0 % | +4.0 % | −26.1 % | $162 | Watch demand. Stagnation would yield 3.91% after costs |
-| [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if bank-paid supplier bills count as debt |
+| [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if supplier-finance bills count as debt |
 | [Bright Horizons](BFAM-2026-12-23/README.md) | $48.08 | +13.9 % | +12.3 % | −10.0 % | −37.2 % | $53 | Wait; claims from nursery abuse cases cannot be sized, and the regulator found more breaches in September |
 | [Wix.com](WIX-2026-12-23/README.md) | $60.54 | +29.7 % | not known | −7.4 % | −56.6 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints |
 | [Progress Software](PRGS-2026-12-23/README.md) | $29.52 | +14.1 % | +17.2 % | −8.3 % | −100.0 % | $33 | Wait for results; debt makes a slow decline −8 % |

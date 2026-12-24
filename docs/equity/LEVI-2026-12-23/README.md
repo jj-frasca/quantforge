@@ -71,6 +71,14 @@ multiple of 11.
 - The company also paid $180M in nine months to settle currency contracts. I did not count this as a yearly cost. If it repeats, the value is lower.
 - Growth, margins and multiples are my judgement. Yahoo had not yet published the daily close, so the price is its last trade of the day.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **$175M of its supplier bills sit in a programme that lets a bank pay the supplier early**, up from $151M a year earlier and about 2 % of market value. If that counts as debt, the base case
+  returns 13.9 % a year, not 14.4 %, and the weakest stress case −9.8 %, not −8.9 %. That is close to the shortlist's limit of −10 %.
+- **Taxes are normal.** Levi's paid $160M in 2025 and was charged $132M.
+
 ## Sources
 
 SEC EDGAR, CIK 94845 (`facts.json` holds annual figures with accession numbers):

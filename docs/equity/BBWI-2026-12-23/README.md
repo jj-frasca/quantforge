@@ -86,10 +86,10 @@ sales falling less than 2 %, and operating profit of at least 12 % of sales with
 
 Added 2026-12-24. No input changed.
 
-- **Banks pay $321M of its supplier bills early,** up from $231M a year ago. If all of it counts as debt, the base case returns 11.6 % a year, not
+- **$321M of its supplier bills sit in a programme that lets a bank pay the supplier early,** up from $231M a year ago. If all of it counts as debt, the base case returns 11.6 % a year, not
   14.6 %. The debt was already the main risk here ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 - The 9 % starting margin holds up against profit. Operating profit after tax, without the one-off receipts, gives about 10 % of sales.
-- **The page left out $131M of disputed tax,** the total of tax positions that the company says may not hold (annual report, January 2026). It may never have to pay. If it pays all of it, the base case returns 13.4 % a year, not 14.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)). With the bank-paid bills counted too, it returns 10.3 %.
+- **The page left out $131M of disputed tax,** the total of tax positions that the company says may not hold (annual report, January 2026). It may never have to pay. If it pays all of it, the base case returns 13.4 % a year, not 14.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)). With those supplier bills counted too, it returns 10.3 %.
 
 ## Sources
 

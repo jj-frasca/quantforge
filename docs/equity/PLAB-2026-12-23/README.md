@@ -68,14 +68,25 @@ They are in `inputs-chips.json`, written before either file was run.
 
 - One point of margin changes the value by about $2.50 a share.
 - **How much spending is normal is the main question.** At 20 % of revenue instead of 17 %, little is left for owners.
-- The partner in the Chinese venture can, in some cases, make Photronics buy its share at book value. I did not value that.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
+
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **The ventures' cash decides whether this is cheap.** I count half of the $529M they hold. If Photronics cannot use any of it, the base case returns
+  5.5 % a year, not 12.1 %, and the weakest stress case −17.7 %, not −7.6 %. At half of my figure they return 9.0 % and −12.3 %. Either way it would
+  not be on the shortlist. The list goes by the published figures.
+- **Neither partner in the Chinese venture can sell out soon.** A partner may sell its share to the other at book value only after its stake has been below 20 % for
+  more than six months. DNP holds 49.99 %. An earlier version of this page did not say how narrow that right is.
+- **A wrong company number is fixed** in the sources below. The figures always came from the right company.
+- **Taxes are normal.** Photronics paid $52M last year and was charged $45M.
 
 ## Sources
 
 [Report on the December fall](https://primexbt.com/news/photronics-shares-drop-as-much-as-22-on-weak-first-quarter-guidance/).
 
-SEC EDGAR, CIK 810332 (`facts.json` holds annual figures with accession numbers):
+SEC EDGAR, CIK 810136 (`facts.json` holds annual figures with accession numbers):
 - Results for the year to 2026-10-31 and forecast: 0001140361-26-047453
 - 10-K (customers, joint ventures, spending plan): 0001140361-26-048501
 - New credit line: 0000810136-26-000009

@@ -71,6 +71,17 @@ They are in `inputs-markets.json`, written before either file was run.
 - LSV pays out its profit in cash, and I value it at the same multiple as the rest. A fund manager losing clients may deserve less.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **The starting margin needs the unpaid bills to be collected.** Cash alone supports 23 %, not 26 %. Bills owed to SEI grew by $143M in nine
+  months, or about 20 %, while revenue grew 14 % last quarter. If the margin starts and ends 1.5 points lower, the base case returns 10.1 % a
+  year. At 3 points lower it returns 7.9 %, no better than the index.
+- **Watch this at the January results:** unpaid bills should grow no faster than revenue.
+- **Other owners' shares are covered.** The balance sheet shows $323M, but that also includes outside investors in SEI's own funds, whose
+  money is matched by the funds' assets. The $245M I use is for Stratos.
+
 ## Sources
 
 SEC EDGAR, CIK 350894 (`facts.json` holds annual figures with accession numbers):

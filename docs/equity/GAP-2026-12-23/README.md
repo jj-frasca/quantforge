@@ -88,11 +88,11 @@ weaker business then earns 10 % if the multiple holds.
 
 Added 2026-12-24. No input changed.
 
-- **Banks pay $303M of its supplier bills early,** about the same as a year ago. If all of it counts as debt, the base case returns 10.7 % a year, not
+- **$303M of its supplier bills sit in a programme that lets a bank pay the supplier early,** about the same as a year ago. If all of it counts as debt, the base case returns 10.7 % a year, not
   11.9 %, and the worst stress case −6.7 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 - **I had missed a tax reserve of about $381M** from the 2025 annual report. It is money set aside in case tax offices reject positions Gap has taken. The one dispute the report describes,
   over research credits for 2009 to 2013, is about $41M and is in Tax Court. Nobody can say when or how much Gap will pay. If it pays all of it, the base case returns
-  10.4 % a year. With the bank-paid bills counted as debt too, it returns 9.2 %, below my 10 % mark, and the worst stress case −8.9 %.
+  10.4 % a year. With those supplier bills counted as debt too, it returns 9.2 %, below my 10 % mark, and the worst stress case −8.9 %.
 
 ## Sources
 

@@ -21,7 +21,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Covista](CVSA-2026-12-23/README.md) | 2026-12-23 | $117.23 | +9.8 % | $117 | Not cheap enough for the risk of new student-loan caps | Late January 2027 |
 | [Deluxe](DLX-2026-12-23/README.md) | 2026-12-23 | $21.28 | +20.8 % | $28 | Wait for proof the cash lasts; heavy debt, −18 % if check printing shrinks faster | February 2027 |
 | [Bath & Body Works](BBWI-2026-12-23/README.md) | 2026-12-23 | $13.92 | +14.6 % | $16 | Wait until sales stop falling; heavy debt, −33 % if they do not | March 2027 |
-| [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if bank-paid bills and disputed tax count as debt | March 2027 |
+| [Gap](GAP-2026-12-23/README.md) | 2026-12-23 | $18.98 | +11.9 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if supplier-finance bills and disputed tax count as debt | March 2027 |
 | [Amphastar](AMPH-2026-12-23/README.md) | 2026-12-23 | $29.46 | +9.4 % | $29 | Not cheap enough; plant warning, up to $350M more owed to Lilly, and −1 % at full taxes | February 2027 |
 | [LegalZoom](LZ-2026-12-23/README.md) | 2026-12-23 | $4.00 | +19.7 % | $5 | Wait for subscriptions to stop falling; −15 % if it does not; +12 % at full taxes | February 2027 |
 | [Buckle](BKE-2026-12-23/README.md) | 2026-12-23 | $38.60 | +9.6 % | $38 | Sound company at a fair price; −7 % if jeans go out of fashion | March 2027 |
@@ -32,7 +32,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Pegasystems](PEGA-2026-12-23/README.md) | 2026-12-23 | $27.24 | +9.6 % | $27 | Wait for the retrial; 0.7 % if Appian wins its full royalties | Verdict after 11 January 2027 |
 | [YETI](YETI-2026-12-23/README.md) | 2026-12-23 | $32.61 | +13.3 % | $36 | Watch closely; −2.5 % if last year's cash margin persists | February 2027 |
 | [SPS Commerce](SPSC-2026-12-23/README.md) | 2026-12-23 | $75.69 | +14.0 % | $84 | Wait for proof that customers still join; −14 % if growth stalls | February 2027 |
-| [Silgan](SLGN-2026-12-23/README.md) | 2026-12-23 | $37.42 | +14.6 %, without the Trivium deal | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if bank-paid supplier bills count as debt | February 2027 |
+| [Silgan](SLGN-2026-12-23/README.md) | 2026-12-23 | $37.42 | +14.6 %, without the Trivium deal | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if supplier-finance bills count as debt | February 2027 |
 | [Toro](TTC-2026-12-23/README.md) | 2026-12-23 | $90.77 | +12.0 % | $96 | Watch closely; −13 % if professional buyers cut back | March 2027 |
 | [Autoliv](ALV-2026-12-23/README.md) | 2026-12-23 | $117.09 | +12.2 % | $124 | Watch closely; margins are already high, −11 % if global car brands keep losing sales to Chinese rivals | February 2027 |
 | [Western Union](WU-2026-12-23/README.md) | 2026-12-23 | $5.88 | +15.2 % | $7 | Wait; dividend exceeds cash, heavy debt, −37 % if shop transfers shrink faster | February 2027 |
@@ -120,7 +120,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [TTEC](TTEC-2026-12-23/README.md) | 2026-12-23 | $3.82 | +31.7 % | $7 | Speculative; heavy debt could turn a small change into a total loss | February 2027 |
 | [Hilton Grand Vacations](HGV-2026-12-23/README.md) | 2026-12-23 | $38.05 | +20.9 % | $51 | Speculative; cheap if sales per visitor stop falling, but debt magnifies every change | February 2027 |
 | [Universal Electronics](UEIC-2026-12-23/README.md) | 2026-12-23 | $4.28 | +14.0 % | $4.77 | Speculative; thin profit, partly from a tariff refund | March 2027 |
-| [PVH](PVH-2026-12-23/README.md) | 2026-12-23 | $89.01 | +16.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if bank-paid supplier bills count as debt | March 2027 |
+| [PVH](PVH-2026-12-23/README.md) | 2026-12-23 | $89.01 | +16.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if supplier-finance bills count as debt | March 2027 |
 | [Fiverr](FVRR-2026-12-23/README.md) | 2026-12-23 | $7.09 | +16.9 % | $8.52 | Worth a closer look; costs less than its cash, but the core business is shrinking fast | February 2027 |
 | [Upbound Group](UPBD-2026-12-23/README.md) | 2026-12-23 | $30.13 | +8.9 % | $29 | Worth watching; fair price, but much debt and open lawsuits | February 2027 |
 | [Oxford Industries](OXM-2026-12-23/README.md) | 2026-12-23 | $24.40 | +18.7 % | $31 | Worth watching; cheap only if profits recover | March 2027 |
@@ -195,7 +195,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Federated Hermes](FHI-2026-12-23/README.md) | 2026-12-23 | $58.78 | +9.1 % | $57 | Watch; cheap, half of revenue from cash funds; −5 to +3 % if those shrink | January 2027 |
 | [Omnicell](OMCL-2026-12-23/README.md) | 2026-12-23 | $31.50 | +13.9 % | $35 | Watch closely; near year low, little profit yet; −8 to +6 % if hospitals put off buying | February 2027 |
 | [Korn Ferry](KFY-2026-12-23/README.md) | 2026-12-23 | $67.40 | +10.8 % | $69 | Watch; large purchase, new debt; −12 to +3 % if companies hire less | March 2027 |
-| [Photronics](PLAB-2026-12-23/README.md) | 2026-12-23 | $19.05 | +12.1 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts | February 2027 |
+| [Photronics](PLAB-2026-12-23/README.md) | 2026-12-23 | $19.05 | +12.1 % | $20 | Watch; price halved, record spending, most cash shared with partners; −8 to +5 % if weak demand lasts; +6 % in the base case if the ventures' cash cannot be used | February 2027 |
 | [Kadant](KAI-2026-12-23/README.md) | 2026-12-23 | $274.96 | +8.8 % | $266 | Watch; steady parts sales, full price; −9 to 0 % if mills put off machines | February 2027 |
 | [Cracker Barrel](CBRL-2026-12-23/README.md) | 2026-12-23 | $62.67 | +6.7 % | $57 | Avoid for now; recovery already in the price; −23 to −1 % if visits fall again | March 2027 |
 | [SEI Investments](SEIC-2026-12-23/README.md) | 2026-12-23 | $100.14 | +12.2 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low | January 2027 |
@@ -246,8 +246,10 @@ The assumed index return is 8 % a year for all of them.
   `null` means no figure was found, not that nothing is owed. It cannot see sold customer bills.
 - Compare income tax paid with the tax charge over the last 12 months. If less was paid and the starting margin comes from cash flow, say
   what the full charge does to the return ([FINDING-417](../findings/FINDING-417-low-cash-taxes.md)).
-- Look in the notes for supplier finance (bills a bank has already paid) and for customer bills sold to a bank. If either is more than 5 % of market value, give the amount, the change in a year and
+- Look in the notes for supplier finance (bills a bank may pay early for the company; the filed total is for the whole programme) and for customer bills sold to a bank. If either is more than 5 % of market value, give the amount, the change in a year and
   the return if it counts as debt. Do the same for disputed tax in the annual report ("unrecognized tax benefits") ([FINDING-418](../findings/FINDING-418-supplier-finance.md)).
+- Add to the share count only the part of unvested stock that staff have earned: its value when granted, less the cost still to be charged,
+  divided by the price at grant. Margins already charge the rest as stock pay, so adding every unvested share counts it twice.
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

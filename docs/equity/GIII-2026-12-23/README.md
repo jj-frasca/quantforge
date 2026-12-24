@@ -77,7 +77,7 @@ stress case.
 
 Added 2026-12-24. No input changed.
 
-- **Banks pay $158M of its supplier bills early,** up from $131M a year ago. That is 14 % of the company's market value. If all of it counts as debt,
+- **$158M of its supplier bills sit in a programme that lets a bank pay the supplier early,** up from $131M a year ago. That is 14 % of the company's market value. If all of it counts as debt,
   the base case returns 9.8 % a year, not 13.5 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
 
 ## Sources

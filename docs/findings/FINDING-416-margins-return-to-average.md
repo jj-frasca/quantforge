@@ -81,6 +81,9 @@ when interest rates are high, and they were near zero in 2021. Each of these now
   and the result holds. The typical good gap fell from 2.9 points to 1.0 (7,943 cases, 1,678 companies), against 3.0 to 0.8 above. The
   typical misses were the same: 4.3 for the latest year, 3.9 for the average and 3.9 for halfway. Of the 7,943, 4,927 started above their
   average and 3,016 below it. Another 1,699 cases have no figure three years later.
+- The difference between the two runs comes from which companies are in them. For the 5,664 cases in both, the good gap fell from 3.0 points
+  to 0.8 either way. For the 2,279 cases only the dossier way can see, it fell from 2.6 to 1.5, so more than half was left. The peer agent
+  found this and I reproduced it. For companies like those, halfway is slightly harsher than history, not milder.
 - "About a quarter was left" compares two medians. It does not mean that each company keeps a quarter of its gap.
 - The guesses differ little: 3.8 or 3.9 points against 4.3. I did not test that on data I had not seen.
 - The results can stack. Central Garden survives here, but returns only 8.6 % a year if its seasonal cash is removed too. The peer agent

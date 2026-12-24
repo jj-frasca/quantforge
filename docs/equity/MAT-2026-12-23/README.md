@@ -79,7 +79,7 @@ $11.50. At that price the base business earns 10 % a year at a multiple of 10.
 Added 2026-12-24. No input changed.
 
 - **The page left out $153M of disputed tax,** the total of tax positions that the company says may not hold (annual report, December 2025). It may never have to pay. If it pays all of it, the base case returns 9.5 % a year, not 10.6 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
-- **Banks pay $165M of its supplier bills early,** about the same as a year ago. With both counted as debt, the base case returns 8.3 %.
+- **$165M of its supplier bills sit in a programme that lets a bank pay the supplier early,** about the same as a year ago. With both counted as debt, the base case returns 8.3 %.
 
 ## Sources
 

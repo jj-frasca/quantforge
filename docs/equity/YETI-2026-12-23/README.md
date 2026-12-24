@@ -95,6 +95,14 @@ if the multiple holds.
 - Growth, margins and multiples are my judgement. The company was chosen because it scored well in the fundamentals
   pool outside the sealed cohorts and had fallen. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **$67M of its supplier bills sit in a programme that lets a bank pay the supplier early**, up from $54M in January and nearly 3 % of market value. If that counts as debt, the base case returns
+  12.6 % a year, not 13.3 %, and the weakest stress case −3.9 %, not −3.0 %.
+- **Compared with history** ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)): 44 % of companies with similar margins did as badly as the weakest stress case over three years.
+
 ## Sources
 
 SEC EDGAR, CIK 1670592 (`facts.json` holds annual figures with accession numbers):

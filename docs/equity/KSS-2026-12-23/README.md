@@ -76,9 +76,9 @@ stress case. The base case is not demanding by that measure. But Kohl's own sale
 
 Added 2026-12-24. No input changed.
 
-- **Banks pay $323M of its supplier bills early,** up from $255M a year ago. If all of it counts as debt, the base case returns 7.4 % a year, not
+- **$323M of its supplier bills sit in a programme that lets a bank pay the supplier early,** up from $255M a year ago. If all of it counts as debt, the base case returns 7.4 % a year, not
   10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)).
-- **The page left out $178M of disputed tax,** the total of tax positions that the company says may not hold (annual report, January 2026). It may never have to pay. If it pays all of it, the base case returns 9.0 % a year, not 10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)). With the bank-paid bills counted too, it returns 5.4 %.
+- **The page left out $178M of disputed tax,** the total of tax positions that the company says may not hold (annual report, January 2026). It may never have to pay. If it pays all of it, the base case returns 9.0 % a year, not 10.9 % ([FINDING-418](../../findings/FINDING-418-supplier-finance.md)). With those supplier bills counted too, it returns 5.4 %.
 
 ## Sources
 

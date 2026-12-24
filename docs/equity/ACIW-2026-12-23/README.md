@@ -84,6 +84,18 @@ since the weaker business then earns 10 % if the multiple holds.
 - The high multiple does much of the work. At 12 times, even the base business returns less than the index.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **Taxes make the starting margin look low, not high.** ACI paid $94M of income tax in the last 12 months and was charged $64M. If
+  payments fall back to the charge, every margin is about 1.7 points higher and the base case returns about 18 % a year. I do not count on that:
+  it also paid more than it was charged in 2023 and 2025.
+- **Compared with history** ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)): 34 % of companies with similar margins did as well as this base case over three years, and 47 % did
+  as badly as the weakest stress case.
+- **Unvested stock is covered.** Staff hold about 3.1 million unvested shares. Most of their cost is still to come, and the
+  margins already charge it as stock pay. About 0.6 million are earned so far, against my allowance of 1 million.
+
 ## Sources
 
 SEC EDGAR, CIK 935036 (`facts.json` holds annual figures with accession numbers):

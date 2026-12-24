@@ -85,6 +85,16 @@ price near $42 would also do it, since the weaker business then earns 10 % if th
 - The seller knew the company well and accepted a 1 % discount. I cannot tell why it sold.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **Compared with history** ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)): 40 % of companies with similar margins did as well as this base case over three years, and 46 % did
+  as badly as the weakest stress case.
+- **It bought $14M of software on credit** in January 2026, to be paid over five years. The cash flow statement leaves that out until it is paid. Counted
+  as debt, it takes 0.2 points off the base return.
+- **Debt makes the margin matter more.** One point less at the start and the end cuts the base return from 16.8 % to 13.4 %.
+
 ## Sources
 
 SEC EDGAR, CIK 1280058 (`facts.json` holds annual figures with accession numbers):

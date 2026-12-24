@@ -69,6 +69,15 @@ They are in `inputs-orders.json`, written before either file was run.
 - The data feed lacks 12-month revenue for this company. I worked it out by hand from the quarterly report.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **Cash was helped by buying fewer rental machines.** Alamo spent $2M on them in nine months, against $17M a year earlier, while
+  those it owns lost $9M of value through wear. It must catch up at some point. The $10M I took off the starting margin covers this.
+- **Other timing hurt cash.** Unpaid bills and stock took $71M in the same nine months. Part of that should come back.
+- **The return is sensitive.** If the margin starts and ends 0.9 points lower, the base case returns 8.3 % a year, about the same as the index.
+
 ## Sources
 
 - Results for the quarter to 2026-09-30: 0000897077-26-000108

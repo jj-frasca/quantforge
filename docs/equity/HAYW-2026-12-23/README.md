@@ -77,6 +77,16 @@ of 18 %. A price near $11.60 would also do it, since the base business then earn
 - The October buyback cost is my estimate from the change in share count.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **Taxes are normal.** Hayward paid $41M in the last 12 months and was charged $36M. I found no supplier-finance programme or disputed tax.
+- **Compared with history** ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)): 39 % of companies with similar margins did as well as this base case over three years, and 42 % did
+  as badly as the weakest stress case.
+- **Starting lower matters little, ending lower matters a lot.** If the margin starts at last year's 15.4 % but still reaches 18.5 %, the base case
+  returns 11.2 %.
+
 ## Sources
 
 SEC EDGAR, CIK 1834622 (`facts.json` holds annual figures with accession numbers):
