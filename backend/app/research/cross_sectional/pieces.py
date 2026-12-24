@@ -86,6 +86,8 @@ class PiecedCrossSectionalStore:
             entries: list[dict[str, Any]] = manifest["pieces"]
             if unexpected := on_disk ^ {MANIFEST, *(entry["file"] for entry in entries)}:
                 raise PoolIntegrityError(f"manifest and folder disagree on {sorted(unexpected)}")
+            if not entries:  # the seal is only ever written together with a first piece
+                raise PoolIntegrityError(f"{self._seal.name} exists but no piece is listed")
             for entry in entries:
                 records.append(self._read_piece(entry, records))
         except (KeyError, TypeError, ValueError, OSError, EOFError, zlib.error) as exc:
@@ -144,6 +146,16 @@ class PiecedCrossSectionalStore:
 
     def prior_trials(self) -> int:
         return _max_trials(self._read()[0])
+
+    def check_extends(self, earlier_manifest: bytes) -> None:
+        """Raise unless this pool starts with every piece the earlier manifest lists."""
+        entries = self._read()[1]
+        try:
+            earlier = json.loads(earlier_manifest)["pieces"]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise PoolIntegrityError(f"unreadable earlier manifest: {exc}") from exc
+        if entries[: len(earlier)] != earlier:
+            raise PoolIntegrityError("the pool does not start with the pieces published earlier")
 
     def export(self) -> bytes:
         """The whole pool in the single-file format, byte for byte as that writer produced it."""

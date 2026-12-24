@@ -1,5 +1,6 @@
 """ADR-473: the hunt workflow's real publish script, run against a temporary git remote."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -75,7 +76,9 @@ def _publish(work: Path, during_check: str = "") -> subprocess.CompletedProcess[
         f'if [ -n "$5" ] && [ -s "{once}" ]; then\n'
         f'  mv "{once}" "{once}.run" && sh -e "{once}.run" >/dev/null 2>&1 || exit 97\n'
         "fi\n"
-        f'PYTHONPATH="{ROOT / "backend"}" exec "{sys.executable}" "{tool}" "$4" "${{5:-{pool}}}"\n'
+        'action="$4"; shift 4\n'
+        f'[ "$#" -gt 0 ] || set -- "{pool}"\n'
+        f'PYTHONPATH="{ROOT / "backend"}" exec "{sys.executable}" "{tool}" "$action" "$@"\n'
     )
     shim.chmod(0o755)
     (work.parent / "output").write_text("")
@@ -141,7 +144,9 @@ def test_each_hunt_publishes_one_new_piece_and_the_manifest(repo):
     assert store.prior_trials() == 30
 
 
-@pytest.mark.parametrize("damage", ["orphan piece", "frozen file changed", "folder gone"])
+@pytest.mark.parametrize(
+    "damage", ["orphan piece", "frozen file changed", "folder gone", "no piece listed"]
+)
 def test_a_damaged_pool_is_never_published(repo, damage):
     pool = repo / "data/cross_sectional_pool.json"
     PiecedCrossSectionalStore(pool).add(_exp(20))
@@ -150,6 +155,9 @@ def test_a_damaged_pool_is_never_published(repo, damage):
     elif damage == "folder gone":
         assert _publish(repo).returncode == 0
         shutil.rmtree(repo / "data/cross_sectional_pool")
+    elif damage == "no piece listed":
+        assert _publish(repo).returncode == 0
+        _truncate(repo, 0)
     else:
         JsonFileCrossSectionalStore(pool).add(_exp(30))
     before = _git(repo, "rev-parse", "origin/master")
@@ -157,6 +165,16 @@ def test_a_damaged_pool_is_never_published(repo, damage):
     assert done.returncode == 1 and "DAMAGED" in done.stdout
     assert _remote_head(repo) == before
     assert "result=NOT PUBLISHED" in _result(repo)
+
+
+def _truncate(work: Path, keep: int) -> None:
+    """Drop the later pieces and their listing together, so the folder still agrees with itself."""
+    folder = work / "data/cross_sectional_pool"
+    manifest = json.loads((folder / "manifest.json").read_text())
+    for entry in manifest["pieces"][keep:]:
+        (folder / entry["file"]).unlink()
+    del manifest["pieces"][keep:]
+    (folder / "manifest.json").write_text(json.dumps(manifest))
 
 
 def _lose_the_pieces(work: Path) -> None:
@@ -189,6 +207,47 @@ def test_a_hunt_is_refused_after_the_folder_and_the_seal_are_both_lost(repo):
     assert done.returncode == 1, done.stdout + done.stderr
     assert "result=NOT PUBLISHED, earlier pieces are missing from master" in _result(repo)
     assert _remote_head(repo) == before
+
+
+def test_a_hunt_that_replaces_a_published_piece_is_refused(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    for lifetime in (20, 30):
+        store.add(_exp(lifetime))
+        assert _publish(repo).returncode == 0
+    before = _remote_head(repo)
+    _truncate(repo, 1)
+    store.add(_exp(25))
+    done = _publish(repo)
+    assert done.returncode == 1 and "does not start with" in done.stdout, done.stdout + done.stderr
+    assert _remote_head(repo) == before
+
+
+def test_a_pool_restarted_by_another_writer_is_refused(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    store.add(_exp(20))
+    assert _publish(repo).returncode == 0
+    _git(repo, "rm", "-rq", "data/cross_sectional_pool", "data/cross_sectional_pool.frozen.json")
+    store.add(_exp(12))
+    _git(repo, "add", "data")
+    _git(repo, "commit", "-q", "-m", "start again")
+    _git(repo, "push", "-q", "origin", "HEAD:master")
+    before = _remote_head(repo)
+    store.add(_exp(13))
+    done = _publish(repo)
+    assert done.returncode == 1 and "does not start with" in done.stdout, done.stdout + done.stderr
+    assert _remote_head(repo) == before
+
+
+def test_pieces_can_start_again_after_a_rollback_that_removes_the_marker(repo):
+    store = PiecedCrossSectionalStore(repo / "data/cross_sectional_pool.json")
+    store.add(_exp(20))
+    assert _publish(repo).returncode == 0
+    _lose_the_pieces(repo)
+    _git(repo, "push", "-q", "origin", f":{MARKER}")
+    store.add(_exp(30))
+    done = _publish(repo)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _git(repo, "ls-remote", "origin", MARKER).split()[0] == _remote_head(repo)
 
 
 def test_an_unreadable_marker_is_not_taken_for_an_absent_one(repo):

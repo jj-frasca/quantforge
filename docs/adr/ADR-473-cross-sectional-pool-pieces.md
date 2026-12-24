@@ -51,6 +51,12 @@ is 2.26 MB of JSON, or 98 KB with gzip. The largest is 17.3 MB, or 0.7 MB.
    `refs/tags/xs-pool-pieces-started`, both or neither. From then on the workflow refuses to publish if
    master has no seal, or if the tag cannot be read. A commit can delete the folder and the seal, but
    not the tag. (Added 2026-12-23, from Dot's review.)
+10. **A seal without any listed piece is damage.** The seal is only written with a first piece, so an
+    empty manifest means that pieces were lost. Before this, it read as the old pool with its lower
+    trial count. (Added 2026-12-24. Dot found it and reproduced it.)
+11. **A published pool only grows.** Before each push the workflow checks that the pool starts with
+    every piece on master and every piece in the tagged commit. A hunt that replaces a published
+    piece, or that follows a pool started again from nothing, is refused. (Added 2026-12-24.)
 
 ## Evidence
 
@@ -88,8 +94,10 @@ publish script against a temporary git remote. The scheduled workflow itself has
 - If one commit deletes both the folder and the seal, the next hunt is not published (decision 9). Until
   that commit is reverted, the API and local scripts still read the frozen records alone, because they
   do not check the tag.
-- A manifest rolled back together with its newest pieces reads as valid, and nothing detects it. It
-  takes a commit that removes several files consistently.
+- **A commit on master that removes the newest pieces and their listing together is still not
+  detected,** if at least the first piece stays. The tag marks only the first piece, and moving it with
+  every hunt would need a forced push. The pool then reads as valid with a lower trial count.
+- The API and local scripts do not compare the pool with master or the tag. Only publishing does.
 - The tag does not protect against reverting the code alone. The old workflow does not look at it.
 - The workflow's own check cannot stop other writers. If one changes the frozen file after the merge,
   master is damaged, every read raises, and hunts fail until that change is reverted.
@@ -106,6 +114,7 @@ one commit, from a clean checkout of current master, with no hunt running:
 ```
 (cd backend && PYTHONPATH=. uv run python scripts/cross_sectional_pool.py export \
     ../data/cross_sectional_pool.json /tmp/xs-export.json)
+test "$(wc -c < /tmp/xs-export.json)" -lt 104857600 || echo "STOP: too large for GitHub"
 git revert --no-commit <merge commit>
 git rm -rq data/cross_sectional_pool data/cross_sectional_pool.frozen.json
 cp /tmp/xs-export.json data/cross_sectional_pool.json
@@ -116,8 +125,8 @@ git push --atomic origin HEAD:master :refs/tags/xs-pool-pieces-started
 The last line also removes the tag. If it stays, the old workflow is unaffected, but a later return to
 pieces is refused until it is removed.
 
-The export is the old format exactly, so this works only while it is under GitHub's limit: about four
-hunts from the 94,458,655-byte pool of 2026-12-22. After that, stay on pieces or move to another format.
+The export is the old format exactly, so this works only while it is under GitHub's limit: about three
+hunts from the 96,714,660-byte pool of 2026-12-24. If the size check says STOP, do not continue. After that, stay on pieces or move to another format.
 
 `docs/evidence/ADR-473/rollback_rehearsal.py` rehearses the merge, two hunts, this rollback and the
 next old-format hunt with both workflows' real publish scripts and a temporary remote. The rolled-back

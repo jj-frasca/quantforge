@@ -141,6 +141,12 @@ def _drop_seal(path: Path) -> None:
     path.with_suffix(".frozen.json").unlink()
 
 
+def _empty_manifest(path: Path) -> None:
+    for piece in _piece_files(path):
+        piece.unlink()
+    _edit_manifest(path, lambda manifest: manifest["pieces"].clear())
+
+
 def _corrupt_seal(path: Path) -> None:
     path.with_suffix(".frozen.json").write_text("{")
 
@@ -163,6 +169,7 @@ def _corrupt_seal(path: Path) -> None:
         _empty_folder,
         _drop_seal,
         _corrupt_seal,
+        _empty_manifest,
     ],
 )
 def test_a_damaged_pool_refuses_to_read_or_grow(tmp_path, damage):
@@ -235,3 +242,18 @@ def test_the_tool_verifies_and_exports(tmp_path, capsys):
     assert JsonFileCrossSectionalStore(out).all() == store.all()
     with pytest.raises(FileExistsError):
         tool.main(["export", str(path), str(out)])
+
+
+def test_the_tool_refuses_a_pool_that_does_not_extend_an_earlier_one(tmp_path, capsys):
+    path, store = _pool(tmp_path)
+    earlier = tmp_path / "earlier.json"
+    earlier.write_bytes((path.with_suffix("") / "manifest.json").read_bytes())
+    store.add(_exp(999))
+    assert tool.main(["verify", str(path), str(earlier)]) == 0
+    changed = json.loads(earlier.read_text())
+    changed["pieces"][0]["sha256"] = "0" * 64
+    earlier.write_text(json.dumps(changed))
+    assert tool.main(["verify", str(path), str(earlier)]) == 1
+    assert "does not start with" in capsys.readouterr().out
+    earlier.write_text("{")
+    assert tool.main(["verify", str(path), str(earlier)]) == 1
