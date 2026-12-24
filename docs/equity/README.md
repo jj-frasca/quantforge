@@ -73,6 +73,8 @@ describes. They are research, not orders or signals. No name here is in a sealed
 | [Maximus](MMS-2026-12-23/README.md) | 2026-12-23 | $60.60 | +10.6 % | $62 | Wait for the veterans' exam contract; −12 % if it loses half of that work | Contract award, or February 2027 |
 | [Gentex](GNTX-2026-12-23/README.md) | 2026-12-23 | $19.86 | +14.2 % | $22 | Worth a closer look; no debt, and −4 % to +2 % if car makers cut back | Late January 2027 |
 | [ICF](ICFI-2026-12-23/README.md) | 2026-12-23 | $77.23 | +15.6 % | $90 | Recovering but not cheap on cash; −14 % if utilities cut back and the multiple falls to 10 | Late February 2027 |
+| [Evertec](EVTC-2026-12-23/README.md) | 2026-12-23 | $29.74 | +7.3 % | $27.61 | Not attractive; its main bank contract ends in 2028, and −25 % if half of that work goes | Late February 2027 |
+| [Enerpac](EPAC-2026-12-23/README.md) | 2026-12-23 | $34.11 | +15.5 % | $39.51 | Good business at a high price; −13 % if industry stays flat and the multiple falls to 13 | First-quarter results |
 
 The assumed index return is 8 % a year for all of them.
 
