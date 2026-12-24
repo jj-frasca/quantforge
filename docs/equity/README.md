@@ -131,6 +131,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Angi](ANGI-2026-12-23/README.md) | 2026-12-23 | $5.17 | +17.6 % | $6 | Avoid until cost cuts reach cash; −34 to −100 % if requests keep falling | February 2027 |
 | [Signet Jewelers](SIG-2026-12-23/README.md) | 2026-12-23 | $97.75 | +9.2 % | $96 | Fairly priced; −7 to +3 % if engagement-ring sales keep falling | March 2027 |
 | [Pitney Bowes](PBI-2026-12-23/README.md) | 2026-12-23 | $15.06 | +3.1 % | $12 | Not attractive unless the company is sold; heavy debt | February 2027 |
+| [Amdocs](DOX-2026-12-23/README.md) | 2026-12-23 | $46.62 | +8.7 % | $45 | Watch the T-Mobile dispute; −15 to −3 % if AI shrinks other contracts | February 2027 |
+| [Helen of Troy](HELE-2026-12-23/README.md) | 2026-12-23 | $34.21 | +13.4 % | $37 | Watch; it refused a $37 bid; −22 to −11 % if beauty sales keep falling | January 2027 |
+| [John Wiley & Sons](WLY-2026-12-23/README.md) | 2026-12-23 | $45.67 | +13.0 % | $49 | Watch; −15 to −1 % if AI licence sales fade and textbooks shrink faster | March 2027 |
+| [Kohl's](KSS-2026-12-23/README.md) | 2026-12-23 | $22.70 | +10.9 % | $23 | Watch; one-off gains flatter this year; −14 to −7 % if shopper numbers fall again | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
