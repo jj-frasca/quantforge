@@ -69,6 +69,19 @@ They are in `inputs-fashion.json`, written before either file was run.
 - How much of this year's spending will repeat is a guess until the company gives next year's plan.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the latest quarterly and annual reports again on 2026-12-24. No input changed.
+
+- **The starting profit holds.** The company's own profit after tax without one-offs adds up to $530M over 12 months, against the $520M I used. Those one-offs are the tariff refunds, a
+  $16M British tax benefit this year and a $46M gift to charity in the quarter to January.
+- **$25M of the cash belongs to staff pension savings.** Without it the base case returns 11.4 % a year, not 11.6 %.
+- **The margin is the weak point.** Owner earnings averaged 3.0 % of sales over the last five full years, which include the overstocked year to January 2023. If the margin ends halfway back to
+  that average, the return is about zero.
+- **Cash had help from tax.** Of $514M of operating cash in nine months, $79M is tax put off to later years. The starting margin does not count it.
+- **It has signed 34 more store leases** worth $120M that had not begun by January.
+- No debt, supplier-finance programme or large disputed tax appears in the filings.
+
 ## Sources
 
 [The share price fall and the holiday outlook](https://finviz.com/news/427205/urban-outfitters-shares-fall-106-as-anthropologie-weakness-and-cautious-outlook-overshadow-earnings-beat).

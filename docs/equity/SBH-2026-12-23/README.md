@@ -68,6 +68,16 @@ They are in `inputs-sales.json`, written before either file was run.
 - The company has not published how much extra profit a refitted store makes.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I read the annual report again on 2026-12-24. No input changed.
+
+- **Profit rose more than the table shows.** The 2025 operating profit of $328M includes a $27M gain from selling the old head office. Without it, profit rose about 8 % in 2026, from $301M to $326M.
+- **Part of 2026's cash will not repeat.** $24M came from collecting money owed by suppliers and others, after $26M went the other way in 2025. The starting margin rests on the 2027 forecast, not on that year.
+- **Five suppliers provide 44 % of what it buys:** Henkel, Wella, L'Oréal, John Paul Mitchell and Kao. Losing one, or one selling directly to hairdressers, would hurt.
+- **The debt is not pressing.** About $4M a year falls due before 2030.
+- Taxes are normal, and the filings show no supplier-finance programme.
+
 ## Sources
 
 - Results for the year to 2026-09-30 and forecast: 0001368458-26-000018
