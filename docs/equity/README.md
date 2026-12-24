@@ -199,6 +199,7 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 | [Kadant](KAI-2026-12-23/README.md) | 2026-12-23 | $274.96 | +8.8 % | $266 | Watch; steady parts sales, full price; −9 to 0 % if mills put off machines | February 2027 |
 | [Cracker Barrel](CBRL-2026-12-23/README.md) | 2026-12-23 | $62.67 | +6.7 % | $57 | Avoid for now; recovery already in the price; −23 to −1 % if visits fall again | March 2027 |
 | [SEI Investments](SEIC-2026-12-23/README.md) | 2026-12-23 | $100.14 | +12.2 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low | January 2027 |
+| [Envista](NVST-2026-12-23/README.md) | 2026-12-23 | $23.54 | +11.0 % | $24 | Watch; profit recovering, but China's price cuts are still to come; −11 to +2 % if they are not made up | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
