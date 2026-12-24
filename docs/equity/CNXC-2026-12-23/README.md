@@ -78,11 +78,12 @@ the stress case. That history has no close match for AI's effect on call centres
 I added up when the debt falls due on 2026-12-24. No input changed.
 
 - **About $3.4B of the $4.4B debt falls due inside the forecast,** nearly twice the company's market value ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The page named only the first $450M.
-  About $2.8B of it comes by the end of September 2028: a loan this month, a credit line secured on client bills in March 2028, $800M of notes and two bank loans. Then $600M of notes follow in 2029.
-- **Cash and today's earnings would supply about $1.1B by September 2028.** The unused $1.1B credit line, which runs to 2030, would leave about $0.6B to borrow elsewhere. The line secured on client bills,
+  About $2.8B of it comes by the end of September 2028: a loan this month, a credit line secured on client bills in March 2028, $800M of notes and two bank loans. Then $600M of notes follow on March 1, 2029. The totals are my estimates, because the filing does not give the balance of each bank loan.
+- **Cash and today's earnings would supply about $1.3B by March 2029.** That leaves about $2.1B. The $1.1B credit line was unused in August and runs to 2030, but the company can draw on it only while it meets its loan terms. Even then about $1B must come from new
+  borrowing. The line secured on client bills,
   $620M in August, was extended in March 2026 and may be again.
 - **Concentrix has borrowed again before.** It sold the $600M of notes in February 2026 to help repay $800M. But its lenders allow debt of 3.75 times profit and it is near 2.9, so falling profit would close
-  that door. This makes the bear case more likely than I had thought.
+  that door. No case shows that.
 
 ## Sources
 

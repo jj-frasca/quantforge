@@ -23,7 +23,7 @@ I then compared each year on its own for all 87 companies with a table, which ad
 | Company | Falls due | Total, $M | Ready by then, $M |
 |---|---|---|---|
 | Wix.com | short-term bank loans, from a facility that ends in March 2027 | 500 | 1,080 |
-| Concentrix | $2.8B by September 2028, then $600M of notes in 2029 | about 3,400 | about 1,670 |
+| Concentrix | $2.8B by September 2028, then $600M of notes in March 2029 (estimate) | about 3,400 | about 1,310 |
 | Helen of Troy | everything by February 2029, about $25M a year of it earlier | 677 | 198 |
 | **Silgan** (shortlist) | notes in February and June 2028 | 1,168 | 620 |
 | Scholastic | bank loans by November 2029 | 300 | 206 |
@@ -31,7 +31,7 @@ I then compared each year on its own for all 87 companies with a table, which ad
 | Parsons | $450M in 2028 and $800M in March 2029 | 1,250 | 816 |
 | Hilton Grand Vacations | $400M in January 2028 and $850M in 2029 | 1,250 | about 1,000 |
 
-- **Concentrix has the largest gap,** about $1.7B, close to its whole market value. An unused credit line of $1.1B covers part of it. Its page named only the first $450M.
+- **Concentrix has the largest gap,** about $2.1B, more than its whole market value of $1.9B. A credit line of $1.1B, unused in August, could cover part of it while the company meets its loan terms. Its page named only the first $450M.
 - **Helen of Troy has the fewest ways out.** The remaining $478M is more than half of its market value. Its credit line ends on the same day, so it cannot fill the gap. The company met its
   loan terms in August.
 - **Silgan's gap was hidden before.** It is about $548M. The unused credit line, $666M in September, could cover it, and so could money from the Trivium deal.
