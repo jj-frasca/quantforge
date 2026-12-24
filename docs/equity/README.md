@@ -144,6 +144,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [ACCO Brands](ACCO-2026-12-23/README.md) | 2026-12-23 | $4.80 | +9.0 % | $5 | Watch; heavy debt; near-total loss if sales keep falling | February 2027 |
 | [Energizer](ENR-2026-12-23/README.md) | 2026-12-23 | $27.22 | +6.3 % | $25 | Watch; heavy debt; −30 to −6 % if battery volumes keep falling | February 2027 |
 | [BorgWarner](BWA-2026-12-23/README.md) | 2026-12-23 | $49.94 | +9.5 % | $49 | Watch; low debt, unproven generators; −11 to +2 % if fewer cars are built | February 2027 |
+| [Halozyme](HALO-2026-12-23/README.md) | 2026-12-23 | $102.17 | +7.9 % | $97 | Watch; royalty rates step down from 2027; −11 to −1 % if newer products are slow | February 2027 |
+| [Jazz](JAZZ-2026-12-23/README.md) | 2026-12-23 | $238.90 | +7.3 % | $222 | Watch; main drug loses its first protection in January 2028; −23 to −3 % if its sales halve | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
