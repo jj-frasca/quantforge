@@ -1,7 +1,7 @@
 """Build a company dossier's computed files (ADR-489). Public filings only; no order, no signal.
 
-From backend/, with a saved SEC companyfacts response:
-    PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <dossier dir> TAG...
+From backend/, with saved SEC companyfacts and submissions responses:
+    PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <submissions.json> <dossier dir> TAG...
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
@@ -14,6 +14,7 @@ import os
 import stat
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +27,12 @@ def _write(path: Path, content: object) -> None:
     path.write_text(json.dumps(content, indent=1) + "\n")
 
 
-def _figure(facts: dict[str, Any], tag: str) -> dict[str, object]:
+def _figure(facts: dict[str, Any], tag: str, latest_end: date) -> dict[str, object]:
     figure: dict[str, object] = {
         "annual": {end: row._asdict() for end, row in annual_series(facts, tag).items()}
     }
     try:
-        return {**figure, "trailing_year": trailing_year(facts, tag)}
+        return {**figure, "trailing_year": trailing_year(facts, tag, latest_end)}
     except ValueError as exc:
         return {**figure, "trailing_year": None, "trailing_year_refused": str(exc)}
 
@@ -56,15 +57,19 @@ def _publish_result(path: Path, payload: bytes) -> None:
 
 def main(argv: list[str]) -> None:
     match argv:
-        case ["facts", source, folder, *tags] if tags:
+        case ["facts", source, filing_list, folder, *tags] if tags:
             facts = json.loads(Path(source).read_text())
+            submissions = json.loads(Path(filing_list).read_text())
+            if int(facts["cik"]) != int(submissions["cik"]):
+                raise SystemExit("The two files describe different companies")
+            latest_end = latest_period_end(submissions)
             _write(
                 Path(folder) / "facts.json",
                 {
                     "entity": facts["entityName"],
                     "cik": facts["cik"],
-                    "period_end": latest_period_end(facts).isoformat(),
-                    "figures": {tag: _figure(facts, tag) for tag in tags},
+                    "period_end": latest_end.isoformat(),
+                    "figures": {tag: _figure(facts, tag, latest_end) for tag in tags},
                 },
             )
         case ["net", source, entry, sale] if Path(source).name.startswith("inputs"):

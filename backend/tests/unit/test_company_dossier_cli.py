@@ -178,7 +178,10 @@ def test_facts_records_why_a_trailing_year_is_refused(tmp_path):
             }
         )
     )
-    main(["facts", str(saved), str(tmp_path), "Live", "Stale"])
+    listed = tmp_path / "submissions.json"
+    recent = {"form": ["8-K", "10-Q"], "reportDate": ["2026-12-01", "2026-09-30"]}
+    listed.write_text(json.dumps({"cik": "1", "filings": {"recent": recent}}))
+    main(["facts", str(saved), str(listed), str(tmp_path), "Live", "Stale"])
     table = json.loads((tmp_path / "facts.json").read_text())
     assert table["period_end"] == "2026-09-30"
     assert table["figures"]["Live"]["trailing_year"] == 90
@@ -187,3 +190,12 @@ def test_facts_records_why_a_trailing_year_is_refused(tmp_path):
     assert stale["trailing_year"] is None
     assert "not reported to 2026-09-30" in stale["trailing_year_refused"]
     assert stale["annual"]["2025-12-31"]["value"] == 100
+
+
+def test_facts_refuses_the_filing_list_of_another_company(tmp_path):
+    saved, listed = tmp_path / "companyfacts.json", tmp_path / "submissions.json"
+    saved.write_text(json.dumps({"entityName": "Example", "cik": 1, "facts": {"us-gaap": {}}}))
+    listed.write_text(json.dumps({"cik": "0000000002", "filings": {"recent": {}}}))
+    with pytest.raises(SystemExit, match="different companies"):
+        main(["facts", str(saved), str(listed), str(tmp_path), "Live"])
+    assert not (tmp_path / "facts.json").exists()

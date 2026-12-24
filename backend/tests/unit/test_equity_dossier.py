@@ -123,6 +123,8 @@ def _fact(start: str | None, end: str, val: float, accn: str, filed: str) -> dic
     return {**row, "start": start} if start else row
 
 
+LATEST = date(2026, 9, 26)
+
 FACTS = {
     "facts": {
         "us-gaap": {
@@ -151,12 +153,12 @@ def test_annual_series_keeps_full_years_and_the_latest_filing() -> None:
 
 
 def test_trailing_year_adds_this_year_to_date_and_drops_last_years() -> None:
-    assert trailing_year(FACTS, "Cash") == pytest.approx(101.0 + 70.0 - 80.0)
+    assert trailing_year(FACTS, "Cash", LATEST) == pytest.approx(101.0 + 70.0 - 80.0)
 
 
 def test_trailing_year_without_a_matching_prior_period_refuses() -> None:
     with pytest.raises(ValueError, match="prior year"):
-        trailing_year(_filer(Cash=[ROWS[0], ROWS[4]]), "Cash")
+        trailing_year(_filer(Cash=[ROWS[0], ROWS[4]]), "Cash", LATEST)
 
 
 def _filer(**tags: list[dict[str, Any]]) -> dict[str, Any]:
@@ -166,13 +168,21 @@ def _filer(**tags: list[dict[str, Any]]) -> dict[str, Any]:
 ROWS = FACTS["facts"]["us-gaap"]["Cash"]["units"]["USD"]
 
 
-def test_the_latest_period_is_the_one_the_newest_periodic_report_covers() -> None:
-    late = _fact("2026-10-01", "2026-10-20", 5.0, "d", "2026-10-22")
-    current_report = {**_fact("2026-01-01", "2026-11-30", 5.0, "e", "2026-12-01"), "form": "8-K"}
-    facts = _filer(Cash=ROWS, Other=[late, current_report])
-    assert latest_period_end(facts) == date(2026, 9, 26)
+def _submissions(*reports: tuple[str, str]) -> dict[str, Any]:
+    forms, ends = zip(*reports, strict=True)
+    return {"filings": {"recent": {"form": list(forms), "reportDate": list(ends)}}}
+
+
+def test_the_latest_period_comes_from_the_filing_list_not_the_data_feed() -> None:
+    listed = [("8-K", "2026-12-01"), ("10-Q/A", "2026-09-26"), ("10-Q", "2026-06-27")]
+    assert latest_period_end(_submissions(*listed)) == date(2026, 9, 26)
     with pytest.raises(ValueError, match="no periodic report"):
-        latest_period_end(_filer(Cash=[current_report]))
+        latest_period_end(_submissions(("8-K", "2026-12-01")))
+
+
+def test_a_feed_that_lacks_the_latest_report_is_refused() -> None:
+    with pytest.raises(ValueError, match="not reported to 2026-12-26"):
+        trailing_year(FACTS, "Cash", date(2026, 12, 26))
 
 
 @pytest.mark.parametrize(
@@ -192,7 +202,7 @@ def test_the_latest_period_is_the_one_the_newest_periodic_report_covers() -> Non
 )
 def test_a_tag_missing_from_the_latest_report_is_refused(old: list[dict[str, Any]]) -> None:
     with pytest.raises(ValueError, match="not reported to 2026-09-26"):
-        trailing_year(_filer(Stale=old, Cash=ROWS), "Stale")
+        trailing_year(_filer(Stale=old, Cash=ROWS), "Stale", LATEST)
 
 
 def test_a_reported_zero_is_a_value_not_a_missing_tag() -> None:
@@ -201,11 +211,11 @@ def test_a_reported_zero_is_a_value_not_a_missing_tag() -> None:
         _fact("2025-12-28", "2026-09-26", 0.0, "d", "2026-10-22"),
         _fact("2024-12-29", "2025-09-27", 20.0, "d", "2026-10-22"),
     ]
-    assert trailing_year(_filer(Cash=rows), "Cash") == pytest.approx(81.0)
+    assert trailing_year(_filer(Cash=rows), "Cash", LATEST) == pytest.approx(81.0)
 
 
 def test_a_report_that_ends_the_year_needs_no_bridge() -> None:
-    assert trailing_year(_filer(Cash=ROWS[:4]), "Cash") == pytest.approx(101.0)
+    assert trailing_year(_filer(Cash=ROWS[:4]), "Cash", date(2025, 12, 27)) == pytest.approx(101.0)
 
 
 @given(st.permutations(range(4)))
@@ -217,22 +227,47 @@ def test_two_possible_comparatives_are_refused_in_any_order(order: list[int]) ->
         _fact("2025-01-02", "2025-10-01", 55.0, "d", "2026-10-22"),
     ]
     with pytest.raises(ValueError, match="more than one"):
-        trailing_year(_filer(Cash=[rows[i] for i in order]), "Cash")
+        trailing_year(_filer(Cash=[rows[i] for i in order]), "Cash", LATEST)
+
+
+@pytest.mark.parametrize("changed", [1, 4, 5], ids=["full year", "year to date", "comparative"])
+@given(order=st.permutations(range(4)))
+def test_two_values_for_one_period_in_one_filing_are_refused_in_any_order(
+    changed: int, order: list[int]
+) -> None:
+    rows = [ROWS[1], ROWS[4], ROWS[5], {**ROWS[changed], "val": 55.0}]
+    with pytest.raises(ValueError, match="more than one"):
+        trailing_year(_filer(Cash=[rows[i] for i in order]), "Cash", LATEST)
+
+
+def test_repeated_values_and_longer_periods_in_one_filing_are_accepted() -> None:
+    since_founding = _fact("2019-01-01", "2025-12-27", 900.0, "b", "2026-03-24")
+    assert trailing_year(_filer(Cash=[*ROWS * 2, since_founding]), "Cash", LATEST) == pytest.approx(
+        91.0
+    )
+
+
+def test_a_late_amendment_of_an_older_year_does_not_replace_the_latest_quarter() -> None:
+    amended = {**ROWS[1], "accn": "z", "filed": "2026-11-10", "form": "10-K/A"}
+    latest = latest_period_end(_submissions(("10-K/A", "2025-12-27"), ("10-Q", "2026-09-26")))
+    assert trailing_year(_filer(Cash=[*ROWS, amended]), "Cash", latest) == pytest.approx(91.0)
 
 
 def test_a_year_filed_before_a_division_was_sold_is_not_mixed_with_restated_quarters() -> None:
     restated = _fact("2024-12-29", "2025-09-27", 60.0, "d", "2026-10-22")
     rows = [*ROWS[:5], ROWS[6], restated]
     with pytest.raises(ValueError, match="restated"):
-        trailing_year(_filer(Cash=rows), "Cash")
+        trailing_year(_filer(Cash=rows), "Cash", LATEST)
     rounded = {**restated, "val": 80.4}
-    assert trailing_year(_filer(Cash=[*ROWS[:5], rounded]), "Cash") == pytest.approx(90.6)
+    assert trailing_year(_filer(Cash=[*ROWS[:5], rounded]), "Cash", LATEST) == pytest.approx(90.6)
 
 
 def test_restated_quarters_are_used_once_the_year_is_restated_too() -> None:
     restated = _fact("2024-12-29", "2025-09-27", 60.0, "d", "2026-10-22")
     recast = {**_fact("2024-12-29", "2025-12-27", 77.0, "r", "2026-11-05"), "form": "8-K"}
-    assert trailing_year(_filer(Cash=[*ROWS[:5], restated, recast]), "Cash") == pytest.approx(87.0)
+    assert trailing_year(
+        _filer(Cash=[*ROWS[:5], restated, recast]), "Cash", LATEST
+    ) == pytest.approx(87.0)
 
 
 def test_an_unknown_tag_is_an_error_not_an_empty_series() -> None:
