@@ -74,7 +74,7 @@ grow no faster than sales. A price near $160 would also do it, since the base bu
 
 - One point of margin changes the 2029 value by about $36 a share.
 - The multiple does much of the work. I have no evidence that 19 is right for a company growing 4 % a year.
-- I did not study how much business rival distributors are winning.
+- What rival wholesalers are winning can only be seen through two suppliers (see the second check).
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
 ## Second check
@@ -87,9 +87,28 @@ I checked this page against the September report and every later filing on 2026-
 - The assumed margin of 8 % is below the five-year average of 9.1 %, which includes the boom in home pools
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+**Is Pool losing business to rival wholesalers? Added 2026-12-24.** Two of its main suppliers say each year how much they sell to their largest customers. Hayward names Pool. Pentair did until 2020.
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Hayward's sales, $M | 992 | 1,052 | 1,122 |
+| Share sold to Pool | 36 % | 36 % | 33 % |
+| Share sold to its second customer, not named | under 10 % | 11 % | 12 % |
+| Pentair's sales, $M | 4,104 | 4,083 | 4,176 |
+| Share sold to its largest customer | 15 % | 15 % | 18 % |
+
+- **At Hayward, yes, a little.** Its sales rose 7 % in 2025, but sales to Pool stayed near $370M to $380M. The second customer bought about 16 % more. Hayward lists Heritage, which Home Depot owns, among its wholesalers.
+- **At Pentair the rise was mostly stock.** Pool's stock grew by $165M in 2025. Then Pentair's pool sales fell 21 % in nine months of 2026, which it blames on large wholesalers cutting stock. It says that has ended.
+- **That cut did little for Pool's cash this year.** Stock fell by $265M in nine months, but supplier bills fell by $225M.
+- **One year is not a trend,** and the percentages are rounded. No input changed, but the base case needs 4 % growth a year, so this is a reason for care.
+
+**A new sign that the base case is broken:** Hayward's report in February 2027 shows less than 33 % of sales going to Pool.
+
 ## Sources
 
 SEC EDGAR, CIK 945841 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30: 0001193125-26-428428; 10-Q: 0001193125-26-435644
 - Team Horner purchase: 0001193125-26-463495
+- Hayward, 10-K for 2025: 0001834622-26-000008, for 2024: 0001834622-25-000009, for 2023: 0001834622-24-000010
+- Pentair, 10-K for 2025: 0000077360-26-000007; 10-Q to September 2026: 0000077360-26-000058
 - Fourth-quarter results: 0001193125-26-058288; 10-K for 2025: 0001193125-26-074833

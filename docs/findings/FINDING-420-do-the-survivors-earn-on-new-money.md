@@ -44,7 +44,7 @@ Pool matches within 3 %. For H&R Block, 12 % of the money added is not explained
 ## Ranking by evidence, not by return
 
 1. **H&R Block.** No customer matters on its own, the cash record is long, and rivals and the IRS publish yearly figures that can test the thesis.
-2. **Pool.** It has 125,000 customers, none as large as 10 %. The money added matches the cash. What I cannot see is how much business rivals are winning.
+2. **Pool.** It has 125,000 customers, none as large as 10 %. The money added matches the cash. Rivals are winning a little: Hayward sold it 33 % of its goods in 2025, down from 36 % ([second check](../equity/POOL-2026-12-23/README.md)).
 3. **Grand Canyon.** The accounts are clear, but one customer decides the outcome.
 4. **Progress.** Purchases earn 7–8 % after tax, a thin margin over loans costing about 5.9 % before tax, and debt is heavy.
 5. **Gentex.** It added about $819M since 2019 and earns less than it did then. No debt, but nothing shows that new money works.

@@ -87,6 +87,13 @@ I read the latest quarterly and annual reports again on 2026-12-24. No input cha
 - **Starting lower matters little, ending lower matters a lot.** If the margin starts at last year's 15.4 % but still reaches 18.5 %, the base case
   returns 11.2 %.
 
+**Compared with Pentair, added 2026-12-24.** Pentair's pool sales fell 21 % in nine months, with volume down 26 %, because wholesalers cut stock. Hayward's North American sales rose 10 % over the same months, with volume up 2 %.
+
+- **Hayward says it is gaining share,** and this supports it. Some of the gap may close when Pentair's customers order normally again, which Pentair expects in 2027.
+- **It depends more on its second customer.** That customer took 12 % of sales in 2025, 11 % in 2024 and under 10 % in 2023. Pool took 33 %, down from 36 %.
+
+Sources: Pentair 10-Q 0000077360-26-000058; Hayward 10-Q 0001834622-26-000055 and 10-K 0001834622-26-000008.
+
 ## Sources
 
 SEC EDGAR, CIK 1834622 (`facts.json` holds annual figures with accession numbers):
