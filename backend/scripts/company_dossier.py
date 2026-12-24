@@ -2,7 +2,7 @@
 
 From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py facts <companyfacts.json> <submissions.json> <dossier dir> TAG...
-    PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier dir>
+    PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier dir> [YEAR_END=ONE_OFF_DOLLARS]...
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
@@ -82,10 +82,13 @@ def main(argv: list[str]) -> None:
                     "figures": {tag: _figure(facts, tag, latest_end) for tag in tags},
                 },
             )
-        case ["margins", source, folder]:
+        case ["margins", source, folder, *receipts]:
             facts = json.loads(Path(source).read_text())
-            annual = owner_margins(facts)
+            one_off = {end: float(amount) for end, amount in (r.split("=") for r in receipts)}
+            annual = owner_margins(facts, one_off)
             saved: dict[str, object] = {"cik": facts["cik"], "annual": annual}
+            if one_off:
+                saved["one_off_receipts"] = one_off
             try:
                 saved["five_year_average"] = five_year_average(annual, latest_full_year(facts))
             except ValueError as exc:

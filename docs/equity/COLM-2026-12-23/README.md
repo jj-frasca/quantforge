@@ -69,6 +69,17 @@ year at a multiple of 11.
 - Using September's cash instead of the average would lower the value by about $6 a share.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the September report again on 2026-12-24. The figures match, and no input changed. One choice flatters the result.
+
+- **Cash and shares come from different dates.** The $545M is an average over four quarters, while the share count is from October. About $75M of that average
+  had been spent on buybacks by then.
+- Without it, the base case returns 12.1 % a year, not 12.7 %. The worst stress case is −10.3 %, not −9.4 %. That is just past the shortlist's limit of −10 %, so its
+  place there is marginal.
+- The assumed margin of 6.3 % is below the five-year average of 8.1 %, which includes the very good years after 2020
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 1050797 (`facts.json` holds annual figures with accession numbers):

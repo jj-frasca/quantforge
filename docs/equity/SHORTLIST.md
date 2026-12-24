@@ -16,7 +16,7 @@ case is usually worse, and for a company with debt it can be a total loss. Only 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-14 of the 30 companies with five years of figures still return 10 % a year. Start with those.
+13 of the 30 companies with five years of figures still return 10 % a year. Start with those.
 
 3 have no stress case, so the second test cannot be done.
 
@@ -46,7 +46,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [YETI](YETI-2026-12-23/README.md) | $32.61 | +13.3 % | +9.2 % | −3.0 % | −20.1 % | $36 | Watch closely; −2.5 % if last year's cash margin persists |
 | [Urban Outfitters](URBN-2026-12-23/README.md) | $68.41 | +11.6 % | +0.3 % | −7.5 % | −20.4 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns |
 | [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points |
-| [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +13.0 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
+| [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +7.9 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | $43.84 | +14.2 % | +8.5 % | −6.6 % | −22.3 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left |
 | [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal |
 | [Sally Beauty](SBH-2026-12-23/README.md) | $16.96 | +12.8 % | +9.0 % | −8.2 % | −22.5 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling |

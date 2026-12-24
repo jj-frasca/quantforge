@@ -77,6 +77,16 @@ grow no faster than sales. A price near $160 would also do it, since the base bu
 - I did not study how much business rival distributors are winning.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the September report and every later filing on 2026-12-24. The figures match, and no input changed.
+
+- I added the change of chief executive in May, which I had missed.
+- Cash, debt and the share count come from the same quarter.
+- The company expects capital spending of 1.0 % to 1.5 % of sales in 2026. My margin uses about the same amount.
+- The assumed margin of 8 % is below the five-year average of 9.1 %, which includes the boom in home pools
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 945841 (`facts.json` holds annual figures with accession numbers):

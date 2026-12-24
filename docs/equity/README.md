@@ -228,7 +228,8 @@ The assumed index return is 8 % a year for all of them.
 - If a company is measured just after its busy season, or holds money customers paid in advance, compare its cash with the average of
   the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
 - Save the company's margin history from `backend/` with
-  `PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier folder>` (ADR-496). Give the
+  `PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier folder>` (ADR-496). Add
+  `YEAR_END=DOLLARS` for each large one-off receipt. Give the
   five-year average in the dossier. If the base margin is well above it, say why it should last. Unusually good margins mostly fade
   within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)).
 - Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.

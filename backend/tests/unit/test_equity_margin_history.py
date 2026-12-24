@@ -152,6 +152,21 @@ def test_command_saves_the_history_beside_the_dossier(tmp_path: Path) -> None:
     assert list(saved["annual"]) == [f"{y}-12-31" for y in range(2020, 2026)]
 
 
+def test_a_one_off_receipt_is_taken_out_and_recorded(tmp_path: Path) -> None:
+    assert owner_margins(_steady(), {"2025-12-31": 10.0})["2025-12-31"] == pytest.approx(0.05)
+    source = tmp_path / "companyfacts.json"
+    source.write_text(json.dumps(_steady()))
+    company_dossier.main(["margins", str(source), str(tmp_path), "2025-12-31=10"])
+    saved = json.loads((tmp_path / "margins.json").read_text())
+    assert saved["one_off_receipts"] == {"2025-12-31": 10.0}
+    assert saved["five_year_average"] == pytest.approx(0.13)
+
+
+def test_a_one_off_for_a_year_without_figures_is_refused() -> None:
+    with pytest.raises(ValueError, match="2019-12-31"):
+        owner_margins(_steady(), {"2019-12-31": 10.0})
+
+
 def test_command_says_why_there_is_no_average(tmp_path: Path) -> None:
     source = tmp_path / "companyfacts.json"
     facts = _steady()

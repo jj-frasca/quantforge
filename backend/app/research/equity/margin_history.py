@@ -53,14 +53,22 @@ def _items_by_year(facts: Mapping[str, Any]) -> dict[str, dict[str, float]]:
     return dict(sorted(years.items()))
 
 
-def owner_margins(facts: Mapping[str, Any]) -> dict[str, float]:
-    """Owner earnings before interest over revenue, for each full year that has every item."""
+def owner_margins(
+    facts: Mapping[str, Any], one_off: Mapping[str, float] | None = None
+) -> dict[str, float]:
+    """Owner earnings before interest over revenue, for each full year that has every item.
+
+    `one_off` maps a year end to a receipt in operating cash that will not come again.
+    """
     margins = {}
+    receipts = one_off or {}
     for end, row in _items_by_year(facts).items():
         found = br.owner_earnings(row)
         if found is not None and found[0] > 0:
             software = max((row[t] for t in _SOFTWARE if t in row), default=0.0)
-            margins[end] = (found[1] - software) / found[0]
+            margins[end] = (found[1] - software - receipts.get(end, 0.0)) / found[0]
+    if unknown := receipts.keys() - margins.keys():
+        raise ValueError(f"no margin for {sorted(unknown)}, so no one-off can be taken out")
     return margins
 
 

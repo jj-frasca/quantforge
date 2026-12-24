@@ -71,6 +71,15 @@ stress case. The base case is therefore hopeful. The evidence for it is the comp
 - Corrected 2026-12-24: cash after investment was shown as $47M, which included $9M taken out of an employee trust. No case
   changes.
 
+## Second check
+
+I checked this page against the September report on 2026-12-24. The figures match, and no input changed.
+
+- **Cash is falling fast.** In nine months, operating cash less capital spending was $38M, while dividends took $180M. Cash fell from $464M to $321M.
+- At that pace the cash would last about two more years. Then the company would have to borrow or cut the dividend, unless profit recovers.
+- The base margin of 5 % is more than twice today's, but below the company's own five-year average
+  ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 [Staffing Industry Analysts on the third quarter](https://www.staffingindustry.com/news/global-daily-news/robert-half-staffing-revenue-up-in-q3-for-first-time-since-2022).

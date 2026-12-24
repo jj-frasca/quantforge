@@ -74,6 +74,15 @@ the base business earns 10 % a year even at a multiple of 14.
 - A 2025 tax law lets AZZ defer tax on new plant. That helps cash now and fades later. I did not remove it.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked this page against the August report and the October filings on 2026-12-24. The figures match, and no input changed.
+
+- Cash, debt and the share count come from the same quarter.
+- The company still expects $80M to $100M of capital spending, as this page assumes.
+- **The margin is above its past.** I assume 13 %, against a five-year average of 10.8 % without the joint-venture payout. If the margin ends
+  halfway back, the base case returns 7.9 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
+
 ## Sources
 
 SEC EDGAR, CIK 8947 (`facts.json` holds annual figures with accession numbers):

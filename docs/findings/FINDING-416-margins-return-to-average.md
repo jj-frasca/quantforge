@@ -4,10 +4,10 @@
 - **Session** Claude #446
 - **Data** SEC filings only; no prices or returns
 
-**Answer: often, yes. In 116 of 172 dossiers the base case ends with a better margin than the company's own five-year
+**Answer: often, yes. In 117 of 172 dossiers the base case ends with a better margin than the company's own five-year
 average. History says an unusually good margin mostly fades within three years.**
 
-If the margin instead ends halfway between today's and that average, 14 of the 30 shortlisted companies I could check
+If the margin instead ends halfway between today's and that average, 13 of the 30 shortlisted companies I could check
 still return 10 % a year, not 30.
 
 ## Why I asked
@@ -45,13 +45,13 @@ Which guess came closest? These are typical (median) misses, in points of margin
 
 | | Dossiers checked | Base margin above the average | Base return of 10 % or more | Same, margin halfway |
 |---|---|---|---|---|
-| On the shortlist | 30 | 20 | 30 | 14 |
+| On the shortlist | 30 | 21 | 30 | 13 |
 | Not on the shortlist | 142 | 96 | 56 | 40 |
 
 The shortlist is no more hopeful about margins than the rest. The lean is in how I set margins everywhere: I started
 from the latest year.
 
-**Still at 10 % or more:** Gentex, Central Garden & Pet, La-Z-Boy, H&R Block, Grand Canyon, Pool, Academy, AZZ, Silgan,
+**Still at 10 % or more:** Gentex, Central Garden & Pet, La-Z-Boy, H&R Block, Grand Canyon, Pool, Academy, Silgan,
 Robert Half, Columbia, Crocs, Bright Horizons and Progress Software.
 
 **Fall the furthest:** Blackbaud, HealthEquity, Urban Outfitters, CarGurus, Levi Strauss, Alamo and Omnicell. For some there is
@@ -75,6 +75,14 @@ when interest rates are high, and they were near zero in 2021. Each of these now
   overstated.
 - The figures come from standard tags. A few differ by about a point from the tables in the dossiers, which adjust for
   leases, refunds and interest received.
+- I first counted AZZ as a fourteenth survivor. Its latest year held a $273M payout from a joint venture, which lifted the average. With
+  the payout taken out, its base case returns 7.9 % at the halfway margin. I looked for other jumps like this only by eye, so some may remain.
+- The study and the dossier files differ slightly. The study does not subtract spending on software or use substitute tags; the dossier
+  files do.
+- "About a quarter was left" compares two medians. It does not mean that each company keeps a quarter of its gap.
+- The guesses differ little: 3.8 or 3.9 points against 4.3. I did not test that on data I had not seen.
+- The results can stack. Central Garden survives here, but returns only 8.6 % a year if its seasonal cash is removed too. The peer agent
+  worked that out.
 - I chose the halfway rule after seeing the data. It is a check on my estimates, not a trading rule.
 
 To repeat it, from `backend/`:

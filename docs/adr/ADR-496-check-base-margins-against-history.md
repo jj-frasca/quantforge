@@ -27,6 +27,8 @@ which results depend on it.
 as ADR-492 defines them, less spending on software. It also saves the average of
 the last five years. It gives a reason instead of an average when five years in
 a row are missing, or when the history stops before the latest full year.
+A one-off receipt can be named as `YEAR_END=DOLLARS`. It is taken out and
+recorded in the file. AZZ needed this for a joint-venture payout.
 
 The shortlist works out the base case again with the final margin halfway
 between today's and that average. Growth, multiple and claims stay the same.
