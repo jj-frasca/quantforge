@@ -154,6 +154,10 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [American Eagle](AEO-2026-12-23/README.md) | 2026-12-23 | $19.30 | +9.5 % | $19 | Watch; profit flattered by tariff refunds; −9 to +2 % if its main brand keeps shrinking | March 2027 |
 | [Blue Bird](BLBD-2026-12-23/README.md) | 2026-12-23 | $38.01 | +11.0 % | $39 | Watch; price halved on heavy spending; −12 to +1 % if school orders stay weak | February 2027 |
 | [Garrett Motion](GTX-2026-12-23/README.md) | 2026-12-23 | $22.41 | +5.7 % | $20 | Watch; turbos face battery cars; −16 to −5 % if they spread faster | February 2027 |
+| [Allison Transmission](ALSN-2026-12-23/README.md) | 2026-12-23 | $123.89 | +9.1 % | $121 | Watch; record truck sales and a large purchase; −14 to −1 % if trucks slump | February 2027 |
+| [HNI](HNI-2026-12-23/README.md) | 2026-12-23 | $50.03 | +6.2 % | $45 | Watch; Steelcase savings are priced in; −22 to −6 % if offices stall | February 2027 |
+| [Cinemark](CNK-2026-12-23/README.md) | 2026-12-23 | $39.25 | +4.3 % | $33 | Watch; record film year is priced in; −21 to −7 % if films disappoint | February 2027 |
+| [TransUnion](TRU-2026-12-23/README.md) | 2026-12-23 | $71.81 | +9.3 % | $71 | Watch; steady growth at a fair price; −13 to −1 % if lending stays weak | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
