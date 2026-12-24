@@ -93,9 +93,10 @@ Added 2026-12-24. No input changed.
 - **I had missed a tax reserve of about $381M** from the 2025 annual report. It is money set aside in case tax offices reject positions Gap has taken. The one dispute the report describes,
   over research credits for 2009 to 2013, is about $41M and is in Tax Court. Nobody can say when or how much Gap will pay. If it pays all of it, the base case returns
   10.4 % a year. With those supplier bills counted as debt too, it returns 9.2 %, below my 10 % mark, and the worst stress case −8.9 %.
-- **Gap says it "gained market share" last quarter. Census figures do not support that for US stores of its kind.** Sales at US family clothing stores, a group that includes discounters, have grown faster than Gap's
-  in every quarter since October 2024. In the latest one they rose about 10 %, against 2 % for Gap. For all clothing stores without shoes and jewellery the figure is 6 %. Gap may measure its share another way, such as by
-  brand or by price level. This counts against the base case. Data: series MRTSSM44814USN and MRTSSM4481USN from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/MRTSSM44814USN).
+- **Gap's US sales grow more slowly than US clothing stores as a whole.** They were flat in nine months to October 2026 and rose 1 % in the last quarter. Over the same nine months, sales rose about 6 % at all US clothing stores
+  and 10 % at family clothing stores, a group that includes discounters. Data: series MRTSSM4481USN and MRTSSM44814USN from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/MRTSSM44814USN).
+- **Corrected 2026-12-24: this does not show that Gap lost market share.** My first version said that Census figures contradict Gap's claim to have gained share. They do not test it. Gap uses Circana data for the
+  US over 12 months, by product category, and says that it has not verified that data. Dot found this.
 
 ## Sources
 
