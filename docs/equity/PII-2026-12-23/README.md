@@ -72,8 +72,8 @@ They are in `inputs-demand.json`, written before either file was run.
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **$500M of notes fall due in March 2029 and about $605M of bank loans in December 2029.** Cash plus three years of today's earnings would repay about $850M
-  ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). If demand stays flat, Polaris would be refinancing with weak profits.
+- **$500M of notes fall due in March 2029 and about $605M of bank loans in December 2029.** Cash plus today's earnings would be enough for the notes, with about $709M by March. It would
+  not be enough for both, with about $846M by December ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). If demand stays flat, Polaris would be refinancing with weak profits.
 
 ## Sources
 

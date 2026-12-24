@@ -76,7 +76,7 @@ multiple of 10.
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **$400M of loans fall due in 2028 and $850M of notes in 2029.** Cash plus three years of today's earnings would repay about $1.23B, almost all of it ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). That
+- **$400M of loans fall due in 2028 and $850M of notes in 2029.** Cash plus today's earnings up to mid-2029 would repay about $1.0B of the $1.25B ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). That
   leaves nothing for buybacks.
 
 ## Sources

@@ -4,7 +4,7 @@
 - **Session** Claude #447
 - **Data** SEC filings only; no prices or returns beyond those already in the dossiers
 
-**Answer: not always. Nine pages left out loans that fall due inside the three-year forecast and that the company could not repay, or only just, from
+**Answer: not always. Seven pages left out loans that fall due inside the three-year forecast and that the company could not repay, or only just, from
 its cash and three years of earnings.** Each now has a note. No published return changes.
 
 ## Why it matters
@@ -14,29 +14,37 @@ borrowing alone changes my returns little. The danger is having to sell shares o
 
 ## Result
 
-"Could repay" is the cash in the dossier plus three years of its starting owner earnings after interest.
+**Corrected later the same day.** The first version listed nine companies and compared every debt with three full years of earnings. Two were wrong. Gray and ANI had
+refinanced after their September balance sheets, and both pages already cited the new loans. For the other seven, the last column now stops at the date when the debt falls due.
 
-| Company | Falls due | Could repay, $M |
-|---|---|---|
-| Wix.com | $500M of short-term bank loans, from a facility that ends in March 2027 | 1,436 |
-| Helen of Troy | all $677M by February 2029, about $25M a year of it earlier | 267 |
-| **Silgan** (shortlist) | $1,168M of notes in February and June 2028, then the credit line in November 2029 | 1,287 |
-| Gray Media | $739M in December 2028 and $350M in July 2029 | 872 |
-| Scholastic | $300M of bank loans in the year to November 2029 | 207 |
-| ANI Pharmaceuticals | all $917M by September 2029 | 606 |
-| Polaris | $500M in March 2029 and about $605M in December 2029 | 850 |
-| Parsons | $450M in 2028 and $800M in March 2029 | 1,029 |
-| Hilton Grand Vacations | $400M in 2028 and $850M in 2029 | 1,232 |
+"Ready by then" is the cash in the dossier plus its starting owner earnings after interest, up to the last date in the row.
 
-- **Helen of Troy is the most exposed.** The loan ends about ten months before the forecast does, so only about $198M could be ready in time. The remaining $478M is more than half of its
-  market value. Its credit line ends on the same day, so it cannot fill the gap. The company met its loan terms in August.
+| Company | Falls due | Total, $M | Ready by then, $M |
+|---|---|---|---|
+| Wix.com | short-term bank loans, from a facility that ends in March 2027 | 500 | 1,080 |
+| Helen of Troy | everything by February 2029, about $25M a year of it earlier | 677 | 198 |
+| **Silgan** (shortlist) | notes in February and June 2028 | 1,168 | 620 |
+| Scholastic | bank loans by November 2029 | 300 | 206 |
+| Polaris | $500M in March 2029 and about $605M in December 2029 | 1,105 | 846 |
+| Parsons | $450M in 2028 and $800M in March 2029 | 1,250 | 816 |
+| Hilton Grand Vacations | $400M in January 2028 and $850M in 2029 | 1,250 | about 1,000 |
+
+- **Helen of Troy is the most exposed.** The remaining $478M is more than half of its market value. Its credit line ends on the same day, so it cannot fill the gap. The company met its
+  loan terms in August.
+- **Silgan's gap was hidden before.** It is about $548M. The unused credit line, $666M in September, could cover it, and so could money from the Trivium deal.
+- **Gray owes $350M by July 2029 and ANI $316M by September 2029.** Each would have about $760M and $574M ready.
 - **Wix could repay its loan.** It is listed because the page called it a bank loan and did not say it was short-term.
 - **Twelve other pages have the same gap and already gave the date:** Playtika, Deluxe, Energizer, Embecta, Emergent, RH, TTEC, Wiley, Winnebago, Consensus, ACCO and Angi.
 
 ## What changed
 
-- `company_dossier.py check` now prints the debt due in about three years beside what could repay it.
+- `company_dossier.py check` now prints the debt due in about three years beside what could repay it. It also lists filings about new loans since the last balance sheet.
 - The guide asks for the date when the debt is the larger number.
+
+## New loans after the balance sheet
+
+I listed every filing about new debt between the last report and the price date: 27 filings at 22 companies with debt and saved filing lists. Besides Gray and ANI, one page was out of date.
+Western Union's said that $800M falls due in December 2027, but a loan to November 2029 has replaced it.
 
 ## Limits
 
@@ -45,7 +53,7 @@ borrowing alone changes my returns little. The danger is having to sell shares o
 - The table can be tagged wrongly. ICF's says 2029, but its loans run to 2031.
 - ScanSource and Dropbox are close to the line. I could not find ScanSource's date, and Dropbox's filing does not say how much of its bank debt is due in 2029
   rather than 2030. KBR is replacing its loans in the January split. I left all three alone.
-- "Could repay" assumes no dividends, buybacks or purchases, and it counts three full years even when the debt is due sooner. It is generous. The peer agent worked out the shorter
-  figure for Helen of Troy.
+- "Ready by then" assumes no dividends, buybacks or purchases, so it is generous. The peer agent pointed out that my first version counted earnings that come after the debt is due.
+- The new list reads American filings only. Wix files under foreign rules, so its new loans would not show.
 - Some companies tag only one or two of the three years. The program now says when a year is missing.
 - I had already read these pages many times and missed this. There are probably other gaps of the same kind.

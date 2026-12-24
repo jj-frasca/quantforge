@@ -51,6 +51,7 @@ _MILLION = 1e6
 # Many of these amounts appear only in annual reports, so the newest can be over a year old.
 _RECENT = timedelta(days=460)
 _LEADERS = "5.02"
+_BORROWING = "2.03"
 
 
 def known_by(
@@ -174,18 +175,31 @@ def debt_due(
     }
 
 
-def leader_filings(submissions: dict[str, Any], inputs: DossierInputs) -> list[dict[str, str]]:
-    """8-Ks on directors and officers (item 5.02) in the year before the price date."""
+def _filings(
+    submissions: dict[str, Any], item: str, first: date, last: date
+) -> list[dict[str, str]]:
+    """8-Ks with an item, filed between two days."""
     recent = submissions["filings"]["recent"]
     columns = ("form", "filingDate", "items", "accessionNumber")
-    first = (inputs.price_date - timedelta(days=365)).isoformat()
     return [
         {"filed": filed, "accession": accession}
         for form, filed, items, accession in zip(*(recent[c] for c in columns), strict=True)
         if form.startswith("8-K")
-        and _LEADERS in items.split(",")
-        and first <= filed <= inputs.price_date.isoformat()
+        and item in items.split(",")
+        and first.isoformat() <= filed <= last.isoformat()
     ]
+
+
+def leader_filings(submissions: dict[str, Any], inputs: DossierInputs) -> list[dict[str, str]]:
+    """8-Ks on directors and officers (item 5.02) in the year before the price date."""
+    first = inputs.price_date - timedelta(days=365)
+    return _filings(submissions, _LEADERS, first, inputs.price_date)
+
+
+def borrowing_filings(submissions: dict[str, Any], inputs: DossierInputs) -> list[dict[str, str]]:
+    """8-Ks on new debt (item 2.03) since the newest balance sheet. Each may change `debt_due`."""
+    first = latest_period_end(submissions) + timedelta(days=1)
+    return _filings(submissions, _BORROWING, first, inputs.price_date)
 
 
 def report(
@@ -200,5 +214,6 @@ def report(
         "tax": tax_gap(facts, submissions, inputs),
         "hidden_debts": hidden_debts(facts, submissions, inputs),
         "debt_due": debt_due(facts, submissions, inputs),
+        "borrowing_filings": borrowing_filings(submissions, inputs),
         "leader_filings": leader_filings(submissions, inputs),
     }

@@ -73,8 +73,8 @@ They are in `inputs-budgets.json`, written before either file was run.
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **$1.25B of debt falls due inside the forecast:** $450M in 2028 and $800M of convertible notes in March 2029. Cash plus three years of today's earnings would repay about
-  $1.03B ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The notes turn into shares only above $94, so at today's price they must be repaid.
+- **$1.25B of debt falls due inside the forecast:** $450M in 2028 and $800M of convertible notes in March 2029. Cash plus today's earnings up to that date would repay about
+  $816M ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The notes turn into shares only above $94, so at today's price they must be repaid.
 
 ## Sources
 

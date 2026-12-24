@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 from scripts.company_dossier import main
 
 from app.research.equity.page_checks import (
+    borrowing_filings,
     debt_due,
     hidden_debts,
     known_by,
@@ -259,6 +260,18 @@ def test_leader_filings_list_item_502_in_the_year_before_the_price():
         {"filed": "2026-11-04", "accession": "n0"},
         {"filed": "2026-10-04", "accession": "n1"},
     ]
+
+
+def test_borrowing_filings_list_item_203_after_the_newest_report_ends():
+    listed = _submissions(
+        ("8-K", "2026-12-11", "2026-12-14", "1.01,2.03,9.01"),
+        ("8-K", "2026-11-04", "2026-11-05", "1.01"),
+        ("8-K", "2026-12-22", "2026-12-23", "2.03"),
+        ("10-Q", "2026-09-30", "2026-11-04", ""),
+        ("8-K", "2026-09-28", "2026-09-30", "2.03"),
+        ANNUAL,
+    )
+    assert borrowing_filings(listed, MODEL) == [{"filed": "2026-12-14", "accession": "n0"}]
 
 
 def _saved(tmp_path: Path, cik: int = 7) -> list[str]:

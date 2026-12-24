@@ -81,6 +81,13 @@ $4.40 would also do it, since the shares then earn 10 % at the last twelve month
 - I do not model stablecoins, which could cut the company's costs or its fees.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+I checked for new loans after the September report on 2026-12-24. No input changed.
+
+- **The $800M loan is no longer due in December 2027.** Western Union borrowed $800M on November 10 to repay it. The new loan runs for three years, to November 2029, which is still inside
+  the forecast. The filing is 0001193125-26-461028.
+
 ## Sources
 
 SEC EDGAR, CIK 1365135 (`facts.json` holds annual figures with accession numbers; it lacks software and stock pay, which are in the 10-K):

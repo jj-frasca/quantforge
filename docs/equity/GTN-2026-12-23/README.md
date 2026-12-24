@@ -82,8 +82,8 @@ before the 2028 election.
 
 I checked when the debt falls due on 2026-12-24. No input changed.
 
-- **$739M of loans fall due in December 2028 and $350M of notes in July 2029.** Cash plus three years of today's earnings would repay about $872M
-  ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)). The loans at the end of 2028 come right after an election year, when cash is highest.
+- **$350M falls due inside the forecast:** $150M of loans in December 2028 and $200M of notes in July 2029. Cash plus today's earnings would cover both ([FINDING-419](../../findings/FINDING-419-debt-due-inside-the-forecast.md)).
+  I first wrote $739M and $350M, which was wrong: those are September's figures, before the October refinancing described above.
 
 ## Sources
 
