@@ -123,6 +123,8 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 | [Dropbox](DBX-2026-12-23/README.md) | 2026-12-23 | $35.80 | +7.3 % | $33 | Fairly priced; steady but flat, with rising debt | February 2027 |
 | [G-III Apparel](GIII-2026-12-23/README.md) | 2026-12-23 | $26.21 | +13.5 % | $29 | Worth watching; cheap if its own brands replace two lost licences | March 2027 |
 | [Thor Industries](THO-2026-12-23/README.md) | 2026-12-23 | $66.65 | +15.0 % | $76 | Worth watching; modest recovery needed, but sales are still falling | March 2027 |
+| [Nexstar Media](NXST-2026-12-23/README.md) | 2026-12-23 | $210.93 | +17.7 % | $258 | Closer look after the July 2027 trial; cheap, but very heavy debt | February 2027, then July |
+| [Six Flags](FUN-2026-12-23/README.md) | 2026-12-23 | $8.99 | −11.5 % | $5 | Avoid; debt is too large for what the parks earn | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
