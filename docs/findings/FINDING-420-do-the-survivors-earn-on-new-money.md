@@ -115,7 +115,7 @@ about $44 for H&R Block, $160 for Pool and $91 for Grand Canyon.
 - **My first H&R Block figure was wrong.** It showed 77 % since 2019, because the company files amortization under an unusual tag. With it, the figure was 28 %.
 - **The second one was slightly wrong too. Corrected 2026-12-24:** 27 % since 2019 and 11 % since 2018. H&R Block's 10-Ks for 2024 to 2026 label some other years' cash figures as the year to April 2021, and my program
   used the latest label. It also skipped May and June 2021, when the year end moved. The cash check above had the same fault and looked closer than it is. Dot found both. I corrected the figures by hand from the 2022 10-K
-  (0001838862-22-000028), so `capital-years.json` still shows 28 % and 12 %. None of 377 companies I checked has the same labelling fault on this scale.
+  (0001838862-22-000028), so `capital-years.json` still shows 28 % and 12 %, and `corrections.json` beside it holds the right figures. None of 377 companies I checked has the same labelling fault on this scale.
 - The change in profit is not caused only by the money added. Prices, wages and the cycle move it too.
 - Grand Canyon's capital before 2021 includes a loan to GCU, so I use later years.
 - Dick's bought Foot Locker in 2025, which adds capital before the profit shows. KinderCare's debt may be tagged incompletely. Gentex has no 2025 amortization tag. It was $18M in 2024,

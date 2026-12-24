@@ -1,6 +1,8 @@
 """Profit earned on the money a company added over several years (FINDING-420)."""
 
 from collections.abc import Iterable, Mapping
+from datetime import date, timedelta
+from itertools import pairwise
 from typing import Any, NamedTuple
 
 from pydantic import BaseModel, ConfigDict
@@ -11,6 +13,7 @@ _MILLION = 1e6
 _AFTER_TAX = 0.75
 # Below this share of the starting capital, the ratio says more about rounding than returns.
 _ENOUGH = 0.05
+_LONGEST_YEAR = timedelta(days=380)
 
 _PROFIT = "OperatingIncomeLoss"
 _BEFORE_TAX = "IncomeLossFromContinuingOperationsBeforeIncomeTaxes"
@@ -87,6 +90,18 @@ def new_money(years: Mapping[str, CapitalYear], first: str, last: str) -> NewMon
     change = end.profit - start.profit
     enough = added > _ENOUGH * abs(start.capital)
     return NewMoney(added, change, _AFTER_TAX * change / added if enough else None)
+
+
+def gaps(ends: Iterable[str]) -> list[tuple[str, str]]:
+    """Neighbouring year ends with time between them that no full year covers.
+
+    Amortization in that time is missing from the money added.
+    """
+    return [
+        (a, b)
+        for a, b in pairwise(sorted(ends))
+        if date.fromisoformat(b) - date.fromisoformat(a) > _LONGEST_YEAR
+    ]
 
 
 def _dollars(facts: Mapping[str, Any], tag: str) -> list[dict[str, Any]]:

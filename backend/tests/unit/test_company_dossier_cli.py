@@ -243,6 +243,7 @@ def test_capital_prints_every_year_and_the_return_on_money_added_since(tmp_path,
     main(["capital", str(saved)])
     printed = json.loads(capsys.readouterr().out)
     assert printed["years"]["2025-12-31"]["equity"] == 1200
+    assert printed["gaps"] == []
     assert printed["since"] == {
         "2024-12-31": {"added": 200, "profit_change": 40, "return_on_added": 0.15}
     }

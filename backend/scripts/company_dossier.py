@@ -27,7 +27,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from app.research.equity.capital_returns import capital_years, new_money
+from app.research.equity.capital_returns import capital_years, gaps, new_money
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.margin_history import (
     five_year_average,
@@ -139,6 +139,7 @@ def main(argv: list[str]) -> None:
             table = {
                 "entity": facts["entityName"],
                 "cik": facts["cik"],
+                "gaps": gaps(years),
                 "years": {end: year.model_dump() for end, year in years.items()},
                 "since": {end: new_money(years, end, last)._asdict() for end in starts},
             }

@@ -80,7 +80,11 @@ I checked StepStone's open-ended US funds on 2026-12-24 against their own SEC re
 - **The venture fund carries the growth, and it slowed too.** New money halved from $1,516M in the June quarter.
 - **That fund leans on one company.** SpaceX is about 5 % of it directly and 11 % through other funds.
 - **It pays StepStone a share of its gains once a year, in December.** $319M was owed in September. My starting revenue leaves this out, because it uses the September quarter. The December quarter will look
-  strong for this reason, but the fee ends if the gains do. The fund gained 14 % in the June quarter and 0.6 % in the next.
+  strong for this reason, but the fee ends if the gains do. The fund gained 11.6 % in the June quarter and 4.1 % in the next.
+- **StepStone's own share price at the payment matters more than I showed.** If the wealth team is owed the same $3.7B and the new units are priced at $30, there are 219M shares and the base case returns 5.9 % a year. At $50 it
+  returns 12.7 %. In practice the debt would move with the share price too, which softens this. Dot found it.
+- **These funds can limit withdrawals.** Private Markets offers to buy back up to 5 % of its shares a quarter, and Venture & Growth up to 2.5 %. So the table shows what was paid out, not all that investors may have wanted.
+- **Corrected 2026-12-24:** the first version of this section said that the venture fund gained 14 % and then 0.6 %. I had worked that out from its size and flows. The figures above are the returns the fund reports.
 - **The debt to the wealth team depends on these funds,** so slower growth lowers both the profit and the debt.
 
 Every quarter is in [`flows.json`](../../evidence/open-ended-fund-flows/flows.json).

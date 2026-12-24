@@ -6,7 +6,12 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.research.equity.capital_returns import CapitalYear, capital_years, new_money
+from app.research.equity.capital_returns import (
+    CapitalYear,
+    capital_years,
+    gaps,
+    new_money,
+)
 
 
 def _year(profit: float, capital: float, **other: float) -> CapitalYear:
@@ -111,3 +116,12 @@ def test_amortization_is_read_from_the_cash_flow_line_when_filed_only_there() ->
         StockholdersEquity=[_row(END, 400)],
     )
     assert capital_years(facts)[END].amortization == 47
+
+
+def test_a_moved_year_end_and_a_missing_year_are_reported() -> None:
+    ends = ["2020-04-30", "2021-04-30", "2022-06-30", "2024-06-30"]
+    assert gaps(ends) == [("2021-04-30", "2022-06-30"), ("2022-06-30", "2024-06-30")]
+
+
+def test_a_53_week_year_is_not_a_gap() -> None:
+    assert gaps(["2022-12-31", "2024-01-06"]) == []

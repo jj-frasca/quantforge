@@ -97,7 +97,9 @@ I checked the open-ended funds on 2026-12-24 against their own SEC reports. No i
 | Net assets, $M | 4,757 | 6,714 |
 
 - **Net new money fell 44 %.** It is still about 4 % of the fund each quarter, so the fund is growing.
-- **The fund's investments gained about nothing last quarter,** after 6.7 % in the quarter before. Half of its FY2026 fees were a share of gains.
+- **The fund's half-year report shows the same trend.** From April to September new money was 5.0 times withdrawals, against 11.1 times a year earlier. That count leaves out moves between share classes, which the monthly figures include.
+- **It offers to buy back up to 5 % of its shares a quarter,** and in the last completed offers I read it accepted every request. Net new money can stay positive if that limit is reached, so the ratio would then hide unmet demand.
+- **The fund's investments gained about nothing last quarter,** after 6.6 % in the quarter before. Half of its FY2026 fees were a share of gains.
 - **The test above, new money at twice withdrawals, is still met.** December's figures are due at the end of February.
 - **Corrected:** the first version said that withdrawals rose to $0.9B against $2.3B coming in. Those figures cover all its funds, and the $0.9B includes money that older funds return to clients by design. Dot found this.
 - **It has promised $297M more to its own funds,** which I had not mentioned. If a quarter of that is lost, the base case returns 10.4 % instead of 10.9 %. Dot found this too.
@@ -117,5 +119,5 @@ Every quarter for eight funds is in [`flows.json`](../../evidence/open-ended-fun
 SEC EDGAR, CIK 1433642 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-30: 0001433642-26-000053; 10-Q (fees, withdrawals, loans): 0001433642-26-000056
 - 10-K for FY2026 (large funds, clients): 0001433642-26-000019; new roles: 0001433642-26-000048
-- US fund: annual report 0001213900-26-066804; monthly flows (form N-PORT) for September 2026 and 2025, with accession numbers in `flows.json`
+- US fund: annual report 0001213900-26-066804; half-year report 0001213900-26-126896; offers to buy back shares 0001213900-26-072028 and 0001213900-26-107854; monthly flows (form N-PORT) for September 2026 and 2025, with accession numbers in `flows.json`
 - StepStone results for the same quarter: 0001628280-26-071031
