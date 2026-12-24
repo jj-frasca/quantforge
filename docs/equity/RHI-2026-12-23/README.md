@@ -81,6 +81,19 @@ I checked this page against the September report on 2026-12-24. The figures matc
 - The base margin of 5 % is more than twice today's, but below the company's own five-year average
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+**I also compared it with US jobs data on 2026-12-24.** The government counts temporary workers every month, and that count has moved with Robert Half's sales since 2010 (correlation 0.88 over 66 quarters, 0.81 without 2020 and 2021).
+
+| Change from a year earlier | March 2026 | June 2026 | September 2026 | October | November |
+|---|---|---|---|---|---|
+| Temporary jobs in the US | −2 % | −1 % | +1 % | +1.9 % | +1.8 % |
+| Robert Half's sales | −4 % | −2 % | +0.4 % | not reported | not reported |
+
+- **The recovery is not only the company's story.** Temporary jobs have not been below the year before since June, after falling for three and a half years.
+- **It is still slow.** The base case needs sales to grow 5 % a year. The jobs data points to about 1.5 % this quarter, and the company's forecast to about 3 %. Past misses of this method averaged 2.4 points, so the two do not disagree.
+- **It says nothing about AI and office work.** The count covers all temporary jobs, including factories and warehouses, and Protiviti is about 36 % of sales. The figures are also revised each February.
+
+The view stays "watch". Data: series TEMPHELPS from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/TEMPHELPS), three-month averages for quarters.
+
 ## Sources
 
 [Staffing Industry Analysts on the third quarter](https://www.staffingindustry.com/news/global-daily-news/robert-half-staffing-revenue-up-in-q3-for-first-time-since-2022).

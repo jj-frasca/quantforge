@@ -79,6 +79,21 @@ I checked the cash flow statement, share count and spending forecast against the
 - The assumed margin of 4.8 % is below the five-year average of 6.1 %. That average includes the 2021 boom, so it is not strong support
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+**I also compared it with US sales at sporting goods stores on 2026-12-24.** The Census Bureau publishes them every month.
+
+| Nine months to October 2026 | Change from a year earlier |
+|---|---|
+| All US sporting goods stores | +7.7 % |
+| Academy, all stores | +4.6 % |
+| Academy, stores open more than a year | +0.9 % |
+
+- **Academy is growing more slowly than its industry, even with its new stores.** This counts against the base case, which assumes 4 % growth a year.
+- **The industry slowed after the summer.** Its sales rose 10 % in the three months to July and 5 % in the three to October. The football World Cup may have helped the summer, but the data does not show why.
+- **Over three years the picture is similar.** From fiscal 2022 to 2025 industry sales were flat, while Academy's fell 5 %.
+- The Census figures leave out sellers that are mainly online, and they are revised later.
+
+The view stays "watch", with one more reason for care. Data: series MRTSSM45111USN from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/MRTSSM45111USN).
+
 ## Sources
 
 - Results for the quarter to 2026-10-31 and forecast: 0001817358-26-000160
