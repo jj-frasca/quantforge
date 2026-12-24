@@ -20,6 +20,7 @@ Sally Beauty sells hair colour and care products. Sally stores serve shoppers, a
 - **It is refitting stores.** It had refreshed or opened 80 by September and plans 100 more next year. Capital spending rises from $112M to about $140M.
 - **It buys its own shares:** $114M in 12 months, about 7 % of the company at this price.
 - **Debt is $795M** against $158M of cash. $195M is due in 2030 and $600M in 2032.
+- **The finance chief is new.** Adrianne Lee, from Bed Bath & Beyond, started in April 2026.
 
 ## Three cases to late 2029
 

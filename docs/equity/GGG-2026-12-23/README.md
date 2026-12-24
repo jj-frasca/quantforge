@@ -24,6 +24,7 @@ Graco makes paint sprayers for contractors, and pumps and dispensers for factori
   a rapid buyback of about 5 % of its shares. It had $624M of cash and almost no debt a year ago. It now owes about $600M net.
 - **It paid a full price for Valco:** about 14 times 2025 profit before interest, tax and depreciation.
 - **Demand is mixed.** Sales to professional painters grew. Sales in Europe fell in one small division, while Asian chip-equipment demand rose.
+- **The finance chief is new.** Sanjiv Gupta, from General Motors, started in April 2026.
 
 ## Three cases to late 2029
 

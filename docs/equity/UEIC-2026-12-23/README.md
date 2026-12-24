@@ -21,6 +21,7 @@ The company makes television remote controls, mostly for cable companies, and wa
 - **It pays tax while it makes losses.** It paid $3.0M in nine months, because some countries tax profits that others offset.
 - **It has more cash than debt.** It holds $41M and owes $20M. Only $12M of the cash is in North America, and most of the debt is a loan from the Bank of China that is renewed each year.
 - **A large holder is leaving.** Immersion cut its stake to 4.2 % in December, which may have pushed the price down.
+- **All three top managers changed in August.** Wade Jenke became chief executive, Raymond Ho finance chief and Joseph Haughawout head of operations.
 
 ## Three cases to late 2029
 

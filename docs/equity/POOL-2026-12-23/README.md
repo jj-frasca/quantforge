@@ -27,6 +27,8 @@ Pool Corporation is the largest wholesaler of swimming-pool supplies. It sells t
 - **It buys back stock:** $380M in the last year. Debt is moderate at 1.8 times profit, against a limit of 3.25.
 - **It agreed in November to buy Team Horner,** a Florida wholesaler with 18 branches. It did not give a price. The deal should close in
   early 2027.
+- **The chief executive left suddenly.** On May 4, 2026 the company and Peter Arvan agreed that Arvan would leave the same day. The successor, John Watwood, had
+  joined in January from Motion Industries. Another senior manager retires at the end of December.
 
 ## Three cases to late 2029
 

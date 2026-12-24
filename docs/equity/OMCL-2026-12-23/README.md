@@ -20,6 +20,7 @@ Omnicell makes the locked cabinets that hold medicines on hospital wards, and th
 - **Profit is recovering.** Adjusted profit before depreciation should be $187M to $193M this year. The company raised that forecast in October.
 - **A new cabinet, Titan XT, is on sale.** The company hopes hospitals will replace older ones over several years. It gives a wide range for this year's orders, $425M to $560M.
 - **It has more cash than debt**: $315M against $172.5M of convertible notes due in 2029.
+- **There is a new president.** Nnamdi Njoku, the head of operations, took the role on July 1, 2026. Randall Lipps remains chief executive.
 
 ## Three cases to late 2029
 

@@ -20,6 +20,8 @@ Levi's sells jeans and other clothing through its own stores and websites (45 % 
 - **Tariff refunds lifted profit.** It recorded $79M of refunds last quarter and spent $25M of that on extra marketing and price cuts.
 - **It aims for a 15 % adjusted operating margin.** The forecast for 2026 is about 12.1 %, up from 11.4 % in 2025.
 - **Debt is modest.** It owes $1.05B, due in 2030 and 2031, and holds $779M of cash and short-term investments.
+- **The finance chief is new.** John Vandemore, from Skechers, started on November 1, 2026.
+- **Hackers copied company files in August.** The company said no customer data was affected.
 
 ## Three cases to late 2029
 

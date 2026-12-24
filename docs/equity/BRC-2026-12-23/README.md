@@ -20,6 +20,7 @@ Brady makes labels, signs and printers that factories use to mark wires, pipes a
 - **It forecasts adjusted earnings** of $6.25 to $6.75 a share for the year to July 2027, up from $5.29. That leaves out $130M a year of accounting costs from purchases, which use no cash.
 - **Cash was weak last quarter**, at $4M after capital spending, because of costs to close the purchase.
 - **One family member controls all the votes.** The shares sold to the public have none.
+- **The chief executive is new.** Vineet Nargolwala, until then a board member, replaced Russell Shaller on June 8, 2026. Shaller retired.
 
 ## Three cases to late 2029
 

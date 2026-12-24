@@ -20,7 +20,7 @@ SAIC runs and builds computer systems for the US government, mostly for defense,
 - **It raised its forecast** for the year to January 2027: revenue of about $7.375B, adjusted earnings of about $11.50 a share, and more than $600M of cash after capital spending.
 - **It paused buybacks last quarter**, after $390M in 12 months, and bought a small encryption software company for $62M.
 - **Debt is $2.5B** against $195M of cash. It has also sold $164M of unpaid bills to a bank.
-- **The top team is new.** A new finance chief started on December 7.
+- **The top team is new.** James Reagan became chief executive in February 2026, after four months as a stand-in. A new finance chief started on December 7.
 - **The Justice Department is investigating.** SAIC received subpoenas in 2022 and 2023 in a criminal competition case that is still open.
 
 ## Three cases to late 2029

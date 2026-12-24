@@ -232,6 +232,9 @@ The assumed index return is 8 % a year for all of them.
   five-year average in the dossier. If the base margin is well above it, say why it should last. Unusually good margins mostly fade
   within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)).
 - Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.
+- Read every 8-K of the past year for changes of chief executive or finance chief, and name them. A check on 2026-12-24 found eleven
+  pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
+- Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.
 - At a review, add a new dated folder. Never edit an old one's inputs, so that each view can be marked

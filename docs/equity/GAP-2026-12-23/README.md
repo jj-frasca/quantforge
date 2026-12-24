@@ -29,6 +29,8 @@ of the following year.
   to the high teens for the rest of the fiscal year.
 - **The balance sheet is strong.** It holds $2,972M of cash and short-term investments, about $8 a share, against $1,500M of
   notes at under 4 %, due in 2029 and 2031. It also spent $601M this year on buybacks.
+- **Old Navy has a new head.** Michael Francis, a marketing executive, replaced Haio Barbeito on November 2, 2026, just before the
+  holidays. Old Navy is the brand my stress case worries about.
 
 ## Three cases to late 2029
 

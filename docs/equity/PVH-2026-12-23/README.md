@@ -21,6 +21,7 @@ PVH owns the Calvin Klein and Tommy Hilfiger clothing brands. Europe, the Middle
 - **It is cutting costs again.** It is removing about 4 % of its jobs. It expects savings of at least $100M in 2027 and $150M a year from 2028. It says the 2027 savings will only replace the missing refund.
 - **China could still punish it.** China put PVH on a list of "unreliable" companies in February 2025 and has taken no action since. China brought in 6 % of sales and 20 % of profit in 2025.
 - **It buys back many shares.** It plans $300M in 2026, about 8 % of its value. Net debt is modest at about $1.5B.
+- **The finance chief is new.** Alexis Rollier, from Sephora, was due to start in early September 2026. An interim had covered the role since January.
 
 ## Three cases to late 2029
 

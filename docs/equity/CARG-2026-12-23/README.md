@@ -30,6 +30,7 @@ Cash figures for 2023 to 2025 include CarOffer, a wholesale business that lost m
   diluted shares from 114M in 2023 to 90M. A new $250M program was approved for 2027.
 - **The balance sheet is simple.** There is $165M of cash and no borrowing.
 - **One holder decides.** The founder and executive chair holds a majority of the votes.
+- **The finance chief is new.** Matthew Mandel started on October 19, 2026. The chief executive had covered the role since March 2025.
 
 ## Three cases to late 2029
 
