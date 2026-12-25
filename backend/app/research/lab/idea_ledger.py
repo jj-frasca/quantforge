@@ -27,6 +27,8 @@ class Line:
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
+    if name in batch.screen.get("overturned", ()):
+        return "Supported once, then failed a stricter test", None
     if name in batch.screen.get("supported", ()):
         return "**Supported**, not yet a lead", None
     if name not in batch.screen["survivors"]:

@@ -66,6 +66,17 @@ BATCHES = (
 )
 
 
+# Supported ideas that had a stricter test of their own (ADR-511).
+FOLLOW_UPS = {"partners_year": "FINDING-433"}
+
+
+def _failed_follow_up(evidence: Path, idea: str) -> bool:
+    if idea not in FOLLOW_UPS:
+        return False
+    saved = json.loads((evidence / FOLLOW_UPS[idea] / "result.json").read_text())
+    return not saved["supported"]
+
+
 def _screen(folder: Path, idea: str) -> dict[str, Any]:
     """The first stage, or the whole result of a batch or single `idea` that looked only once."""
     once = folder / "result.json"
@@ -78,7 +89,13 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
             for name, result in saved["ideas"].items()
         ]
         supported = [name for name, result in saved["ideas"].items() if result["supported"]]
-        return {"results": rows, "survivors": [], "supported": supported}
+        overturned = [name for name in supported if _failed_follow_up(folder.parent, name)]
+        return {
+            "results": rows,
+            "survivors": [],
+            "supported": supported,
+            "overturned": overturned,
+        }
     if single := saved.get("together", saved if "p_vs_market" in saved else None):
         p = max(single["p_vs_market"], single.get("p_vs_large", 0.0))
         return {"results": [{"name": idea, "family": idea, "p": p}], "survivors": []}

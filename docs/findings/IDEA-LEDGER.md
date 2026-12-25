@@ -209,4 +209,4 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 |---|---|---|---|---|---|
 | customers month | Good news for an industry's customers reaches its own price a month late. | 1 | 0.5266 |  | Rejected |
 | suppliers month | Good news for an industry's suppliers reaches its own price a month late. | 1 | 0.4202 |  | Rejected |
-| partners year | The same news spreads over many months, and is cheaper to follow slowly. | 1 | 0.0045 |  | **Supported**, not yet a lead |
+| partners year | The same news spreads over many months, and is cheaper to follow slowly. | 1 | 0.0045 |  | Supported once, then failed a stricter test |

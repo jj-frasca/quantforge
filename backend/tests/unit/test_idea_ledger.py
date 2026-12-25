@@ -64,6 +64,17 @@ def test_a_supported_idea_is_not_called_a_lead() -> None:
     assert "| 3 | 4 | 2 | 0 |" in render([once])
 
 
+def test_a_supported_idea_that_failed_its_follow_up_says_so() -> None:
+    screen = {**_batch().screen, "survivors": [], "supported": ["a_2"], "overturned": ["a_2"]}
+    line = lines(_batch(confirm=None, screen=screen))[0]
+    assert line.outcome == "Supported once, then failed a stricter test"
+
+
+def test_a_saved_follow_up_decides_the_line() -> None:
+    assert "| **Supported**" not in script.build()
+    assert "Supported once, then failed a stricter test" in script.build()
+
+
 def test_a_missing_idea_is_refused() -> None:
     with pytest.raises(ValueError, match="differ"):
         lines(_batch(reasons={"a": "", "b": ""}))
