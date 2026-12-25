@@ -38,12 +38,19 @@ def _is_full_year(row: dict[str, Any]) -> bool:
     return 350 <= (end - start).days <= 380
 
 
+def _restates_years(row: dict[str, Any]) -> bool:
+    # Proxy statements tag years in the wrong units or before minority interests, and some
+    # quarterly reports date a quarter as a full year.
+    form = row["form"].removesuffix("/A")
+    return form != "10-Q" and not form.endswith(("14A", "14C"))
+
+
 def annual_series(facts: dict[str, Any], tag: str) -> dict[str, FiledFigure]:
     """Full-year figures (52 or 53 weeks) by period end."""
-    series: dict[str, FiledFigure] = {}
-    for row in _rows(facts, tag):
-        if "start" in row and _is_full_year(row):
-            series[row["end"]] = FiledFigure(row["val"], row["accn"], row["filed"])
+    years = [r for r in _rows(facts, tag) if "start" in r and _is_full_year(r)]
+    # A stable sort: the latest filing still wins within each group.
+    years.sort(key=_restates_years)
+    series = {r["end"]: FiledFigure(r["val"], r["accn"], r["filed"]) for r in years}
     return dict(sorted(series.items()))
 
 

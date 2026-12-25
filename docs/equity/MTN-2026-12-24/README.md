@@ -78,6 +78,14 @@ They are in `inputs-skiers.json`, written before either file was run.
 - Snow cannot be forecast.
 - Cash is highest after passes are sold and lowest in the summer. I used October figures.
 
+## Second check
+
+I checked the net income line against the annual reports on 2026-12-25. No input or case changed.
+
+- **Net income for shareholders was $231M in 2024 and $280M in 2025, not $246M and $298M.** The larger figures include the share that belongs to outside partners in some resorts. The $148M for 2026 already leaves it out.
+- So profit fell 47 % last year, not 50 %.
+- The mistake came from the proxy statement, which files the larger figures under the same name. The tool that reads SEC data now prefers annual reports.
+
 ## Sources
 
 The 10-Q to October 31, 2026, the 10-K for the year to July 31, 2026, the results release and call of December 9, and the 8-K of December 18.

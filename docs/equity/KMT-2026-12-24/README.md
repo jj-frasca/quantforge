@@ -71,6 +71,13 @@ They are in `inputs-china.json`. I corrected both files once after the first run
 - `margins.json` shows a five-year average of 0.7 %. Cash spent on dear stock distorts 2026. The 2022 figure is also unusually low.
 - I did not find how much of the stock is sold already at fixed prices.
 
+## Second check
+
+I checked the net income line against the annual reports on 2026-12-25. No input or case changed.
+
+- **The 2026 figure should be $342M, not $350M.** The $350M includes the share that belongs to outside partners. The other years in the row leave that share out.
+- The mistake came from the proxy statement, which files the larger figure under the same name. The tool that reads SEC data now prefers annual reports.
+
 ## Sources
 
 The 10-Q to September 2026, the 10-K for the year to June 2026, and the results release and call of November 4. Tungsten prices in China and the West are from trade news reports of November and December 2026.
