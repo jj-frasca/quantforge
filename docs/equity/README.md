@@ -207,6 +207,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [NNN REIT](NNN-2026-12-24/README.md) | 2026-12-24 | $41.67 | +6.5 % | $38 | Wait for about $30.50 to $38; careful landlord with many small tenants, little room for higher interest rates | February 2027 |
 | [Encore Capital](ECPG-2026-12-24/README.md) | 2026-12-24 | $97.82 | +8.9 % | $95 | Fair price, look again near $76 to $95; best collector of the two, but part of its profit is a raised forecast; −45 % if collections miss | Late February 2027 |
 | [PRA Group](PRAA-2026-12-24/README.md) | 2026-12-24 | $11.19 | +12.4 % | $12 | Avoid until US collections beat the forecast again; thin profit and heavy debt could leave nothing | Late February to early March 2027 |
+| [ESAB](ESAB-2026-12-24/README.md) | 2026-12-24 | $78.48 | +5.1 % | $68 | Wait near $51 to $68; almost all growth is bought, and debt nearly doubled; −34 % if orders fall | Late February 2027 |
+| [Lincoln Electric](LECO-2026-12-24/README.md) | 2026-12-24 | $264.42 | +4.1 % | $224 | Wait near $182 to $224; the better welding company with strong orders, at about 26 times profit | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
