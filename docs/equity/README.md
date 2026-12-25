@@ -95,6 +95,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Kirby](KEX-2026-12-24/README.md) | 2026-12-24 | $127.81 | +8.8 % | $124 | Good business at a nearly fair price; wait for $98 to $124, −29 % to −23 % if demand falls | February 2027 |
 | [CoreCivic](CXW-2026-12-24/README.md) | 2026-12-24 | $31.30 | +5.9 % | $28 | Worth watching near $23 to $28; the safer private prison company, −14 % to −9 % if detention falls back | February 2027 |
 | [GEO Group](GEO-2026-12-24/README.md) | 2026-12-24 | $32.92 | +2.8 % | $27 | Wait for about $22 to $27; the price counts on new contracts, −27 % to −21 % if detention falls back | February 2027 |
+| [PROG Holdings](PRG-2026-12-24/README.md) | 2026-12-24 | $46.03 | +10.2 % | $46 | Worth watching near $37; a fair price, but −32 % to −24 % if more customers stop paying, and a short seller attacks its fastest growing part | February 2027 |
+| [NewMarket](NEU-2026-12-24/README.md) | 2026-12-24 | $695.57 | +5.0 % | $605 | Wait for about $507 to $605; very good business with shrinking volumes, −21 % to −16 % if costs rise too | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
