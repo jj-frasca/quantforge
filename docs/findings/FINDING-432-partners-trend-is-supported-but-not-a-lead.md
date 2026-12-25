@@ -28,6 +28,8 @@ ADR-510 asks for a new record with a stricter test. It should answer four questi
 3. Does it beat the S&P 500 total return?
 4. Does it survive a count of every idea tried?
 
+**The fourth is already answered: no.** By ADR-499's rule for 178 settings, the idea's ratio of 0.47 becomes −0.30. If all the spread among earlier results were luck, it would be +0.09. The rule stands, so this idea cannot become a lead on past data. [ADR-511](../adr/ADR-511-partners-follow-up.md) asks the first two questions, only to decide whether the idea deserves a test on future months. It leaves out the third, because the answer could no longer change anything.
+
 ## Limits
 
 - The returns are today's revised history. French's industries cannot be bought directly.

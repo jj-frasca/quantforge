@@ -1,5 +1,7 @@
 """One fixed batch of three ideas about news from customers and suppliers (ADR-510)."""
 
+from collections.abc import Mapping
+
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
@@ -122,9 +124,17 @@ def _news(returns: Array, links: Array) -> Array:
     return np.where(weight > 0.0, total / np.where(weight > 0.0, weight, 1.0), np.nan)
 
 
-def scores(industries: IndustryPanel, sales: pd.DataFrame) -> dict[str, pd.DataFrame]:
+def to_industries(industries: IndustryPanel, groups: pd.DataFrame) -> pd.DataFrame:
+    """Gives every industry the figure of its group."""
+    found = {name: groups[group] for group, members in GROUPS.items() for name in members}
+    return pd.DataFrame(found).reindex(columns=industries.value.columns)
+
+
+def scores(
+    industries: IndustryPanel, sales: pd.DataFrame, printed: Mapping[int, int] = PRINTED
+) -> dict[str, pd.DataFrame]:
     """What each industry's customers and suppliers earned, by the newest table in print."""
-    if set(sales["table"]) != set(PRINTED):
+    if set(sales["table"]) != set(printed):
         raise ValueError("the sales must cover every registered table")
     if (sales["seller"] == sales["buyer"]).any() or not (sales["value"] > 0.0).all():
         raise ValueError("sales must be positive and between different groups")
@@ -133,21 +143,16 @@ def scores(industries: IndustryPanel, sales: pd.DataFrame) -> dict[str, pd.DataF
     names = list(GROUPS)
     empty = pd.DataFrame(np.nan, month.index, names)
     found = {idea: empty.copy() for idea in REASONS}
-    for table, printed in sorted(PRINTED.items()):
+    for table, year_printed in sorted(printed.items()):
         rows = sales[sales["table"] == table]
         matrix = rows.pivot(index="seller", columns="buyer", values="value")
         sold = matrix.reindex(index=names, columns=names).fillna(0.0).to_numpy(np.float64)
-        now = month.index >= pd.Period(f"{printed}-12", "M")
+        now = month.index >= pd.Period(f"{year_printed}-12", "M")
         for idea, links in (("customers_month", sold), ("suppliers_month", sold.T)):
             found[idea].loc[now] = _news(month.to_numpy(np.float64)[now], links)
         both = [_news(year.to_numpy(np.float64)[now], links) for links in (sold, sold.T)]
         found["partners_year"].loc[now] = (both[0] + both[1]) / 2.0
-    return {
-        idea: pd.DataFrame(
-            {name: frame[group] for group, members in GROUPS.items() for name in members}
-        ).reindex(columns=industries.value.columns)
-        for idea, frame in found.items()
-    }
+    return {idea: to_industries(industries, frame) for idea, frame in found.items()}
 
 
 def _hold(industries: IndustryPanel, weights: Array) -> tuple[pd.Series, float]:

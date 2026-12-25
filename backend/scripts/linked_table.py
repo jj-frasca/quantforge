@@ -1,14 +1,14 @@
-"""Build the sales between industry groups used by ADR-510.
+"""Build the sales between industry groups used by ADR-510, or by ADR-511 with --early.
 
-Usage: PYTHONPATH=. uv run python scripts/linked_table.py OUT_CSV_GZ FOLDER
+Usage: PYTHONPATH=. uv run python scripts/linked_table.py OUT_CSV_GZ FOLDER [--early]
 
 FOLDER holds the unpacked tables from https://www.bea.gov/industry/historical-benchmark-input-output-tables
-under the names in SOURCES. Each is the use table: sales of a commodity (row) to an industry (column).
+under the names below. Each is the use table: sales of a commodity (row) to an industry (column).
 """
 
 import argparse
 import gzip
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -23,6 +23,13 @@ SOURCES = {
     1987: "TBL2-87.DAT",
     1992: "IOUSE.TXT",
 }
+EARLY_SOURCES = {
+    1947: "1947 Transactions 85-level Data.txt",
+    1958: "1958 Transactions 85-level Data.txt",
+    1963: "1963 Transactions 85-level Data.txt",
+}
+# In the two oldest tables this code meant research, not restaurants.
+OLD_RESEARCH = {(1947, "74"), (1958, "74")}
 # The bureau's two-digit industries, matched to Ken French's by name. A letter marks a part.
 CODES: dict[str, str] = {
     "Agric": "1 2 3 4",
@@ -85,37 +92,41 @@ def cells(year: int, line: str) -> tuple[str, str, float]:
         seller, buyer, _, value, *_ = line.split(",")
         return seller, buyer, float(value)
     seller, buyer, value, *_ = line.split()
-    return seller, buyer, float(value)
+    return seller, buyer, float(value) / (1000.0 if year in EARLY_SOURCES else 1.0)
 
 
 def sales(year: int, text: str) -> Iterator[tuple[int, str, str, float]]:
     for line in text.splitlines():
         if line.strip():
             seller, buyer, value = cells(year, line)
+            if {(year, seller), (year, buyer)} & OLD_RESEARCH:
+                continue
             pair = group_of(seller), group_of(buyer)
             if pair[0] and pair[1] and pair[0] != pair[1] and value > 0.0:
                 yield year, pair[0], pair[1], value
 
 
-def build(folder: Path) -> pd.DataFrame:
+def build(folder: Path, sources: Mapping[int, str] = SOURCES) -> pd.DataFrame:
     rows = [
         row
-        for year, name in SOURCES.items()
+        for year, name in sources.items()
         for row in sales(year, (folder / name).read_text(encoding="latin1"))
     ]
     table = pd.DataFrame(rows, columns=["table", "seller", "buyer", "value"])
     if not set(table["seller"]) | set(table["buyer"]) <= set(GROUPS):
         raise ValueError("a group has no industry")
     summed = table.groupby(["table", "seller", "buyer"], as_index=False)["value"].sum()
-    return summed.round({"value": 1})
+    rounded = summed.round({"value": 1})
+    return rounded[rounded["value"] > 0.0]
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--early", action="store_true")
     args = parser.parse_args(argv)
-    text = build(args.folder).to_csv(index=False)
+    text = build(args.folder, EARLY_SOURCES if args.early else SOURCES).to_csv(index=False)
     args.out.write_bytes(gzip.compress(text.encode(), mtime=0))
 
 
