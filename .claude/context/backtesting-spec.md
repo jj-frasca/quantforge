@@ -1136,6 +1136,16 @@ Do not restore another automated commit/push path for the research pool.
 
 ---
 
+## Scoring-only paper observation (ADR-464)
+
+`scripts/paper_observe.py --session YYYY-MM-DD --output NEW_DIR` scores a copy of the paper book
+locally from yfinance. It uses no credentials, never writes to the checkout, and no hosted workflow
+may call it, because a successful "Paper forward accrual" run starts the broker job. It labels each
+active row and reports separately whether the source reached the session, whether a forward bar for
+it was measured, and whether earlier dated history was preserved; session sequence and vendor
+finality stay `unknown`. Never infer measurement from `as_of` or preservation from a bar count. Dot
+decides when it runs. Its scores are not comparable with the Alpaca scores in the production book.
+
 ## Ordinary discovery fundamentals coverage (ADR-465)
 
 `shard_hunt.py` emits one aggregate receipt per shell invocation after the hunt
