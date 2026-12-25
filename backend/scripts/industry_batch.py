@@ -12,8 +12,6 @@ import hashlib
 import zipfile
 from pathlib import Path
 
-import pandas as pd
-
 from app.research.lab.industry_batch import (
     IndustryPanel,
     ScreenResult,
@@ -21,6 +19,7 @@ from app.research.lab.industry_batch import (
     confirm,
     screen,
 )
+from app.research.lab.sp500 import fetch_total_return_closes, month_returns
 
 INDUSTRY_SHA256 = "13935b0f6e099f8c37561e111a9c4c4e8658b9be53e52db540f96ff3c8c1522e"
 FACTOR_SHA256 = "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba"
@@ -36,20 +35,6 @@ def _read(path: Path, digest: str) -> str:
 
 def load_panel(industry_zip: Path, factor_zip: Path) -> IndustryPanel:
     return build_panel(_read(industry_zip, INDUSTRY_SHA256), _read(factor_zip, FACTOR_SHA256))
-
-
-def month_returns(closes: pd.Series) -> pd.Series:
-    """Daily closes -> returns between month-end closes."""
-    month = pd.DatetimeIndex(closes.index).tz_localize(None).to_period("M")
-    return closes.groupby(month).last().pct_change()
-
-
-def fetch_total_return_closes() -> pd.Series:
-    import yfinance as yf  # type: ignore[import-untyped]
-
-    history = yf.Ticker("^SP500TR").history(start="1999-12-01", auto_adjust=False)
-    closes: pd.Series = history["Close"]
-    return closes
 
 
 def main(argv: list[str] | None = None) -> None:
