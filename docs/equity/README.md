@@ -139,6 +139,10 @@ Crocs is among the companies in bold only because its page has no file of record
 | [NCR Voyix](VYX-2026-12-24/README.md) | 2026-12-24 | $8.25 | +7.5 % | $7.70 | Not a buy; debts, preferred shares and pensions come first; −100 % to −40 % if customers leave | Late February 2027 |
 | [Interparfums](IPAR-2026-12-24/README.md) | 2026-12-24 | $124.57 | +0.4 % | $95 | Wait for about $73 to $95; three licences with 47 % of sales end in 2030 and 2031; −21 % to −14 % if the perfume boom ends | Early March 2027 |
 | [e.l.f. Beauty](ELF-2026-12-24/README.md) | 2026-12-24 | $96.14 | +4.1 % | $82 | Wait for about $58 to $82; growing fast at a full price; −27 % to −17 % if young shoppers move on | Early February 2027 |
+| [Central Garden & Pet](CENT-2026-12-24/README.md) | 2026-12-24 | $35.26 | +13.4 % | $39 | Worth watching, better near $30; almost no net debt; the class without votes (CENTA) costs 10 % less; −14 % to −7 % if shoppers cut back | Early February 2027 |
+| [Scotts Miracle-Gro](SMG-2026-12-24/README.md) | 2026-12-24 | $51.93 | +3.7 % | $43 | Wait for about $29 to $43; recovering, but owes $2B; −42 % to −26 % if shoppers cut back | Late January 2027 |
+| [Brunswick](BC-2026-12-24/README.md) | 2026-12-24 | $72.04 | +6.3 % | $65 | Wait for about $48 to $65; engines, parts and boats; −49 % to −37 % if boat sales fall again | Late January 2027 |
+| [Malibu Boats](MBUU-2026-12-24/README.md) | 2026-12-24 | $20.21 | +18.6 % | $25 | Not yet; a bet on recovery, better near $18; worth nothing if boat sales fall again | Late February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
