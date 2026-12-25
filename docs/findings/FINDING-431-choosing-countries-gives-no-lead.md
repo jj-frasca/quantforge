@@ -25,6 +25,10 @@ Figures are in dollars, after 15 % tax on foreign dividends and trading costs of
 - 61 years are few for this. By simulation, a true ratio of 0.3 would have passed only about four times in ten. The best ratio here was 0.15.
 - The figures are today's revised history, and the list holds only countries that are rich today.
 - Funds for single countries exist only since about 1996. The good years came before that.
+- The tax of 15 % and the trading cost are assumptions, not what a real fund paid.
+- The data licence bars commercial use. No trading rule may be built on this data, and I will not use it for new ideas unless someone confirms that the use is allowed.
+
+Exchange rates in the data are year-end rates, like the share prices. I checked 13 of them, for example $1.51 for a pound in 1992, when the average for the year was about $1.77.
 
 I will not try other spans, numbers of countries or combinations on this data.
 

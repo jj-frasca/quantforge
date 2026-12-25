@@ -75,6 +75,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [AutoNation](AN-2026-12-24/README.md) | 2026-12-24 | $179.11 | +7.4 % | $167 | Wait for $130 to $165; buybacks hide falling profit, and −16 % to −7 % if car sales and loan commissions fall further | February 2027 |
 | [Asbury](ABG-2026-12-24/README.md) | 2026-12-24 | $207.96 | +2.6 % | $169 | Avoid at this price; profit per new car is still far above 2019, −31 % to −20 % if most of that goes | February 2027 |
 | [First American](FAF-2026-12-24/README.md) | 2026-12-24 | $59.95 | +13.1 % | $65 | Follow closely; title insurer at 8 times earnings, but orders are falling now, −5 % to −2 % if they stay low | February 2027 |
+| [Primerica](PRI-2026-12-24/README.md) | 2026-12-24 | $261.79 | +11.8 % | $275 | Follow closely; seller of life insurance and funds at 10 times earnings, −5 % to +1 % if share prices fall by a third | February 2027 |
 | [Stewart](STC-2026-12-24/README.md) | 2026-12-24 | $46.47 | +3.2 % | $38 | Avoid, look again near $30; spends far more than depreciation, and −33 % to −24 % if orders stay low | February 2027 |
 | [Sallie Mae](SLM-2026-12-24/README.md) | 2026-12-24 | $15.52 | +19.9 % | $20 | Follow, wait for proof; needs loan sales to return, −13 % to −6 % if they do not and defaults rise | January 2027 |
 | [OneMain](OMF-2026-12-24/README.md) | 2026-12-24 | $54.91 | +16.2 % | $65 | Follow closely; late payments are falling, but heavy debt and −17 % to −11 % in a recession | February 2027 |
@@ -166,6 +167,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Franklin Electric](FELE-2026-12-24/README.md) | 2026-12-24 | $101.71 | +7.5 % | $95 | Wait for about $73 to $95; borrowed to buy two pump makers; −20 % to −13 % if homes and farms buy fewer pumps | Late February 2027 |
 | [Vail Resorts](MTN-2026-12-24/README.md) | 2026-12-24 | $124.85 | +10.4 % | $126 | Worth watching; better near $94; 12 % fewer passes sold after a poor winter, heavy debt; −33 % to −20 % if winters stay poor | Mid-January, then March 2027 |
 | [Elanco](ELAN-2026-12-24/README.md) | 2026-12-24 | $26.94 | +0.7 % | $21 | Wait for about $15 to $21; strong growth, high price; −36 % to −25 % if rivals take the new drug sales | Late February 2027 |
+| [Phibro](PAHC-2026-12-24/README.md) | 2026-12-24 | $35.49 | +2.1 % | $28 | Wait for about $18 to $28; profit has not turned into cash, −64 % to −40 % if limits on feed antibiotics spread | Early February 2027 |
 | [Neogen](NEOG-2026-12-24/README.md) | 2026-12-24 | $10.74 | +3.1 % | $9 | Wait for about $6 to $9; moving its main product to a new plant; −48 % to −36 % if that goes wrong | Early January 2027 |
 | [National Vision](EYE-2026-12-24/README.md) | 2026-12-24 | $18.76 | +7.0 % | $17 | Wait for about $13 to $17; thin margins and 5.6 % fewer visits; −39 % to −30 % if cash-paying customers keep leaving | Late February 2027 |
 | [Sensient](SXT-2026-12-24/README.md) | 2026-12-24 | $124.84 | +4.7 % | $108 | Wait for about $73 to $108; natural colours grow fast, but the state ban behind the 2028 date is blocked; −29 % to −18 % if the switch stalls | Mid-February 2027 |

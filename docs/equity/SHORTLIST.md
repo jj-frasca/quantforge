@@ -1,6 +1,6 @@
 # Shortlist
 
-**39 of 349 companies pass both tests.** This page is made by a program from the
+**40 of 351 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,7 +10,7 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 39 stay above
+case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 40 stay above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
@@ -44,6 +44,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Gaming and Leisure Properties](GLPI-2026-12-24/README.md) | $37.71 | +11.6 % | +6.8 % | +6.8 % / −8.5 % | −8.5 % | −8.5 % | $39 | Worth watching closely, better near $31; pays 8.7 %, but Bally's owes a fifth of the rent and is short of cash; −4.9 % if that rent halves |
 | [Perdoceo Education](PRDO-2026-12-23/README.md) | $27.95 | +10.5 % | +9.9 % | +9.2 % / −5.4 % | −4.5 % | −12.2 % | $28 | Watch closely; cheap and rich in cash, two lawsuits and new aid rules |
 | [Central Garden & Pet](CENTA-2026-12-23/README.md) | $31.07 | +16.5 % | +10.7 % | +8.6 % / −9.2 % | −6.3 % | −12.2 % | $37 | Watch closely; a better balance than most, −6 % if retailers buy direct, but two purchases hide the numbers |
+| [Primerica](PRI-2026-12-24/README.md) | $261.79 | +11.8 % | not known | not known | −5.1 % | −13.1 % | $274 | Follow closely; seller of life insurance and funds at 10 times earnings, −5 % to +1 % if share prices fall by a third |
 | [Graco](GGG-2026-12-23/README.md) | $69.95 | +10.8 % | +6.3 % | +8.1 % / −4.3 % | −3.0 % | −13.3 % | $71 | Very good company, not cheap enough; −3 % if growth stays slow and the multiple falls |
 | [Gap](GAP-2026-12-23/README.md) | $18.98 | +11.9 % | +6.7 % | +3.7 % / −8.9 % | −5.0 % | −13.5 % | $20 | Watch closely; −5 % if Old Navy starts to shrink; +9 % in the base case if supplier-finance bills and disputed tax count as debt |
 | [La-Z-Boy](LZB-2026-12-23/README.md) | $22.26 | +11.8 % | +10.3 % | **+10.3 % / −5.2 %** | −5.2 % | −14.8 % | $23 | Watch closely; 7.8 % if margins do not recover |
