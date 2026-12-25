@@ -129,7 +129,8 @@ def _read_required_book(path: Path) -> list[PaperPosition]:
 
 
 def main() -> None:  # pragma: no cover - live wiring, exercised by the @live smoke
-    open_positions = [p for p in _read_required_book(PORTFOLIO) if p.status == "open"]
+    book = _read_required_book(PORTFOLIO)
+    open_positions = [p for p in book if p.status == "open"]
     settings = get_settings()
     adapter = build_data_adapter(settings)
     now = datetime.now(UTC)
@@ -145,7 +146,7 @@ def main() -> None:  # pragma: no cover - live wiring, exercised by the @live sm
             git_commit_hash=git_commit_hash,
         )
 
-    checked = scored_bars_only(open_positions, frame_provider, now)
+    checked = scored_bars_only(book, frame_provider, now)
     broker = AlpacaBroker(PAPER_URL, settings.alpaca_api_key, settings.alpaca_secret_key)
     account = broker.account()
     equity = float(account.equity)

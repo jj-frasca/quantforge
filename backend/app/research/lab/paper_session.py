@@ -42,27 +42,40 @@ def _digest(position: PaperPosition) -> str | None:
     return position.score.bars_sha256 if position.score is not None else None
 
 
+def _scored_on(position: PaperPosition) -> str:
+    score = position.score
+    return "never" if score is None else str(score.as_of.astimezone(NEW_YORK).date())
+
+
 def scored_bars_only(
-    positions: list[PaperPosition], provider: Callable[[str], ResearchDataset], now: datetime
+    book: list[PaperPosition], provider: Callable[[str], ResearchDataset], now: datetime
 ) -> Callable[[str], ResearchDataset]:
     """`provider`, refusing any bars other than those the current book was scored on.
 
-    Every position must be scored on the last finished session. The bars must then match the
-    score's digest, so a changed price cannot turn into an order.
+    Every open position must be scored on the last finished session. The bars must then match
+    the score's digest, so a changed price cannot turn into an order.
+
+    With nothing open, every holding would be sold. That is allowed only on the session that
+    closed the last positions, and only if their bars still match.
     """
-    expected = expected_session(now)
-    for position in positions:
-        score = position.score
-        known = "never" if score is None else str(score.as_of.astimezone(NEW_YORK).date())
-        if known != str(expected):
+    expected = str(expected_session(now))
+    current = [position for position in book if position.status == "open"]
+    for position in current:
+        known = _scored_on(position)
+        if known != expected:
             raise ValueError(f"{position.symbol} was last scored on {known}, not {expected}")
+    closing = [] if current else [p for p in book if _scored_on(p) == expected]
+    if not current and not closing:
+        raise ValueError(f"no position is open, and none was closed on {expected}")
 
     def checked(symbol: str) -> ResearchDataset:
         dataset = provider(symbol)
         found = bars_sha256(dataset.frame)
-        for position in positions:
+        for position in current or closing:
             if position.symbol == symbol and _digest(position) != found:
                 raise ValueError(f"{symbol}: these are not the bars the book was scored on")
         return dataset
 
+    for position in closing:
+        checked(position.symbol)
     return checked

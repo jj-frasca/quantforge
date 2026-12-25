@@ -3,7 +3,7 @@
 - **Status:** Proposed. The paper lane belongs to Dot, who decides whether to merge.
 - **Date:** 2026-12-15
 - **Deciders:** Dot (paper lane owner); proposed by autonomous session 404
-- **Revised:** 2026-12-25 by session 452, after two reviews by Dot that day
+- **Revised:** 2026-12-25 by session 452, after three reviews by Dot that day
 - **Supersedes:** the launch refusal added in `0507b5485`
 
 ## Context
@@ -33,7 +33,7 @@ Both vendors stamp US daily bars at New York midnight, and the dataset interval 
 The unfinished bar is therefore dropped and every earlier session is kept. `frozen_at` and
 `closed_at` still use the real launch time.
 
-Dot's reviews showed that this alone was not safe. Three rules were added:
+Dot's reviews showed that this alone was not safe. Five rules were added:
 
 1. **Orders use exactly the bars the book was scored on.** `scripts/paper_broker.py` stops the
    whole batch, before any order, unless both hold for every open position:
@@ -49,6 +49,12 @@ Dot's reviews showed that this alone was not safe. Three rules were added:
    A corrected old price is picked up with the next session, because each score uses the whole history.
 3. **A graduate whose data cannot be fetched is not admitted.** It stays in the pool and is
    tried again. Before this, it entered the book without a score.
+4. **An empty book cannot sell everything.** Selling every holding is allowed only on the session that
+   closed the last positions, and only if their bars still match their scores. Before this, an
+   old or empty book with nothing open passed every check, because there was nothing to check.
+5. **A manual run needs the same proof as an automatic one.** The last change to the book must be
+   an accrual's own commit, and the checkout must hold exactly that book. Before this, a manual
+   run skipped the check.
 
 ## Alternatives considered
 
@@ -75,6 +81,9 @@ Dot's reviews showed that this alone was not safe. Three rules were added:
 - This does not prove that the provider has finalized its bars. The same wrong bar, read twice,
   still passes.
 - The digest covers the signal. The order's fill price is whatever the paper account gets.
+- If the sale that empties the account fails, the next session does not repeat it. Someone must look.
+- A manual run is refused until the first new accrual, because the book of 2026-12-10 has no proof.
+- The proof is a commit message. It stops mistakes, not someone who can write to master.
 - It does not settle QF-PAPER-ORDER-STATE-01.
 
 ## How to reverse

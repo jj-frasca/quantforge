@@ -39,20 +39,19 @@ jobs:
 
       - name: Verify triggering book publication
         id: publication
-        if: github.event_name == 'workflow_run'
         run: python3 -I .github/scripts/verify_paper_publication.py
 
       - name: Install uv
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Sync dependencies (Python pinned via .python-version)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         working-directory: backend
         run: uv sync
 
       - name: Place paper orders from the OPEN book (Alpaca)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         working-directory: backend
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
@@ -61,7 +60,7 @@ jobs:
         run: PYTHONPATH=. uv run python scripts/paper_broker.py | tee "$GITHUB_WORKSPACE/broker_out.txt"
 
       - name: Slack the fills
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) && env.SLACK_WEBHOOK_URL != '' }}
+        if: ${{ always() && steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true' && env.SLACK_WEBHOOK_URL != '' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
@@ -69,7 +68,7 @@ jobs:
             | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
 
       - name: Commit the equity curve (if changed)
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) }}
+        if: ${{ always() && steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true' }}
         run: |
           git add data/equity_curve.json 2>/dev/null || true
           if git diff --cached --quiet; then

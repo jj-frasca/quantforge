@@ -193,6 +193,35 @@ def test_a_price_revised_after_scoring_stops_the_batch(tmp_path: Path, changed: 
         _send(path, LATE, {changed: 50.0})
 
 
+def _close_all(path: Path) -> None:
+    book = JsonFilePaperPortfolio(path)
+    book.save(
+        [
+            position.model_copy(
+                update={"status": "closed", "closed_at": ON_TIME, "exit_reasons": ["fixture"]}
+            )
+            for position in book.positions()
+        ]
+    )
+
+
+def test_everything_is_sold_only_on_the_session_that_closed_it(tmp_path: Path) -> None:
+    path = _book(tmp_path / "book.json", "AAA", "BBB")
+    _accrue(path, ON_TIME)
+    _close_all(path)
+    assert _send(path, LATE).call_args.args[1] == []
+    with pytest.raises(ValueError, match="not the bars the book was scored on"):
+        _send(path, LATE, {36: 50.0})
+    with pytest.raises(ValueError, match="none was closed on 2025-12-31"):
+        _send(path, NEXT)
+
+
+def test_an_empty_book_never_sells_the_account(tmp_path: Path) -> None:
+    path = _book(tmp_path / "book.json")
+    with pytest.raises(ValueError, match="no position is open"):
+        _send(path, LATE)
+
+
 def test_a_score_from_before_the_digest_cannot_send_orders(tmp_path: Path) -> None:
     path = _book(tmp_path / "book.json", "AAA")
     _accrue(path, ON_TIME)

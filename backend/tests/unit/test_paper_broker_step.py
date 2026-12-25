@@ -161,6 +161,7 @@ def test_paper_url_is_the_paper_host() -> None:
         "invalid close",
         "flat",
         "closed",
+        "closed earlier",
         "empty book",
         "second entry missing",
         "absent file",
@@ -175,7 +176,7 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
     entries = [_position("AAA"), _position("BBB")]
     if case == "empty book":
         entries = []
-    elif case == "closed":
+    elif case.startswith("closed"):
         entries = [
             p.model_copy(
                 update={
@@ -209,9 +210,14 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
         return "0" * 64 if unusable else bars_sha256(bars(symbol).frame)
 
     # The book is scored on the very bars the broker will fetch, so only the case can block it.
+    session = datetime(2024, 1, 5 if case == "closed earlier" else 8, 5, tzinfo=UTC)
     entries = [
         entry.model_copy(
-            update={"score": _LAST_SESSION.model_copy(update={"bars_sha256": scored(entry.symbol)})}
+            update={
+                "score": _LAST_SESSION.model_copy(
+                    update={"bars_sha256": scored(entry.symbol), "as_of": session}
+                )
+            }
         )
         for entry in entries
     ]
@@ -229,7 +235,7 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
     fake = Mock()
     fake.account.return_value.equity = 10_000
     fake.positions.return_value = [Mock(symbol=s, qty=50) for s in ("AAA", "BBB")]
-    blocked = case not in {"complete", "flat", "closed", "empty book"}
+    blocked = case not in {"complete", "flat", "closed"}
     with ExitStack() as stack:
         for name in (
             "get_settings",
@@ -274,6 +280,8 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
             "empty frame": "unavailable for BBB",
             "invalid close": "unavailable for BBB",
             "second entry missing": "unavailable for AAA",
+            "empty book": "none was closed on 2024-01-08",
+            "closed earlier": "none was closed on 2024-01-08",
         }
         try:
             paper_broker.main()
@@ -296,7 +304,6 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
             "complete": [],
             "flat": [("AAA", 50, "buy"), ("BBB", 50, "sell")],
             "closed": [("AAA", 50, "sell"), ("BBB", 50, "sell")],
-            "empty book": [("AAA", 50, "sell"), ("BBB", 50, "sell")],
         }
         assert orders == expected[case]
 

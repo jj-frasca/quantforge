@@ -159,14 +159,69 @@ def test_publication(tmp_path: Path, case: str) -> None:
         assert "authorized=true" not in output.read_text()
 
 
-def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
+MANUAL = ["published", "later commit", "by hand", "by hand after", "dirty", "wrong blob", "extra"]
+
+
+@pytest.mark.parametrize("case", MANUAL)
+def test_a_manual_run_needs_the_book_that_the_accrual_published(tmp_path: Path, case: str) -> None:
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=tmp_path, text=True).strip()
+
+    def publish(text: str, message: str = "") -> None:
+        book.write_text(text)
+        git("add", BOOK)
+        blob = "b" * 40 if case == "wrong blob" else git("rev-parse", f":{BOOK}")
+        proof = f"chore(paper): publish accrued book\n\nPaper-Attempt: 12/1\nPaper-Book: {blob}"
+        git("commit", "-qm", message or proof)
+
+    git("init", "-q", "-b", "master")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.invalid")
+    book = tmp_path / BOOK
+    book.parent.mkdir()
+    publish("old", "base")
+    if case == "extra":
+        (tmp_path / "other").write_text("x")
+        git("add", "other")
+    publish("new", "edited by hand" if case == "by hand" else "")
+    if case == "later commit":
+        git("commit", "--allow-empty", "-qm", "unrelated")
+    if case == "by hand after":
+        publish("newer", "edited by hand")
+    if case == "dirty":
+        book.write_text("dirty")
+    output = tmp_path / "output"
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"ref": "refs/heads/master"}))
+    result = subprocess.run(
+        [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_EVENT_PATH": str(event),
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_OUTPUT": str(output),
+        },
+        capture_output=True,
+        text=True,
+    )
+    authorized = case in ("published", "later commit")
+    assert (result.returncode == 0) == authorized, result.stderr
+    assert output.is_file() == authorized
+    if authorized:
+        assert output.read_text() == "authorized=true\n"
+
+
+def test_verification_precedes_setup_for_every_run() -> None:
     source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
     assert (
         source.index("id: publication")
         < source.index("Install uv")
         < source.index("ALPACA_API_KEY")
     )
-    assert "if: github.event_name == 'workflow_run'" in source
+    verify = source.split("- name: Verify triggering book publication", 1)[1].split("\n\n", 1)[0]
+    assert "if:" not in verify
     assert "workflow_dispatch: {}" in source
     for name in ("paper-forward", "paper-broker"):
         workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
@@ -198,7 +253,7 @@ def test_every_post_verification_step_requires_explicit_authorization() -> None:
         condition = next(
             line.strip() for line in step.splitlines() if line.strip().startswith("if:")
         )
-        assert "github.event_name == 'workflow_dispatch'" in condition
+        assert "workflow_dispatch" not in condition
         assert "steps.publication.outputs.authorized == 'true'" in condition
         if "always()" in condition:
             assert (
