@@ -230,6 +230,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
 | [Mueller Industries](MLI-2026-12-24/README.md) | 2026-12-24 | $52.59 | +5.6 % | $47 | Strong and rich in cash, but not cheap enough; −6 % to −12 % if copper margins narrow | February 2027 |
 | [Kaiser Aluminum](KALU-2026-12-24/README.md) | 2026-12-24 | $105.57 | +6.2 % | $95 | Wait for about $67 to $95; better plants, but metal prices lifted profit, −58 % to −39 % if tariffs end | Late February 2027 |
+| [Enova](ENVA-2026-12-24/README.md) | 2026-12-24 | $174.33 | +10.4 % | $176 | Wait for about $115 to $130; fast growth, but part of the profit is an estimate, and −36 % to −30 % in a recession | Late January or February 2027 |
+| [Credit Acceptance](CACC-2026-12-24/README.md) | 2026-12-24 | $462.87 | +7.9 % | $436 | Wait for about $330 to $365; it keeps misjudging its loans and is growing fast, −14 % to −9 % if that goes on | Late January or February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [eGain](EGAN-2026-12-23/README.md) | 2026-12-23 | $4.74 | +5.9 % | $4 | Not cheap enough; cash is over half the price, −17 % if its newer product stalls | February 2027 |
 | [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |
