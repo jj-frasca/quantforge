@@ -54,6 +54,16 @@ def test_leads_and_waiting_ideas_are_marked() -> None:
     assert "| 3 | 4 | 2 | 0 |" in render([nobody])
 
 
+def test_a_supported_idea_is_not_called_a_lead() -> None:
+    once = _batch(confirm=None, screen={**_batch().screen, "survivors": [], "supported": ["a_2"]})
+    assert [line.outcome for line in lines(once)] == [
+        "**Supported**, not yet a lead",
+        "Met the limit, no place left",
+        "Rejected",
+    ]
+    assert "| 3 | 4 | 2 | 0 |" in render([once])
+
+
 def test_a_missing_idea_is_refused() -> None:
     with pytest.raises(ValueError, match="differ"):
         lines(_batch(reasons={"a": "", "b": ""}))

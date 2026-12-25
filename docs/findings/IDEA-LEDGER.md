@@ -2,7 +2,7 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [Employment](../adr/ADR-506-labour-batch.md) | 3 | 3 | 0 | 0 |
 | [Producer prices](../adr/ADR-508-producer-price-batch.md) | 3 | 3 | 0 | 0 |
 | [Countries](../adr/ADR-509-country-batch.md) | 4 | 4 | 0 | 0 |
+| [Linked industries](../adr/ADR-510-linked-industry-batch.md) | 3 | 3 | 1 | 0 |
 
 ## Industry rotation
 
@@ -201,3 +202,11 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | old losers | Investors overreact to several bad years in a country. | 1 | 0.3622 |  | Rejected |
 | little credit | Fast lending brings easy profits first, and losses later. | 1 | 0.3106 |  | Rejected |
 | little building | Countries that invest much more than before later earn less on it. | 1 | 0.1974 |  | Rejected |
+
+## Linked industries
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| customers month | Good news for an industry's customers reaches its own price a month late. | 1 | 0.5266 |  | Rejected |
+| suppliers month | Good news for an industry's suppliers reaches its own price a month late. | 1 | 0.4202 |  | Rejected |
+| partners year | The same news spreads over many months, and is cheaper to follow slowly. | 1 | 0.0045 |  | **Supported**, not yet a lead |

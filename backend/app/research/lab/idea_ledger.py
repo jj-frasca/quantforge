@@ -27,6 +27,8 @@ class Line:
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
+    if name in batch.screen.get("supported", ()):
+        return "**Supported**, not yet a lead", None
     if name not in batch.screen["survivors"]:
         return ("Met the limit, no place left" if screen_p <= SCREEN_ALPHA else "Rejected"), None
     if name not in (
@@ -66,9 +68,10 @@ def render(batches: Sequence[Batch]) -> str:
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
         "0.05 after adjusting for the number of ideas tested there. Some had one test on their "
         "whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, "
-        "producer prices, countries, and "
+        "producer prices, countries, linked industries, and "
         "two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same "
-        "kind of adjustment.",
+        "kind of adjustment. An idea that passed is called supported. It becomes a lead only after "
+        "a new test against the S&P 500 that counts every idea tried.",
         "",
         "| Batch | Ideas | Settings | Met the screen's limit | Leads |",
         "|---|---|---|---|---|",

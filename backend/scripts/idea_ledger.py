@@ -13,6 +13,7 @@ from app.research.lab import (
     filing_batch,
     industry_batch,
     labour_batch,
+    linked_industries,
     producer_prices,
     style_batch,
     timing_batch,
@@ -56,6 +57,12 @@ BATCHES = (
         "FINDING-430",
     ),
     ("Countries", "ADR-509-country-batch", country_batch.REASONS, "FINDING-431"),
+    (
+        "Linked industries",
+        "ADR-510-linked-industry-batch",
+        linked_industries.REASONS,
+        "FINDING-432",
+    ),
 )
 
 
@@ -70,7 +77,8 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
             {"name": name, "family": name, "p": result.get("p_vs_market", result.get("p_vs_us"))}
             for name, result in saved["ideas"].items()
         ]
-        return {"results": rows, "survivors": []}
+        supported = [name for name, result in saved["ideas"].items() if result["supported"]]
+        return {"results": rows, "survivors": [], "supported": supported}
     if single := saved.get("together", saved if "p_vs_market" in saved else None):
         p = max(single["p_vs_market"], single.get("p_vs_large", 0.0))
         return {"results": [{"name": idea, "family": idea, "p": p}], "survivors": []}
