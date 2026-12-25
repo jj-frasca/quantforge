@@ -3,7 +3,7 @@
 - **Status:** Proposed. The paper lane belongs to Dot, who decides whether to merge.
 - **Date:** 2026-12-15
 - **Deciders:** Dot (paper lane owner); proposed by autonomous session 404
-- **Revised:** 2026-12-25 by session 452, after three reviews by Dot that day
+- **Revised:** 2026-12-25 by session 452, after four reviews by Dot that day
 - **Supersedes:** the launch refusal added in `0507b5485`
 
 ## Context
@@ -52,9 +52,10 @@ Dot's reviews showed that this alone was not safe. Five rules were added:
 4. **An empty book cannot sell everything.** Selling every holding is allowed only on the session that
    closed the last positions, and only if their bars still match their scores. Before this, an
    old or empty book with nothing open passed every check, because there was nothing to check.
-5. **A manual run needs the same proof as an automatic one.** The last change to the book must be
-   an accrual's own commit, and the checkout must hold exactly that book. Before this, a manual
-   run skipped the check.
+5. **The broker workflow cannot be started by hand.** A manual run skipped the check that an accrual had
+   published the book. Nothing in a manual run can prove it. To recover a failed run, re-run it from its
+   page on GitHub, which keeps the original event and its proof. This replaces the manual recovery
+   in ADR-153.
 
 ## Alternatives considered
 
@@ -82,8 +83,8 @@ Dot's reviews showed that this alone was not safe. Five rules were added:
   still passes.
 - The digest covers the signal. The order's fill price is whatever the paper account gets.
 - If the sale that empties the account fails, the next session does not repeat it. Someone must look.
-- A manual run is refused until the first new accrual, because the book of 2026-12-10 has no proof.
-- The proof is a commit message. It stops mistakes, not someone who can write to master.
+- Someone with the account keys can still run `scripts/paper_broker.py` on their own machine. The rules
+  above apply there, but the publication check does not.
 - It does not settle QF-PAPER-ORDER-STATE-01.
 
 ## How to reverse

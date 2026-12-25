@@ -1,4 +1,4 @@
-"""Verify the book in the trusted master checkout against the accrual that published it."""
+"""Verify a completed accrual attempt against the book in the trusted master checkout."""
 
 import json
 import os
@@ -20,68 +20,7 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit(message)
 
 
-def last_book_commit() -> str:
-    commit = (
-        git("log", "-1", "--first-parent", "--format=%H", "HEAD", "--", BOOK)
-        .decode()
-        .strip()
-    )
-    require(bool(commit), "Missing book publication")
-    return commit
-
-
-def authorize(commit: str, marker: str) -> None:
-    """The checkout must hold exactly the book that `commit` published under `marker`."""
-    require(
-        len(git("rev-list", "--parents", "-1", commit).split()) == 2, "Unexpected merge"
-    )
-    require(
-        git("diff-tree", "--no-commit-id", "--name-only", "-r", commit).splitlines()
-        == [BOOK.encode()],
-        "Unexpected publication paths",
-    )
-    blob = git("rev-parse", f"{commit}:{BOOK}").decode().strip()
-    message = git("show", "-s", "--format=%B", commit).decode().rstrip("\n")
-    require(
-        message
-        == f"chore(paper): publish accrued book\n\n{marker}\nPaper-Book: {blob}",
-        "Invalid publication message",
-    )
-    require(
-        git("ls-tree", "HEAD", "--", BOOK).startswith(f"100644 blob {blob}\t".encode()),
-        "Checkout tree differs from publication",
-    )
-    path = Path(BOOK)
-    require(
-        not path.is_symlink()
-        and path.is_file()
-        and path.read_bytes() == git("cat-file", "blob", blob),
-        "Working book differs from publication",
-    )
-    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        output.write("authorized=true\n")
-    print(f"Verified paper publication {commit} / blob {blob}")
-
-
-def manual_run() -> None:
-    """No accrual started this run, so the last change to the book must be an accrual's own."""
-    require(os.environ["GITHUB_REPOSITORY"] == REPO, "Unexpected repository")
-    require(
-        git("rev-parse", "--is-shallow-repository").strip() == b"false",
-        "Incomplete history",
-    )
-    commit = last_book_commit()
-    message = git("show", "-s", "--format=%B", commit).decode()
-    marker = re.search(r"^Paper-Attempt: [1-9]\d*/[1-9]\d*$", message, re.MULTILINE)
-    if marker is None:
-        raise SystemExit("The book was last changed by something other than an accrual")
-    authorize(commit, marker.group())
-
-
 def main() -> None:
-    if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
-        manual_run()
-        return
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
     run = event["workflow_run"]
     workflow = event["workflow"]
@@ -111,7 +50,12 @@ def main() -> None:
         "Incomplete history",
     )
     subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
-    commit = last_book_commit()
+    commit = (
+        git("log", "-1", "--first-parent", "--format=%H", "HEAD", "--", BOOK)
+        .decode()
+        .strip()
+    )
+    require(bool(commit), "Missing book publication")
     marker = f"Paper-Attempt: {run_id}/{attempt}"
     matches = (
         git("log", "--format=%H", "--grep=^" + marker + "$", f"{base}..HEAD")
@@ -135,7 +79,35 @@ def main() -> None:
         print("NO_PUBLICATION: unchanged HEAD; automatic broker not authorized")
         return
     require(matches == [commit], "Missing, superseded or ambiguous publication")
-    authorize(commit, marker)
+    require(
+        len(git("rev-list", "--parents", "-1", commit).split()) == 2, "Unexpected merge"
+    )
+    require(
+        git("diff-tree", "--no-commit-id", "--name-only", "-r", commit).splitlines()
+        == [BOOK.encode()],
+        "Unexpected publication paths",
+    )
+    blob = git("rev-parse", f"{commit}:{BOOK}").decode().strip()
+    message = git("show", "-s", "--format=%B", commit).decode().rstrip("\n")
+    require(
+        message
+        == f"chore(paper): publish accrued book\n\n{marker}\nPaper-Book: {blob}",
+        "Invalid publication message",
+    )
+    require(
+        git("ls-tree", "HEAD", "--", BOOK).startswith(f"100644 blob {blob}\t".encode()),
+        "Checkout tree differs from publication",
+    )
+    path = Path(BOOK)
+    require(
+        not path.is_symlink()
+        and path.is_file()
+        and path.read_bytes() == git("cat-file", "blob", blob),
+        "Working book differs from publication",
+    )
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+        output.write("authorized=true\n")
+    print(f"Verified paper publication {commit} / blob {blob}")
 
 
 if __name__ == "__main__":
