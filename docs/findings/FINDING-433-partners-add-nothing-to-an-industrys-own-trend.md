@@ -26,7 +26,8 @@ ADR-511 asked for three things. The idea met only the last:
 
 - **The two tests are related.** Earlier batches used these same industries before 1975. Only their use with links was new.
 - The 1947 table stood in for all years to 1964, and links may have differed in 1927. That could hide a small effect.
-- The first run stopped with an error and showed no figure. The amendment changed one industry in one year.
+- The first run stopped with an error and showed no figure. The amendment changed one industry in one year. It uses the next month's company count from today's file, which may not have been known at the time.
+- **The "what partners add" row only describes the data.** It fits the link to own trend on the same years it tests, and its p-value ignores that. Nobody could have held it as an investment.
 - The returns are today's revised history.
 
 I will not test other spans, weights or mixtures of partners and own trend on this data. No forward test is set up. The count stays at 138 ideas in 178 settings, with no lead.
