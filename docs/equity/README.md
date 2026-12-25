@@ -191,6 +191,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Columbus McKinnon](CMCO-2026-12-24/README.md) | 2026-12-24 | $19.27 | +10.6 % | $20 | Avoid until debt falls; lenders and preferred shares come first; at a multiple of 10 nothing is left for shareholders | Early February 2027 |
 | [JAKKS Pacific](JAKK-2026-12-24/README.md) | 2026-12-24 | $31.13 | +3.3 % | $26 | Wait for about $21 to $26; no debt and sales are growing, but the price already assumes better margins | Late February 2027 |
 | [Funko](FNKO-2026-12-24/README.md) | 2026-12-24 | $7.20 | −0.4 % | $5.30 | Avoid until its loans are replaced; almost all of this year's operating profit is a tariff refund | Early March 2027 |
+| [MSG Entertainment](MSGE-2026-12-24/README.md) | 2026-12-24 | $81.75 | −8.1 % | $48 | Wait for about $39 to $48; full buildings that cannot be copied, but the price is about 33 times owner earnings | Early February 2027 |
+| [Sphere Entertainment](SPHR-2026-12-24/README.md) | 2026-12-24 | $138.67 | −2.1 % | $98 | Wait for about $74 to $98; the Las Vegas venue is growing, but the price needs several more to succeed | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
