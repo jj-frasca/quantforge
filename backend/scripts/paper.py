@@ -8,41 +8,29 @@ position on fresh daily bars (scored ONLY on data after its freeze), and EXIT an
 losers cut — automatically. Portfolio persists in-repo. Local-only (live network); never in CI.
 """
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from app.config import get_settings
 from app.dependencies import build_data_adapter
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.history import RECENT_HISTORY_START
-from app.research.lab.paper import JsonFilePaperPortfolio
+from app.research.lab.paper import JsonFilePaperPortfolio, PaperPosition
+from app.research.lab.paper_session import completed_session_cutoff
 from app.research.lab.portfolio_manager import deflation_cohorts, manage_portfolio
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 POOL = DATA / "research_pool"  # per-symbol partitions (ADR-032)
 PORTFOLIO = DATA / "paper_portfolio.json"
-NEW_YORK = ZoneInfo("America/New_York")
-CLOSE_BUFFER = time(16, 15)
 
 
 def _fmt(value: float | None) -> str:
     return f"{value:.2f}" if value is not None else "n/a"
 
 
-def completed_session_cutoff(now: datetime) -> datetime:
-    """Exclusive end of the bars a launch at `now` may score (ADR-463).
-
-    Daily bars are stamped at New York midnight, so ending there drops today's unfinished bar.
-    This does not prove that the provider has finalized the earlier bars.
-    """
-    if now.utcoffset() is None:
-        raise ValueError("paper accrual requires an aware clock")
-    local = now.astimezone(NEW_YORK)
-    if local.time() >= CLOSE_BUFFER:
-        return now
-    return datetime.combine(local.date(), time(), tzinfo=NEW_YORK).astimezone(UTC)
+def _latest_session(positions: list[PaperPosition]) -> datetime | None:
+    return max((p.score.as_of for p in positions if p.score is not None), default=None)
 
 
 def main() -> None:
@@ -64,16 +52,23 @@ def main() -> None:
 
     experiments = pool.all()
     graduates = [e for e in experiments if e.graduate is not None]
-    before = {p.symbol for p in portfolio.positions()}
+    held = portfolio.positions()
+    before = {p.symbol for p in held}
     # ADR-033: the universe a graduate was selected from IS the deflation denominator.
     universe_n_symbols = len({e.symbol for e in experiments})
     updated = manage_portfolio(
-        portfolio.positions(),
+        held,
         graduates,
         frame_provider,
         now=now,
         universe_n_symbols=universe_n_symbols,
     )
+    known, latest = _latest_session(held), _latest_session(updated)
+    # A repeat would republish the same session and start the broker again. A corrected old bar is
+    # picked up with the next session, because each score is computed over the whole history.
+    if known is not None and (latest is None or latest <= known):
+        print(f"No finished session after {known.date()}; the stored book is unchanged.")
+        return
     portfolio.save(updated)
 
     for position in updated:

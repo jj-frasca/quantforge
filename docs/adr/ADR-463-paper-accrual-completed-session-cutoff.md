@@ -3,6 +3,7 @@
 - **Status:** Proposed. The paper lane belongs to Dot, who decides whether to merge.
 - **Date:** 2026-12-15
 - **Deciders:** Dot (paper lane owner); proposed by autonomous session 404
+- **Revised:** 2026-12-25 by session 452, after Dot's review of the same day
 - **Supersedes:** the launch refusal added in `0507b5485`
 
 ## Context
@@ -32,6 +33,18 @@ Both vendors stamp US daily bars at New York midnight, and the dataset interval 
 The unfinished bar is therefore dropped and every earlier session is kept. `frozen_at` and
 `closed_at` still use the real launch time.
 
+Dot's review showed that this alone was not safe. Three rules were added:
+
+1. **Orders use the same finished session as the book.** `scripts/paper_broker.py` now shares the
+   cutoff. It also stops the whole batch, before any order, if a position was never scored or
+   if its prices end on another session than the one it was scored on. Before this, a midday order run sized
+   positions from an unfinished bar.
+2. **A run without a newer finished session leaves the stored book unchanged.** Before this, a repeat run
+   changed only the time of its data check, which counted as a new book and could start the broker again.
+   A corrected old price is picked up with the next session, because each score uses the whole history.
+3. **A graduate whose data cannot be fetched is not admitted.** It stays in the pool and is
+   tried again. Before this, it entered the book without a score.
+
 ## Alternatives considered
 
 - **Keep the refusal and move the schedule.** The delays ranged from under 1 to over 21 hours this
@@ -48,7 +61,11 @@ The unfinished bar is therefore dropped and every earlier session is kept. `froz
 - The 2026-12-10 intraday score is not edited. The next successful run replaces it with a score on
   completed bars.
 - On early-close days, a launch before 16:15 scores the previous session.
-- This does not prove that the provider has finalized its bars.
+- If one position's data is missing, its row stays on the old session and no orders are sent that day.
+- A run on a holiday or weekend finds no newer session and changes nothing.
+- This does not prove that the provider has finalized its bars, and it does not check the
+  exchange calendar.
+- It does not settle QF-PAPER-ORDER-STATE-01.
 
 ## How to reverse
 

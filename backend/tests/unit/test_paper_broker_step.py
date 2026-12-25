@@ -21,7 +21,7 @@ from app.data.models import DataQualityReport
 from app.execution.alpaca_broker import AlpacaBroker, reconcile
 from app.execution.sizing import TargetPosition
 from app.research.dataset import ResearchDataset
-from app.research.lab.paper import PaperPosition
+from app.research.lab.paper import ForwardScore, PaperPosition
 
 
 def _position(symbol: str) -> PaperPosition:
@@ -31,6 +31,17 @@ def _position(symbol: str) -> PaperPosition:
         parameters={"fast": 2, "slow": 4},
         frozen_at=datetime(2024, 1, 1, tzinfo=UTC),
     )
+
+
+_LAST_SESSION = ForwardScore(
+    forward_bars=0,
+    forward_return=0.0,
+    forward_sharpe=0.0,
+    buy_and_hold_return=0.0,
+    buy_and_hold_sharpe=0.0,
+    beats_buy_and_hold=False,
+    as_of=datetime(2024, 1, 8, tzinfo=UTC),
+)
 
 
 def _uptrend_frame() -> pd.DataFrame:
@@ -178,6 +189,7 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
     elif case == "second entry missing":
         entries[1] = entries[0].model_copy(update={"parameters": {"fast": 2, "slow": 5}})
 
+    entries = [entry.model_copy(update={"score": _LAST_SESSION}) for entry in entries]
     fetched: list[str] = []
 
     def fetch(adapter: object, symbol: str, *args: object, **kwargs: object) -> ResearchDataset:

@@ -13,6 +13,7 @@ from scripts import paper
 
 from app.data.sources.alpaca import AlpacaDataAdapter
 from app.research.dataset import ResearchDataset
+from app.research.lab.paper_session import completed_session_cutoff
 
 NEW_YORK = ZoneInfo("America/New_York")
 
@@ -34,19 +35,19 @@ NEW_YORK = ZoneInfo("America/New_York")
     ],
 )
 def test_cutoff_excludes_the_unfinished_session(instant: str, end: str) -> None:
-    assert paper.completed_session_cutoff(datetime.fromisoformat(instant)) == (
+    assert completed_session_cutoff(datetime.fromisoformat(instant)) == (
         datetime.fromisoformat(end)
     )
 
 
 def test_cutoff_requires_an_aware_clock() -> None:
     with pytest.raises(ValueError, match="aware"):
-        paper.completed_session_cutoff(datetime(2026, 12, 10, 22))
+        completed_session_cutoff(datetime(2026, 12, 10, 22))
 
 
 @given(st.datetimes(datetime(2015, 1, 1), datetime(2035, 1, 1), timezones=st.just(UTC)))
 def test_cutoff_never_admits_the_current_bar_before_the_buffer(now: datetime) -> None:
-    cutoff = paper.completed_session_cutoff(now)
+    cutoff = completed_session_cutoff(now)
     local = now.astimezone(NEW_YORK)
     current_bar = datetime.combine(local.date(), time(), tzinfo=NEW_YORK)
     previous_bar = datetime.combine(local.date() - timedelta(days=1), time(), tzinfo=NEW_YORK)

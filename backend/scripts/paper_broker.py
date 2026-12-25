@@ -29,6 +29,7 @@ from app.execution.sizing import TargetPosition, equal_weight_targets, quote_pos
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.history import RECENT_HISTORY_START
 from app.research.lab.paper import PaperPosition
+from app.research.lab.paper_session import completed_session_cutoff, scored_session_only
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 PORTFOLIO = DATA / "paper_portfolio.json"
@@ -106,7 +107,7 @@ def compute_targets(
             dataset = frame_provider(position.symbol)
         except (ValueError, KeyError, OSError, ArithmeticError) as exc:
             raise ValueError(
-                f"Paper quote unavailable for {position.symbol}; batch aborted"
+                f"Paper quote unavailable for {position.symbol}; batch aborted: {exc}"
             ) from exc
         if not isinstance(dataset, ResearchDataset):
             raise TypeError("paper target provider must return ResearchDataset")
@@ -132,6 +133,7 @@ def main() -> None:  # pragma: no cover - live wiring, exercised by the @live sm
     settings = get_settings()
     adapter = build_data_adapter(settings)
     now = datetime.now(UTC)
+    cutoff = completed_session_cutoff(now)
     git_commit_hash = current_git_revision()
 
     def frame_provider(symbol: str) -> ResearchDataset:
@@ -139,14 +141,15 @@ def main() -> None:  # pragma: no cover - live wiring, exercised by the @live sm
             adapter,
             symbol,
             RECENT_HISTORY_START,
-            now,
+            cutoff,
             git_commit_hash=git_commit_hash,
         )
 
+    checked = scored_session_only(open_positions, frame_provider)
     broker = AlpacaBroker(PAPER_URL, settings.alpaca_api_key, settings.alpaca_secret_key)
     account = broker.account()
     equity = float(account.equity)
-    targets = compute_targets(open_positions, frame_provider, equity)
+    targets = compute_targets(open_positions, checked, equity)
     orders = reconcile(broker, targets)
 
     # Snapshot the real account onto the committed equity curve so performance is watchable over
