@@ -13,6 +13,9 @@ mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average
 **Most survivors do not earn much on new money.** I compared nine of them with rivals and kept three to follow, none of them a buy today. See
 [FINDING-420](../findings/FINDING-420-do-the-survivors-earn-on-new-money.md).
 
+**Are the estimates any good?** Nobody knows yet. The first 347 are frozen, and will be compared with real returns at the end of 2027, 2028
+and 2029. See [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md).
+
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
 It also shows what is left of each when the faults recorded later are applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).
 Crocs is among the companies in bold only because its page has no file of recorded faults. About $640M of tax it may owe is counted in two of its bad cases but not in the base case. Counted there too, the base case returns 8.7 % a year and it fails.
