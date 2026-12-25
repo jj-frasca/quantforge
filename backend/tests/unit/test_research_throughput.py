@@ -1,6 +1,7 @@
 """Throughput receipts separate new ideas from repeated tests (ADR-498)."""
 
 import gzip
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -336,3 +337,16 @@ def test_a_panel_pool_that_lost_an_earlier_hunt_gives_no_receipt(panel_repo: Pat
     rewritten = _hunt(panel_repo, 30)
     with pytest.raises(PoolIntegrityError, match="does not start with"):
         _panel_receipts(panel_repo, rewritten)
+
+
+def test_an_earlier_hunt_rewritten_under_its_own_id_gives_no_receipt(panel_repo: Path) -> None:
+    folder = panel_repo / "data/cross_sectional_pool"
+    (piece,) = folder.glob("*.json.gz")
+    record = json.loads(gzip.decompress(piece.read_bytes()))
+    raw = json.dumps(record | {"lifetime_trials": 1}).encode()
+    piece.write_bytes(gzip.compress(raw))
+    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest["pieces"][0] |= {"lifetime_trials": 1, "sha256": hashlib.sha256(raw).hexdigest()}
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(PoolIntegrityError, match="does not start with"):
+        _panel_receipts(panel_repo, _hunt(panel_repo, 30))

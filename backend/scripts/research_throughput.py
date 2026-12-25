@@ -84,8 +84,7 @@ def _panel_hunt(
     repo: Path, parent: str, commit: str
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     prior, current = _panel_pool(repo, parent), _panel_pool(repo, commit)
-    earlier = [raw["experiment_id"] for raw in prior]
-    if [raw["experiment_id"] for raw in current[: len(prior)]] != earlier:
+    if current[: len(prior)] != prior:
         raise PoolIntegrityError(f"{commit} does not start with its parent's experiments")
     return prior, current
 
