@@ -4,12 +4,13 @@ Usage: PYTHONPATH=. uv run python scripts/research_throughput.py COMMIT [COMMIT 
 """
 
 import argparse
-import gzip
 import json
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore, PoolIntegrityError
 from app.research.lab.throughput import (
     Lane,
     PaperBook,
@@ -42,28 +43,51 @@ def _git(repo: Path, *args: str, stdin: str | None = None) -> bytes:
     return done.stdout
 
 
-def _records(repo: Path, revision: str, pool: str) -> list[dict[str, Any]]:
-    """Every stored experiment in one pool, read with one git process.
-
-    A panel hunt is one compressed piece beside the older single file (ADR-473).
-    """
+def _files(repo: Path, revision: str, prefixes: tuple[str, ...]) -> dict[str, bytes]:
+    """The committed files whose names start with a prefix, read with one git process."""
     listing = _git(repo, "ls-tree", "-r", "-z", "--name-only", revision, "data/").decode()
-    names = [name for name in listing.split("\0") if _holds_experiments(name, pool)]
+    names = [name for name in listing.split("\0") if name.startswith(prefixes)]
     output = _git(
         repo, "cat-file", "--batch", stdin="".join(f"{revision}:{name}\n" for name in names)
     )
-    records: list[dict[str, Any]] = []
+    files = {}
     start = 0
     for name in names:
         header_end = output.index(b"\n", start)
         size = int(output[start:header_end].split()[2])
-        body = output[header_end + 1 : header_end + 1 + size]
-        if name.endswith(".gz"):
-            records.append(json.loads(gzip.decompress(body)))
-        else:
-            records += json.loads(body)
+        files[name] = output[header_end + 1 : header_end + 1 + size]
         start = header_end + size + 2
+    return files
+
+
+def _symbol_pool(repo: Path, revision: str) -> list[dict[str, Any]]:
+    files = _files(repo, revision, (f"{SYMBOL_POOL}/",))
+    return [
+        raw for name, body in files.items() if name.endswith(".json") for raw in json.loads(body)
+    ]
+
+
+def _panel_pool(repo: Path, revision: str) -> list[dict[str, Any]]:
+    """Read through the pool's own store, so a pool it would refuse gives no receipt (ADR-473)."""
+    files = _files(repo, revision, (f"{PANEL_POOL}.", f"{PANEL_POOL}/"))
+    with tempfile.TemporaryDirectory() as folder:
+        for name, body in files.items():
+            path = Path(folder) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        store = PiecedCrossSectionalStore(Path(folder) / f"{PANEL_POOL}.json")
+        records: list[dict[str, Any]] = json.loads(store.export())
     return records
+
+
+def _panel_hunt(
+    repo: Path, parent: str, commit: str
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    prior, current = _panel_pool(repo, parent), _panel_pool(repo, commit)
+    earlier = [raw["experiment_id"] for raw in prior]
+    if [raw["experiment_id"] for raw in current[: len(prior)]] != earlier:
+        raise PoolIntegrityError(f"{commit} does not start with its parent's experiments")
+    return prior, current
 
 
 def _requested(repo: Path, revision: str) -> list[str]:
@@ -80,13 +104,18 @@ def receipt_for(repo: Path, revision: str) -> ThroughputReceipt:
     if symbol == panel:
         raise SystemExit(f"{commit} must publish exactly one hunt")
     lane: Lane = "symbol" if symbol else "panel"
-    path, convert = (SYMBOL_POOL, symbol_record) if symbol else (PANEL_POOL, panel_record)
+    if symbol:
+        prior = [symbol_record(raw) for raw in _symbol_pool(repo, parent)]
+        current = [symbol_record(raw) for raw in _symbol_pool(repo, commit)]
+    else:
+        before, after = _panel_hunt(repo, parent, commit)
+        prior, current = [[panel_record(raw) for raw in pool] for pool in (before, after)]
     return build_receipt(
         lane=lane,
         commit=commit,
         parent=parent,
-        prior=[convert(raw) for raw in _records(repo, parent, path)],
-        current=[convert(raw) for raw in _records(repo, commit, path)],
+        prior=prior,
+        current=current,
         requested=_requested(repo, commit) if symbol else None,
         book=PaperBook(positions=json.loads(_git(repo, "show", f"{commit}:{BOOK}")))
         if symbol

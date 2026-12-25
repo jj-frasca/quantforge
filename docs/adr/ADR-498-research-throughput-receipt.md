@@ -22,7 +22,8 @@ day before.
 ## Decision
 
 `scripts/research_throughput.py COMMIT` writes one receipt for one hunt commit.
-It reads git only. It changes no pool, gate, schedule or paper book.
+It reads git only. It changes no pool, gate, schedule or paper book. Panel pools are
+read through their own store (ADR-473), so a damaged pool gives no receipt.
 
 The receipt keeps these counts apart, because adding them up would overstate
 the work:
