@@ -152,6 +152,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Westlake](WLK-2026-12-24/README.md) | 2026-12-24 | $56.43 | +8.7 % | $54 | Wait for about $39 to $54; plastics are losing money and pipes pay the bills; −43 % to −28 % if the plastic glut lasts | Late February 2027 |
 | [Bio-Rad](BIO-2026-12-24/README.md) | 2026-12-24 | $353.23 | +7.3 % | $328 | Wait for about $294 to $328; over half of the value is Sartorius shares; −10 % to −7 % if science spending falls | Mid-February 2027 |
 | [Dentsply Sirona](XRAY-2026-12-24/README.md) | 2026-12-24 | $7.79 | +2.9 % | $6 | Not a buy; sales are falling and debt exceeds the value of the shares; worth nothing if dentists keep leaving | Late February 2027 |
+| [Middleby](MIDD-2026-12-24/README.md) | 2026-12-24 | $131.70 | +10.7 % | $134 | Worth watching; better near $101; now only restaurant kitchens; −17 % to −7 % if restaurants cut back | Late February 2027 |
+| [Midera Food Processing](MFP-2026-12-24/README.md) | 2026-12-24 | $52.46 | +5.7 % | $47 | Wait for about $34 to $47; good growth at a full price; −29 % to −20 % if food makers delay new lines | March 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
