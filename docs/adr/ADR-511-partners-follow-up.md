@@ -59,8 +59,22 @@ One run, one setting.
   passes about 85 times in 100, and for 0.3 about 64.
 - **What I know already:** FINDING-422 tested industry momentum to 1999, so I expect both
   portfolios to do well before 1975. That is why the second condition matters most.
+- **The early returns are not untouched.** ADR-499 and later batches used these same
+  industries before 1975. Only their use with links is new, so the two tests are related.
+- **The bureau warns against reading its tables as one series,** because definitions changed.
+  Here each table only ranks industries within its own years.
 - The S&P 500 is left out. Its total return is not available for the early years here, and
   beating it later could not rescue the idea.
+
+## Amendment before any result (2026-12-25)
+
+The first run, from `dfe635ef6`, stopped with an error. It showed and saved no figure. The
+portfolio of industries' own trends had chosen rubber for July 1943, but French lists no rubber
+companies from then to June 1944.
+
+That is the only such gap in the 100 years. The count of companies is taken at the start of a
+month, so an investor would have known. **An industry that will have no companies next month can
+no longer be chosen.** Nothing else changes, and the test then runs once.
 
 ## Consequences
 

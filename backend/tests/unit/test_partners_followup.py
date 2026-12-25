@@ -88,6 +88,18 @@ def test_own_trend_is_shared_like_partners_scores() -> None:
     pd.testing.assert_series_equal(trend["Food"], trend["Beer"], check_names=False)
 
 
+def test_an_industry_with_no_companies_next_month_is_not_chosen() -> None:
+    panel, early, late = _world(0.0, 0.01)
+    held = lab.run_once(panel, early, late)
+    gap = slice("1943-07", "1944-06")
+    best = lab.own_trend(panel).loc["1943-06"].idxmax()
+    panel.value.loc[gap, best] = np.nan
+    with pytest.raises(ValueError, match="no usable return"):
+        lab.run_once(panel, early, late)
+    panel.firms.loc[gap, best] = 0.0
+    assert lab.run_once(panel, early, late).unseen != held.unseen
+
+
 def test_a_month_with_few_industries_is_refused() -> None:
     panel, early, late = _world(0.0, 0.0)
     panel.firms.loc["1950-01", NAMES[:20]] = 0.0

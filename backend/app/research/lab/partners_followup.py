@@ -62,6 +62,8 @@ def _gap(
     index = industries.value.index
     begin, end = index.get_loc(first), index.get_loc(last) + 1
     linked = [name for members in GROUPS.values() for name in members]
+    # Companies are counted at a month's start, so an industry about to be empty is known.
+    score = score.where(industries.firms.shift(-1) != 0)
     live = industries.value.notna() & (industries.firms > 0)
     ready = (score.notna() & live)[linked].iloc[begin - 1 : end - 1]
     if (ready.sum(axis=1) < MIN_INDUSTRIES).any():
