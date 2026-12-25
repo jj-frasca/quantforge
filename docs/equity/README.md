@@ -147,6 +147,9 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Petco](WOOF-2026-12-24/README.md) | 2026-12-24 | $1.37 | +0.9 % | $1.06 | Not a buy; owes three and a half times what its shares are worth; worth nothing if rivals cut prices | Mid-March 2027 |
 | [Teleflex](TFX-2026-12-24/README.md) | 2026-12-24 | $164.58 | +7.5 % | $154 | Wait for about $118 to $154; up 30 % since September; −16 % to −7 % if its handovers go badly | Late February 2027 |
 | [Merit Medical](MMSI-2026-12-24/README.md) | 2026-12-24 | $86.83 | +10.5 % | $88 | Worth watching, better near $66; $750M purchase pending; −13 % to −3 % if the handover goes badly | February 11, 2027 |
+| [Ollie's Bargain Outlet](OLLI-2026-12-24/README.md) | 2026-12-24 | $98.74 | +10.0 % | $99 | Worth watching, better near $77; no net debt; growth comes from new shops; −7 % to +1 % if shoppers cut back | Mid-March 2027 |
+| [Burlington Stores](BURL-2026-12-24/README.md) | 2026-12-24 | $215.74 | +10.1 % | $217 | Worth watching, better near $165; near its low for the year; −12 % to −3 % if shoppers cut back | Early March 2027 |
+| [Westlake](WLK-2026-12-24/README.md) | 2026-12-24 | $56.43 | +8.7 % | $54 | Wait for about $39 to $54; plastics are losing money and pipes pay the bills; −43 % to −28 % if the plastic glut lasts | Late February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
