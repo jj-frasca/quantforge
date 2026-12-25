@@ -68,6 +68,12 @@ They are in `inputs-budgets.json`, written before either file was run.
 - The cost of the new factory is unknown, and it matters.
 - Growth, margins and multiples are my judgement. The price is a Yahoo close.
 
+## Second check
+
+Added on 2026-12-25. No input changed.
+
+- **The new engine rules were softened after most of my sources were written.** On December 18, 2026 the EPA kept [shorter warranties and delayed longer engine-life requirements to 2031](https://www.epa.gov/regulations-emissions-vehicles-and-engines/final-rule-amendments-and-nonconformance-penalties-model). It puts the saving at up to $6,000 for each new diesel vehicle. So the extra cost of about $5,000 a bus may turn out smaller. Blue Bird has not said so yet.
+
 ## Sources
 
 [Fourth-quarter call with the 2027 forecast](https://www.mitrade.com/insights/news/live-news/article-8-2292639-20261203) and [the share price fall](https://finviz.com/news/429528/why-is-blue-bird-stock-falling-today-despite-record-annual-results).

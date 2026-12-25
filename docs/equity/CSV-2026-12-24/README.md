@@ -89,6 +89,13 @@ If Carriage replaced them at 7 %, interest would rise by about $11M a year, or $
 - A market fall would cut income from customer trusts. I did not model that.
 - The company is reviewing a new computer system after its technology chief left in August. More on cost is due in February.
 
+## Second check
+
+I looked again on 2026-12-25 for late filings. No input changed.
+
+- **An activist fund has bought in.** Engine Capital reported on December 22 that it owns 7.3 % of the shares. It says it may talk to the board about strategy, capital and a possible sale or merger, but it has made no proposal.
+- **This makes a sale of the company a little more likely.** The section on what a buyer would pay still applies.
+
 ## Sources
 
 SEC EDGAR, CIK 1016281 (`facts.json` holds annual figures with accession numbers):
