@@ -1139,6 +1139,38 @@ Do not restore another automated commit/push path for the research pool.
 
 ---
 
+## Scoring-only paper observation (ADR-464)
+
+`scripts/paper_observe.py --session YYYY-MM-DD --output NEW_DIR` scores a copy of the paper book
+locally from yfinance. It uses no credentials, never writes to the checkout, and no hosted workflow
+may call it, because a successful "Paper forward accrual" run starts the broker job. It labels each
+active row and reports separately whether the source reached the session, whether a forward bar for
+it was measured, and whether earlier dated history was preserved; session sequence and vendor
+finality stay `unknown`. Never infer measurement from `as_of` or preservation from a bar count. Dot
+decides when it runs. Its scores are not comparable with the Alpaca scores in the production book.
+
+## Ordinary discovery fundamentals coverage (ADR-465)
+
+`shard_hunt.py` emits one aggregate receipt per shell invocation after the hunt
+returns, before normal or low-yield exit. Unique requested symbols, provider
+invocations and returned experiments are separate. Terminal categories sum to the
+unique denominator: returned screen pass/fail, observed OSError unavailable,
+reached-without-returned-screen unknown, or provider not reached. Independently
+verified inapplicable is explicitly zero: there is no trusted classifier here.
+Missing CIK, malformed payload and a snapshot followed by failed search are not
+proof of inapplicability. Counts do not explain historical absent evidence, pool
+retry passes, identify vendor causes, or change gates/serialized experiments.
+
+## Automatic paper-publication status (ADR-483 / FINDING-392)
+
+After trusted-event/history validation, no attempt marker at exact unchanged HEAD
+can return NO_PUBLICATION with authorized=false only after canonical book mode and
+working-byte checks. This is no accrual attestation. Only the existing complete
+changed-book verification emits true. All downstream setup/dependency/broker/message/
+equity steps require explicit true or manual recovery; always branches also require
+successful verification. Unrelated descendants without a marker still refuse.
+Historical failures remain failed; synthetic Git tests establish no paper or alpha outcome.
+
 ## Retained paper-evidence reporting (ADR-413)
 
 Retained paper-evidence evaluation is separately available through
@@ -1828,3 +1860,24 @@ or a financial gate. Its one-attempt capture/phase/clock evidence and actual
 terminal analysis are quarantined from ADR454; exposed roles must abstain from
 that study. Original protocol/root tag452 survives publication renumber453.
 Public FINDING380 routes to the restricted evidence without conveying its sign.
+
+
+## Proposed monthly study archive custody (ADR-481)
+
+ADR-480 remains unfrozen and unrun. Its run-once wrapper copies manifest FSDS
+archives into private anonymous temporary files and verifies those copied bytes
+before claiming. Parsing reads the same retained handles, not staging paths.
+Ordered quarter/hash identities travel in every claim/result receipt; handles
+close on all exits. Invented replacement/overwrite/mismatch tests are capability
+evidence only. Source acceptance, host/account designation and freeze remain
+outside prerequisites; exposed-role ADR-454/successor abstention stays unchanged.
+
+
+## Generated monthly-input parser capacity (ADR-482 / FINDING-391)
+
+The fixed one/four-quarter × 10k/50k/100k NUM-row capacity attempt completed
+all six generated cells once. It measures copied/verified ZIPs, whole-member
+decoding, filings/SIC parsing and retained lists, not real-corpus capacity.
+Source geometry, designated-worker quotas and outside acceptance remain open.
+The root `/tmp/qf-w51-s22-fsds-capacity` is closed/frozen; never rerun or add a
+scale. Exact receipts live in `docs/evidence/ADR-482/evaluation/`.

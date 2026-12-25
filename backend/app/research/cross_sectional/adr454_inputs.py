@@ -1,9 +1,9 @@
 """Assemble ``Adr454Inputs`` from the ADR-455 membership table, filings, SIC, prices and EDGAR
 delisting notices (implementation choice 17). Synthetic-tested; reads no data itself.
 
-Each security is keyed ``<CIK>:<snapshot ticker>`` because tickers are reused across issuers
-(GAS was NICOR in 2011 and AGL Resources later). The price input must hold each security's
-full history under that key, following later renames. Formation dollar volume is the raw
+Each security is one share class under one key for the whole window (ADR-467), because tickers are
+reused across issuers (GAS was NICOR in 2011 and AGL Resources later) and change with renames. The
+price input must hold each class's full history under that key. Formation dollar volume is the raw
 (as-traded) close times raw share volume, never the adjusted return panel: a later split or
 dividend rescales adjusted closes and would rank share classes on the wrong basis.
 """
@@ -19,6 +19,7 @@ from app.research.cross_sectional.adr454_calendar import (
     formation_dates_for,
     validate_calendar,
 )
+from app.research.cross_sectional.adr454_classes import ClassLink, class_keys
 from app.research.cross_sectional.edgar_delisting import (
     DelistingNotice,
     NoticeReview,
@@ -31,14 +32,11 @@ from app.research.cross_sectional.preregistered_runner import Adr454Inputs
 from app.research.cross_sectional.snapshot_members import SnapshotMembers, members_from_snapshot
 
 
-def security_id(cik: str, ticker: str) -> str:
-    return f"{cik}:{ticker}"
-
-
 def _terminal_events(
     closes: pd.DataFrame,
     notices: Mapping[str, Sequence[DelistingNotice]],
     reviews: Mapping[tuple[str, str], NoticeReview],
+    ciks: Mapping[str, tuple[str, ...]],
 ) -> dict[str, TerminalEvent]:
     end = closes.index[-1]
     events: dict[str, TerminalEvent] = {}
@@ -46,9 +44,9 @@ def _terminal_events(
         last = closes[column].last_valid_index()
         if last is None or last >= end:
             continue
-        cik = str(column).split(":", 1)[0]
+        filed = [n for cik in ciks[str(column)] for n in notices.get(cik, [])]
         event = terminal_event_from_notices(
-            list(notices.get(cik, [])), pd.Timestamp(last), security=str(column), reviews=reviews
+            filed, pd.Timestamp(last), security=str(column), reviews=reviews
         )
         if event is not None:
             events[str(column)] = event
@@ -75,6 +73,7 @@ def build_adr454_inputs(
     *,
     calendar: SessionCalendar,
     membership: Mapping[int, Sequence[tuple[str, str | None]]],
+    class_links: Sequence[ClassLink],
     filings: list[AnnualFiling],
     sic_records: Sequence[SicRecord],
     closes: pd.DataFrame,
@@ -89,13 +88,17 @@ def build_adr454_inputs(
     formations = formation_dates_for(calendar)
     if formations:
         check_panel_dates(closes.index, calendar, formations[0], formations[-1])
+    keys = class_keys(membership, class_links)
+    unknown = [str(c) for c in closes.columns if str(c) not in keys.ciks]
+    if unknown:
+        raise ValueError(f"price columns for no known class: {unknown[:5]}")
     members_by_formation = {}
     audit: dict[pd.Timestamp, SnapshotMembers] = {}
     for formation in formations:
         if formation.year not in membership:
             raise ValueError(f"no membership snapshot for {formation.year}")
         rows: list[dict[str, str | None]] = [
-            {"symbol": security_id(cik, ticker) if cik else ticker, "cik": cik}
+            {"symbol": keys.key(formation.year, ticker) if cik else ticker, "cik": cik}
             for ticker, cik in membership[formation.year]
         ]
         dollar_volume: dict[str, float] = {}
@@ -124,6 +127,6 @@ def build_adr454_inputs(
         prices=closes,
         members_by_formation=members_by_formation,
         filings=filings,
-        terminal_events=_terminal_events(closes, notices, notice_reviews),
+        terminal_events=_terminal_events(closes, notices, notice_reviews, keys.ciks),
     )
     return inputs, audit

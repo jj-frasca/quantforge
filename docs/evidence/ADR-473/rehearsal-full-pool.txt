@@ -1,0 +1,15 @@
+# 2026-12-22, whole pool of 49 records, code of 71b7ff59a7c58ca5531548092fb9a2bdb1c8f48b merged with ff950b104db27b5501decb14cf69b73fa32cd4ed
+# Produced by the first version of rollback_rehearsal.py: same steps and checks, more process starts.
+base 49 5967 94458655 0c115886dacf4f4559cf51696301ac11fb8960005e141ea00f2605dd4ae40661
+PASS a hunt that started before the merge still publishes
+PASS new workflow publishes hunt 13
+PASS new workflow publishes hunt 17
+PASS all hunts counted after the merge
+PASS code-only revert is silent and loses hunts: sees (50, 5978), true (52, 6008)
+PASS rolled-back file equals one the old writer would have made
+PASS old code counts every hunt
+PASS only the pool differs from the old master: ['data/cross_sectional_pool.json']
+PASS a new-format hunt finishing after the rollback is refused
+PASS old workflow publishes the next hunt
+PASS a fresh clone has every hunt, byte for byte
+final 94461263

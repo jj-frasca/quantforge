@@ -10,7 +10,7 @@ Usage: PYTHONPATH=. uv run python scripts/cross_sectional_hunt.py [SYMBOLS_OR_UN
 Ranks the whole universe each period and goes long the top / short the bottom (cross-sectional
 momentum + short-term reversal), realizes ONE dollar-neutral portfolio return series per config,
 and runs it through the SAME graduation gate a single-name strategy must clear (DSR/PBO/stability/
-MinTRL/holdout/beat-benchmark). Findings accumulate in data/cross_sectional_pool.json so search
+MinTRL/holdout/beat-benchmark). Findings accumulate in data/cross_sectional_pool/ so search
 effort compounds via the MinTRL flywheel. Local-only / cloud cron (live network); never in CI.
 
 DATA SOURCE (load-bearing): forces YFinanceAdapter — cross-sectional momentum needs a long common
@@ -25,9 +25,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.data.sources.retry import CLOUD
-from app.data.sources.yfinance import YFinanceAdapter
+from app.data.sources.yfinance_pending_close import PendingCloseYFinanceAdapter
 from app.research.cross_sectional.hunt import run_cross_sectional_hunt
-from app.research.cross_sectional.store import JsonFileCrossSectionalStore
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.fundamentals.record import load_fundamentals_pool, score_maps
 from app.research.lab.history import RECENT_HISTORY_START
@@ -63,8 +63,8 @@ def main() -> None:
     symbols = _resolve_symbols(sys.argv[1:])
     history_start = _resolve_history_start(os.environ)
     # forced: cross-sectional momentum needs a long common history.
-    adapter = YFinanceAdapter(retry=CLOUD)
-    store = JsonFileCrossSectionalStore(POOL)
+    adapter = PendingCloseYFinanceAdapter(retry=CLOUD)
+    store = PiecedCrossSectionalStore(POOL)
     now = datetime.now(UTC)
     git_revision = current_git_revision()
 
@@ -111,6 +111,10 @@ def main() -> None:
     print(
         f"panel: {len(exp.universe_symbols)} symbols x {result.panel_bars} bars "
         f"({len(result.errors)} skipped); lifetime trials {exp.lifetime_trials}\n"
+    )
+    print(
+        f"Newest row dropped: {len(adapter.unfinished_symbols)} session still open, "
+        f"{len(adapter.pending_symbols)} close not yet published\n"
     )
     # IC columns (ADR-035): mean rank IC and its t-stat say whether the RANKING carried
     # information at all — a good Sharpe with a ~0 IC is a concentration story, not a factor.

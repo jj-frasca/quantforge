@@ -116,8 +116,8 @@
     Four would have been wrong under the loose rule. GAS in 2011 is NICOR, not AGL Resources.
     CEG in 2011 is Constellation Energy Group, not the 2022 spin-off. DELL in 2011 is Dell Inc.,
     not Dell Technologies. ETN in 2011 is Eaton Corp; Eaton plc did not exist yet. The committed
-    table is rebuilt by `build_membership.py` from the 15 pinned pages. Unresolved CIKs are 3 in
-    2011 (0.6 %), 2 in 2012 and 2013, and none from 2014 on. All are within ADR-455 §5's 2 %.
+    table is rebuilt by `build_membership.py` from the 15 pinned pages. No CIK is
+    unresolved: the last three (EP, JCP, JDSU) were found by EDGAR former name in session #406.
 
 17. **Input assembly (`cross_sectional/adr454_inputs.py`).** `build_adr454_inputs` turns the
     membership table, filings, SIC by CIK, daily adjusted closes and share volumes, and EDGAR
@@ -219,6 +219,20 @@
     synthetic price. `build_adr454_inputs` takes a required `notice_reviews`. The review table
     is not built yet; it comes from filing documents, before any price is read.
 
+22. **Registrant CIKs (ADR-466).** A row's CIK is the registrant that filed the latest eligible 10-K
+    of the listed issuer, or of the index member it succeeded if it has none yet. 45 member-years
+    named a dead predecessor, a successor that had not filed, or another company. They are dated
+    overrides now. `audit_registrants.py` recomputes the check from EDGAR form types and dates;
+    its output is `registrant-audit.json`. 21 member-years still have no eligible 10-K: 16 new
+    issuers, and 5 rows for two banks that do not file with the SEC. They are unscorable.
+
+23. **Share-class keys (ADR-467).** Replaces the `<CIK>:<snapshot ticker>` key of choices 17 and 21.
+    Each share class has one key for the whole window, from `adr454_classes.class_keys` and the
+    evidenced links in `class-links.json`. The old key booked 88 false sales and repurchases
+    in 7,238 year-to-year continuations, and gave `GOOG` and `UA` one key for two classes. The
+    score and SIC still use each year's own CIK. Delisting notices are looked up under every
+    CIK the class has had. A price column for an unknown key is refused.
+
 ## Coverage measurement on real filings (counts only, 2026-12-10)
 
 FSDS quarters 2020q3–2021q2 were parsed. The zip SHA-256 prefixes are 6a402070d4b1f12d,
@@ -267,7 +281,7 @@ What this means, stated before any data exist:
 
 - A price adapter for members that writes each security's adjusted closes, raw closes and
   raw volumes under
-  its `<CIK>:<ticker>` key (choice 17). It is blocked: no compatible free departed-name price
+  its share-class key (choice 23). It is blocked: no compatible free departed-name price
   source has been verified (`source-audit-departed-prices.md`). Membership (choice 16), filings
   (choice 12), members (choice 13), terminal-event matching (choices 15 and 21) and assembly
   (choice 17) are done.

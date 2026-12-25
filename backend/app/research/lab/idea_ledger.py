@@ -1,0 +1,93 @@
+"""One line for every pre-registered idea, kept or rejected, built from the saved results."""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from app.research.lab.industry_batch import SCREEN_ALPHA, can_lead
+
+
+@dataclass(frozen=True)
+class Batch:
+    title: str
+    protocol: str
+    reasons: Mapping[str, str]
+    screen: Mapping[str, Any]
+    confirm: Mapping[str, Any] | None
+
+
+@dataclass(frozen=True)
+class Line:
+    idea: str
+    reason: str
+    settings: int
+    screen_p: float
+    confirm_p: float | None
+    outcome: str
+
+
+def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
+    if name not in batch.screen["survivors"]:
+        return ("Met the limit, no place left" if screen_p <= SCREEN_ALPHA else "Rejected"), None
+    if batch.confirm is None:
+        if name not in can_lead(batch.screen):
+            return "Passed the screen, but not after counting every setting tried", None
+        return "Waiting for its one test on later data", None
+    outcome = "**Lead**" if name in batch.confirm["leads"] else "Failed on later data"
+    return outcome, batch.confirm["adjusted_p"][name]
+
+
+def lines(batch: Batch) -> list[Line]:
+    """Each idea with its best setting, in the order the ideas were registered."""
+    tested: dict[str, list[Mapping[str, Any]]] = {}
+    for result in batch.screen["results"]:
+        tested.setdefault(result["family"], []).append(result)
+    if set(tested) != set(batch.reasons):
+        raise ValueError(f"{batch.title}: tested ideas and registered ideas differ")
+    out = []
+    for idea, reason in batch.reasons.items():
+        results = tested[idea]
+        best = min(results, key=lambda result: result["p"])
+        outcome, confirm_p = _outcome(batch, best["name"], best["p"])
+        out.append(Line(idea, reason, len(results), best["p"], confirm_p, outcome))
+    return out
+
+
+def render(batches: Sequence[Batch]) -> str:
+    parts = [
+        "# Idea ledger",
+        "",
+        "Every idea fixed in advance, with what happened to it. Built by "
+        "`scripts/idea_ledger.py` from the saved results; do not edit by hand.",
+        "",
+        "Each batch is screened on data to 1999. At most five ideas go on to one test on data "
+        f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
+        "0.05 after adjusting for the number of ideas tested there.",
+        "",
+        "| Batch | Ideas | Settings | Met the screen's limit | Leads |",
+        "|---|---|---|---|---|",
+    ]
+    tables = []
+    for batch in batches:
+        rows = lines(batch)
+        met = sum(row.screen_p <= SCREEN_ALPHA for row in rows)
+        leads = "not tested yet" if batch.confirm is None else str(len(batch.confirm["leads"]))
+        if not can_lead(batch.screen):
+            leads = "0"
+        parts.append(
+            f"| [{batch.title}]({batch.protocol}) | {len(rows)} | "
+            f"{sum(row.settings for row in rows)} | {met} | {leads} |"
+        )
+        tables += [
+            "",
+            f"## {batch.title}",
+            "",
+            "| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |",
+            "|---|---|---|---|---|---|",
+        ]
+        tables += [
+            f"| {row.idea.replace('_', ' ')} | {row.reason} | {row.settings} | {row.screen_p:.4f} | "
+            f"{'' if row.confirm_p is None else f'{row.confirm_p:.2f}'} | {row.outcome} |"
+            for row in rows
+        ]
+    return "\n".join([*parts, *tables]) + "\n"

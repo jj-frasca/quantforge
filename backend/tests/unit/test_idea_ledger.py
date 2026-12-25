@@ -1,0 +1,61 @@
+"""The idea ledger shows every registered idea, and matches the saved results."""
+
+from typing import Any
+
+import pytest
+from scripts import idea_ledger as script
+
+from app.research.lab.idea_ledger import Batch, lines, render
+
+
+def _batch(**kwargs: Any) -> Batch:
+    results = [
+        {"name": "a_1", "family": "a", "p": 0.2},
+        {"name": "a_2", "family": "a", "p": 0.001},
+        {"name": "b", "family": "b", "p": 0.009},
+        {"name": "c", "family": "c", "p": 0.5},
+    ]
+    values: dict[str, Any] = {
+        "title": "T",
+        "protocol": "p.md",
+        "reasons": {"a": "Why a.", "b": "Why b.", "c": "Why c."},
+        "screen": {
+            "results": results,
+            "survivors": ["a_2"],
+            "deflated_ratio": {"a_2": 0.1},
+            "overfitting_probability": 0.1,
+            "years": 68.5,
+            "required_years": {"a_2": 20.0},
+        },
+        "confirm": {"leads": [], "adjusted_p": {"a_2": 0.15}},
+    }
+    return Batch(**(values | kwargs))
+
+
+def test_each_idea_has_one_line_with_its_best_setting() -> None:
+    first, second, third = lines(_batch())
+    assert (first.idea, first.settings, first.screen_p) == ("a", 2, 0.001)
+    assert (first.outcome, first.confirm_p) == ("Failed on later data", 0.15)
+    assert (second.idea, second.outcome) == ("b", "Met the limit, no place left")
+    assert (third.idea, third.outcome) == ("c", "Rejected")
+
+
+def test_leads_and_waiting_ideas_are_marked() -> None:
+    lead = _batch(confirm={"leads": ["a_2"], "adjusted_p": {"a_2": 0.01}})
+    assert lines(lead)[0].outcome == "**Lead**"
+    assert lines(_batch(confirm=None))[0].outcome == "Waiting for its one test on later data"
+    assert "| 3 | 4 | 2 | not tested yet |" in render([_batch(confirm=None)])
+    hopeless = _batch(confirm=None, screen={**_batch().screen, "deflated_ratio": {"a_2": -0.1}})
+    assert lines(hopeless)[0].outcome.startswith("Passed the screen, but not")
+    assert "| 3 | 4 | 2 | 0 |" in render([hopeless])
+    nobody = _batch(confirm=None, screen={**_batch().screen, "survivors": []})
+    assert "| 3 | 4 | 2 | 0 |" in render([nobody])
+
+
+def test_a_missing_idea_is_refused() -> None:
+    with pytest.raises(ValueError, match="differ"):
+        lines(_batch(reasons={"a": "", "b": ""}))
+
+
+def test_the_published_ledger_matches_the_saved_results() -> None:
+    assert (script.DOCS / "findings" / "IDEA-LEDGER.md").read_text() == script.build()

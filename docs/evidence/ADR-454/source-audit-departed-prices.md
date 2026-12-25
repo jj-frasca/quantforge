@@ -182,3 +182,101 @@ applies it again (`test_account_delisting_return_after_ordinary_move_compounds_o
 the source does not exist yet:** choosing between representations 1, 2 and 3 for each event.
 The current input builder (`build_adr454_inputs`) never joins a vendor payout. It always
 derives `delisting_return=None` from Form 25 notices.
+
+## Source acceptance checklist: three identity controls (session #406, 2026-12-15)
+
+The operator record (QF-ADR454-TICKER-IDENTITY-01) adds three controls that any future price source
+has to pass. They are independent, so passing one says nothing about the others. The cited SEC filings
+were read again here and support the facts below. No price source was contacted.
+
+| Control | What the source must show | Evidence |
+|---|---|---|
+| Ticker reused after days: `GAS` | Nicor's series ends and AGL Resources' is separate, with no return or adjustment across the boundary | Nicor's shares stopped trading on 2011-12-12 ([8-K](https://www.sec.gov/Archives/edgar/data/72020/000011010411000028/form_8-k.htm)); AGL changed its ticker to `GAS` on 2011-12-16 ([8-K](https://www.sec.gov/Archives/edgar/data/1004155/000100415511000275/form_8-k.htm)) |
+| Ticker reused after years: `FRX` | Forest Laboratories is separate from the later user of the ticker | NYSE suspended trading before the open on 2014-07-01 ([8-K](https://www.sec.gov/Archives/edgar/data/38074/000119312514259565/d749194d8k.htm)) |
+| One class under two tickers: `VIA.B` and `VIAB` | Viacom class B is one continuous series | It moved from NYSE to Nasdaq on 2011-12-01 ([10-K](https://www.sec.gov/Archives/edgar/data/1339947/000119312512471870/d435374d10k.htm)) |
+
+- **`GAS` is the hard one.** A source that splits a ticker only after a long gap would join the two
+  companies. Passing `FRX` does not show that it handles `GAS`.
+- **A filing is not a price.** Nicor's merger terms ($21.20 and 0.8382 of an AGL share) do not give its last
+  close, what a holder received, or when. Forest's suspension notice does not give its last eligible
+  trade. A terminal value needs its own evidence and is counted once (see the one-payout checklist).
+- **On our side,** ADR-467 gives each class one key, so all three controls hold for the membership
+  table. They remain open for prices, because there is no source to test.
+- **Also required:** coverage of the 2011 formation, raw close and volume, and terms that permit
+  retained evidence and independent review. A join that cannot be shown stays unavailable.
+
+No source is adopted, and the ADR-454 run stays blocked.
+
+## Source acceptance checklist: registrant, holding period and listing are separate (session #407, 2026-12-16)
+
+The operator record (QF-ADR454-THREE-IDENTITIES-01) adds two cases. The cited SEC filings were read
+again here and support the facts below. No price was read and no price source was contacted. Our table
+already handles both cases, and tests now pin that (`test_adr454_membership_table.py`).
+
+| Case | Our table | What a price source must show |
+|---|---|---|
+| Medtronic, 2015-06-30 | Scored under old Medtronic (CIK 0000064670). The successor's first 10-K was filed on 2015-06-23 ([index](https://www.sec.gov/Archives/edgar/data/1613103/000161310315000028/0001613103-15-000028-index.htm)), one session too late: ADR-454 requires five sessions between filing and formation, and only June 24, 25, 26 and 29 fall between. One class key throughout. | The series continues into the successor's shares from January 2015. Each old Medtronic share became one new share ([8-K12B](https://www.sec.gov/Archives/edgar/data/1613103/000119312515021837/d859367d8k12b.htm)). Covidien holders received $35.19 and 0.956 of a share; that is not a Medtronic payout. |
+| AMD, out of the index in the 2014-2016 snapshots | Two keys: `0000002488:AMD` (2011-2013) and `0000002488:AMD@2017` (2017 on). | AMD moved from NYSE to Nasdaq on 2015-01-02 ([10-K](https://www.sec.gov/Archives/edgar/data/2488/000119312515054362/d871455d10k.htm)). One verified series may fill both keys. The move is not a sale, and the gap is not membership. |
+
+**Same CIK does not mean same shares.** Ten issuers leave the snapshots and return: AMD, EQT, TER, JBL,
+PCG, FSLR, CHK/EXE, PCS/TMUS, SAI/LDOS and DPS/KDP. Chesapeake shows why the AMD answer cannot be
+applied to all of them. Its old shares were cancelled "without any distribution" on 2021-02-09, and
+creditors received new stock ([8-K](https://www.sec.gov/Archives/edgar/data/895126/000089512621000033/chk-20210209.htm)).
+`CHK` before that date and `EXE` after it are different securities, and one spliced series would be
+wrong. The other eight have not been checked here. Each needs its own evidence before one series fills
+both keys.
+
+When a source becomes permissible, its mapping must therefore record three separate fields, each with
+evidence and effective dates:
+1. the CIK whose 10-K is scored that year;
+2. the class key of the holding period (ADR-467);
+3. the source's own security or listing identifier, with its venue and dates.
+
+None may be inferred from another, and a CUSIP match proves neither settlement nor price coverage. No
+source is adopted, and the ADR-454 run stays blocked.
+
+## Source acceptance checklist: bankruptcy does not settle what happened to the shares (session #408, 2026-12-16)
+
+The operator record (QF-ADR454-CHAPTER11-01) adds two bankruptcies with opposite outcomes. The cited
+SEC filings were read here. No price was read and no price source was contacted.
+
+| Event | What happened to the common stock | What a source must show |
+|---|---|---|
+| PG&E (`PCG`), plan confirmed 2020-06-20 | Holders "will retain their interests, subject to dilution" ([8-K](https://www.sec.gov/Archives/edgar/data/75488/000095015720000795/form8-k.htm)) | One continuous series. No terminal event and no payout |
+| Chesapeake (`CHK` to `CHKAQ`), June 2020 | NYSE suspended the stock on 2020-06-29 and the same stock began trading over the counter on 2020-06-30 ([10-Q](https://www.sec.gov/Archives/edgar/data/895126/000089512620000138/chk-2020063010q.htm)) | One continuous series across the change of venue and ticker. Not a terminal event |
+| Chesapeake, plan effective 2021-02-09 | Old shares cancelled "without any distribution" ([8-K](https://www.sec.gov/Archives/edgar/data/895126/000089512621000033/chk-20210209.htm)) | The old series ends. The new stock is a separate series, with no return across the boundary |
+
+**Which of these touch our holdings.** Both restructurings fall outside them: the last `CHK` snapshot is
+2017, and `PCG` is absent from 2019 to 2022. PG&E's bankruptcy *petition* does not fall outside. It was
+filed on 2019-01-29, while the June 2018 formation still holds `PCG`. A source that ends the series at
+the petition, or marks it as a delisting, would therefore put a false terminal event into the account.
+
+**What an acceptable provider record contains**, for each event:
+1. the source's own security identifier before and after, and whether it states that they are the same
+   security;
+2. an event type that keeps apart *continued*, *moved venue or ticker* and *cancelled*. "Bankrupt",
+   "delisted" or "inactive" is not enough, because each fits more than one of these;
+3. the effective date, separate from the announcement, the suspension and the last trade;
+4. the venue and ticker for each dated part of the series, including over-the-counter trading;
+5. for a cancellation, what holders received, with its source. An explicit zero differs from a blank;
+6. the filing or exchange notice that supports each of these.
+
+**What stays unknown unless the source shows it.** None of these may be inferred:
+- the last over-the-counter close of a cancelled stock, and whether anyone could trade at it;
+- when holders received cash or shares, if they did;
+- whether new stock is the old stock, when only the ticker, name or CIK matches;
+- the outcome of any other bankruptcy. These two cases show that the petition alone does not decide it.
+
+An event with an unknown field is refused under the one-payout checklist. No source is adopted, and the
+ADR-454 run stays blocked.
+
+## A month-end source exists, but it does not meet ADR-454 (session #414, 2026-12-17)
+
+Every route above was a price vendor or a copy of one. ADR-474 uses SEC filings by registered funds
+instead: the value of a holding divided by its shares is the price on the report date. It covers departed
+members, costs nothing and may be published. Two fund families agree on 97.7 % of the class-months needed
+from 2011-06 to 2026-06 (`../ADR-474/coverage.md`).
+
+ADR-454 requires daily adjusted closes. These are unadjusted month-end prices, without dividends, splits,
+volume or terminal values. **ADR-454 therefore stays blocked and unrun.** A protocol that uses monthly
+data would be a separate pre-registration.

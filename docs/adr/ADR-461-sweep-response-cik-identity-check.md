@@ -66,6 +66,18 @@ response belonged to.
   a fetch fault.
 - The next sweep's logs show whether identity faults are rare (one ZSTK-like row) or a class.
 
+## Observed after deployment
+
+First weekly sweep with the check: run 50619728828 (2026-12-20, head `8ce8690cd`, published as
+`cf3c1db5a`). Totals across all 10 shard logs:
+
+- identity faults **1** (missing_or_zero 1, mismatch 0), in shard 3;
+- no annual facts 0; 4,188 records scored; 3,749 fetch errors.
+
+The fetch-error count matches the previous sweep (49162203000: 4,200 scored, 3,753 errors), so the check
+did not displace other outcomes. Identity faults are rare, as in the ZSTK case, not a class. The log
+does not name the faulted symbol; nothing here needs it.
+
 ## How to reverse
 
 Delete `_identity_fault` and its call in `scripts/fundamental_sweep.py`, delete

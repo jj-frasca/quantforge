@@ -1,5 +1,7 @@
 # Local git hooks. Install once with: cd backend && uv run pre-commit install
 # CI runs the same hooks via .github/workflows/pre-commit.yml.
+# Evaluation evidence is bound by recorded sha256s; a hook that rewrites it breaks them (ADR-470).
+exclude: '^docs/evidence/.*evaluation/'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

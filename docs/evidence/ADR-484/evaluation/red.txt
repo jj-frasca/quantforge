@@ -1,0 +1,57 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_classify_nearby_registration_only_supports_possible_transfer[None] ____
+
+removal_class = None
+
+    @pytest.mark.parametrize("removal_class", [None, "Common Stock"])
+    def test_classify_nearby_registration_only_supports_possible_transfer(
+        removal_class: str | None,
+    ) -> None:
+        filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
+        # Same issuer/time does not link the registration's security to the removal.
+        classes = {"r": "2.5% Notes due 2030"}
+        if removal_class is not None:
+            classes["n"] = removal_class
+        disclosure = classify(1, 1, filings, classes)
+>       assert disclosure.category == "possible_venue_transfer"
+E       AssertionError: assert 'venue_transfer_filed' == 'possible_venue_transfer'
+E         
+E         - possible_venue_transfer
+E         + venue_transfer_filed
+
+backend/tests/unit/test_seal_exit_disclosure.py:180: AssertionError
+_ test_classify_nearby_registration_only_supports_possible_transfer[Common Stock] _
+
+removal_class = 'Common Stock'
+
+    @pytest.mark.parametrize("removal_class", [None, "Common Stock"])
+    def test_classify_nearby_registration_only_supports_possible_transfer(
+        removal_class: str | None,
+    ) -> None:
+        filings = [_filing("8-A12B", accession="r"), _filing("25", accession="n")]
+        # Same issuer/time does not link the registration's security to the removal.
+        classes = {"r": "2.5% Notes due 2030"}
+        if removal_class is not None:
+            classes["n"] = removal_class
+        disclosure = classify(1, 1, filings, classes)
+>       assert disclosure.category == "possible_venue_transfer"
+E       AssertionError: assert 'venue_transfer_filed' == 'possible_venue_transfer'
+E         
+E         - possible_venue_transfer
+E         + venue_transfer_filed
+
+backend/tests/unit/test_seal_exit_disclosure.py:180: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_seal_exit_disclosure.py::test_classify_nearby_registration_only_supports_possible_transfer[None]
+FAILED backend/tests/unit/test_seal_exit_disclosure.py::test_classify_nearby_registration_only_supports_possible_transfer[Common Stock]
+2 failed, 29 deselected, 1 warning in 0.26s

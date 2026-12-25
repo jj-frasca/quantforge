@@ -1,0 +1,72 @@
+import io,json,subprocess,tarfile,hashlib
+from collections import Counter,defaultdict
+from pathlib import Path
+from app.research.lab.experiment import Experiment
+from app.research.lab.universe import expected_max_sharpe_under_null, rank_experiments
+HERE=Path(__file__).resolve().parent
+PARENT='8407e7f283b7e6c30fb3a348c7c92bde4af25ba7'
+PUB=subprocess.check_output(['git','rev-parse','fdd4ea13a'],text=True).strip()
+def git(rev,path):
+ return subprocess.check_output(['git','show',f'{rev}:{path}'])
+def pool(rev):
+ blob=subprocess.check_output(['git','archive',rev,'data/research_pool'])
+ result={}
+ with tarfile.open(fileobj=io.BytesIO(blob)) as tf:
+  for item in tf:
+   if item.isfile() and item.name.endswith('.json'):
+    rows=json.load(tf.extractfile(item))
+    for row in rows:
+     assert row['experiment_id'] not in result
+     result[row['experiment_id']]=row
+ return result
+def config(row):
+ g=row['graduate']; return (row['symbol'],g['strategy_name'],json.dumps(g['parameters'],sort_keys=True,separators=(',',':')))
+def maxima(rows):
+ m=defaultdict(int)
+ for r in rows.values():m[r['symbol']]=max(m[r['symbol']],r['lifetime_trials'])
+ return m
+before,after=pool(PARENT),pool(PUB)
+added=[r for k,r in after.items() if k not in before]
+removed=[r for k,r in before.items() if k not in after]
+changed=[k for k in before.keys() & after.keys() if before[k]!=after[k]]
+assert not changed
+for row in added: Experiment.model_validate(row)
+bm,am=maxima(before),maxima(after)
+prior_configs=Counter(config(r) for r in before.values() if r.get('graduate'))
+bookbytes=git(PARENT,'data/paper_portfolio.json'); book=json.loads(bookbytes)
+print('booktype',type(book).__name__)
+if isinstance(book,dict): print('bookkeys',list(book))
+# The durable book is an array of PaperPosition records.
+if isinstance(book,dict): book=book['positions']
+held={(r['symbol'],r['strategy_name']):r['status'] for r in book}
+counts=Counter();grads=[]
+for r in added:
+ n=sum(t.get('n_evaluated_configs',1) for t in r['trials'])
+ assert r['lifetime_trials']==bm.get(r['symbol'],0)+n
+ assert r['manifest']['git_commit_hash']==PARENT
+ if r.get('graduate'):
+  g=r['graduate'];key=(r['symbol'],g['strategy_name'])
+  bar=expected_max_sharpe_under_null(len(am),g['holdout_n_bars']/252)
+  grads.append({'id':r['experiment_id'],'symbol':r['symbol'],'strategy':g['strategy_name'],'parameters':g['parameters'],'parent_configuration_matches':prior_configs[config(r)],'parent_paper_key':held.get(key,'unseen'),'holdout_n_bars':g['holdout_n_bars'],'holdout_sharpe':g['holdout_sharpe'],'universe_bar':bar,'survives_universe_deflation':g['holdout_sharpe']>bar,'total_n_bars':r.get('n_bars'),'search_n_bars':r['n_bars']-g['holdout_n_bars'],'search_config_version':r.get('search_config_version'),'selected_trial_index':r.get('selected_trial_index'),'gate_config_version':g['gate_result']['gate_config_version'],'lifetime_trials':r['lifetime_trials'],'current_evaluations':n})
+  counts['duplicate_configuration' if prior_configs[config(r)] else 'distinct_from_retained_configurations']+=1
+  counts['paper_'+held.get(key,'unseen')]+=1
+receipt={'parent':PARENT,'publication':PUB,'before_rows':len(before),'after_rows':len(after),'symbols':len(am),'added_ids':len(added),'removed_ids':len(removed),'changed_existing_ids':len(changed),'removed_graduates':sum(bool(r.get('graduate')) for r in removed),'new_rows_model_validated':len(added),'new_evaluated_configurations':sum(t.get('n_evaluated_configs',1) for r in added for t in r['trials']),'prior_lifetime_maxima_sum':sum(bm.values()),'published_lifetime_maxima_sum':sum(am.values()),'lifetime_checks_passed':len(added),'checkout_manifest_matches':len(added),'prior_graduate_rows':sum(bool(r.get('graduate')) for r in before.values()),'published_graduate_rows':sum(bool(r.get('graduate')) for r in after.values()),'prior_distinct_graduate_configs':len(prior_configs),'published_distinct_graduate_configs':len({config(r) for r in after.values() if r.get('graduate')}),'novelty_counts':dict(counts),'new_graduates':grads,'paper_bytes_unchanged':bookbytes==git(PUB,'data/paper_portfolio.json'),'paper_sha256':hashlib.sha256(bookbytes).hexdigest(),'unchanged_objects':{p:git(PARENT,p)==git(PUB,p) for p in ['data/cross_sectional_pool.json','data/equity_curve.json','data/fundamentals_pool.json']}}
+artifacts=[];incoming={}
+orders=json.loads((HERE/'artifact-order.json').read_text())
+for name, ids in orders.items():
+ rows=[after[eid] for eid in ids]
+ shard=int(name.split('shard-')[1].split('/')[0])
+ c=json.loads((HERE/'coverage.json').read_text())['passes'][shard]['coverage']
+ assert sum(r.get('fundamental_screen') is not None and r['fundamental_screen']['passed'] for r in rows)==c['screened_pass']
+ assert sum(r.get('fundamental_screen') is not None and not r['fundamental_screen']['passed'] for r in rows)==c['screened_fail']
+ payload=(json.dumps(rows,indent=2)+'\n').encode()
+ for row in rows:
+  assert row['experiment_id'] not in incoming
+  incoming[row['experiment_id']]=row
+ artifacts.append({'name':name,'sha256':hashlib.sha256(payload).hexdigest(),'rows':len(rows)})
+assert incoming=={r['experiment_id']:r for r in added}
+receipt['artifacts']=artifacts
+receipt['artifact_rows_exact_to_added_records']=len(incoming)
+receipt['published_survivors']=sum(r.survives_universe_deflation is True for r in rank_experiments([Experiment.model_validate(r) for r in after.values()]))
+assert receipt==json.loads((HERE/'receipt.json').read_text())
+print('PASS: Git rows, artifact byte reconstruction, lifetimes, novelty, ADR018')

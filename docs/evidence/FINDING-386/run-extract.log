@@ -1,0 +1,232 @@
+prepare	Run actions/checkout@v5	2026-12-16T03:37:52.7767749Z [command]/usr/bin/git log -1 --format=%H
+prepare	Run actions/checkout@v5	2026-12-16T03:37:52.7800604Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+prepare	Freeze shared discovery revision	﻿2026-12-16T03:37:52.8020460Z ##[group]Run set -euo pipefail
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8020940Z ^[[36;1mset -euo pipefail^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8021285Z ^[[36;1mrevision=$(git rev-parse HEAD)^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8021653Z ^[[36;1mattempt="${GITHUB_RUN_ATTEMPT:-}"^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8022127Z ^[[36;1mif [[ ! "$revision" =~ ^[0-9a-f]{40}$ || ! "$attempt" =~ ^[1-9][0-9]*$ ]]; then^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8023013Z ^[[36;1m  echo "::error::Discovery preparation requires a full revision and positive run attempt"^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8023533Z ^[[36;1m  exit 1^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8023790Z ^[[36;1mfi^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8024192Z ^[[36;1mprintf 'revision=%s\nattempt=%s\n' "$revision" "$attempt" >> "$GITHUB_OUTPUT"^[[0m
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8061127Z shell: /usr/bin/bash -e {0}
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8061490Z env:
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8061733Z   N_SHARDS: 10
+prepare	Freeze shared discovery revision	2026-12-16T03:37:52.8061984Z ##[endgroup]
+discover (6)	Validate shared discovery revision	2026-12-16T03:37:58.5254136Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (6)	Validate shared discovery revision	2026-12-16T03:37:58.5254552Z   PREPARED_ATTEMPT: 1
+discover (6)	Run actions/checkout@v5	2026-12-16T03:38:36.0809668Z [command]/usr/bin/git log -1 --format=%H
+discover (6)	Run actions/checkout@v5	2026-12-16T03:38:36.0834026Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:38:39.1884699Z === shard 6 attempt 1 ===
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6468409Z Normalization operations: high_comparison=240; row field classes: adj_close/nonfinite=240, close/nonfinite=240, high/finite=240, low/finite=240, open/finite=240, volume/finite=240
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6468989Z Shard 6/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6472631Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=240
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6473054Z
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6473960Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:37.6474758Z shard 6: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_6.json
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T03:59:38.0369989Z attempt 1 failed (1); retrying...
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:00:08.0408698Z === shard 6 attempt 2 ===
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4959994Z Normalization operations: high_comparison=240; row field classes: adj_close/nonfinite=240, close/nonfinite=240, high/finite=240, low/finite=240, open/finite=240, volume/finite=240
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4960700Z Shard 6/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4961982Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=240
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4962380Z
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4988143Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.4989204Z shard 6: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_6.json
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:26.8337206Z attempt 2 failed (1); retrying...
+discover (6)	Hunt shard 6 (yfinance, retried)	2026-12-16T04:18:56.8384360Z ##[error]Process completed with exit code 1.
+discover (1)	Validate shared discovery revision	2026-12-16T03:37:59.8612580Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (1)	Validate shared discovery revision	2026-12-16T03:37:59.8613867Z   PREPARED_ATTEMPT: 1
+discover (1)	Run actions/checkout@v5	2026-12-16T03:38:34.0752991Z [command]/usr/bin/git log -1 --format=%H
+discover (1)	Run actions/checkout@v5	2026-12-16T03:38:34.0778200Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:38:39.0135561Z === shard 1 attempt 1 ===
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1740869Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1742091Z Shard 1/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1742409Z
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1743019Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1744302Z shard 1: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_1.json
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.1746000Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T03:59:48.4244599Z attempt 1 failed (1); retrying...
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:00:18.4283040Z === shard 1 attempt 2 ===
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7890343Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7893618Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7894505Z Shard 1/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7895038Z
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7895935Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:09.7897496Z shard 1: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_1.json
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:10.0150627Z attempt 2 failed (1); retrying...
+discover (1)	Hunt shard 1 (yfinance, retried)	2026-12-16T04:20:40.0198210Z ##[error]Process completed with exit code 1.
+discover (5)	Validate shared discovery revision	2026-12-16T03:38:01.0874174Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (5)	Validate shared discovery revision	2026-12-16T03:38:01.0874618Z   PREPARED_ATTEMPT: 1
+discover (5)	Run actions/checkout@v5	2026-12-16T03:38:44.4346660Z [command]/usr/bin/git log -1 --format=%H
+discover (5)	Run actions/checkout@v5	2026-12-16T03:38:44.4367678Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T03:38:49.8240282Z === shard 5 attempt 1 ===
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7821786Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7823512Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7824075Z Shard 5/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7824344Z
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7824857Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.7825767Z shard 5: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_5.json
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:27.9425990Z attempt 1 failed (1); retrying...
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:00:57.9460141Z === shard 5 attempt 2 ===
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4376820Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4380171Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4380963Z Shard 5/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4381251Z
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4381873Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.4383214Z shard 5: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_5.json
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:22.5838371Z attempt 2 failed (1); retrying...
+discover (5)	Hunt shard 5 (yfinance, retried)	2026-12-16T04:20:52.5880749Z ##[error]Process completed with exit code 1.
+discover (7)	Validate shared discovery revision	2026-12-16T03:37:58.7483763Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (7)	Validate shared discovery revision	2026-12-16T03:37:58.7484459Z   PREPARED_ATTEMPT: 1
+discover (7)	Run actions/checkout@v5	2026-12-16T03:38:35.3281378Z [command]/usr/bin/git log -1 --format=%H
+discover (7)	Run actions/checkout@v5	2026-12-16T03:38:35.3307310Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:38:39.2751803Z === shard 7 attempt 1 ===
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8035603Z Normalization operations: high_comparison=240; row field classes: adj_close/nonfinite=240, close/nonfinite=240, high/finite=236, high/nonfinite=4, low/finite=236, low/nonfinite=4, open/finite=236, open/nonfinite=4, volume/finite=240
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8037440Z Shard 7/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8039165Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=240
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8039667Z
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8040997Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:49.8042354Z shard 7: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_7.json
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T03:59:50.0389538Z attempt 1 failed (1); retrying...
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:00:20.0430371Z === shard 7 attempt 2 ===
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3645505Z Normalization operations: high_comparison=240; row field classes: adj_close/nonfinite=240, close/nonfinite=240, high/finite=236, high/nonfinite=4, low/finite=236, low/nonfinite=4, open/finite=236, open/nonfinite=4, volume/finite=240
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3650218Z Shard 7/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3650958Z
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3652486Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3655239Z shard 7: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_7.json
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.3667850Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=240
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:16.5385614Z attempt 2 failed (1); retrying...
+discover (7)	Hunt shard 7 (yfinance, retried)	2026-12-16T04:21:46.5437769Z ##[error]Process completed with exit code 1.
+discover (0)	Validate shared discovery revision	2026-12-16T03:37:58.8859066Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (0)	Validate shared discovery revision	2026-12-16T03:37:58.8859854Z   PREPARED_ATTEMPT: 1
+discover (0)	Run actions/checkout@v5	2026-12-16T03:38:34.1998021Z [command]/usr/bin/git log -1 --format=%H
+discover (0)	Run actions/checkout@v5	2026-12-16T03:38:34.2029770Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T03:38:38.2332930Z === shard 0 attempt 1 ===
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4898202Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4899580Z Shard 0/10: 62 symbols x 34 strategies (yfinance max history)...
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4900658Z FAILED: yield 0% < 25% floor — 62/62 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4901136Z
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4901920Z Fundamentals coverage: requested_unique=62, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=62
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.4903974Z shard 0: 0 experiments, 0 graduate(s), 62 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_0.json
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:00:48.7476816Z attempt 1 failed (1); retrying...
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:01:18.7523433Z === shard 0 attempt 2 ===
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2551472Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2552754Z Shard 0/10: 62 symbols x 34 strategies (yfinance max history)...
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2554421Z FAILED: yield 0% < 25% floor — 62/62 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2555121Z
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2556213Z Fundamentals coverage: requested_unique=62, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=62
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.2557869Z shard 0: 0 experiments, 0 graduate(s), 62 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_0.json
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:23:48.4541392Z attempt 2 failed (1); retrying...
+discover (0)	Hunt shard 0 (yfinance, retried)	2026-12-16T04:24:18.4597207Z ##[error]Process completed with exit code 1.
+discover (3)	Validate shared discovery revision	2026-12-16T03:37:59.4058140Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (3)	Validate shared discovery revision	2026-12-16T03:37:59.4059488Z   PREPARED_ATTEMPT: 1
+discover (3)	Run actions/checkout@v5	2026-12-16T03:38:34.2192036Z [command]/usr/bin/git log -1 --format=%H
+discover (3)	Run actions/checkout@v5	2026-12-16T03:38:34.2217510Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T03:38:38.4945958Z === shard 3 attempt 1 ===
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6660417Z Normalization operations: high_comparison=236; row field classes: adj_close/nonfinite=236, close/nonfinite=236, high/finite=236, low/finite=236, open/finite=236, volume/finite=236
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6661873Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=236
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6662860Z Shard 3/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6663659Z
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6664818Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.6666076Z shard 3: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_3.json
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:12.9488013Z attempt 1 failed (1); retrying...
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:01:42.9530117Z === shard 3 attempt 2 ===
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9675612Z Normalization operations: high_comparison=236; row field classes: adj_close/nonfinite=236, close/nonfinite=236, high/finite=236, low/finite=236, open/finite=236, volume/finite=236
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9677690Z Shard 3/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9678160Z
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9678889Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9679917Z shard 3: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_3.json
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:31.9681174Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=236
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:22:32.2030339Z attempt 2 failed (1); retrying...
+discover (3)	Hunt shard 3 (yfinance, retried)	2026-12-16T04:23:02.2074869Z ##[error]Process completed with exit code 1.
+discover (9)	Validate shared discovery revision	2026-12-16T03:38:00.0713776Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (9)	Validate shared discovery revision	2026-12-16T03:38:00.0714176Z   PREPARED_ATTEMPT: 1
+discover (9)	Run actions/checkout@v5	2026-12-16T03:38:33.7360087Z [command]/usr/bin/git log -1 --format=%H
+discover (9)	Run actions/checkout@v5	2026-12-16T03:38:33.7380157Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:38:37.0536632Z === shard 9 attempt 1 ===
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8138293Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8139372Z Shard 9/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8139663Z
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8140263Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8141324Z shard 9: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_9.json
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.8142655Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:28.9745763Z attempt 1 failed (1); retrying...
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T03:59:58.9779711Z === shard 9 attempt 2 ===
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8762137Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8765246Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8765976Z Shard 9/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8766277Z
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8766861Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:14.8767908Z shard 9: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_9.json
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:15.0420564Z attempt 2 failed (1); retrying...
+discover (9)	Hunt shard 9 (yfinance, retried)	2026-12-16T04:20:45.0463498Z ##[error]Process completed with exit code 1.
+discover (4)	Validate shared discovery revision	2026-12-16T03:38:01.6767930Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (4)	Validate shared discovery revision	2026-12-16T03:38:01.6768473Z   PREPARED_ATTEMPT: 1
+discover (4)	Run actions/checkout@v5	2026-12-16T03:38:47.1789956Z [command]/usr/bin/git log -1 --format=%H
+discover (4)	Run actions/checkout@v5	2026-12-16T03:38:47.1808404Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:38:52.9963759Z === shard 4 attempt 1 ===
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1551915Z Normalization operations: bar_construction=1, high_comparison=236; row field classes: adj_close/finite=1, adj_close/nonfinite=236, close/finite=1, close/nonfinite=236, high/finite=237, low/finite=237, open/finite=237, volume/finite=237
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1553267Z Shard 4/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1553621Z
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1554307Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1555320Z shard 4: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_4.json
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.1556787Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=236, normalize/ValidationError=1
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:18.3357710Z attempt 1 failed (1); retrying...
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T03:59:48.3391501Z === shard 4 attempt 2 ===
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8572905Z Normalization operations: bar_construction=1, high_comparison=236; row field classes: adj_close/finite=1, adj_close/nonfinite=236, close/finite=1, close/nonfinite=236, high/finite=237, low/finite=237, open/finite=237, volume/finite=237
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8576755Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=236, normalize/ValidationError=1
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8577539Z Shard 4/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8577816Z
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8578418Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:32.8579568Z shard 4: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_4.json
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:20:33.0017539Z attempt 2 failed (1); retrying...
+discover (4)	Hunt shard 4 (yfinance, retried)	2026-12-16T04:21:03.0063187Z ##[error]Process completed with exit code 1.
+discover (8)	Validate shared discovery revision	2026-12-16T03:38:00.8313077Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (8)	Validate shared discovery revision	2026-12-16T03:38:00.8314265Z   PREPARED_ATTEMPT: 1
+discover (8)	Run actions/checkout@v5	2026-12-16T03:38:44.4719155Z [command]/usr/bin/git log -1 --format=%H
+discover (8)	Run actions/checkout@v5	2026-12-16T03:38:44.4740132Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T03:38:49.8068714Z === shard 8 attempt 1 ===
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6581065Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6582426Z Shard 8/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6582754Z
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6583322Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6584537Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.6585277Z shard 8: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_8.json
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:19.8594959Z attempt 1 failed (1); retrying...
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:01:49.8633977Z === shard 8 attempt 2 ===
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4885693Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4887102Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4887788Z Shard 8/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4888350Z
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4889173Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.4890204Z shard 8: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_8.json
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:26.6548910Z attempt 2 failed (1); retrying...
+discover (8)	Hunt shard 8 (yfinance, retried)	2026-12-16T04:22:56.6595011Z ##[error]Process completed with exit code 1.
+discover (2)	Validate shared discovery revision	2026-12-16T03:37:59.9183840Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (2)	Validate shared discovery revision	2026-12-16T03:37:59.9184791Z   PREPARED_ATTEMPT: 1
+discover (2)	Run actions/checkout@v5	2026-12-16T03:38:34.0789928Z [command]/usr/bin/git log -1 --format=%H
+discover (2)	Run actions/checkout@v5	2026-12-16T03:38:34.0813399Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T03:38:38.8334857Z === shard 2 attempt 1 ===
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8634079Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8635757Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8636616Z Shard 2/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8636880Z
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8637663Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:33.8638688Z shard 2: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_2.json
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:01:34.0956909Z attempt 1 failed (1); retrying...
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:02:04.0992810Z === shard 2 attempt 2 ===
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9355609Z Normalization operations: high_comparison=244; row field classes: adj_close/nonfinite=244, close/nonfinite=244, high/finite=244, low/finite=244, open/finite=244, volume/finite=244
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9356651Z Shard 2/10: 61 symbols x 34 strategies (yfinance max history)...
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9357033Z
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9357855Z Fundamentals coverage: requested_unique=61, provider_invocations=0, returned_experiments=0, screened_pass=0, screened_fail=0, independently_verified_inapplicable=0, unavailable=0, unknown=0, not_reached=61
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9359096Z shard 2: 0 experiments, 0 graduate(s), 61 error(s), yield 0% -> /home/runner/work/quantforge/quantforge/shard_2.json
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:18.9362613Z FAILED: yield 0% < 25% floor — 61/61 symbols failed. Observed price adapter failed attempts: normalize/InvalidOperation=244
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:19.0963726Z attempt 2 failed (1); retrying...
+discover (2)	Hunt shard 2 (yfinance, retried)	2026-12-16T04:23:49.1011259Z ##[error]Process completed with exit code 1.
+consolidate	Validate shared discovery revision	2026-12-16T04:24:24.7738258Z   SHARED_REVISION: 2cb6a395d54fe7bb1123344c5106f521af3283c2
+consolidate	Validate shared discovery revision	2026-12-16T04:24:24.7738969Z   PREPARED_ATTEMPT: 1
+consolidate	Run actions/checkout@v5	2026-12-16T04:24:59.0040879Z [command]/usr/bin/git log -1 --format=%H
+consolidate	Run actions/checkout@v5	2026-12-16T04:24:59.0065726Z 2cb6a395d54fe7bb1123344c5106f521af3283c2
+consolidate	Download shard pools	2026-12-16T04:25:02.5754989Z Total of 0 artifact(s) downloaded
+consolidate	Consolidate pool	2026-12-16T04:25:26.1559490Z consolidated 0 shard(s) -> 3333 experiments (0 incoming), 298 graduate(s); paper-forward will reconcile promotions
+consolidate	Commit pool (if changed)	2026-12-16T04:25:27.7250602Z no pool change

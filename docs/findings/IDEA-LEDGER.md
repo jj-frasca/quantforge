@@ -1,0 +1,135 @@
+# Idea ledger
+
+Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
+
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there.
+
+| Batch | Ideas | Settings | Met the screen's limit | Leads |
+|---|---|---|---|---|
+| [Industry rotation](../adr/ADR-499-industry-hypothesis-batch.md) | 28 | 46 | 8 | 0 |
+| [Market timing and sizing](../adr/ADR-500-market-timing-batch.md) | 23 | 31 | 0 | 0 |
+| [Large companies](../adr/ADR-501-large-company-batch.md) | 26 | 31 | 4 | 0 |
+| [Calendar](../adr/ADR-502-calendar-batch.md) | 26 | 27 | 9 | not tested yet |
+
+## Industry rotation
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| momentum | News about an industry reaches prices slowly. | 4 | 0.0003 | 0.34 | Failed on later data |
+| long reversal | Investors overreact to several years of good or bad results. | 2 | 0.1671 |  | Rejected |
+| low volatility | Investors who cannot borrow overpay for risky industries. | 3 | 0.8177 |  | Rejected |
+| low beta | The same limit on borrowing, measured against the market. | 2 | 0.7904 |  | Rejected |
+| residual momentum | Industry news is clearer once market moves are taken out. | 2 | 0.0001 | 0.23 | Failed on later data |
+| same month | Yearly patterns in demand and money flows repeat. | 3 | 0.0075 |  | Met the limit, no place left |
+| acceleration | Improving trends attract buyers before long trends do. | 1 | 0.9960 |  | Rejected |
+| low skewness | Investors overpay for industries that look like lottery tickets. | 1 | 0.7469 |  | Rejected |
+| low best month | One spectacular month attracts late buyers. | 1 | 0.9974 |  | Rejected |
+| near high | Investors hesitate to pay a record price, so good news is priced late. | 2 | 0.0217 |  | Rejected |
+| deep drawdown | Forced sellers push fallen industries too low. | 1 | 0.9220 |  | Rejected |
+| steady gains | Small steady gains draw less notice than one jump. | 1 | 0.0032 | 0.92 | Failed on later data |
+| smooth momentum | The same, weighing gains against their variation. | 1 | 0.0001 | 0.45 | Failed on later data |
+| low own risk | Industry-specific risk draws optimistic buyers. | 2 | 0.9444 |  | Rejected |
+| low downside beta | Industries that hold up in falls lose less to recover from. | 1 | 0.5540 |  | Rejected |
+| low coskewness | Industries that do badly in turbulent markets must pay more. | 1 | 0.1064 |  | Rejected |
+| low correlation | Industries that move alone get less attention from index traders. | 2 | 0.1491 |  | Rejected |
+| market spillover | Some industries react to market news a month late. | 2 | 0.0497 |  | Rejected |
+| dispersed momentum | Trends carry more news when industries move apart. | 1 | 0.2299 |  | Rejected |
+| up market momentum | Trend followers are overconfident after rising markets. | 1 | 0.0002 | 0.15 | Failed on later data |
+| calm market momentum | Trends break in turbulent markets. | 1 | 0.0056 |  | Met the limit, no place left |
+| few entrants | Profits last where few new companies arrive. | 2 | 0.0940 |  | Rejected |
+| low issuance | Industries that raise much new capital later earn less on it. | 3 | 0.0303 |  | Rejected |
+| shrinking share | Money chases industries whose share of the market has grown. | 1 | 0.4932 |  | Rejected |
+| small firms lead | Small companies in an industry can show its news first. | 2 | 0.9628 |  | Rejected |
+| small average size | Industries of small companies are followed less. | 1 | 0.1876 |  | Rejected |
+| combined momentum | Trends that agree over several spans are more reliable. | 1 | 0.0068 |  | Met the limit, no place left |
+| calm winners | Trends in calm industries are less likely to be noise. | 1 | 0.0256 |  | Rejected |
+
+## Market timing and sizing
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| above average | Falls and rises last, because investors react slowly. | 3 | 0.3353 |  | Rejected |
+| beats bills | The same idea, measured against the bill rate. | 2 | 0.2041 |  | Rejected |
+| trend vote | Several trend lengths together are less fragile than one. | 1 | 0.2761 |  | Rejected |
+| steady risk | Risk is easier to forecast than return, so hold less when it is high. | 3 | 0.1968 |  | Rejected |
+| steady variance | The same, reacting more strongly. | 2 | 0.3801 |  | Rejected |
+| steady downside | Only the falls count as risk. | 1 | 0.3008 |  | Rejected |
+| calming | Markets recover when recent swings shrink. | 1 | 0.9931 |  | Rejected |
+| shock exit | One extreme day is often followed by more. | 1 | 0.9709 |  | Rejected |
+| fall exit | Selling after a 10 % fall avoids the worst falls. | 1 | 0.2549 |  | Rejected |
+| fall buy | Buying after a 20 % fall earns more from fear. | 1 | 0.9879 |  | Rejected |
+| long run value | Several poor years make shares cheap. | 2 | 0.6897 |  | Rejected |
+| breadth | A rise shared by many industries is healthier. | 2 | 0.1365 |  | Rejected |
+| low dispersion | Industries drift apart when conditions worsen. | 1 | 0.8101 |  | Rejected |
+| high correlation | Investors demand more when everything moves together. | 1 | 0.6626 |  | Rejected |
+| credit easing | Cheaper credit for weaker companies helps profits. | 1 | 0.6031 |  | Rejected |
+| credit fear | Investors demand more when credit is feared. | 1 | 0.9899 |  | Rejected |
+| yield curve | Short rates above long rates often come before recessions. | 1 | 0.1282 |  | Rejected |
+| falling bills | Falling short rates support share prices. | 1 | 0.2654 |  | Rejected |
+| jobs and trend | Falls are deep only when the economy is weakening. | 1 | 0.3752 |  | Rejected |
+| winter | Shares have earned most between November and April. | 1 | 0.2119 |  | Rejected |
+| january | January is said to set the tone for the year. | 1 | 0.0230 |  | Rejected |
+| election cycle | The year before a US election is said to be the best. | 1 | 0.2154 |  | Rejected |
+| calm trend | Trend decides whether to hold, and risk decides how much. | 1 | 0.5036 |  | Rejected |
+
+## Large companies
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| winners | Good news about large companies reaches prices slowly. | 2 | 0.0033 |  | Passed the screen, but not after counting every setting tried |
+| month losers | Forced selling in one month is undone. | 1 | 0.4671 |  | Rejected |
+| old losers | Investors give up on companies after bad years. | 1 | 0.0558 |  | Rejected |
+| low beta | Investors who cannot borrow overpay for risky shares. | 1 | 0.7263 |  | Rejected |
+| calm | Steady shares are dull, so they are underpriced. | 1 | 0.9072 |  | Rejected |
+| quiet | Shares with little news of their own attract no gamblers. | 1 | 0.8835 |  | Rejected |
+| no losers | Bad news also travels slowly. | 1 | 0.4410 |  | Rejected |
+| no wild | Avoiding lottery tickets costs little to do. | 1 | 0.7316 |  | Rejected |
+| no gambles | The same, for company-specific risk. | 1 | 0.6872 |  | Rejected |
+| no high beta | The same, for market risk. | 1 | 0.7784 |  | Rejected |
+| no old winners | Years of success are overpriced. | 1 | 0.3451 |  | Rejected |
+| no month winners | One-month jumps are partly undone. | 1 | 0.5580 |  | Rejected |
+| no extremes | Extreme months draw emotional trades. | 1 | 0.9456 |  | Rejected |
+| all exclusions | Several small and different mistakes are avoided at once. | 1 | 0.5362 |  | Rejected |
+| winners calm | The two rarely fail together. | 1 | 0.0175 |  | Rejected |
+| winners old losers | Slow news and overreaction differ. | 1 | 0.0034 |  | Passed the screen, but not after counting every setting tried |
+| winners quiet | The same, with company-specific risk. | 1 | 0.0069 |  | Passed the screen, but not after counting every setting tried |
+| four ways | Four causes are steadier. | 1 | 0.0139 |  | Rejected |
+| winners after rises | Trends break after falling years. | 1 | 0.0107 |  | Rejected |
+| losers after falls | Fear leaves old losers cheap. | 1 | 0.0003 |  | Passed the screen, but not after counting every setting tried |
+| winners in calm | Trends break in turbulent markets. | 1 | 0.8328 |  | Rejected |
+| bold in calm | Risk pays only in calm markets. | 1 | 0.9770 |  | Rejected |
+| style trend | Investors chase the kind of share that did well, and slowly. | 4 | 0.1183 |  | Rejected |
+| style reversal | Popular kinds of share become dear. | 2 | 0.9761 |  | Rejected |
+| winners own trend | Trend following itself runs in streaks. | 1 | 0.0180 |  | Rejected |
+| calm own trend | Demand for steady shares runs in streaks. | 1 | 0.9037 |  | Rejected |
+
+## Calendar
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| turn of month | Wages and pension money are invested around the month's end. | 2 | 0.0000 |  | Waiting for its one test on later data |
+| first half | The same money is mostly invested by mid-month. | 1 | 0.0001 |  | Met the limit, no place left |
+| pre holiday | Sellers and short sellers leave early before a holiday. | 1 | 0.0000 |  | Passed the screen, but not after counting every setting tried |
+| post holiday | Bad news that was held back arrives after a holiday. | 1 | 0.4440 |  | Rejected |
+| monday | Bad news arrives over the weekend. | 1 | 0.0027 |  | Met the limit, no place left |
+| friday | Buyers are cheerful before a weekend. | 1 | 0.4938 |  | Rejected |
+| weak monday | A falling Friday worries investors over the weekend. | 1 | 0.0000 |  | Waiting for its one test on later data |
+| year turn | Tax selling ends and new money arrives around New Year. | 1 | 0.0001 |  | Met the limit, no place left |
+| expiry week | Dealers buy back hedges as options run out. | 1 | 0.9739 |  | Rejected |
+| after expiry | The support from expiring options is gone. | 1 | 0.3104 |  | Rejected |
+| quarter end | Fund managers push up prices before they report. | 1 | 0.2586 |  | Rejected |
+| quarter start | New money is allocated at the start of a quarter. | 1 | 0.0086 |  | Met the limit, no place left |
+| report weeks | Investors are paid for holding shares through company reports. | 1 | 0.8503 |  | Rejected |
+| pay day | Mid-month wages are invested. | 1 | 0.8063 |  | Rejected |
+| tax bills | Investors sell to pay tax by April 15. | 1 | 0.9972 |  | Rejected |
+| tax losses | Investors sell losers in early December for tax. | 1 | 0.8228 |  | Rejected |
+| after election | Uncertainty ends after a vote. | 1 | 0.1717 |  | Rejected |
+| rebalancing | Balanced funds must buy shares at month's end if shares fell. | 1 | 0.9996 |  | Rejected |
+| month opening | The month's first money shows where the rest will go. | 1 | 0.4719 |  | Rejected |
+| week reversal | Moves within a week overshoot. | 1 | 1.0000 |  | Rejected |
+| big fall | Forced selling is undone within days. | 1 | 0.9063 |  | Rejected |
+| weekday memory | Weekday patterns last for a while, whatever their cause. | 1 | 0.0174 |  | Rejected |
+| session memory | Patterns within the month last for years. | 1 | 0.5726 |  | Rejected |
+| month memory | Good and bad calendar months repeat. | 1 | 0.8468 |  | Rejected |
+| good days | Several known good days together trade more often. | 1 | 0.0000 |  | Waiting for its one test on later data |
+| calendar vote | Several weak patterns together are steadier. | 1 | 0.0000 |  | Passed the screen, but not after counting every setting tried |

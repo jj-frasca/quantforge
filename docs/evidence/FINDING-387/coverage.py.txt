@@ -1,0 +1,90 @@
+"""Read-only replay of one ordinary run; uses the unchanged F386 parser."""
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / 'FINDING-386'))
+from receipts import parse_passes
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], text=True).strip()
+
+
+identity = json.loads((HERE / 'identity.json').read_text())
+revision = identity['executed_revision']
+assert hashlib.sha256((HERE / 'pre-review.md').read_bytes()).hexdigest() == identity['pre_review_sha256']
+for path, blob in identity['source_blobs'].items():
+    assert git('rev-parse', f'{revision}:{path}') == blob
+for path, revisions in identity['objects'].items():
+    for rev, blob in revisions.items():
+        assert git('rev-parse', f'{rev}:{path}') == blob
+run = json.loads((HERE / 'run.json').read_text())
+workflow = json.loads((HERE / 'workflow.json').read_text())
+assert workflow['id'] == 49876207704 and workflow['run_attempt'] == run['attempt'] == 1
+assert workflow['event'] == run['event'] == 'schedule'
+assert workflow['path'] == '.github/workflows/daily-discovery.yml'
+assert workflow['head_sha'] == run['headSha'] == revision
+assert workflow['status'] == run['status'] == 'completed'
+assert workflow['conclusion'] == run['conclusion'] == 'success'
+jobs = {j['name']: j for j in run['jobs']}
+assert len(jobs) == 12 and all(j['conclusion'] == 'success' for j in jobs.values())
+log = (HERE / 'run-extract.log').read_text()
+lines = [line.split('\t', 2) for line in log.splitlines()]
+for job in jobs:
+    values = [rest.split('Z ', 1)[-1] for name, _, rest in lines if name == job]
+    index = values.index('[command]/usr/bin/git log -1 --format=%H')
+    assert values[index + 1] == revision
+loader, sharder = {}, {}
+for namespace, file in ((loader, 'universe_files.py'), (sharder, 'sharding.py')):
+    path = f'backend/app/research/lab/{file}'
+    exec(compile(git('show', f'{revision}:{path}'), path, 'exec'), namespace)
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / 'universe.txt'
+    path.write_text(git('show', f'{revision}:data/universes/discovery.txt'))
+    universe = loader['load_universe'](path)
+assert len(universe) == len(set(universe)) == 611
+artifact_meta = json.loads((HERE / 'artifacts.json').read_text())
+assert artifact_meta['total_count'] == len(artifact_meta['artifacts']) == 10
+by_name = {a['name']: a for a in artifact_meta['artifacts']}
+receipt = json.loads((HERE / 'receipt.json').read_text())
+totals = Counter()
+passes = []
+for shard in range(10):
+    symbols = sharder['shard_universe'](universe, 10, shard)
+    text = '\n'.join(rest for name, _, rest in lines if name == f'discover ({shard})')
+    rows = parse_passes(text, shard, len(symbols))
+    assert len(rows) == 1 and rows[0]['pass'] == 1
+    row = rows[0]
+    assert row['coverage'] is not None and row['summary'] is not None
+    totals.update(row['coverage'])
+    meta = by_name[f'pool-1-shard-{shard}']
+    assert not meta['expired'] and meta['workflow_run']['id'] == 49876207704
+    assert f"/artifacts/{meta['id']}" in text
+    upload = [s for s in jobs[f'discover ({shard})']['steps'] if s['name'] == 'Upload shard pool']
+    assert len(upload) == 1 and upload[0]['conclusion'] == 'success'
+    artifact = next(a for a in receipt['artifacts'] if a['name'].endswith(f'/shard_{shard}.json'))
+    assert artifact['rows'] == row['summary']['returned_experiments']
+    row['job_id'] = jobs[f'discover ({shard})']['databaseId']
+    row['artifact_id'] = meta['id']
+    passes.append(row)
+assert 'Total of 10 artifact(s) downloaded' in log
+assert 'consolidated 10 shard(s) -> 3334 experiments (595 incoming), 299 graduate(s)' in log
+assert '8407e7f..fdd4ea1  HEAD -> master' in log
+assert 'Z pushed on attempt 1' in log
+blocks = (HERE / 'terminal-blocks.log').read_text()
+assert blocks.count('Fundamentals coverage: ') == 10
+assert 'row dropped:' not in blocks
+source = git('show', f'{revision}:backend/scripts/shard_hunt.py')
+assert 'if adapter.pending_symbols:' in source and 'if adapter.unfinished_symbols:' not in source
+assert not re.search(r'\bdef drop_unfinished_session\b', git('show', f'{revision}:backend/app/data/sources/yfinance_pending_close.py'))
+result = {'run':49876207704, 'attempt':1, 'passes':passes, 'totals':dict(totals), 'pending_close_drops_observed':0,
+          'current_session_bar_exclusion':'NOT_PRESENT_AT_EXECUTION', 'alpha_evidence_improved':False}
+assert result == json.loads((HERE / 'coverage.json').read_text())
+print('PASS: raw checkouts, ten first passes, coverage, artifact IDs, publication, source timing')

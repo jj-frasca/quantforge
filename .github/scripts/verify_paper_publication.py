@@ -62,6 +62,22 @@ def main() -> None:
         .decode()
         .splitlines()
     )
+    if not matches and git("rev-parse", "HEAD").decode().strip() == base:
+        entry = git("ls-tree", "HEAD", "--", BOOK).decode().split()
+        require(
+            len(entry) == 4 and entry[:2] == ["100644", "blob"], "Invalid book mode"
+        )
+        path = Path(BOOK)
+        require(
+            not path.is_symlink()
+            and path.is_file()
+            and path.read_bytes() == git("cat-file", "blob", entry[2]),
+            "Working book differs from unchanged HEAD",
+        )
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+            output.write("authorized=false\n")
+        print("NO_PUBLICATION: unchanged HEAD; automatic broker not authorized")
+        return
     require(matches == [commit], "Missing, superseded or ambiguous publication")
     require(
         len(git("rev-list", "--parents", "-1", commit).split()) == 2, "Unexpected merge"
@@ -89,6 +105,8 @@ def main() -> None:
         and path.read_bytes() == git("cat-file", "blob", blob),
         "Working book differs from publication",
     )
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+        output.write("authorized=true\n")
     print(f"Verified paper publication {commit} / blob {blob}")
 
 

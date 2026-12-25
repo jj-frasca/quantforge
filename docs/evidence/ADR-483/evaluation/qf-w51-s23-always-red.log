@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_every_post_verification_step_requires_explicit_authorization _______
+
+    def test_every_post_verification_step_requires_explicit_authorization() -> None:
+        source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
+        downstream = source.split("      - name: Install uv", 1)[1]
+        steps = ["      - name: Install uv" + downstream.split("      - name:", 1)[0]]
+        steps.extend("      - name:" + step for step in downstream.split("      - name:")[1:])
+        assert len(steps) == 5
+        for step in steps:
+            condition = next(
+                line.strip() for line in step.splitlines() if line.strip().startswith("if:")
+            )
+            assert "github.event_name == 'workflow_dispatch'" in condition
+            assert "steps.publication.outputs.authorized == 'true'" in condition
+            if "always()" in condition:
+>               assert (
+                    "steps.publication.outcome == 'success' && steps.publication.outputs.authorized"
+                    in condition
+                )
+E               assert "steps.publication.outcome == 'success' && steps.publication.outputs.authorized" in "if: ${{ always() && (github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true') && env.SLACK_WEBHOOK_URL != '' }}"
+
+backend/tests/unit/test_paper_publication.py:204: AssertionError
+=============================== warnings summary ===============================
+backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/joefrasca/claude-work/quantforge-codex/backend/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED backend/tests/unit/test_paper_publication.py::test_every_post_verification_step_requires_explicit_authorization
+1 failed, 1 warning in 0.22s

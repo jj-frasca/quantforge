@@ -55,12 +55,22 @@ def _validate(
             raise ValueError(f"{symbol} has a price after its terminal event")
 
 
+@dataclass(frozen=True)
+class AccountStep:
+    """One close. Total turnover includes forced transactions before any rebalance."""
+
+    gross: float
+    forced_turnover: float
+    total_turnover: float
+
+
 def annual_buy_and_hold_returns(
     prices: pd.DataFrame,
     formations: Sequence[tuple[pd.Timestamp, Sequence[str]]],
     *,
     cost_rate: float,
     terminal_events: Mapping[str, TerminalEvent] | None = None,
+    trace: dict[pd.Timestamp, AccountStep] | None = None,
 ) -> pd.Series:
     """Daily net returns from the first formation close to the last price date.
 
@@ -107,12 +117,15 @@ def annual_buy_and_hold_returns(
             if remaining > 0.0:
                 weights = {s: w * (1.0 + freed / remaining) for s, w in weights.items()}
                 turnover += freed
+        forced = turnover
         if day in schedule:
             target = {s: 1.0 / len(schedule[day]) for s in schedule[day]}
             names = set(target) | set(weights)
             turnover += sum(abs(target.get(s, 0.0) - weights.get(s, 0.0)) for s in names)
             weights = target
         out[n] = gross - turnover * cost_rate
+        if trace is not None:
+            trace[day] = AccountStep(float(gross), float(forced), float(turnover))
         previous = today
         last_day = day
     return pd.Series(out, index=days, name="net_return")

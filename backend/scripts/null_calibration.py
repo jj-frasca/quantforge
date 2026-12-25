@@ -22,7 +22,7 @@ about a real symbol and must never reach the research pool (ADR-036).
 """
 
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from statistics import median
 
@@ -45,15 +45,16 @@ from app.research.strategies.catalog import STRATEGY_CATALOG
 # ADR-051/063: the null must be judged on the length a real hunt sees. That length is now defined
 # once, next to the search window it follows from — see app/research/lab/history.py. `--n-bars`
 # still overrides it for a shorter experiment.
+SOURCE_LAG = timedelta(days=7)
 
 
 def _source_frame(symbol: str) -> pd.DataFrame:
     adapter = YFinanceAdapter(retry=CLOUD)
-    now = datetime.now(UTC)
-    # Today's bar is still forming; resampling it makes the bootstrap null drift between two runs
-    # on the same day, and a calibration is supposed to be a property of the GateConfig version.
+    # Every shard fetches its own copy and must get the same rows. Today's bar is still forming, and
+    # Yahoo can leave the newest close empty for hours (ADR-469), so stop a week earlier.
+    asof = datetime.now(UTC) - SOURCE_LAG
     return drop_incomplete_bars(
-        bars_to_frame(adapter.fetch_price_bars(symbol, SEARCH_HISTORY_START, now)), asof=now
+        bars_to_frame(adapter.fetch_price_bars(symbol, SEARCH_HISTORY_START, asof)), asof=asof
     )
 
 

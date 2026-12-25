@@ -72,6 +72,18 @@ requested symbol (`SecEdgarFundamentalsSource.cik_for`). Faults are counted as
 `missing_or_zero` / `mismatch`, separately from fetch errors and "no annual facts", and never
 reach a shard file. Existing zero-key rows are not relabelled.
 
+**Unpublished newest close (ADR-468)**: Yahoo can serve the newest session with open, high, low and
+volume but a null close. `PendingCloseYFinanceAdapter` drops that one row for `shard_hunt.py` and
+`cross_sectional_hunt.py`; any other null still rejects the symbol. Plain `YFinanceAdapter` is
+hash-pinned and rejects the whole symbol. `scripts/vendor_close_ready.py <session>` reports whether
+the close is available, and never says READY before 09:30 New York the next day, because Yahoo can
+withdraw a close it already served (ADR-472). `null_calibration.py` ends its bootstrap source seven days early instead, so
+that every shard resamples the same rows (ADR-469).
+
+**Unfinished session (ADR-471)**: the same adapter drops a row dated today in New York when the
+request ends before 16:15 New York. Pool records written before ADR-471 may end in a partial bar.
+Plain `YFinanceAdapter` still returns it.
+
 **Validation rules (enforced in the model)**:
 1. `timestamp_utc` tz handling above (UTC coercion — ADR-006; this is enforced, not flagged).
 2. all four prices finite and > 0 (§8 invariant #1).
