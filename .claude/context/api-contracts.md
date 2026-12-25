@@ -367,7 +367,7 @@ parameter today. Reading them together is the fastest way to understand what the
 | `/api/v1/window-experiment` | `lab.py` | `WindowExperiment \| None` | `data/window_experiment/adr076_summary.json` |
 | `/api/v1/power-calibration` | `lab.py` | `list[PowerSweep]` | `data/power_calibration/` |
 | `/api/v1/graduates` | `graduates.py` | `list[GraduateRow]` | `data/research_pool/` |
-| `/api/v1/cross-sectional` | `cross_sectional.py` | `CrossSectionalView \| None` | `data/cross_sectional_pool.json` |
+| `/api/v1/cross-sectional` | `cross_sectional.py` | `CrossSectionalView \| None` | `data/cross_sectional_pool.json` + `data/cross_sectional_pool/` (ADR-473) |
 | `/api/v1/equity-curve` | `equity_curve.py` | `list[EquityPoint]` | `data/equity_curve.json` |
 
 **The honesty contract these encode, which is the reason they exist at all:**

@@ -140,9 +140,10 @@ cloud, for free:
   unlimited Actions minutes, so discovery is token-free (ADR-026).
 
 **Data files under `data/` are generated state and part of the record** — `research_pool/` (per-symbol
-partitions, ADR-032), `paper_portfolio.json`, `equity_curve.json`, `cross_sectional_pool.json`,
-`fundamentals_pool.json`. **The cloud workflows are their single writer** (ADR-030); never add a
-second one.
+partitions, ADR-032), `paper_portfolio.json`, `equity_curve.json`, `cross_sectional_pool.json`
+(frozen; later hunts are pieces in `cross_sectional_pool/`, sealed by
+`cross_sectional_pool.frozen.json`, ADR-473), `fundamentals_pool.json`. **The cloud workflows are
+their single writer** (ADR-030); never add a second one.
 
 **Operational invariants learned the hard way (2026-08-18):**
 - yfinance rate-limits GitHub-runner IPs at the session bootstrap. Every cloud driver must use the
