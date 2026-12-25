@@ -19,6 +19,11 @@ FIRST_MONTH = pd.Period("2027-01", "M")
 LIMITS = {12: 0.0015, 24: 0.0181, 36: 0.0436}
 TRADING_COST = 0.001
 MIN_NAMES = 100
+# Months are treated as if each repeats at least this much of the one before.
+LEAST_TOGETHER = 0.2
+MOST_TOGETHER = 0.9
+# A second kind of share in a company that the list already holds.
+SECOND_SHARES = ("CENT",)
 PREDICTORS = ("base", "corrected", "cheapness")
 
 
@@ -26,8 +31,19 @@ class Verdict(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     monthly_mean: float
+    together: float
     p: float
     passed: bool
+
+
+class OtherRanking(BaseModel):
+    """Another measure's average rank correlation, and the estimate's for the same companies."""
+
+    model_config = ConfigDict(frozen=True)
+
+    companies: int
+    average: float
+    estimate_average: float
 
 
 class Outcome(BaseModel):
@@ -42,7 +58,7 @@ class Outcome(BaseModel):
     shortlist_yearly: float
     index_yearly: float
     all_companies_yearly: float
-    other_rankings: dict[str, float]
+    other_rankings: dict[str, OtherRanking]
     below_bear: float | None
     above_bull: float | None
 
@@ -75,6 +91,13 @@ def freeze(root: Path) -> pd.DataFrame:
 
 def check_returns(returns: pd.DataFrame, ended: Mapping[str, pd.Period]) -> None:
     """Every company has a return each month until the month it stopped trading, and none after."""
+    for symbol, month in ended.items():
+        if symbol not in returns.columns:
+            raise ValueError(f"{symbol} is not a frozen company")
+        if month not in returns.index:
+            raise ValueError(f"{symbol} ended outside the measured months")
+    if np.isinf(returns.to_numpy(dtype=np.float64)).any():
+        raise ValueError("returns must be finite")
     for symbol, column in returns.items():
         last = ended.get(str(symbol), returns.index[-1])
         if not np.array_equal(column.notna(), returns.index <= last):
@@ -103,13 +126,53 @@ def held(returns: pd.DataFrame, index: pd.Series) -> pd.Series:
 
 
 def verdict(monthly: pd.Series, limit: float, *, allowed: bool = True) -> Verdict:
-    mean, spread = float(monthly.mean()), float(monthly.std(ddof=1))
-    p = float(stats.t.sf(mean / (spread / sqrt(len(monthly))), len(monthly) - 1))
-    return Verdict(monthly_mean=mean, p=p, passed=allowed and p <= limit)
+    """A one-sided t-test that allows for months that move together."""
+    gap = monthly.to_numpy(dtype=np.float64) - float(monthly.mean())
+    repeated = float((gap[1:] * gap[:-1]).sum() / (gap**2).sum())
+    together = min(max(repeated, LEAST_TOGETHER), MOST_TOGETHER)
+    error = float(monthly.std(ddof=1)) * sqrt((1.0 + together) / (1.0 - together) / len(gap))
+    mean = float(monthly.mean())
+    p = float(stats.t.sf(mean / error, len(gap) - 1))
+    return Verdict(monthly_mean=mean, together=together, p=p, passed=allowed and p <= limit)
 
 
-def _yearly(monthly: pd.Series) -> float:
+def yearly(monthly: pd.Series) -> float:
     return float((1.0 + monthly).prod() ** (12.0 / len(monthly)) - 1.0)
+
+
+def beats(portfolio: pd.Series, index: pd.Series, limit: float, *, allowed: bool) -> Verdict:
+    """The average monthly gap must pass, and the portfolio must also have grown more."""
+    ahead = yearly(portfolio) > yearly(index)
+    return verdict(portfolio - index, limit, allowed=allowed and ahead)
+
+
+def compare(forecasts: pd.DataFrame, returns: pd.DataFrame, name: str) -> OtherRanking:
+    known = forecasts[name].dropna().index
+    return OtherRanking(
+        companies=len(known),
+        average=float(monthly_ranks(forecasts[name], returns).mean()),
+        estimate_average=float(monthly_ranks(forecasts.loc[known, "base"], returns).mean()),
+    )
+
+
+def outside_cases(
+    forecasts: pd.DataFrame,
+    returns: pd.DataFrame,
+    opening: pd.Series,
+    ended: Mapping[str, pd.Period],
+) -> tuple[float, float]:
+    """Shares of the companies still trading that ended below their bear or above their bull case.
+
+    The cases start from the price in the estimate, and the returns from the opening price.
+    """
+    names = [name for name in forecasts.index if name not in ended]
+    start = opening[names] / forecasts.loc[names, "price"]
+    grown = start * (1.0 + returns[names]).prod()
+    gained = grown ** (12.0 / len(returns)) - 1.0
+    return (
+        float((gained < forecasts.loc[names, "bear"]).mean()),
+        float((gained > forecasts.loc[names, "bull"]).mean()),
+    )
 
 
 def look(
@@ -117,6 +180,7 @@ def look(
     returns: pd.DataFrame,
     index: pd.Series,
     ended: Mapping[str, pd.Period],
+    opening: pd.Series,
     earlier: Sequence[Outcome] = (),
 ) -> Outcome:
     """One of the three planned looks. `earlier` holds the results of the looks before it."""
@@ -125,11 +189,19 @@ def look(
         raise ValueError("only the planned looks are allowed, in order")
     if not returns.index.equals(pd.period_range(FIRST_MONTH, periods=months, freq="M")):
         raise ValueError(f"returns must be consecutive months from {FIRST_MONTH}")
-    if not index.index.equals(returns.index) or index.isna().any():
+    if not index.index.equals(returns.index) or not (
+        np.isfinite(index).all() and (index > -1.0).all()
+    ):
         raise ValueError("the index must cover the same months")
     if set(returns.columns) != set(forecasts.index):
         raise ValueError("the returns must cover exactly the frozen companies")
     check_returns(returns, ended)
+    if set(opening.index) != set(forecasts.index) or not (
+        np.isfinite(opening).all() and (opening > 0.0).all()
+    ):
+        raise ValueError("every frozen company needs an opening price")
+    forecasts = forecasts.drop(index=[name for name in SECOND_SHARES if name in forecasts.index])
+    ended = {name: month for name, month in ended.items() if name in forecasts.index}
     returns = returns[forecasts.index]
     limit = LIMITS[months]
     ranking = verdict(monthly_ranks(forecasts["base"], returns), limit)
@@ -137,22 +209,18 @@ def look(
     listed = held(returns.loc[:, forecasts["shortlisted"]], index)
     below = above = None
     if months == max(LIMITS):
-        gained = returns.apply(lambda column: _yearly(column.fillna(index)))
-        below = float((gained < forecasts["bear"]).mean())
-        above = float((gained > forecasts["bull"]).mean())
+        below, above = outside_cases(forecasts, returns, opening, ended)
     return Outcome(
         months=months,
         limit=limit,
         companies_at_start=len(forecasts),
         companies_ended=len(ended),
         ranking=ranking,
-        shortlist_vs_index=verdict(listed - index, limit, allowed=known),
-        shortlist_yearly=_yearly(listed),
-        index_yearly=_yearly(index),
-        all_companies_yearly=_yearly(held(returns, index)),
-        other_rankings={
-            name: float(monthly_ranks(forecasts[name], returns).mean()) for name in PREDICTORS[1:]
-        },
+        shortlist_vs_index=beats(listed, index, limit, allowed=known),
+        shortlist_yearly=yearly(listed),
+        index_yearly=yearly(index),
+        all_companies_yearly=yearly(held(returns, index)),
+        other_rankings={name: compare(forecasts, returns, name) for name in PREDICTORS[1:]},
         below_bear=below,
         above_bull=above,
     )

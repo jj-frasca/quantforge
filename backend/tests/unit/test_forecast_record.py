@@ -1,22 +1,28 @@
 """The forward test of company estimates keeps to its frozen list, its three looks and its limits."""
 
+import json
+from collections.abc import Sequence
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+from scipy import stats
 from scripts import forecast_record as script
 
 from app.research.equity import forecast_record as lab
 from app.research.equity.shortlist import read_entries
 
-NAMES = [f"C{n:03d}" for n in range(150)]
+NAMES = [f"C{n:03d}" for n in range(149)] + ["CENT"]
+OPENING = pd.Series(100.0, NAMES)
 
 
 def _forecasts() -> pd.DataFrame:
     base = np.linspace(-0.2, 0.2, len(NAMES))
     return pd.DataFrame(
         {
+            "price": 100.0,
             "bear": base - 0.1,
             "base": base,
             "bull": base + 0.1,
@@ -36,13 +42,26 @@ def _returns(months: int, skill: float) -> tuple[pd.DataFrame, pd.Series]:
     return pd.DataFrame(values, index, NAMES), pd.Series(0.01, index)
 
 
+def _look(
+    returns: pd.DataFrame,
+    index: pd.Series,
+    ended: dict[str, pd.Period] | None = None,
+    earlier: Sequence[lab.Outcome] = (),
+    opening: pd.Series = OPENING,
+) -> lab.Outcome:
+    return lab.look(_forecasts(), returns, index, ended or {}, opening, earlier)
+
+
 def test_skill_is_found_and_no_skill_is_not() -> None:
-    real = lab.look(_forecasts(), *_returns(12, 0.3), {})
+    real = _look(*_returns(12, 0.3))
     assert real.ranking.passed and real.shortlist_vs_index.passed
     assert real.shortlist_yearly > real.all_companies_yearly
-    assert real.other_rankings["cheapness"] < 0.0 < real.other_rankings["corrected"]
+    cheapness, corrected = (real.other_rankings[name] for name in ("cheapness", "corrected"))
+    assert cheapness.average < 0.0 < corrected.average
+    assert cheapness.companies == 149 and cheapness.estimate_average == real.ranking.monthly_mean
+    assert corrected.companies < 120 and corrected.average == corrected.estimate_average
     assert real.below_bear is None
-    nothing = lab.look(_forecasts(), *_returns(12, 0.0), {})
+    nothing = _look(*_returns(12, 0.0))
     assert not nothing.ranking.passed and not nothing.shortlist_vs_index.passed
 
 
@@ -50,58 +69,128 @@ def test_the_shortlist_counts_only_after_the_ranking_has_passed() -> None:
     returns, index = _returns(12, 0.0)
     returns.loc[:, _forecasts()["shortlisted"]] += 0.05
     returns.loc[:, _forecasts()["base"] < 0.0] += 0.05
-    result = lab.look(_forecasts(), returns, index, {})
+    result = _look(returns, index)
     assert not result.ranking.passed
     assert result.shortlist_vs_index.p <= result.limit and not result.shortlist_vs_index.passed
 
 
 def test_the_looks_are_the_planned_ones_in_order() -> None:
-    frame = _forecasts()
-    first = lab.look(frame, *_returns(12, 0.3), {})
-    second = lab.look(frame, *_returns(24, 0.3), {}, [first])
-    last = lab.look(frame, *_returns(36, 0.3), {}, [first, second])
+    first = _look(*_returns(12, 0.3))
+    second = _look(*_returns(24, 0.3), earlier=[first])
+    last = _look(*_returns(36, 0.3), earlier=[first, second])
     assert [o.limit for o in (first, second, last)] == [0.0015, 0.0181, 0.0436]
     assert last.below_bear is not None and last.above_bull is not None
     for months, earlier in ((13, []), (24, []), (12, [first])):
         with pytest.raises(ValueError, match="planned looks"):
-            lab.look(frame, *_returns(months, 0.3), {}, earlier)
+            _look(*_returns(months, 0.3), earlier=earlier)
     late, index = _returns(12, 0.3)
     late.index = late.index + 1
     with pytest.raises(ValueError, match="consecutive months"):
-        lab.look(frame, late, index, {})
+        _look(late, index)
 
 
 def test_an_ended_company_must_be_recorded_and_its_money_follows_the_index() -> None:
     returns, index = _returns(12, 0.0)
-    returns.loc["2027-04":, "C149"] = np.nan
+    returns.loc["2027-04":, "C148"] = np.nan
     with pytest.raises(ValueError, match="ended unrecorded"):
-        lab.look(_forecasts(), returns, index, {})
+        _look(returns, index)
     with pytest.raises(ValueError, match="ended unrecorded"):
-        lab.look(_forecasts(), returns, index, {"C149": pd.Period("2027-05", "M")})
-    result = lab.look(_forecasts(), returns, index, {"C149": pd.Period("2027-03", "M")})
-    assert (result.companies_at_start, result.companies_ended) == (150, 1)
-    one = lab.held(returns[["C149"]], index)
+        _look(returns, index, {"C148": pd.Period("2027-05", "M")})
+    result = _look(returns, index, {"C148": pd.Period("2027-03", "M")})
+    assert (result.companies_at_start, result.companies_ended) == (149, 1)
+    one = lab.held(returns[["C148"]], index)
     assert one.iloc[5] == pytest.approx(0.01)
-    assert one.iloc[0] == pytest.approx(0.999 * (1.0 + returns["C149"].iloc[0]) - 1.0)
+    assert one.iloc[0] == pytest.approx(0.999 * (1.0 + returns["C148"].iloc[0]) - 1.0)
 
 
 def test_wrong_tables_are_refused() -> None:
     returns, index = _returns(12, 0.0)
     with pytest.raises(ValueError, match="exactly the frozen companies"):
-        lab.look(_forecasts(), returns.drop(columns="C000"), index, {})
+        _look(returns.drop(columns="C000"), index)
     with pytest.raises(ValueError, match="index must cover"):
-        lab.look(_forecasts(), returns, index.iloc[1:], {})
+        _look(returns, index.iloc[1:])
     returns.iloc[2, 2] = -1.5
     with pytest.raises(ValueError, match="below -100"):
-        lab.look(_forecasts(), returns, index, {})
+        _look(returns, index)
     with pytest.raises(ValueError, match="only 99 companies"):
         lab.monthly_ranks(_forecasts()["base"].iloc[:99], _returns(12, 0.0)[0])
+
+
+def test_impossible_records_are_refused() -> None:
+    returns, index = _returns(12, 0.0)
+    march = pd.Period("2027-03", "M")
+    with pytest.raises(ValueError, match="XXX is not a frozen company"):
+        _look(returns, index, {"XXX": march})
+    with pytest.raises(ValueError, match="outside the measured months"):
+        _look(returns.assign(C148=np.nan), index, {"C148": pd.Period("2026-12", "M")})
+    with pytest.raises(ValueError, match="outside the measured months"):
+        _look(returns, index, {"C148": pd.Period("2028-01", "M")})
+    with pytest.raises(ValueError, match="finite"):
+        _look(returns.assign(C148=np.inf), index)
+    for bad in (np.inf, -1.0):
+        with pytest.raises(ValueError, match="index must cover"):
+            _look(returns, index.where(index.index != march, bad))
+    for opening in (OPENING.drop("C000"), OPENING * 0.0, OPENING * np.nan):
+        with pytest.raises(ValueError, match="opening price"):
+            _look(returns, index, opening=opening)
+
+
+def test_two_kinds_of_share_count_as_one_company() -> None:
+    returns, index = _returns(12, 0.3)
+    changed = returns.assign(CENT=-0.5)
+    assert _look(returns, index) == _look(changed, index)
+
+
+def test_months_that_move_together_make_a_pass_harder() -> None:
+    noise = np.random.default_rng(5).normal(0.0, 1.0, 36)
+    apart = lab.verdict(pd.Series(0.3 + noise), 0.05)
+    assert apart.together == lab.LEAST_TOGETHER
+    runs = pd.Series(0.3 + np.repeat(noise[:6], 6))
+    slow = lab.verdict(runs, 0.05)
+    assert slow.together > 0.5
+    plain = float(stats.ttest_1samp(runs, 0.0, alternative="greater").pvalue)
+    assert slow.p > plain
+
+
+def test_false_passes_stay_near_five_percent() -> None:
+    rng = np.random.default_rng(507)
+    for together, most in ((0.0, 0.035), (0.2, 0.06), (0.3, 0.08)):
+        shocks = rng.standard_normal((1500, 36))
+        for month in range(1, 36):
+            shocks[:, month] = (
+                together * shocks[:, month - 1] + (1 - together**2) ** 0.5 * shocks[:, month]
+            )
+        passes = [
+            any(lab.verdict(pd.Series(p[:m]), limit).passed for m, limit in lab.LIMITS.items())
+            for p in shocks
+        ]
+        assert np.mean(passes) <= most
+
+
+def test_a_shortlist_that_compounds_to_less_than_the_index_does_not_pass() -> None:
+    returns, index = _returns(12, 0.3)
+    result = _look(returns, index)
+    assert result.shortlist_vs_index.passed
+    monthly = pd.Series([0.6, -0.5] * 6, index.index)
+    assert monthly.mean() > 0.0 > lab.yearly(monthly)
+    assert not lab.beats(monthly, index * 0.0, 1.0, allowed=True).passed
+
+
+def test_the_cases_are_measured_from_the_price_they_were_made_at() -> None:
+    returns = _returns(36, 0.0)[0] * 0.0
+    returns.iloc[:, 0] = np.linspace(-0.001, 0.001, 36)
+    bear, bull = lab.outside_cases(_forecasts(), returns, OPENING, {})
+    assert 0.0 < bear < 1.0 and 0.0 < bull < 1.0
+    assert lab.outside_cases(_forecasts(), returns, OPENING * 0.01, {}) == (1.0, 0.0)
+    ended = {name: pd.Period("2027-03", "M") for name in NAMES[1:]}
+    assert lab.outside_cases(_forecasts(), returns, OPENING * 0.01, ended) == (1.0, 0.0)
 
 
 def test_the_frozen_file_matches_the_published_estimates() -> None:
     frozen = script.forecasts()
     entries = {entry.symbol: entry for entry in read_entries(script.DOCS / "equity")}
     assert len(frozen) == 347 and frozen["shortlisted"].sum() == 39
+    assert frozen.index.is_unique and not frozen.loc[list(lab.SECOND_SHARES), "shortlisted"].any()
     for symbol, row in frozen.iterrows():
         entry = entries[str(symbol)]
         if entry.folder == row["folder"]:
@@ -120,14 +209,31 @@ def test_the_command_freezes_and_looks_once(
         (tmp_path / "forecasts.csv").write_text("symbol\n")
         script.forecasts()
     monkeypatch.setattr(script, "forecasts", _forecasts)
+    prices = tmp_path / "opening.csv"
+    OPENING.rename("price").to_csv(prices, index_label="symbol")
+    with pytest.raises(SystemExit, match="record the opening prices"):
+        script.main(["look", "x", "y", str(prices)])
+    script.main(["opening", str(prices)])
+    with pytest.raises(SystemExit, match="recorded once"):
+        script.main(["opening", str(prices)])
     ended = tmp_path / "ended.csv"
-    ended.write_text("symbol,month\nC149,2027-03\n")
+    ended.write_text("symbol,month\nC148,2027-03\n")
     for months in (12, 24):
         returns, index = _returns(months, 0.3)
-        returns.loc["2027-04":, "C149"] = np.nan
+        returns.loc["2027-04":, "C148"] = np.nan
         table = tmp_path / "returns.csv"
         returns.assign(INDEX=index).to_csv(table, index_label="month")
-        script.main(["look", str(table), str(ended)])
-        assert f'"months": {months}' in (tmp_path / f"look-{months}.json").read_text()
+        script.main(["look", str(table), str(ended), str(prices)])
+        saved = json.loads((tmp_path / f"look-{months}.json").read_text())
+        assert saved["months"] == months
+        assert saved["files"]["returns.csv"] == sha256(table.read_bytes()).hexdigest()
         with pytest.raises(SystemExit, match="happens once"):
-            script.main(["look", str(table), str(ended)])
+            script.main(["look", str(table), str(ended), str(prices)])
+    ended.write_text("symbol,month\nC148,2027-03\nC148,2027-04\n")
+    returns.to_csv(table, index_label="month")
+    (tmp_path / "look-24.json").rename(tmp_path / "kept.json")
+    with pytest.raises(SystemExit, match="listed twice"):
+        script.main(["look", str(table), str(ended), str(prices)])
+    prices.write_text("symbol,price\n")
+    with pytest.raises(SystemExit, match="opening prices have changed"):
+        script.main(["look", str(table), str(ended), str(prices)])

@@ -1,6 +1,6 @@
 # ADR-507 — Test whether the company estimates predict returns
 
-- **Status** Accepted; frozen before the first month it measures
+- **Status** Accepted; frozen before the first month it measures. Corrected on 2026-12-25, see the end
 - **Date** 2026-12-25
 - **Deciders** Claude session #453, on Joe's directions of 2026-12-23 and 2026-12-25
 - **Relates to** ADR-489, ADR-495, ADR-497, FINDING-414, FINDING-416
@@ -50,7 +50,7 @@ There are three looks, with limits that keep the chance of a false pass at 5 % o
 | 2 | December 2028 | 0.0181 |
 | 3 | December 2029 | 0.0436 |
 
-I checked by simulation that these limits give 5.0 %.
+I checked by simulation that these limits give 5.0 % when months are independent. The correction at the end allows for months that are not.
 
 - **A company that stops trading must be recorded** with its last month and its real final
   return, such as a takeover price or a total loss. Its money then goes into the index. The run
@@ -86,3 +86,40 @@ less than half the time. As far as I know, good published signals reach about 0.
 - The first look is due in January 2028. RUNNING_STATE carries the date.
 - No gate, threshold, schedule or paper book changes.
 - To reverse, stop before a look. The frozen file stays.
+
+## Correction of 2026-12-25
+
+Dot reviewed the test the same day and found faults in it. All are fixed before the first
+month, and no return has been read. The frozen file is unchanged. Where this section differs
+from the text above, this section holds.
+
+- **Months may move together.** The first version assumed that they do not. If each month
+  repeats 0.2 of the one before, false passes rise from 5 % to 9.5 %. The test now assumes at
+  least 0.2, or the measured value if that is higher:
+
+  | Months repeat | False passes before | Now |
+  |---|---|---|
+  | 0 | 5.1 % | 2.2 % |
+  | 0.2 | 9.5 % | 4.6 % |
+  | 0.3 | 12.7 % | 6.2 % |
+  | 0.4 | 16.1 % | 7.6 % |
+
+  So the 5 % holds up to about 0.2, and not far above it. The price is power: the average of
+  0.047 above now passes about two times in three, instead of four in five.
+- **346 companies, not 347.** Central Garden & Pet is in the list with two kinds of share. The
+  test uses CENTA, the one on the shortlist, and leaves CENT out.
+- **The shortlist must also grow more than the index.** An average monthly gap can be above
+  zero while the money grows less.
+- **The cases start from the price in the estimate.** The returns start on 31 December. The
+  last look now joins the two with that day's closing price. It leaves out companies that ended
+  earlier, because their cases cannot be compared.
+- **Opening prices are recorded in the first days of January 2027.** `forecast_record.py opening`
+  publishes only the checksum of the file. No look runs without it.
+- **Other measures are compared on the same companies.** Only some companies have a corrected
+  estimate, so the result also gives the plain estimate's score for those.
+- **Impossible records are refused:** an unknown company, an end outside the measured months, a
+  company listed twice, and returns or prices that are not finite.
+- **Each look stores the checksums of its files.**
+
+**Still open:** the test cannot tell whether a recorded final payment is right. Whoever runs a look must
+check each one against a filing.
