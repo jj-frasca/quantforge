@@ -29,7 +29,7 @@ from app.execution.sizing import TargetPosition, equal_weight_targets, quote_pos
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.history import RECENT_HISTORY_START
 from app.research.lab.paper import PaperPosition
-from app.research.lab.paper_session import completed_session_cutoff, scored_session_only
+from app.research.lab.paper_session import completed_session_cutoff, scored_bars_only
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 PORTFOLIO = DATA / "paper_portfolio.json"
@@ -145,7 +145,7 @@ def main() -> None:  # pragma: no cover - live wiring, exercised by the @live sm
             git_commit_hash=git_commit_hash,
         )
 
-    checked = scored_session_only(open_positions, frame_provider)
+    checked = scored_bars_only(open_positions, frame_provider, now)
     broker = AlpacaBroker(PAPER_URL, settings.alpaca_api_key, settings.alpaca_secret_key)
     account = broker.account()
     equity = float(account.equity)

@@ -1,5 +1,6 @@
 """The book moves only with a new finished session, and orders use exactly that session (ADR-463)."""
 
+import json
 from collections.abc import Callable
 from contextlib import ExitStack
 from dataclasses import replace
@@ -16,6 +17,7 @@ from app.data.models import PriceBar
 from app.execution.alpaca_broker import AlpacaBroker
 from app.research.dataset import ResearchDataset, prepare_research_dataset
 from app.research.lab.paper import JsonFilePaperPortfolio, PaperPosition
+from app.research.lab.paper_session import expected_session
 from app.research.lab.portfolio_manager import manage_portfolio
 
 MIDNIGHT = timedelta(hours=5)
@@ -153,10 +155,10 @@ def test_orders_are_refused_when_prices_and_book_are_from_different_sessions(
     tmp_path: Path,
 ) -> None:
     path = _book(tmp_path / "book.json", "AAA")
-    with pytest.raises(ValueError, match="not scored"):
+    with pytest.raises(ValueError, match="last scored on never"):
         _send(path, ON_TIME)
     _accrue(path, ON_TIME)
-    with pytest.raises(ValueError, match=r"2025-12-30.*2025-12-31"):
+    with pytest.raises(ValueError, match="2025-12-30, not 2025-12-31"):
         _send(path, NEXT)
 
 
@@ -169,6 +171,63 @@ def test_one_stale_row_stops_the_whole_batch(tmp_path: Path) -> None:
     book.save([book.positions()[0], old[1]])
     with pytest.raises(ValueError, match="BBB"):
         _send(path, NEXT)
+
+
+def test_a_book_that_is_stale_as_a_whole_is_refused(tmp_path: Path) -> None:
+    path = _book(tmp_path / "book.json", "AAA", "BBB")
+    _accrue(path, ON_TIME)
+    old = _dataset
+    with (
+        patch(f"{__name__}._dataset", lambda s, _end, p=None: old(s, ON_TIME, p)),
+        pytest.raises(ValueError, match="2025-12-30, not 2026-01-02"),
+    ):
+        _send(path, _utc("2026-01-03T01:30:00"))
+
+
+@pytest.mark.parametrize("changed", [36, 3], ids=["last close", "older close"])
+def test_a_price_revised_after_scoring_stops_the_batch(tmp_path: Path, changed: int) -> None:
+    path = _book(tmp_path / "book.json", "AAA", "BBB")
+    _accrue(path, ON_TIME)
+    assert len(_send(path, LATE).call_args.args[1]) == 2
+    with pytest.raises(ValueError, match="not the bars the book was scored on"):
+        _send(path, LATE, {changed: 50.0})
+
+
+def test_a_score_from_before_the_digest_cannot_send_orders(tmp_path: Path) -> None:
+    path = _book(tmp_path / "book.json", "AAA")
+    _accrue(path, ON_TIME)
+    entries = json.loads(path.read_text())
+    del entries[0]["score"]["bars_sha256"]
+    path.write_text(json.dumps(entries))
+    with pytest.raises(ValueError, match="not the bars"):
+        _send(path, LATE)
+
+
+@pytest.mark.parametrize(
+    ("now", "session"),
+    [
+        ("2026-04-03T22:00:00", "2026-04-02"),
+        ("2026-07-03T22:00:00", "2026-07-02"),
+        ("2026-11-27T19:00:00", "2026-11-25"),
+        ("2026-11-28T01:30:00", "2026-11-27"),
+        ("2027-01-01T22:00:00", "2026-12-31"),
+        ("2028-01-01T18:00:00", "2027-12-31"),
+        ("2026-06-10T20:14:00", "2026-06-09"),
+        ("2026-06-10T20:15:00", "2026-06-10"),
+    ],
+    ids=[
+        "Good Friday",
+        "Saturday holiday",
+        "early close, still today",
+        "early close, evening",
+        "New Year",
+        "Saturday New Year",
+        "before the buffer",
+        "at the buffer",
+    ],
+)
+def test_the_expected_session_follows_the_exchange_calendar(now: str, session: str) -> None:
+    assert str(expected_session(_utc(now))) == session
 
 
 def test_a_graduate_without_data_is_not_admitted_yet() -> None:

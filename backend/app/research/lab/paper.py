@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime
 from itertools import pairwise
@@ -5,6 +6,7 @@ from math import isclose, isfinite
 from pathlib import Path
 from typing import Literal, cast
 
+import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -75,6 +77,8 @@ class ForwardScore(BaseModel):
     # ADR-139: absent only on legacy persisted scores. New production scores retain the exact
     # checked vendor evidence that supported their lifecycle decision.
     evidence: ResearchDatasetEvidence | None = None
+    # ADR-463: the exact bars this score was computed on. Orders are refused on any other bars.
+    bars_sha256: str | None = None
 
     @field_validator("as_of")
     @classmethod
@@ -391,6 +395,14 @@ def _forward_trades(positions: pd.Series, forward_mask: "pd.Series[bool]") -> in
     return int((turnover[forward_mask] > 0).sum())
 
 
+def bars_sha256(frame: pd.DataFrame) -> str:
+    """Digest of every bar a strategy can see: column names, timestamps and values."""
+    digest = hashlib.sha256(",".join(map(str, frame.columns)).encode())
+    digest.update(pd.DatetimeIndex(frame.index).as_unit("ns").asi8.tobytes())
+    digest.update(frame.to_numpy(dtype=np.float64).tobytes())
+    return digest.hexdigest()
+
+
 def evaluate_forward(position: PaperPosition, dataset: ResearchDataset) -> ForwardScore:
     """Score `position` on a checked dataset strictly after its freeze date.
 
@@ -414,6 +426,7 @@ def evaluate_forward(position: PaperPosition, dataset: ResearchDataset) -> Forwa
             as_of=as_of,
             forward_trades=0,
             evidence=dataset.evidence(),
+            bars_sha256=bars_sha256(frame),
         )
 
     strategy = build_strategy_from_dict(position.strategy_name, position.parameters)
@@ -448,6 +461,7 @@ def evaluate_forward(position: PaperPosition, dataset: ResearchDataset) -> Forwa
         forward_equity=forward_equity,
         forward_trades=n_trades,
         evidence=dataset.evidence(),
+        bars_sha256=bars_sha256(frame),
     )
 
 

@@ -1130,8 +1130,8 @@ rule. Failed accruals must not place automatic paper orders.
 
 ADR-463 limits the data, not the launch: before 16:15 New York, `scripts/paper.py` ends its dataset
 at New York midnight, so a late run scores completed sessions and never the current day's bar. The
-broker uses the same cutoff and refuses the batch unless each position's prices end on the session
-it was scored on. A run without a newer session does not rewrite the book.
+broker refuses the batch unless every open position was scored on the last finished exchange session
+and the bars it fetches match that score's `bars_sha256`. A run without a newer session does not rewrite the book.
 
 ADR-154 makes daily discovery the sole automated publisher of `data/research_pool`. The retired
 weekly workflow searched only a subset of the weekday discovery universe and could conflict on the

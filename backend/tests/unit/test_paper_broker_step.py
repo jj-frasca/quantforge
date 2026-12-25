@@ -21,7 +21,7 @@ from app.data.models import DataQualityReport
 from app.execution.alpaca_broker import AlpacaBroker, reconcile
 from app.execution.sizing import TargetPosition
 from app.research.dataset import ResearchDataset
-from app.research.lab.paper import ForwardScore, PaperPosition
+from app.research.lab.paper import ForwardScore, PaperPosition, bars_sha256
 
 
 def _position(symbol: str) -> PaperPosition:
@@ -40,7 +40,7 @@ _LAST_SESSION = ForwardScore(
     buy_and_hold_return=0.0,
     buy_and_hold_sharpe=0.0,
     beats_buy_and_hold=False,
-    as_of=datetime(2024, 1, 8, tzinfo=UTC),
+    as_of=datetime(2024, 1, 8, 5, tzinfo=UTC),
 )
 
 
@@ -189,17 +189,9 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
     elif case == "second entry missing":
         entries[1] = entries[0].model_copy(update={"parameters": {"fast": 2, "slow": 5}})
 
-    entries = [entry.model_copy(update={"score": _LAST_SESSION}) for entry in entries]
     fetched: list[str] = []
 
-    def fetch(adapter: object, symbol: str, *args: object, **kwargs: object) -> ResearchDataset:
-        fetched.append(symbol)
-        if (
-            case == "missing all"
-            or (case == "missing one" and symbol == "BBB")
-            or (case == "second entry missing" and len(fetched) == 2)
-        ):
-            raise OSError("synthetic missing quote")
+    def bars(symbol: str) -> ResearchDataset:
         frame = _uptrend_frame() + 92  # Last close $100, signal +1.
         if symbol == "BBB":
             if case == "wrong identity":
@@ -211,6 +203,28 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
             elif case == "invalid close":
                 frame.iloc[-1, 0] = float("nan")
         return _dataset(symbol, frame)
+
+    def scored(symbol: str) -> str:
+        unusable = symbol == "BBB" and case in {"empty frame", "invalid close"}
+        return "0" * 64 if unusable else bars_sha256(bars(symbol).frame)
+
+    # The book is scored on the very bars the broker will fetch, so only the case can block it.
+    entries = [
+        entry.model_copy(
+            update={"score": _LAST_SESSION.model_copy(update={"bars_sha256": scored(entry.symbol)})}
+        )
+        for entry in entries
+    ]
+
+    def fetch(adapter: object, symbol: str, *args: object, **kwargs: object) -> ResearchDataset:
+        fetched.append(symbol)
+        if (
+            case == "missing all"
+            or (case == "missing one" and symbol == "BBB")
+            or (case == "second entry missing" and len(fetched) == 2)
+        ):
+            raise OSError("synthetic missing quote")
+        return bars(symbol)
 
     fake = Mock()
     fake.account.return_value.equity = 10_000
@@ -251,11 +265,23 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
         reconcile_call = stack.enter_context(
             patch.object(paper_broker, "reconcile", wraps=reconcile)
         )
+        clock = stack.enter_context(patch.object(paper_broker, "datetime", wraps=datetime))
+        clock.now.return_value = datetime(2024, 1, 9, 1, 30, tzinfo=UTC)
+        reasons = {
+            "missing one": "unavailable for BBB",
+            "missing all": "unavailable for AAA",
+            "wrong identity": "identity mismatch for BBB",
+            "empty frame": "unavailable for BBB",
+            "invalid close": "unavailable for BBB",
+            "second entry missing": "unavailable for AAA",
+        }
         try:
             paper_broker.main()
-        except (ValueError, FileNotFoundError):
+        except (ValueError, FileNotFoundError) as refusal:
             if not blocked:
                 raise
+            assert reasons.get(case, "") in str(refusal)
+            assert "scored on" not in str(refusal)
         orders = [c.args for c in fake.submit_order.call_args_list]
         if blocked:
             assert not reconcile_call.called, (case, orders)
