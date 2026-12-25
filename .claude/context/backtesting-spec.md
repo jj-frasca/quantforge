@@ -1868,6 +1868,10 @@ Ordered quarter/hash identities travel in every claim/result receipt; handles
 close on all exits. Invented replacement/overwrite/mismatch tests are capability
 evidence only. Source acceptance, host/account designation and freeze remain
 outside prerequisites; exposed-role ADR-454/successor abstention stays unchanged.
+Its test is `cross_sectional/fixed_b_test.py` (ADR-480 §2.12, amended 2026-12-23), not
+ADR-454's HAC/bootstrap branches, whose size at 180 months exceeds 0.06 (FINDING-400).
+`run_once` calls `decide_size(calendar)` before any financial reader; `evaluate_adr480` takes that
+`SizeDecision` and never repeats the check (FINDING-404).
 
 
 ## Generated monthly-input parser capacity (ADR-482 / FINDING-391)

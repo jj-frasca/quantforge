@@ -1487,6 +1487,10 @@ Receipts bind ordered archive identities, and all handles close on exit. This im
 existing custody checkpoint with invented ZIP tests only. No real input capture, source acceptance,
 freeze, economic run or alpha claim; owner/reviewer host/account and canonical receipt designation
 remain prerequisites, as does the exposed Codex role's ADR-454/successor abstention.
+Its 2026-12-23 amendment, pending the same outside review, replaces ADR-454's HAC and bootstrap
+branches with one fixed-b Newey-West test (`cross_sectional/fixed_b_test.py`) and adds an
+`UNDEFINED_TEST` verdict for an active series without variation. The launcher decides the size check
+from the calendar alone and saves it before it reads any financial input (FINDING-404).
 ADR-482 / FINDING-391 records a completed fixed generated full-parser capacity attempt; it does
 not qualify actual-corpus geometry or the designated worker's resources, and its root is frozen.
 
