@@ -4,6 +4,7 @@ Usage: PYTHONPATH=. uv run python scripts/research_throughput.py COMMIT [COMMIT 
 """
 
 import argparse
+import gzip
 import json
 import subprocess
 from pathlib import Path
@@ -20,9 +21,15 @@ from app.research.lab.throughput import (
 )
 
 SYMBOL_POOL = "data/research_pool"
-PANEL_POOL = "data/cross_sectional_pool.json"
+PANEL_POOL = "data/cross_sectional_pool"
 UNIVERSE = "data/universes/discovery.txt"
 BOOK = "data/paper_portfolio.json"
+
+
+def _holds_experiments(name: str, pool: str) -> bool:
+    if pool == SYMBOL_POOL:
+        return name.startswith(f"{pool}/") and name.endswith(".json")
+    return name == f"{pool}.json" or (name.startswith(f"{pool}/") and name.endswith(".json.gz"))
 
 
 def _git(repo: Path, *args: str, stdin: str | None = None) -> bytes:
@@ -35,21 +42,27 @@ def _git(repo: Path, *args: str, stdin: str | None = None) -> bytes:
     return done.stdout
 
 
-def _records(repo: Path, revision: str, path: str) -> list[dict[str, Any]]:
-    """Every stored experiment under `path`, read with one git process."""
-    listing = _git(repo, "ls-tree", "-r", "-z", "--name-only", revision, path).decode()
-    names = [name for name in listing.split("\0") if name.endswith(".json")]
+def _records(repo: Path, revision: str, pool: str) -> list[dict[str, Any]]:
+    """Every stored experiment in one pool, read with one git process.
+
+    A panel hunt is one compressed piece beside the older single file (ADR-473).
+    """
+    listing = _git(repo, "ls-tree", "-r", "-z", "--name-only", revision, "data/").decode()
+    names = [name for name in listing.split("\0") if _holds_experiments(name, pool)]
     output = _git(
         repo, "cat-file", "--batch", stdin="".join(f"{revision}:{name}\n" for name in names)
     )
     records: list[dict[str, Any]] = []
     start = 0
-    for _ in names:
+    for name in names:
         header_end = output.index(b"\n", start)
         size = int(output[start:header_end].split()[2])
-        body = header_end + 1
-        records += json.loads(output[body : body + size])
-        start = body + size + 1
+        body = output[header_end + 1 : header_end + 1 + size]
+        if name.endswith(".gz"):
+            records.append(json.loads(gzip.decompress(body)))
+        else:
+            records += json.loads(body)
+        start = header_end + size + 2
     return records
 
 
@@ -62,8 +75,8 @@ def receipt_for(repo: Path, revision: str) -> ThroughputReceipt:
     commit = _git(repo, "rev-parse", f"{revision}^{{commit}}").decode().strip()
     parent = _git(repo, "rev-parse", f"{commit}^").decode().strip()
     changed = _git(repo, "diff", "--name-only", parent, commit).decode().splitlines()
-    symbol = any(name.startswith(f"{SYMBOL_POOL}/") for name in changed)
-    panel = PANEL_POOL in changed
+    symbol = any(_holds_experiments(name, SYMBOL_POOL) for name in changed)
+    panel = any(_holds_experiments(name, PANEL_POOL) for name in changed)
     if symbol == panel:
         raise SystemExit(f"{commit} must publish exactly one hunt")
     lane: Lane = "symbol" if symbol else "panel"

@@ -1,5 +1,6 @@
 """Throughput receipts separate new ideas from repeated tests (ADR-498)."""
 
+import gzip
 import json
 import subprocess
 from pathlib import Path
@@ -266,3 +267,23 @@ def test_the_script_refuses_a_commit_that_is_not_one_hunt(repo: Path) -> None:
     )
     with pytest.raises(SystemExit, match="exactly one hunt"):
         main([both, "--repo", str(repo)])
+
+
+def _panel(experiment_id: str, lifetime: int) -> dict[str, Any]:
+    raw = _raw(experiment_id, lifetime=lifetime)
+    del raw["symbol"], raw["search_config_version"], raw["manifest"]
+    return raw | {"universe_symbols": ["AAA"], "panel_manifest": None}
+
+
+def test_a_panel_hunt_published_as_its_own_piece_is_read(repo: Path) -> None:
+    pool = repo / "data/cross_sectional_pool"
+    _commit(repo, {"data/cross_sectional_pool.json": [_panel("1", 10)]})
+    pool.mkdir()
+    (pool / "00002-2.json.gz").write_bytes(gzip.compress(json.dumps(_panel("2", 20)).encode()))
+    commit = _commit(repo, {"data/cross_sectional_pool/manifest.json": {"pieces": []}})
+    main([commit, "--repo", str(repo), "--out", str(repo / "out")])
+    (saved,) = (repo / "out").glob("*-panel-*.json")
+    receipt = json.loads(saved.read_text())
+    assert receipt["experiments"] == 1
+    assert receipt["finalists_seen_before"] == 1
+    assert receipt["lifetime_trials_added"] == 10
