@@ -1,7 +1,7 @@
 """A pre-registered batch of industry ideas, screened once and confirmed once (ADR-499)."""
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
 
@@ -506,37 +506,43 @@ def select_survivors(results: Sequence[SettingResult]) -> list[str]:
     return [result.name for result in passing[:MAX_SURVIVORS]]
 
 
+Nets = Mapping[str, tuple[str, pd.Series]]
+
+
+def screen_nets(nets: Nets, market: pd.Series, other: pd.Series) -> ScreenResult:
+    """Stage 1 for net returns by setting name, each with its family, against two comparators."""
+    results = [score(name, family, net, market, other) for name, (family, net) in nets.items()]
+    ratios = {r.name: r.active_ratio_vs_market for r in results}
+    survivors = select_survivors(results)
+    dispersion = robust_sharpe_dispersion(list(ratios.values()))
+    return ScreenResult(
+        start=str(market.index[0]),
+        end=str(market.index[-1]),
+        settings=len(nets),
+        families=len({family for family, _ in nets.values()}),
+        results=results,
+        survivors=survivors,
+        overfitting_probability=probability_of_backtest_overfitting(
+            np.column_stack([(net - market).to_numpy() for _, net in nets.values()])
+        ),
+        deflated_ratio={
+            name: deflated_sharpe(ratios[name], len(nets), dispersion) for name in survivors
+        },
+        years=len(market) / 12.0,
+        required_years={name: minbtl_years(len(nets), ratios[name]) for name in survivors},
+    )
+
+
 def screen(panel: IndustryPanel, settings: Sequence[Setting] = SETTINGS) -> ScreenResult:
     """Stage 1. Later months are cut off before anything is computed."""
     panel = panel.until(SCREEN_END)
     span = slice(SCREEN_START, SCREEN_END)
-    market = panel.market.loc[span]
-    equal = net_returns(panel, target_weights(panel, None)).loc[span]
     nets = {
-        s.name: net_returns(panel, target_weights(panel, s.scores(panel))).loc[span]
+        s.name: (s.family, net_returns(panel, target_weights(panel, s.scores(panel))).loc[span])
         for s in settings
     }
-    results = [score(s.name, s.family, nets[s.name], market, equal) for s in settings]
-    ratios = {r.name: r.active_ratio_vs_market for r in results}
-    survivors = select_survivors(results)
-    dispersion = robust_sharpe_dispersion(list(ratios.values()))
-    years = len(market) / 12.0
-    return ScreenResult(
-        start=str(market.index[0]),
-        end=str(market.index[-1]),
-        settings=len(settings),
-        families=len({s.family for s in settings}),
-        results=results,
-        survivors=survivors,
-        overfitting_probability=probability_of_backtest_overfitting(
-            np.column_stack([(net - market).to_numpy() for net in nets.values()])
-        ),
-        deflated_ratio={
-            name: deflated_sharpe(ratios[name], len(settings), dispersion) for name in survivors
-        },
-        years=years,
-        required_years={name: minbtl_years(len(settings), ratios[name]) for name in survivors},
-    )
+    equal = net_returns(panel, target_weights(panel, None)).loc[span]
+    return screen_nets(nets, panel.market.loc[span], equal)
 
 
 class ConfirmResult(BaseModel):
@@ -549,30 +555,13 @@ class ConfirmResult(BaseModel):
     leads: list[str]
 
 
-def confirm(
-    panel: IndustryPanel,
-    benchmark: pd.Series,
-    screened: ScreenResult,
-    settings: Sequence[Setting] = SETTINGS,
+def confirm_nets(
+    nets: Nets, market: pd.Series, other: pd.Series, screened: ScreenResult
 ) -> ConfirmResult:
-    """Stage 2, for the screened survivors only."""
+    """Stage 2 for the survivors' net returns."""
     if not screened.survivors:
         raise ValueError("no setting passed the screen, so the holdout stays closed")
-    by_name = {s.name: s for s in settings}
-    span = slice(CONFIRM_START, panel.value.index[-1])
-    months = panel.value.loc[span].index
-    market = benchmark.reindex(months)
-    equal = net_returns(panel, target_weights(panel, None)).loc[span]
-    results = [
-        score(
-            name,
-            by_name[name].family,
-            net_returns(panel, target_weights(panel, by_name[name].scores(panel))).loc[span],
-            market,
-            equal,
-        )
-        for name in screened.survivors
-    ]
+    results = [score(name, *nets[name], market, other) for name in screened.survivors]
     adjusted = dict(zip(screened.survivors, holm([r.p for r in results]), strict=True))
     leads = [
         name
@@ -583,9 +572,29 @@ def confirm(
         and screened.years >= screened.required_years[name]
     ]
     return ConfirmResult(
-        start=str(months[0]),
-        end=str(months[-1]),
+        start=str(market.index[0]),
+        end=str(market.index[-1]),
         results=results,
         adjusted_p=adjusted,
         leads=leads,
     )
+
+
+def confirm(
+    panel: IndustryPanel,
+    benchmark: pd.Series,
+    screened: ScreenResult,
+    settings: Sequence[Setting] = SETTINGS,
+) -> ConfirmResult:
+    """Stage 2, for the screened survivors only."""
+    by_name = {s.name: s for s in settings}
+    span = slice(CONFIRM_START, panel.value.index[-1])
+    nets = {
+        name: (
+            by_name[name].family,
+            net_returns(panel, target_weights(panel, by_name[name].scores(panel))).loc[span],
+        )
+        for name in screened.survivors
+    }
+    equal = net_returns(panel, target_weights(panel, None)).loc[span]
+    return confirm_nets(nets, benchmark.reindex(equal.index), equal, screened)
