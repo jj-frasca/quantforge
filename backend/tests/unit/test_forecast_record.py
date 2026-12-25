@@ -135,6 +135,44 @@ def test_impossible_records_are_refused() -> None:
             _look(returns, index, opening=opening)
 
 
+def _opening_table() -> pd.DataFrame:
+    return pd.DataFrame({"symbol": NAMES, "date": "2026-12-31", "price": 100.0})
+
+
+def test_only_the_real_opening_prices_are_recorded() -> None:
+    table = _opening_table()
+    assert (lab.opening_prices(table, _forecasts()) == 100.0).all()
+    first = table["symbol"] == "C000"
+    for wrong, message in (
+        (table.rename(columns={"price": "close"}), "need the columns"),
+        (table.iloc[1:], "each frozen company once"),
+        (pd.concat([table, table.iloc[:1]]), "each frozen company once"),
+        (table.assign(date="2026-12-30"), "close of 2026-12-31"),
+        (table.assign(price=table["price"].where(~first, 20.0)), "a mistake: C000"),
+        (table.assign(price=table["price"].astype(object).where(~first, "")), "a mistake: C000"),
+        (table.assign(price=table["price"].where(~first, np.inf)), "a mistake: C000"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            lab.opening_prices(wrong, _forecasts())
+
+
+def test_a_firm_pass_also_holds_when_months_repeat_more() -> None:
+    noise = np.random.default_rng(5).normal(0.0, 1.0, 36)
+    noise -= noise.mean()
+    strong, weak = (lab.verdict(pd.Series(m + noise), 0.05) for m in (1.0, 0.31))
+    assert strong.passed and strong.firm
+    assert weak.passed and not weak.firm
+
+
+def test_each_company_is_counted_once() -> None:
+    folders = script.forecasts().drop(index=list(lab.SECOND_SHARES))["folder"]
+    numbers = [
+        json.loads((script.DOCS / "equity" / folder / "facts.json").read_text())["cik"]
+        for folder in folders
+    ]
+    assert len(set(numbers)) == len(numbers) == 346
+
+
 def test_two_kinds_of_share_count_as_one_company() -> None:
     returns, index = _returns(12, 0.3)
     changed = returns.assign(CENT=-0.5)
@@ -210,7 +248,12 @@ def test_the_command_freezes_and_looks_once(
         script.forecasts()
     monkeypatch.setattr(script, "forecasts", _forecasts)
     prices = tmp_path / "opening.csv"
-    OPENING.rename("price").to_csv(prices, index_label="symbol")
+    monkeypatch.setattr(script, "forecasts", _forecasts)
+    prices.write_text("not an opening price dataset\n")
+    with pytest.raises(ValueError, match="need the columns"):
+        script.main(["opening", str(prices)])
+    assert not (tmp_path / "opening.sha256").exists()
+    _opening_table().to_csv(prices, index=False)
     with pytest.raises(SystemExit, match="record the opening prices"):
         script.main(["look", "x", "y", str(prices)])
     script.main(["opening", str(prices)])
@@ -218,10 +261,18 @@ def test_the_command_freezes_and_looks_once(
         script.main(["opening", str(prices)])
     ended = tmp_path / "ended.csv"
     ended.write_text("symbol,month\nC148,2027-03\n")
+    kept = pd.DataFrame()
     for months in (12, 24):
         returns, index = _returns(months, 0.3)
         returns.loc["2027-04":, "C148"] = np.nan
         table = tmp_path / "returns.csv"
+        if months == 24:
+            changed = returns.assign(INDEX=index, C000=0.02)
+            changed.to_csv(table, index_label="month")
+            with pytest.raises(SystemExit, match="first 12 months of returns have changed"):
+                script.main(["look", str(table), str(ended), str(prices)])
+            returns.iloc[:12] = kept
+        kept = returns.iloc[:12].copy()
         returns.assign(INDEX=index).to_csv(table, index_label="month")
         script.main(["look", str(table), str(ended), str(prices)])
         saved = json.loads((tmp_path / f"look-{months}.json").read_text())

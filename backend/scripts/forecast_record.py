@@ -4,7 +4,7 @@ Usage: PYTHONPATH=. uv run python scripts/forecast_record.py freeze
        PYTHONPATH=. uv run python scripts/forecast_record.py opening OPENING_CSV
        PYTHONPATH=. uv run python scripts/forecast_record.py look RETURNS_CSV ENDED_CSV OPENING_CSV
 
-OPENING_CSV has `symbol,price` with each company's close on 31 December 2026, for the same share
+OPENING_CSV has `symbol,date,price` with each company's close on 31 December 2026, for the same share
 units as the estimate. It stays local, and only its checksum is published.
 
 RETURNS_CSV has a `month` column, one column of monthly total returns for each frozen company, and
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.research.equity.forecast_record import LIMITS, Outcome, freeze, look
+from app.research.equity.forecast_record import LIMITS, Outcome, freeze, look, opening_prices
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 EVIDENCE = DOCS / "evidence/ADR-507"
@@ -35,6 +35,16 @@ def forecasts() -> pd.DataFrame:
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _months(table: pd.DataFrame, months: int) -> str:
+    """Fingerprint of the first `months` of returns, so a later look must keep them."""
+    ordered = table.iloc[:months].sort_index(axis=1)
+    return hashlib.sha256(ordered.to_csv(float_format="%.6f").encode()).hexdigest()
+
+
+def _opening(path: Path) -> pd.Series:
+    return opening_prices(pd.read_csv(path, keep_default_na=False), forecasts())
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -57,6 +67,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "opening":
         if receipt.exists():
             raise SystemExit(f"{receipt} exists; the opening prices are recorded once")
+        _opening(args.opening)
         receipt.write_text(_digest(args.opening) + "\n")
         return
     if not receipt.exists():
@@ -71,12 +82,15 @@ def main(argv: list[str] | None = None) -> None:
     ended = pd.read_csv(args.ended, index_col="symbol", keep_default_na=False)["month"]
     if not ended.index.is_unique:
         raise SystemExit("a company that ended is listed twice")
-    opening = pd.read_csv(args.opening, index_col="symbol", keep_default_na=False)["price"]
-    earlier = [
-        Outcome.model_validate_json((EVIDENCE / f"look-{months}.json").read_text())
-        for months in LIMITS
-        if months < len(table) and (EVIDENCE / f"look-{months}.json").exists()
-    ]
+    opening = _opening(args.opening)
+    earlier = []
+    for months in LIMITS:
+        saved = EVIDENCE / f"look-{months}.json"
+        if months < len(table) and saved.exists():
+            record = json.loads(saved.read_text())
+            if record["returns"] != _months(table, months):
+                raise SystemExit(f"the first {months} months of returns have changed")
+            earlier.append(Outcome.model_validate(record))
     outcome = look(
         forecasts(),
         table.drop(columns="INDEX"),
@@ -94,7 +108,12 @@ def main(argv: list[str] | None = None) -> None:
             ("opening.csv", args.opening),
         )
     }
-    target.write_text(json.dumps(outcome.model_dump() | {"files": files}, indent=2) + "\n")
+    target.write_text(
+        json.dumps(
+            outcome.model_dump() | {"returns": _months(table, len(table)), "files": files}, indent=2
+        )
+        + "\n"
+    )
 
 
 if __name__ == "__main__":

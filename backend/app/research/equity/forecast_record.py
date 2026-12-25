@@ -22,6 +22,11 @@ MIN_NAMES = 100
 # Months are treated as if each repeats at least this much of the one before.
 LEAST_TOGETHER = 0.2
 MOST_TOGETHER = 0.9
+# A pass is firm if it also holds when months repeat this much of the one before.
+FIRM_TOGETHER = 0.4
+OPENING_DAY = "2026-12-31"
+# An opening price further than this from the estimate's price is a split or a mistake.
+MOST_CHANGE = 3.0
 # A second kind of share in a company that the list already holds.
 SECOND_SHARES = ("CENT",)
 PREDICTORS = ("base", "corrected", "cheapness")
@@ -34,6 +39,7 @@ class Verdict(BaseModel):
     together: float
     p: float
     passed: bool
+    firm: bool
 
 
 class OtherRanking(BaseModel):
@@ -89,6 +95,22 @@ def freeze(root: Path) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("symbol").sort_index()
 
 
+def opening_prices(table: pd.DataFrame, forecasts: pd.DataFrame) -> pd.Series:
+    """The close of `OPENING_DAY` for every frozen company, from `symbol`, `date` and `price`."""
+    if list(table.columns) != ["symbol", "date", "price"]:
+        raise ValueError("opening prices need the columns symbol, date and price")
+    if not table["symbol"].is_unique or set(table["symbol"]) != set(forecasts.index):
+        raise ValueError("opening prices must list each frozen company once")
+    if not (table["date"].astype(str) == OPENING_DAY).all():
+        raise ValueError(f"every opening price must be the close of {OPENING_DAY}")
+    prices = pd.to_numeric(table.set_index("symbol")["price"], errors="coerce").astype(float)
+    change = prices / forecasts["price"]
+    odd = change.index[~change.between(1.0 / MOST_CHANGE, MOST_CHANGE)]
+    if len(odd):
+        raise ValueError(f"check for a split or a mistake: {', '.join(odd)}")
+    return prices
+
+
 def check_returns(returns: pd.DataFrame, ended: Mapping[str, pd.Period]) -> None:
     """Every company has a return each month until the month it stopped trading, and none after."""
     for symbol, month in ended.items():
@@ -130,10 +152,16 @@ def verdict(monthly: pd.Series, limit: float, *, allowed: bool = True) -> Verdic
     gap = monthly.to_numpy(dtype=np.float64) - float(monthly.mean())
     repeated = float((gap[1:] * gap[:-1]).sum() / (gap**2).sum())
     together = min(max(repeated, LEAST_TOGETHER), MOST_TOGETHER)
-    error = float(monthly.std(ddof=1)) * sqrt((1.0 + together) / (1.0 - together) / len(gap))
     mean = float(monthly.mean())
-    p = float(stats.t.sf(mean / error, len(gap) - 1))
-    return Verdict(monthly_mean=mean, together=together, p=p, passed=allowed and p <= limit)
+
+    def chance(repeat: float) -> float:
+        error = float(monthly.std(ddof=1)) * sqrt((1.0 + repeat) / (1.0 - repeat) / len(gap))
+        return float(stats.t.sf(mean / error, len(gap) - 1))
+
+    p = chance(together)
+    passed = allowed and p <= limit
+    firm = passed and chance(max(together, FIRM_TOGETHER)) <= limit
+    return Verdict(monthly_mean=mean, together=together, p=p, passed=passed, firm=firm)
 
 
 def yearly(monthly: pd.Series) -> float:

@@ -107,19 +107,24 @@ from the text above, this section holds.
   So the 5 % holds up to about 0.2, and not far above it. The price is power: the average of
   0.047 above now passes about two times in three, instead of four in five.
 - **346 companies, not 347.** Central Garden & Pet is in the list with two kinds of share. The
-  test uses CENTA, the one on the shortlist, and leaves CENT out.
+  test uses CENTA, the one on the shortlist, and leaves CENT out. By their SEC numbers, the other 346 are
+  all different companies.
 - **The shortlist must also grow more than the index.** An average monthly gap can be above
   zero while the money grows less.
 - **The cases start from the price in the estimate.** The returns start on 31 December. The
   last look now joins the two with that day's closing price. It leaves out companies that ended
   earlier, because their cases cannot be compared.
 - **Opening prices are recorded in the first days of January 2027.** `forecast_record.py opening`
-  publishes only the checksum of the file. No look runs without it.
+  publishes only the checksum of the file. No look runs without it. The command refuses a file unless it
+  has the close of 31 December for each company once, within a factor of three of the estimate's price.
 - **Other measures are compared on the same companies.** Only some companies have a corrected
   estimate, so the result also gives the plain estimate's score for those.
 - **Impossible records are refused:** an unknown company, an end outside the measured months, a
   company listed twice, and returns or prices that are not finite.
-- **Each look stores the checksums of its files.**
+- **Each look stores the checksums of its files.** A later look must use the same returns for the earlier
+  months, so new months are added to the old file.
+- **A pass is called firm** only if it also holds when months repeat 0.4 of the one before. A pass that is not
+  firm is reported as such.
 
 **Still open:** the test cannot tell whether a recorded final payment is right. Whoever runs a look must
 check each one against a filing.
