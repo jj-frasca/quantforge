@@ -33,19 +33,24 @@ BATCHES = (
         {"winners_abroad": "Large companies that rose most keep rising in other markets too."},
         "FINDING-427",
     ),
+    (
+        "Insider buying",
+        "ADR-505-insider-buying-industries",
+        {"insider_buying": "Managers buy their own shares when they know they are cheap."},
+        "FINDING-428",
+    ),
 )
 
 
-def _screen(folder: Path) -> dict[str, Any]:
-    """The first stage, or the whole result of a batch that looked only once."""
+def _screen(folder: Path, idea: str) -> dict[str, Any]:
+    """The first stage, or the whole result of a batch or single `idea` that looked only once."""
     once = folder / "result.json"
     saved: dict[str, Any] = json.loads(
         (once if once.exists() else folder / "screen.json").read_text()
     )
-    if "together" in saved:
-        p = max(saved["together"]["p_vs_market"], saved["together"]["p_vs_large"])
-        only = {"name": "winners_abroad", "family": "winners_abroad", "p": p}
-        return {"results": [only], "survivors": []}
+    if single := saved.get("together", saved if "p_vs_market" in saved else None):
+        p = max(single["p_vs_market"], single.get("p_vs_large", 0.0))
+        return {"results": [{"name": idea, "family": idea, "p": p}], "survivors": []}
     return saved["screen"] if once.exists() else saved
 
 
@@ -59,7 +64,7 @@ def build(docs: Path = DOCS) -> str:
                 title=title,
                 protocol=f"../adr/{protocol}.md",
                 reasons=reasons,
-                screen=_screen(folder),
+                screen=_screen(folder, next(iter(reasons))),
                 confirm=json.loads(confirmed.read_text()) if confirmed.exists() else None,
             )
         )
