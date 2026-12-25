@@ -89,6 +89,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Republic Airways](RJET-2026-12-24/README.md) | 2026-12-24 | $19.86 | +7.1 % | $18 | Worth watching near $14 to $18; cheap, but the pilots' contract is open, −40 % to −28 % if big airlines cut regional flying | March 2027 |
 | [Travel + Leisure](TNL-2026-12-24/README.md) | 2026-12-24 | $79.77 | +12.7 % | $86 | Worth watching; the steadiest timeshare company, −22 % to −10 % if sales fall | February 2027 |
 | [Marriott Vacations](VAC-2026-12-24/README.md) | 2026-12-24 | $124.74 | +11.7 % | $131 | Wait for about $98; sales have jumped, but only for two quarters, −32 % to −20 % if they fall | February 2027 |
+| [Tenet Healthcare](THC-2026-12-24/README.md) | 2026-12-24 | $310.70 | +5.2 % | $272 | Wait for about $210 to $272; surgery centres protect it, −22 % to −14 % if insurance and Medicaid cuts bite | February 2027 |
+| [Ardent Health](ARDT-2026-12-24/README.md) | 2026-12-24 | $18.04 | +9.1 % | $17.6 | Fairly priced but fragile; watch near $14, −34 % to −26 % if insurance and Medicaid cuts bite | March 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
