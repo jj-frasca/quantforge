@@ -38,9 +38,9 @@ def _digest(path: Path) -> str:
 
 
 def _months(table: pd.DataFrame, months: int) -> str:
-    """Fingerprint of the first `months` of returns, so a later look must keep them."""
+    """Exact fingerprint of the first `months` of returns, so a later look must keep them."""
     ordered = table.iloc[:months].sort_index(axis=1)
-    return hashlib.sha256(ordered.to_csv(float_format="%.6f").encode()).hexdigest()
+    return hashlib.sha256(ordered.to_csv().encode()).hexdigest()
 
 
 def _opening(path: Path) -> pd.Series:

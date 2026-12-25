@@ -272,6 +272,11 @@ def test_the_command_freezes_and_looks_once(
             with pytest.raises(SystemExit, match="first 12 months of returns have changed"):
                 script.main(["look", str(table), str(ended), str(prices)])
             returns.iloc[:12] = kept
+            returns.iloc[3, 5] += 1e-9
+            returns.assign(INDEX=index).to_csv(table, index_label="month")
+            with pytest.raises(SystemExit, match="first 12 months of returns have changed"):
+                script.main(["look", str(table), str(ended), str(prices)])
+            returns.iloc[:12] = kept
         kept = returns.iloc[:12].copy()
         returns.assign(INDEX=index).to_csv(table, index_label="month")
         script.main(["look", str(table), str(ended), str(prices)])
