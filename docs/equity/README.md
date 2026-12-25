@@ -68,6 +68,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Danaos](DAC-2026-12-24/README.md) | 2026-12-24 | $150.70 | +18.4 % | $188 | Follow closely; two thirds of book value with half of 2029 already signed, −1 % to +6 % if charter rates halve, but only 16 % of its cash has reached holders | February 2027 |
 | [Global Ship Lease](GSL-2026-12-24/README.md) | 2026-12-24 | $42.05 | +13.5 % | $46 | Follow, but prefer Danaos; old ships, −8 % to −3 % if charter rates halve | March 2027 |
 | [Green Brick](GRBK-2026-12-24/README.md) | 2026-12-24 | $49.00 | +4.2 % | $42 | Wait for about $40; a very good homebuilder, but new home sales fell 11 % in November, −8 % to −2 % if its margin advantage disappears | February 2027 |
+| [FirstCash](FCFS-2026-12-24/README.md) | 2026-12-24 | $178.61 | +5.1 % | $156 | Wait for about $155; the strongest pawn lender, at a full price, −18 % to −9 % if gold falls to $2,500 | February 2027 |
 | [EZCORP](EZPW-2026-12-24/README.md) | 2026-12-24 | $22.72 | +7.9 % | $21 | Wait for $17 to $20; a growing pawn lender, but gold is down 25 % since spring, −11 % to −7 % if it falls to $2,500 | February 2027 |
 | [National MI](NMIH-2026-12-24/README.md) | 2026-12-24 | $38.25 | +11.3 % | $40 | Watch closely; cheapest and fastest-growing of four mortgage insurers, but loan defaults are up 21 %, and −11 % if housing slumps | February 2027 |
 | [MGIC](MTG-2026-12-24/README.md) | 2026-12-24 | $26.63 | +8.5 % | $26 | Wait for $21 to $25; lowest losses and most spare capital of its group, −9 % if housing slumps | February 2027 |
@@ -281,6 +282,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Ziff Davis](ZD-2026-12-23/README.md) | 2026-12-23 | $48.29 | +5.2 % | $42 | Fairly priced; another division sale could change that | February 2027 |
 | [QuinStreet](QNST-2026-12-23/README.md) | 2026-12-23 | $20.75 | +13.2 % | $23 | Speculative; growing fast, but insurers can stop spending at any time | February 2027 |
 | [Playtika](PLTK-2026-12-23/README.md) | 2026-12-23 | $1.93 | +25.7 % | $2.88 | Speculative; debt could turn a small change into a large gain or a total loss | February 2027 |
+| [Barrett Business Services](BBSI-2026-12-24/README.md) | 2026-12-24 | $27.76 | +5.8 % | $25 | Wait for about $24 or an end to the tax dispute; no debt, but injury costs are rising, −18 % to −13 % if prices lag | February 2027 |
 | [Insperity](NSP-2026-12-23/README.md) | 2026-12-23 | $41.83 | +10.2 % | $42 | Fairly priced for a recovery that has only started; watch it | February 2027 |
 | [Kontoor Brands](KTB-2026-12-23/README.md) | 2026-12-23 | $71.52 | +12.5 % | $77 | Worth watching; fair price if savings arrive as planned; +11 % if sold customer bills count as debt | March 2027 |
 | [Columbia Sportswear](COLM-2026-12-23/README.md) | 2026-12-23 | $66.04 | +12.7 % | $71 | Worth watching; fair price if the United States stops shrinking | February 2027 |

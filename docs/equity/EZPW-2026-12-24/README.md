@@ -75,7 +75,7 @@ They are in `inputs-gold.json`, written before either file was run.
 | Gold sales agreed in advance | none found | 57,500 ounces |
 | Votes for ordinary holders | no | yes |
 
-**The lower price has reasons:** no vote, more exposure to gold and a weaker record. EZCORP lost money in four of the ten years to 2023. FirstCash made money in all of them. I have not valued FirstCash.
+**The lower price has reasons:** no vote, more exposure to gold and a weaker record. EZCORP lost money in four of the ten years to 2023. FirstCash made money in all of them. [FirstCash](../FCFS-2026-12-24/README.md) returns about 5.1 % a year in its own base case.
 
 ## What would change the view
 
