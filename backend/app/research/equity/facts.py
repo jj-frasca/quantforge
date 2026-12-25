@@ -38,18 +38,21 @@ def _is_full_year(row: dict[str, Any]) -> bool:
     return 350 <= (end - start).days <= 380
 
 
-def _restates_years(row: dict[str, Any]) -> bool:
-    # Proxy statements tag years in the wrong units or before minority interests, and some
-    # quarterly reports date a quarter as a full year.
-    form = row["form"].removesuffix("/A")
-    return form != "10-Q" and not form.endswith(("14A", "14C"))
+def _from_proxy(row: dict[str, Any]) -> bool:
+    # Proxy statements tag years in the wrong units or before minority interests.
+    return bool(row["form"].removesuffix("/A").endswith(("14A", "14C")))
 
 
 def annual_series(facts: dict[str, Any], tag: str) -> dict[str, FiledFigure]:
     """Full-year figures (52 or 53 weeks) by period end."""
-    years = [r for r in _rows(facts, tag) if "start" in r and _is_full_year(r)]
-    # A stable sort: the latest filing still wins within each group.
-    years.sort(key=_restates_years)
+    rows = [r for r in _rows(facts, tag) if "start" in r]
+    # Some quarterly reports date a quarter as a full year, and give it again with its own dates.
+    parts = {
+        (r["accn"], r["val"]) for r in rows if r["form"].startswith("10-Q") and not _is_full_year(r)
+    }
+    years = [r for r in rows if _is_full_year(r) and (r["accn"], r["val"]) not in parts]
+    # A stable sort: the latest filing still wins, but a proxy statement never replaces another.
+    years.sort(key=_from_proxy, reverse=True)
     series = {r["end"]: FiledFigure(r["val"], r["accn"], r["filed"]) for r in years}
     return dict(sorted(series.items()))
 

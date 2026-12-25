@@ -152,14 +152,24 @@ def test_annual_series_keeps_full_years_and_the_latest_filing() -> None:
     assert (series["2025-12-27"].value, series["2025-12-27"].accession) == (101.0, "b")
 
 
-@pytest.mark.parametrize("form", ["DEF 14A", "DEFR14A", "10-Q", "10-Q/A"])
-def test_a_later_proxy_or_quarterly_row_does_not_replace_the_annual_report(form: str) -> None:
+@pytest.mark.parametrize("form", ["DEF 14A", "DEFR14A", "DEF 14C"])
+def test_a_later_proxy_row_does_not_replace_the_annual_report(form: str) -> None:
     wrong = {**_fact("2024-12-29", "2025-12-27", 0.1, "z", "2026-05-01"), "form": form}
     assert annual_series(_filer(Cash=[*ROWS, wrong]), "Cash")["2025-12-27"].accession == "b"
     assert trailing_year(_filer(Cash=[*ROWS, wrong]), "Cash", LATEST) == pytest.approx(91.0)
 
 
-@pytest.mark.parametrize("form", ["10-K/A", "8-K", "20-F", "6-K"])
+@pytest.mark.parametrize("form", ["10-Q", "10-Q/A"])
+def test_a_quarter_dated_as_a_full_year_does_not_replace_the_annual_report(form: str) -> None:
+    quarter = {**_fact("2024-12-29", "2025-03-29", 20.0, "z", "2026-05-01"), "form": form}
+    mislabelled = {**quarter, "end": "2025-12-27"}
+    rows = [*ROWS, quarter, mislabelled]
+    assert annual_series(_filer(Cash=rows), "Cash")["2025-12-27"].accession == "b"
+    alone = annual_series(_filer(Cash=[quarter, mislabelled]), "Cash")
+    assert alone == {}
+
+
+@pytest.mark.parametrize("form", ["10-K/A", "8-K", "20-F", "6-K", "10-Q"])
 def test_a_later_restatement_replaces_the_annual_report(form: str) -> None:
     recast = {**_fact("2024-12-29", "2025-12-27", 77.0, "r", "2026-11-05"), "form": form}
     assert annual_series(_filer(Cash=[*ROWS, recast]), "Cash")["2025-12-27"].value == 77.0

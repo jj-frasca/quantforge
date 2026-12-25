@@ -19,6 +19,7 @@ _FALLBACK = {
     "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations": br.OPERATING_CASH,
     "PaymentsToAcquireOtherPropertyPlantAndEquipment": br.CAPITAL_SPENDING,
     "PaymentsForCapitalImprovements": br.CAPITAL_SPENDING,
+    "PaymentsForProceedsFromProductiveAssets": br.CAPITAL_SPENDING,
     "RestrictedStockExpense": br.STOCK_PAY,
 }
 DOSSIER_TAGS = (*_SOFTWARE, *_FALLBACK)

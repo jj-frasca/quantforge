@@ -103,6 +103,14 @@ def test_other_common_tags_fill_a_missing_item_but_never_replace_one() -> None:
     assert margins["2025-12-31"] == pytest.approx((30 - 5 - 3) / 100)
 
 
+def test_capital_spending_net_of_disposals_fills_a_missing_year() -> None:
+    facts = _steady(PaymentsForProceedsFromProductiveAssets={2024: 9.0, 2025: 7.0})
+    facts["facts"]["us-gaap"][CAPEX]["units"]["USD"].pop()
+    margins = owner_margins(facts)
+    assert margins["2024-12-31"] == pytest.approx(0.15)
+    assert margins["2025-12-31"] == pytest.approx(0.13)
+
+
 def test_an_old_history_is_not_passed_off_as_the_latest_five_years() -> None:
     with pytest.raises(ValueError, match="stops at 2024-12-31"):
         five_year_average(_years([0.1] * 5), "2025-12-31")
