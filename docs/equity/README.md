@@ -199,6 +199,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [EPR Properties](EPR-2026-12-24/README.md) | 2026-12-24 | $60.78 | +6.9 % | $55.50 | Wait for about $41 to $55.50; steady rent at a fair price, but a third of the property is cinemas | Late February 2027 |
 | [Ethan Allen](ETD-2026-12-24/README.md) | 2026-12-24 | $13.60 | +13.1 % | $14.80 | Watch; better near $12; no debt and a new team, but sales have shrunk for four years; about −30 % if the repair fails | Early February 2027 |
 | [Arhaus](ARHS-2026-12-24/README.md) | 2026-12-24 | $10.61 | +4.0 % | $9 | Wait for about $7 to $9; orders are strong, but a one-time tariff refund props up this year's profit | Early March 2027 |
+| [UFP Technologies](UFPT-2026-12-24/README.md) | 2026-12-24 | $322.24 | +0.7 % | $247 | Wait for about $180 to $247; fast growth, but two customers buy nearly half and the price is high | Late February 2027 |
+| [Utah Medical](UTMD-2026-12-24/README.md) | 2026-12-24 | $70.59 | 0 % | $53 | Wait for about $46 to $53; high margins and no debt, but sales have fallen every year since 2022 | Late January 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
