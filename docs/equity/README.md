@@ -195,6 +195,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Sphere Entertainment](SPHR-2026-12-24/README.md) | 2026-12-24 | $138.67 | −2.1 % | $98 | Wait for about $74 to $98; the Las Vegas venue is growing, but the price needs several more to succeed | February 2027 |
 | [BrightView](BV-2026-12-24/README.md) | 2026-12-24 | $9.26 | +1.4 % | $7.30 | Avoid until free cash proves itself; lenders and preferred shares take most of the value | Early February 2027 |
 | [Vestis](VSTS-2026-12-24/README.md) | 2026-12-24 | $16.73 | +2.4 % | $13.50 | Wait for about $8 to $13.50; costs are down and debt is falling, but customers still use less laundry | Early February 2027 |
+| [Lamar Advertising](LAMR-2026-12-24/README.md) | 2026-12-24 | $153.75 | +3.2 % | $127 | Wait for about $97 to $127; a strong business, but the price already pays for years of growth | Late February 2027 |
+| [EPR Properties](EPR-2026-12-24/README.md) | 2026-12-24 | $60.78 | +6.9 % | $55.50 | Wait for about $41 to $55.50; steady rent at a fair price, but a third of the property is cinemas | Late February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
