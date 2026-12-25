@@ -54,4 +54,6 @@ Three met the 0.01 limit but came after the first five: trends in calm markets, 
 
 - These industry portfolios cannot be bought directly, and trading inside each one is not costed.
 - Each of five true effects with a ratio of 0.3 would be confirmed only about 20 % of the time (ADR-499). A real but modest effect can fail this test.
+- The code counts a missing month for a held industry as 0 %. That gap appears once in the tested span (Rubber, July 1943) and never after 1999.
+- The S&P 500 figures came from Yahoo, whose terms I have not cleared for republishing. The monthly series was committed in `e8514faf9` and is now removed from the current files. Its results stay.
 - I knew the published work on industry trends before writing the batch.

@@ -1,0 +1,47 @@
+"""Rebuild docs/findings/IDEA-LEDGER.md from the saved results of each batch.
+
+Usage: PYTHONPATH=. uv run python scripts/idea_ledger.py
+"""
+
+import json
+from pathlib import Path
+
+from app.research.lab import industry_batch, timing_batch
+from app.research.lab.idea_ledger import Batch, render
+
+DOCS = Path(__file__).resolve().parents[2] / "docs"
+BATCHES = (
+    (
+        "Industry rotation",
+        "ADR-499-industry-hypothesis-batch",
+        industry_batch.REASONS,
+        "FINDING-422",
+    ),
+    (
+        "Market timing and sizing",
+        "ADR-500-market-timing-batch",
+        timing_batch.REASONS,
+        "FINDING-423",
+    ),
+)
+
+
+def build(docs: Path = DOCS) -> str:
+    batches = []
+    for title, protocol, reasons, finding in BATCHES:
+        folder = docs / "evidence" / finding
+        confirmed = folder / "confirm.json"
+        batches.append(
+            Batch(
+                title=title,
+                protocol=f"../adr/{protocol}.md",
+                reasons=reasons,
+                screen=json.loads((folder / "screen.json").read_text()),
+                confirm=json.loads(confirmed.read_text()) if confirmed.exists() else None,
+            )
+        )
+    return render(batches)
+
+
+if __name__ == "__main__":
+    (DOCS / "findings" / "IDEA-LEDGER.md").write_text(build())
