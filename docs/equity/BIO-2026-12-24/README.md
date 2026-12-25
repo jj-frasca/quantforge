@@ -90,6 +90,13 @@ They are in `inputs-science.json`, written before either file was run.
 - The tax on a sale is my estimate from the balance sheet, which shows $1,089M of deferred tax in all.
 - The cash earns interest, which I leave out. That makes the result slightly cautious.
 
+## Second check
+
+I went back on 2026-12-25 to filings that my first search had skipped. No input changed.
+
+- **The chief executive may sell shares.** On December 8 the company said that Norman Schwartz may sell or transfer class A shares, partly to pay tax on a family estate. Schwartz controls 3.2M of them, or 14.8 % of that class.
+- **The family says it will keep voting control**, so a takeover looks no more likely than before. Large sales could hold the price down for a time.
+
 ## Sources
 
 The 10-Q to September 30, 2026, the 10-K for 2025, and the results release and call of November 4. Sartorius prices and the exchange rate are from Yahoo Finance.

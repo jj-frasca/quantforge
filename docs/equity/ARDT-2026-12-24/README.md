@@ -75,6 +75,14 @@ They are in `inputs-cuts.json`, written before either file was run.
 - It has been listed only since 2024, so `margins.json` gives no history.
 - One point of exit multiple moves the value by about $1.7 a share.
 
+## Second check
+
+I went back on 2026-12-25 to filings that my first search had skipped. No input changed.
+
+- **Ardent agreed on November 12 to buy Boone Health**, a hospital group in Columbia, Missouri, for $47M in cash. It has about $480M of yearly revenue. The deal should close by the end of March.
+- **Ardent also promised to spend $200M there over ten years.** It expects adjusted EBITDA to be 6 % to 8 % higher by the third year.
+- **None of this is in the cases.** The price is about $0.33 a share. The sale of the Kansas hospital for $58M, also left out, would cover it.
+
 ## Sources
 
 SEC EDGAR, CIK 1756655 (`facts.json` holds annual figures with accession numbers):

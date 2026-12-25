@@ -93,6 +93,13 @@ They are in `inputs-gold.json`, written before either file was run.
 - **I cannot measure the effect of gold exactly.** The company says that it cannot estimate it either.
 - Growth, margins and multiples are my judgement. Gold and share prices are Yahoo closes.
 
+## Second check
+
+I went back on 2026-12-25 to filings that my first search had skipped. No input changed.
+
+- **EZCORP will redeem its convertible notes on January 5, 2027.** Holders can take shares instead, at a slightly better rate than usual: 92.66 for each $1,000 of notes.
+- **If all of them convert, that is about 0.8M more shares than I counted**, or 1 % of the total. The effect on every return in this page is small.
+
 ## Sources
 
 SEC EDGAR, CIK 876523 (`facts.json` holds annual figures with accession numbers):
