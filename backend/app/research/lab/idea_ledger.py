@@ -64,8 +64,9 @@ def render(batches: Sequence[Batch]) -> str:
         "",
         "Each batch is screened on data to 1999. At most five ideas go on to one test on data "
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
-        "0.05 after adjusting for the number of ideas tested there. The filing batch is the exception: "
-        "its data starts in 1998, so it had one test on the whole span.",
+        "0.05 after adjusting for the number of ideas tested there. Two batches had one test "
+        "on their whole span instead: SEC filings, which start in 1998, and winners outside the US, "
+        "a single idea that needed 0.05.",
         "",
         "| Batch | Ideas | Settings | Met the screen's limit | Leads |",
         "|---|---|---|---|---|",

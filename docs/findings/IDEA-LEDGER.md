@@ -2,7 +2,7 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. The filing batch is the exception: its data starts in 1998, so it had one test on the whole span.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Two batches had one test on their whole span instead: SEC filings, which start in 1998, and winners outside the US, a single idea that needed 0.05.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [Large companies](../adr/ADR-501-large-company-batch.md) | 26 | 31 | 4 | 0 |
 | [Calendar](../adr/ADR-502-calendar-batch.md) | 26 | 27 | 9 | 0 |
 | [SEC filing counts](../adr/ADR-503-filing-count-batch.md) | 20 | 28 | 0 | 0 |
+| [Winners outside the US](../adr/ADR-504-large-winners-abroad.md) | 1 | 1 | 0 | 0 |
 
 ## Industry rotation
 
@@ -159,3 +160,9 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | capital cycle | Little new money, few entrants and many exits together. | 1 | 0.8062 |  | Rejected |
 | improving | Every sign that can improve, compared with a year ago. | 1 | 0.9602 |  | Rejected |
 | everything | All the signs of level together. | 1 | 0.9231 |  | Rejected |
+
+## Winners outside the US
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| winners abroad | Large companies that rose most keep rising in other markets too. | 1 | 0.3041 |  | Rejected |

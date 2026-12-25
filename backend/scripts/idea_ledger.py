@@ -27,6 +27,12 @@ BATCHES = (
     ("Large companies", "ADR-501-large-company-batch", style_batch.REASONS, "FINDING-424"),
     ("Calendar", "ADR-502-calendar-batch", calendar_batch.REASONS, "FINDING-425"),
     ("SEC filing counts", "ADR-503-filing-count-batch", filing_batch.REASONS, "FINDING-426"),
+    (
+        "Winners outside the US",
+        "ADR-504-large-winners-abroad",
+        {"winners_abroad": "Large companies that rose most keep rising in other markets too."},
+        "FINDING-427",
+    ),
 )
 
 
@@ -36,6 +42,10 @@ def _screen(folder: Path) -> dict[str, Any]:
     saved: dict[str, Any] = json.loads(
         (once if once.exists() else folder / "screen.json").read_text()
     )
+    if "together" in saved:
+        p = max(saved["together"]["p_vs_market"], saved["together"]["p_vs_large"])
+        only = {"name": "winners_abroad", "family": "winners_abroad", "p": p}
+        return {"results": [only], "survivors": []}
     return saved["screen"] if once.exists() else saved
 
 
