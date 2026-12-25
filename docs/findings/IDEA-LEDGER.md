@@ -2,7 +2,7 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. The filing batch is the exception: its data starts in 1998, so it had one test on the whole span.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [Market timing and sizing](../adr/ADR-500-market-timing-batch.md) | 23 | 31 | 0 | 0 |
 | [Large companies](../adr/ADR-501-large-company-batch.md) | 26 | 31 | 4 | 0 |
 | [Calendar](../adr/ADR-502-calendar-batch.md) | 26 | 27 | 9 | 0 |
+| [SEC filing counts](../adr/ADR-503-filing-count-batch.md) | 20 | 28 | 0 | 0 |
 
 ## Industry rotation
 
@@ -133,3 +134,28 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | month memory | Good and bad calendar months repeat. | 1 | 0.8468 |  | Rejected |
 | good days | Several known good days together trade more often. | 1 | 0.0000 | 0.30 | Failed on later data |
 | calendar vote | Several weak patterns together are steadier. | 1 | 0.0000 |  | Passed the screen, but not after counting every setting tried |
+
+## SEC filing counts
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| few listing | Industries that sell many new shares attract too much money. | 2 | 0.6137 |  | Rejected |
+| few shelf | Companies prepare share sales when their shares are dear. | 2 | 0.5444 |  | Rejected |
+| few plan | Heavy use of share pay dilutes owners and signals high prices. | 2 | 0.8419 |  | Rejected |
+| few merger | Companies pay with shares when their shares are dear. | 2 | 0.1097 |  | Rejected |
+| few late | Late reports warn of trouble that is priced slowly. | 2 | 0.1961 |  | Rejected |
+| few correction | Corrected reports warn of weak accounts. | 2 | 0.8646 |  | Rejected |
+| many target | Buyers find the industry cheap, and more offers follow. | 2 | 0.5487 |  | Rejected |
+| many leaving | Fewer listed rivals remain, so profits recover. | 2 | 0.6250 |  | Rejected |
+| many buyback | Companies tender for their own shares when they are cheap. | 1 | 0.9826 |  | Rejected |
+| many contest | Active owners push managers to improve. | 1 | 0.9968 |  | Rejected |
+| many withdrawn | Cancelled share sales mark a low point for new money. | 1 | 0.7501 |  | Rejected |
+| few newcomers | Profits last where few companies enter. | 1 | 0.5377 |  | Rejected |
+| net exit | Profits recover where more companies leave than enter. | 1 | 0.8428 |  | Rejected |
+| more news | More events mean more news that is priced slowly. | 1 | 0.9982 |  | Rejected |
+| faster reports | Companies with good news report sooner. | 1 | 0.8213 |  | Rejected |
+| little supply | The four signs of share sales together are steadier. | 1 | 0.8168 |  | Rejected |
+| clean books | Late and corrected reports together are steadier. | 1 | 0.8877 |  | Rejected |
+| capital cycle | Little new money, few entrants and many exits together. | 1 | 0.8062 |  | Rejected |
+| improving | Every sign that can improve, compared with a year ago. | 1 | 0.9602 |  | Rejected |
+| everything | All the signs of level together. | 1 | 0.9231 |  | Rejected |
