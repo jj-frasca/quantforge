@@ -48,6 +48,8 @@ def test_leads_and_waiting_ideas_are_marked() -> None:
     hopeless = _batch(confirm=None, screen={**_batch().screen, "deflated_ratio": {"a_2": -0.1}})
     assert lines(hopeless)[0].outcome.startswith("Passed the screen, but not")
     assert "| 3 | 4 | 2 | 0 |" in render([hopeless])
+    skipped = _batch(confirm={"leads": [], "adjusted_p": {}})
+    assert lines(skipped)[0].outcome.startswith("Passed the screen, but not")
     nobody = _batch(confirm=None, screen={**_batch().screen, "survivors": []})
     assert "| 3 | 4 | 2 | 0 |" in render([nobody])
 

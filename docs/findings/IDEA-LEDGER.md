@@ -9,7 +9,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [Industry rotation](../adr/ADR-499-industry-hypothesis-batch.md) | 28 | 46 | 8 | 0 |
 | [Market timing and sizing](../adr/ADR-500-market-timing-batch.md) | 23 | 31 | 0 | 0 |
 | [Large companies](../adr/ADR-501-large-company-batch.md) | 26 | 31 | 4 | 0 |
-| [Calendar](../adr/ADR-502-calendar-batch.md) | 26 | 27 | 9 | not tested yet |
+| [Calendar](../adr/ADR-502-calendar-batch.md) | 26 | 27 | 9 | 0 |
 
 ## Industry rotation
 
@@ -107,13 +107,13 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
-| turn of month | Wages and pension money are invested around the month's end. | 2 | 0.0000 |  | Waiting for its one test on later data |
+| turn of month | Wages and pension money are invested around the month's end. | 2 | 0.0000 | 0.49 | Failed on later data |
 | first half | The same money is mostly invested by mid-month. | 1 | 0.0001 |  | Met the limit, no place left |
 | pre holiday | Sellers and short sellers leave early before a holiday. | 1 | 0.0000 |  | Passed the screen, but not after counting every setting tried |
 | post holiday | Bad news that was held back arrives after a holiday. | 1 | 0.4440 |  | Rejected |
 | monday | Bad news arrives over the weekend. | 1 | 0.0027 |  | Met the limit, no place left |
 | friday | Buyers are cheerful before a weekend. | 1 | 0.4938 |  | Rejected |
-| weak monday | A falling Friday worries investors over the weekend. | 1 | 0.0000 |  | Waiting for its one test on later data |
+| weak monday | A falling Friday worries investors over the weekend. | 1 | 0.0000 | 0.93 | Failed on later data |
 | year turn | Tax selling ends and new money arrives around New Year. | 1 | 0.0001 |  | Met the limit, no place left |
 | expiry week | Dealers buy back hedges as options run out. | 1 | 0.9739 |  | Rejected |
 | after expiry | The support from expiring options is gone. | 1 | 0.3104 |  | Rejected |
@@ -131,5 +131,5 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | weekday memory | Weekday patterns last for a while, whatever their cause. | 1 | 0.0174 |  | Rejected |
 | session memory | Patterns within the month last for years. | 1 | 0.5726 |  | Rejected |
 | month memory | Good and bad calendar months repeat. | 1 | 0.8468 |  | Rejected |
-| good days | Several known good days together trade more often. | 1 | 0.0000 |  | Waiting for its one test on later data |
+| good days | Several known good days together trade more often. | 1 | 0.0000 | 0.30 | Failed on later data |
 | calendar vote | Several weak patterns together are steadier. | 1 | 0.0000 |  | Passed the screen, but not after counting every setting tried |

@@ -29,9 +29,11 @@ class Line:
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
     if name not in batch.screen["survivors"]:
         return ("Met the limit, no place left" if screen_p <= SCREEN_ALPHA else "Rejected"), None
+    if name not in (
+        can_lead(batch.screen) if batch.confirm is None else batch.confirm["adjusted_p"]
+    ):
+        return "Passed the screen, but not after counting every setting tried", None
     if batch.confirm is None:
-        if name not in can_lead(batch.screen):
-            return "Passed the screen, but not after counting every setting tried", None
         return "Waiting for its one test on later data", None
     outcome = "**Lead**" if name in batch.confirm["leads"] else "Failed on later data"
     return outcome, batch.confirm["adjusted_p"][name]
