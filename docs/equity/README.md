@@ -143,6 +143,10 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Scotts Miracle-Gro](SMG-2026-12-24/README.md) | 2026-12-24 | $51.93 | +3.7 % | $43 | Wait for about $29 to $43; recovering, but owes $2B; −42 % to −26 % if shoppers cut back | Late January 2027 |
 | [Brunswick](BC-2026-12-24/README.md) | 2026-12-24 | $72.04 | +6.3 % | $65 | Wait for about $48 to $65; engines, parts and boats; −49 % to −37 % if boat sales fall again | Late January 2027 |
 | [Malibu Boats](MBUU-2026-12-24/README.md) | 2026-12-24 | $20.21 | +18.6 % | $25 | Not yet; a bet on recovery, better near $18; worth nothing if boat sales fall again | Late February 2027 |
+| [Chewy](CHWY-2026-12-24/README.md) | 2026-12-24 | $26.86 | +6.3 % | $24 | Wait for about $18 to $24; gaining share, but share pay takes a third of reported profit; −21 % to −13 % if rivals cut prices | Late March 2027 |
+| [Petco](WOOF-2026-12-24/README.md) | 2026-12-24 | $1.37 | +0.9 % | $1.06 | Not a buy; owes three and a half times what its shares are worth; worth nothing if rivals cut prices | Mid-March 2027 |
+| [Teleflex](TFX-2026-12-24/README.md) | 2026-12-24 | $164.58 | +7.5 % | $154 | Wait for about $118 to $154; up 30 % since September; −16 % to −7 % if its handovers go badly | Late February 2027 |
+| [Merit Medical](MMSI-2026-12-24/README.md) | 2026-12-24 | $86.83 | +10.5 % | $88 | Worth watching, better near $66; $750M purchase pending; −13 % to −3 % if the handover goes badly | February 11, 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
