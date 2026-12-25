@@ -50,7 +50,7 @@ They are in `inputs-ballys.json`, written before either file was run.
 - **The base case does not need a higher price for casinos.** Today's multiple is about 11.8, and the base case ends at 12. It beats the index only if the final multiple is above 11.6.
 - **Interest rates matter most.** The ten-year US rate rose from about 4 % in February to 5 % now. GLPI says buyers now want about 0.75 points more rent for each dollar they pay. One point on the final multiple is worth about $5.50 a share, 15 % of today's price.
 - **The cases cover the rent it collects now.** They count neither the rent nor the cost of the building work it has still to pay for.
-- **`margins.json` shows 67 % for 2025** and an average of 79 %. It takes off the cost of new casinos as if it were upkeep, and interest is already gone. My figure takes off office costs and shares given to staff, but not interest. So the +6.8 % that the [shortlist](../SHORTLIST.md) gives for a margin nearer the average is too low for this company.
+- **`margins.json` shows 67 % for 2025** and an average of 79 %. It takes off the cost of new casinos as if it were upkeep. It also cuts a fifth from the interest it adds back, for a tax saving that a property trust does not get. My figure takes off office costs and shares given to staff. So the +6.8 % that the [shortlist](../SHORTLIST.md) gives for a margin nearer the average is too low for this company.
 
 ## Compared with a similar company
 
@@ -84,6 +84,10 @@ Both rent out buildings on long leases, and their tenants pay the running costs.
 - Tenants' coverage figures come from the tenants, and GLPI says it has not checked them.
 - Two leases, about 27 % of the cash rent, end in April 2031. That is after these cases end, but buyers in 2029 will already be judging the new rent.
 - GLPI's leases group many casinos together, so a bankrupt tenant should not be able to keep the good ones and drop the weak ones. A court could still see it differently.
+
+## Second check
+
+**2026-12-25:** The first version said that `margins.json` is measured after interest. That was wrong: it is measured before interest, like my figure. I corrected the sentence. No case or price changed.
 
 ## Sources
 
