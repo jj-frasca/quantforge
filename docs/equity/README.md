@@ -85,6 +85,10 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Carriage Services](CSV-2026-12-24/README.md) | 2026-12-24 | $32.92 | +9.0 % | $32 | Worth watching; cheap after a forecast cut, but high debt, −19 % to −6 % if funerals and cemetery sales stay weak | February 2027 |
 | [Champion Homes](SKY-2026-12-24/README.md) | 2026-12-24 | $93.20 | +2.0 % | $74 | Wait for $43 to $74; gaining share, but the price needs a boom, −21 % to −15 % in a housing slump | February 2027 |
 | [Cavco](CVCO-2026-12-24/README.md) | 2026-12-24 | $654.67 | −1.6 % | $469 | Too expensive; record sales but flat profit, −23 % to −16 % in a housing slump | February 2027 |
+| [SkyWest](SKYW-2026-12-24/README.md) | 2026-12-24 | $81.75 | +4.6 % | $70 | Wait for $53 to $70; the low price-to-earnings ratio flatters it, −42 % to −30 % if big airlines cut regional flying | February 2027 |
+| [Republic Airways](RJET-2026-12-24/README.md) | 2026-12-24 | $19.86 | +7.1 % | $18 | Worth watching near $14 to $18; cheap, but the pilots' contract is open, −40 % to −28 % if big airlines cut regional flying | March 2027 |
+| [Travel + Leisure](TNL-2026-12-24/README.md) | 2026-12-24 | $79.77 | +12.7 % | $86 | Worth watching; the steadiest timeshare company, −22 % to −10 % if sales fall | February 2027 |
+| [Marriott Vacations](VAC-2026-12-24/README.md) | 2026-12-24 | $124.74 | +11.7 % | $131 | Wait for about $98; sales have jumped, but only for two quarters, −32 % to −20 % if they fall | February 2027 |
 | [Innovex](INVX-2026-12-24/README.md) | 2026-12-24 | $21.50 | +10.4 % | $22 | Watch closely; little debt, but −6 % to −12 % if drilling slows, and a lost patent case could cost up to three times the $48M award | February 2027 |
 | [Primoris](PRIM-2026-12-24/README.md) | 2026-12-24 | $75.11 | +6.3 % | $68 | Wait; the price already assumes that profit recovers, −11 % to −18 % if solar work stays weak | February 2027 |
 | [Visteon](VC-2026-12-24/README.md) | 2026-12-24 | $84.12 | +5.9 % | $75 | Wait; more cash than debt, but little cash earned this year, −8 % to −13 % if memory chips stay dear | February 2027 |
