@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from app.research.lab.industry_batch import SCREEN_ALPHA
+from app.research.lab.industry_batch import SCREEN_ALPHA, can_lead
 
 
 @dataclass(frozen=True)
@@ -30,6 +30,8 @@ def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | Non
     if name not in batch.screen["survivors"]:
         return ("Met the limit, no place left" if screen_p <= SCREEN_ALPHA else "Rejected"), None
     if batch.confirm is None:
+        if name not in can_lead(batch.screen):
+            return "Passed the screen, but not after counting every setting tried", None
         return "Waiting for its one test on later data", None
     outcome = "**Lead**" if name in batch.confirm["leads"] else "Failed on later data"
     return outcome, batch.confirm["adjusted_p"][name]
@@ -58,7 +60,7 @@ def render(batches: Sequence[Batch]) -> str:
         "Every idea fixed in advance, with what happened to it. Built by "
         "`scripts/idea_ledger.py` from the saved results; do not edit by hand.",
         "",
-        "Each batch is screened on 1931 to 1999. At most five ideas go on to one test on data "
+        "Each batch is screened on data to 1999. At most five ideas go on to one test on data "
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
         "0.05 after adjusting for the number of ideas tested there.",
         "",
@@ -70,7 +72,7 @@ def render(batches: Sequence[Batch]) -> str:
         rows = lines(batch)
         met = sum(row.screen_p <= SCREEN_ALPHA for row in rows)
         leads = "not tested yet" if batch.confirm is None else str(len(batch.confirm["leads"]))
-        if not batch.screen["survivors"]:
+        if not can_lead(batch.screen):
             leads = "0"
         parts.append(
             f"| [{batch.title}]({batch.protocol}) | {len(rows)} | "

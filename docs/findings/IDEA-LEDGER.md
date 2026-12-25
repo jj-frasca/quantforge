@@ -2,12 +2,13 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on 1931 to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
 | [Industry rotation](../adr/ADR-499-industry-hypothesis-batch.md) | 28 | 46 | 8 | 0 |
 | [Market timing and sizing](../adr/ADR-500-market-timing-batch.md) | 23 | 31 | 0 | 0 |
+| [Large companies](../adr/ADR-501-large-company-batch.md) | 26 | 31 | 4 | 0 |
 
 ## Industry rotation
 
@@ -69,3 +70,34 @@ Each batch is screened on 1931 to 1999. At most five ideas go on to one test on 
 | january | January is said to set the tone for the year. | 1 | 0.0230 |  | Rejected |
 | election cycle | The year before a US election is said to be the best. | 1 | 0.2154 |  | Rejected |
 | calm trend | Trend decides whether to hold, and risk decides how much. | 1 | 0.5036 |  | Rejected |
+
+## Large companies
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| winners | Good news about large companies reaches prices slowly. | 2 | 0.0033 |  | Passed the screen, but not after counting every setting tried |
+| month losers | Forced selling in one month is undone. | 1 | 0.4671 |  | Rejected |
+| old losers | Investors give up on companies after bad years. | 1 | 0.0558 |  | Rejected |
+| low beta | Investors who cannot borrow overpay for risky shares. | 1 | 0.7263 |  | Rejected |
+| calm | Steady shares are dull, so they are underpriced. | 1 | 0.9072 |  | Rejected |
+| quiet | Shares with little news of their own attract no gamblers. | 1 | 0.8835 |  | Rejected |
+| no losers | Bad news also travels slowly. | 1 | 0.4410 |  | Rejected |
+| no wild | Avoiding lottery tickets costs little to do. | 1 | 0.7316 |  | Rejected |
+| no gambles | The same, for company-specific risk. | 1 | 0.6872 |  | Rejected |
+| no high beta | The same, for market risk. | 1 | 0.7784 |  | Rejected |
+| no old winners | Years of success are overpriced. | 1 | 0.3451 |  | Rejected |
+| no month winners | One-month jumps are partly undone. | 1 | 0.5580 |  | Rejected |
+| no extremes | Extreme months draw emotional trades. | 1 | 0.9456 |  | Rejected |
+| all exclusions | Several small and different mistakes are avoided at once. | 1 | 0.5362 |  | Rejected |
+| winners calm | The two rarely fail together. | 1 | 0.0175 |  | Rejected |
+| winners old losers | Slow news and overreaction differ. | 1 | 0.0034 |  | Passed the screen, but not after counting every setting tried |
+| winners quiet | The same, with company-specific risk. | 1 | 0.0069 |  | Passed the screen, but not after counting every setting tried |
+| four ways | Four causes are steadier. | 1 | 0.0139 |  | Rejected |
+| winners after rises | Trends break after falling years. | 1 | 0.0107 |  | Rejected |
+| losers after falls | Fear leaves old losers cheap. | 1 | 0.0003 |  | Passed the screen, but not after counting every setting tried |
+| winners in calm | Trends break in turbulent markets. | 1 | 0.8328 |  | Rejected |
+| bold in calm | Risk pays only in calm markets. | 1 | 0.9770 |  | Rejected |
+| style trend | Investors chase the kind of share that did well, and slowly. | 4 | 0.1183 |  | Rejected |
+| style reversal | Popular kinds of share become dear. | 2 | 0.9761 |  | Rejected |
+| winners own trend | Trend following itself runs in streaks. | 1 | 0.0180 |  | Rejected |
+| calm own trend | Demand for steady shares runs in streaks. | 1 | 0.9037 |  | Rejected |

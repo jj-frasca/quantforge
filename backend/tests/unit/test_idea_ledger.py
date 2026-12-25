@@ -19,7 +19,14 @@ def _batch(**kwargs: Any) -> Batch:
         "title": "T",
         "protocol": "p.md",
         "reasons": {"a": "Why a.", "b": "Why b.", "c": "Why c."},
-        "screen": {"results": results, "survivors": ["a_2"]},
+        "screen": {
+            "results": results,
+            "survivors": ["a_2"],
+            "deflated_ratio": {"a_2": 0.1},
+            "overfitting_probability": 0.1,
+            "years": 68.5,
+            "required_years": {"a_2": 20.0},
+        },
         "confirm": {"leads": [], "adjusted_p": {"a_2": 0.15}},
     }
     return Batch(**(values | kwargs))
@@ -38,6 +45,9 @@ def test_leads_and_waiting_ideas_are_marked() -> None:
     assert lines(lead)[0].outcome == "**Lead**"
     assert lines(_batch(confirm=None))[0].outcome == "Waiting for its one test on later data"
     assert "| 3 | 4 | 2 | not tested yet |" in render([_batch(confirm=None)])
+    hopeless = _batch(confirm=None, screen={**_batch().screen, "deflated_ratio": {"a_2": -0.1}})
+    assert lines(hopeless)[0].outcome.startswith("Passed the screen, but not")
+    assert "| 3 | 4 | 2 | 0 |" in render([hopeless])
     nobody = _batch(confirm=None, screen={**_batch().screen, "survivors": []})
     assert "| 3 | 4 | 2 | 0 |" in render([nobody])
 

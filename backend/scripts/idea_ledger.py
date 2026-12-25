@@ -6,7 +6,7 @@ Usage: PYTHONPATH=. uv run python scripts/idea_ledger.py
 import json
 from pathlib import Path
 
-from app.research.lab import industry_batch, timing_batch
+from app.research.lab import industry_batch, style_batch, timing_batch
 from app.research.lab.idea_ledger import Batch, render
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
@@ -23,6 +23,7 @@ BATCHES = (
         timing_batch.REASONS,
         "FINDING-423",
     ),
+    ("Large companies", "ADR-501-large-company-batch", style_batch.REASONS, "FINDING-424"),
 )
 
 

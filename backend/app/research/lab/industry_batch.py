@@ -4,6 +4,7 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import cache
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -11,7 +12,10 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict
 
 from app.research.backtesting.engine import DEFAULT_COST_RATE
-from app.research.cross_sectional.preregistered_active_test import hac_one_sided_t, hac_t_rows
+from app.research.cross_sectional.preregistered_active_test import (
+    hac_one_sided_t,
+    hac_t_rows,
+)
 from app.research.lab.gate import minbtl_years
 from app.validation.deflated_sharpe import deflated_sharpe, robust_sharpe_dispersion
 from app.validation.pbo import probability_of_backtest_overfitting
@@ -507,11 +511,26 @@ def select_survivors(results: Sequence[SettingResult]) -> list[str]:
 
 
 Nets = Mapping[str, tuple[str, pd.Series]]
+type Comparator = pd.Series | Mapping[str, pd.Series]
 
 
-def screen_nets(nets: Nets, market: pd.Series, other: pd.Series) -> ScreenResult:
+def _score_all(nets: Nets, market: pd.Series, other: Comparator) -> list[SettingResult]:
+    """`other` is one series for every setting, or one series per setting name."""
+    return [
+        score(
+            name,
+            family,
+            net,
+            market,
+            other if isinstance(other, pd.Series) else other[name],
+        )
+        for name, (family, net) in nets.items()
+    ]
+
+
+def screen_nets(nets: Nets, market: pd.Series, other: Comparator) -> ScreenResult:
     """Stage 1 for net returns by setting name, each with its family, against two comparators."""
-    results = [score(name, family, net, market, other) for name, (family, net) in nets.items()]
+    results = _score_all(nets, market, other)
     ratios = {r.name: r.active_ratio_vs_market for r in results}
     survivors = select_survivors(results)
     dispersion = robust_sharpe_dispersion(list(ratios.values()))
@@ -538,7 +557,10 @@ def screen(panel: IndustryPanel, settings: Sequence[Setting] = SETTINGS) -> Scre
     panel = panel.until(SCREEN_END)
     span = slice(SCREEN_START, SCREEN_END)
     nets = {
-        s.name: (s.family, net_returns(panel, target_weights(panel, s.scores(panel))).loc[span])
+        s.name: (
+            s.family,
+            net_returns(panel, target_weights(panel, s.scores(panel))).loc[span],
+        )
         for s in settings
     }
     equal = net_returns(panel, target_weights(panel, None)).loc[span]
@@ -555,22 +577,30 @@ class ConfirmResult(BaseModel):
     leads: list[str]
 
 
+def can_lead(screened: Mapping[str, Any]) -> list[str]:
+    """The survivors of a saved screen that stage 2 could still turn into leads."""
+    return [
+        name
+        for name in screened["survivors"]
+        if screened["deflated_ratio"][name] > 0.0
+        and screened["overfitting_probability"] < 0.5
+        and screened["years"] >= screened["required_years"][name]
+    ]
+
+
+def eligible(screened: ScreenResult) -> ScreenResult:
+    return screened.model_copy(update={"survivors": can_lead(screened.model_dump())})
+
+
 def confirm_nets(
-    nets: Nets, market: pd.Series, other: pd.Series, screened: ScreenResult
+    nets: Nets, market: pd.Series, other: Comparator, screened: ScreenResult
 ) -> ConfirmResult:
     """Stage 2 for the survivors' net returns."""
     if not screened.survivors:
         raise ValueError("no setting passed the screen, so the holdout stays closed")
-    results = [score(name, *nets[name], market, other) for name in screened.survivors]
+    results = _score_all({name: nets[name] for name in screened.survivors}, market, other)
     adjusted = dict(zip(screened.survivors, holm([r.p for r in results]), strict=True))
-    leads = [
-        name
-        for name in screened.survivors
-        if adjusted[name] <= CONFIRM_ALPHA
-        and screened.deflated_ratio[name] > 0.0
-        and screened.overfitting_probability < 0.5
-        and screened.years >= screened.required_years[name]
-    ]
+    leads = [name for name in can_lead(screened.model_dump()) if adjusted[name] <= CONFIRM_ALPHA]
     return ConfirmResult(
         start=str(market.index[0]),
         end=str(market.index[-1]),

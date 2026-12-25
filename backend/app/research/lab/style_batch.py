@@ -23,7 +23,7 @@ SCREEN_START = pd.Period("1965-07", "M")
 TRADING_COST = 0.001
 MIN_HISTORY = 24
 # Share of a group's money replaced each month, one way. Trend, reversal and own risk are from
-# Novy-Marx and Velikov (2016); the last two are assumed.
+# Novy-Marx and Velikov (2016). The rest are assumed.
 TURNOVER = {
     "trend": 0.345,
     "month": 0.909,
