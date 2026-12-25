@@ -1,14 +1,31 @@
-# FINDING-422: 28 industry ideas, screened on 1931 to 1999
+# FINDING-422: 28 industry ideas, and no lead
 
 - **Date** 2026-12-25
 - **Session** Claude #452
 - **Protocol** [ADR-499](../adr/ADR-499-industry-hypothesis-batch.md), frozen in `6ca05d6fd` before any strategy return was computed
 - **Data** Ken French's 49 industries and market factor, 202610 vintage
-- **Results** [screen.json](../evidence/FINDING-422/screen.json)
+- **Results** [screen.json](../evidence/FINDING-422/screen.json), committed in `76b3c0035`, then [confirm.json](../evidence/FINDING-422/confirm.json), run once
 
-**Stage 1 answer: one idea survives, in five versions.** Holding the industries that rose most over the past year beat both the market and an equal holding of all industries. The other survivors are ways of measuring the same trend. Stage 2, from 2000 on, had not been run when this was committed.
+**Answer: none of the 28 ideas is a lead.** One idea passed the screen on 1931 to 1999: hold the industries that rose most over the past year. It appeared in five versions. From 2000 to October 2026 none of the five passed the test fixed in advance.
 
-## The survivors
+The result is not proof that industry trends are gone. Four of the five still beat the S&P 500 by 3 to 4 points a year after costs. Chance could explain that, once five attempts are counted.
+
+## Stage 2: January 2000 to October 2026
+
+The S&P 500 returned 8.3 % a year with dividends. A lead needs an adjusted p-value of 0.05 or less.
+
+| Setting | Return | More than the S&P 500 | More than all industries equally | p-value, worse of the two | Adjusted for five tries |
+|---|---|---|---|---|---|
+| Trend, only after rising markets | 12.3 % | +4.2 points | +2.2 points | 0.029 | 0.15 |
+| Trend after removing market moves, 60 months | 12.3 % | +4.1 points | +2.1 points | 0.058 | 0.23 |
+| Trend, 12 months without the latest | 11.6 % | +3.5 points | +1.6 points | 0.112 | 0.34 |
+| Trend divided by its variation, 12 months | 11.2 % | +2.9 points | +1.0 points | 0.226 | 0.45 |
+| Share of rising months, 12 months | 8.3 % | +0.2 points | −1.8 points | 0.921 | 0.92 |
+
+- **About half the gap to the S&P 500 is not skill at picking industries.** Holding every industry equally also beat the index. Against that simpler holding the trend rules earned 1 to 2 points more, down from 4 before 2000.
+- **I will not rerun this with other settings.** The holdout has been read. New evidence has to come from new months or another market.
+
+## Stage 1: the survivors, July 1931 to December 1999
 
 Figures are yearly, after costs. The market returned 11.6 % a year over the same span. "Return" compounds. The two differences are average monthly gaps times 12, so they do not subtract exactly.
 
@@ -32,3 +49,9 @@ Three met the 0.01 limit but came after the first five: trends in calm markets, 
 - **Buying fallen industries lost.** The deepest drawdowns trailed it by 1.8 points a year.
 - **New ideas about capital did not pass.** Industries that raised little new money earned 1.1 to 1.7 points more, with p-values of 0.03 to 0.09. The screen needed 0.01.
 - **Yearly patterns are the best idea that is not a trend.** Industries that did well in the same month of the past 10 years earned 2 points more, with a p-value of 0.0075.
+
+## Limits
+
+- These industry portfolios cannot be bought directly, and trading inside each one is not costed.
+- Each of five true effects with a ratio of 0.3 would be confirmed only about 20 % of the time (ADR-499). A real but modest effect can fail this test.
+- I knew the published work on industry trends before writing the batch.
