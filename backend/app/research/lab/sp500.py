@@ -9,9 +9,9 @@ def month_returns(closes: pd.Series) -> pd.Series:
     return closes.groupby(month).last().pct_change()
 
 
-def fetch_total_return_closes() -> pd.Series:
+def fetch_total_return_closes(start: str = "1999-12-01") -> pd.Series:
     import yfinance as yf  # type: ignore[import-untyped]
 
-    history = yf.Ticker("^SP500TR").history(start="1999-12-01", auto_adjust=False)
+    history = yf.Ticker("^SP500TR").history(start=start, auto_adjust=False)
     closes: pd.Series = history["Close"]
     return closes
