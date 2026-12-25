@@ -7,7 +7,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from app.research.lab import calendar_batch, filing_batch, industry_batch, style_batch, timing_batch
+from app.research.lab import (
+    calendar_batch,
+    filing_batch,
+    industry_batch,
+    labour_batch,
+    style_batch,
+    timing_batch,
+)
 from app.research.lab.idea_ledger import Batch, render
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
@@ -39,6 +46,7 @@ BATCHES = (
         {"insider_buying": "Managers buy their own shares when they know they are cheap."},
         "FINDING-428",
     ),
+    ("Employment", "ADR-506-labour-batch", labour_batch.REASONS, "FINDING-429"),
 )
 
 
@@ -48,6 +56,12 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
     saved: dict[str, Any] = json.loads(
         (once if once.exists() else folder / "screen.json").read_text()
     )
+    if "ideas" in saved:
+        rows = [
+            {"name": name, "family": name, "p": result["p_vs_market"]}
+            for name, result in saved["ideas"].items()
+        ]
+        return {"results": rows, "survivors": []}
     if single := saved.get("together", saved if "p_vs_market" in saved else None):
         p = max(single["p_vs_market"], single.get("p_vs_large", 0.0))
         return {"results": [{"name": idea, "family": idea, "p": p}], "survivors": []}

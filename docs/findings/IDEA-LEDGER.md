@@ -2,7 +2,7 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, and the single ideas, winners outside the US and insider buying, which needed 0.05.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [SEC filing counts](../adr/ADR-503-filing-count-batch.md) | 20 | 28 | 0 | 0 |
 | [Winners outside the US](../adr/ADR-504-large-winners-abroad.md) | 1 | 1 | 0 | 0 |
 | [Insider buying](../adr/ADR-505-insider-buying-industries.md) | 1 | 1 | 0 | 0 |
+| [Employment](../adr/ADR-506-labour-batch.md) | 3 | 3 | 0 | 0 |
 
 ## Industry rotation
 
@@ -173,3 +174,11 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
 | insider buying | Managers buy their own shares when they know they are cheap. | 1 | 0.9320 |  | Rejected |
+
+## Employment
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| slow hiring | Companies hire most when they are too hopeful, and later returns disappoint. | 1 | 0.1177 |  | Rejected |
+| longer hours | Hours rise before hiring does, so they show demand before profits do. | 1 | 0.7614 |  | Rejected |
+| slow wages | Pay that rises slowly leaves more profit than investors expect. | 1 | 0.0760 |  | Rejected |
