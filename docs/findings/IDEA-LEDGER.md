@@ -2,7 +2,7 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment.
+Each batch is screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment.
 
 | Batch | Ideas | Settings | Met the screen's limit | Leads |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | [Insider buying](../adr/ADR-505-insider-buying-industries.md) | 1 | 1 | 0 | 0 |
 | [Employment](../adr/ADR-506-labour-batch.md) | 3 | 3 | 0 | 0 |
 | [Producer prices](../adr/ADR-508-producer-price-batch.md) | 3 | 3 | 0 | 0 |
+| [Countries](../adr/ADR-509-country-batch.md) | 4 | 4 | 0 | 0 |
 
 ## Industry rotation
 
@@ -191,3 +192,12 @@ Each batch is screened on data to 1999. At most five ideas go on to one test on 
 | rising prices | Industries that can charge more earn more, and investors notice slowly. | 1 | 0.2815 |  | Rejected |
 | wider margins | Selling prices that outrun material costs lift profits before reports do. | 1 | 0.0630 |  | Rejected |
 | long slump | Years of weak prices drive rivals out, and profits then recover. | 1 | 0.3533 |  | Rejected |
+
+## Countries
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| high dividends | Investors give up on countries with poor prospects and price them too low. | 1 | 0.1757 |  | Rejected |
+| old losers | Investors overreact to several bad years in a country. | 1 | 0.3622 |  | Rejected |
+| little credit | Fast lending brings easy profits first, and losses later. | 1 | 0.3106 |  | Rejected |
+| little building | Countries that invest much more than before later earn less on it. | 1 | 0.1974 |  | Rejected |

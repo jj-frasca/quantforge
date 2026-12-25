@@ -66,7 +66,7 @@ def render(batches: Sequence[Batch]) -> str:
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
         "0.05 after adjusting for the number of ideas tested there. Some had one test on their "
         "whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, "
-        "producer prices, and "
+        "producer prices, countries, and "
         "two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same "
         "kind of adjustment.",
         "",

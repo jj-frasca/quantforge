@@ -21,6 +21,6 @@
 
 - The returns are today's revised history, and the prices are the final figures. An investor had neither.
 - One material stands for all of an industry's costs. A better measure of costs might show more, but I chose this one before the test and will not try others on this data.
-- A true ratio of 0.3 would have passed about three times in five. The best ratio here was 0.22.
+- A true ratio of 0.3 would have passed only about half the time, by simulation. ADR-508 said three times in five, which was too high. The best ratio here was 0.22.
 
 I will not try other spans, pairs or combinations on this data. Only new months, or returns this project has never used, can add evidence for wider margins.
