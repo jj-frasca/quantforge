@@ -12,6 +12,7 @@ from app.research.lab import (
     filing_batch,
     industry_batch,
     labour_batch,
+    producer_prices,
     style_batch,
     timing_batch,
 )
@@ -47,6 +48,12 @@ BATCHES = (
         "FINDING-428",
     ),
     ("Employment", "ADR-506-labour-batch", labour_batch.REASONS, "FINDING-429"),
+    (
+        "Producer prices",
+        "ADR-508-producer-price-batch",
+        producer_prices.REASONS,
+        "FINDING-430",
+    ),
 )
 
 
