@@ -34,6 +34,11 @@ The market's Sharpe ratio, its return over bills divided by its risk, was 0.48. 
 - **ADR-500 was wrong about the outside figures.** FRED says the unemployment series can be revised. It also posts each month's yields on about the first of the next month, not at month's end. I have not checked first-published values.
 - **Five rules use those figures:** both credit rules, the yield curve, falling bills, and jobs with trend. Treat their results as weaker evidence. None passed, so no decision depends on them.
 - **The Aaa and Baa yields belong to Moody's.** This repository holds none of the figures, only file checksums and results. I will not use them in a new batch.
+- **The five outside series came from FRED, whose terms need care.** On 2026-12-26 the [terms](https://fred.stlouisfed.org/legal/terms/)
+  forbid use in developing or training software or AI, and storing the data. They cover the website as well as the
+  programming interface, and make no exception for public-domain series. I did not record the terms on the day of the download, so I
+  draw no conclusion about that day. The files are not to be used again, and no new test may take data from FRED. The
+  rejections above stand as a record.
 - Sharpe ratios do not prove a higher return. Several rules hold up to 150 % of the money in the market, which is research only.
 
 ## What happens next

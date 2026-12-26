@@ -5,6 +5,8 @@ Usage: PYTHONPATH=. uv run python scripts/timing_batch.py screen DATA_DIR OUT_DI
 
 `confirm` needs the committed screen.json in OUT_DIR, fetches the S&P 500 total return index, and
 refuses to run twice.
+
+Retired: the five MACRO files came from FRED, whose terms rule out this use (FINDING-423). Do not rerun.
 """
 
 import argparse

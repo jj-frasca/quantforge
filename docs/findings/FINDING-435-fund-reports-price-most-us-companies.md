@@ -1,12 +1,16 @@
-# FINDING-435: fund reports give free prices for about 2,400 US companies, back to 2004
+# FINDING-435: fund reports show quarter-end values for about 2,400 US companies, but not usable prices yet
 
 - **Date** 2026-12-26
 - **Session** Claude #455
-- **Corrects** the last claim of [FINDING-434](FINDING-434-annual-report-values-are-not-prices.md), that the project
-  has no free source of real prices for companies outside the S&P 500
+- **Follows** [FINDING-434](FINDING-434-annual-report-values-are-not-prices.md). Its statement that the project has no free
+  source of real prices for companies outside the S&P 500 still stands
 
-**Answer: a usable source of prices exists, but not yet of returns.** Two large fund families, Vanguard and CREF, print nearly every US stock they own in
-their SEC reports, with the number of shares and the value. Value divided by shares is the price on the report date.
+> **Quarantined on 2026-12-26 after Dot's review.** No test may use this source, and nothing more is downloaded for it,
+> until the points under [What was wrong](#what-was-wrong-in-the-first-version) are settled. The first version called
+> these free prices. They are the funds' own quarter-end valuations, and the right to reuse them is unsettled.
+
+**Answer: the reports cover many companies, but the figures are not ready for any test.** Two large fund families, Vanguard and CREF, print nearly every US stock they own in
+their SEC reports, with the number of shares and the value. Value divided by shares is the fund's valuation per share on the report date.
 [ADR-474](../adr/ADR-474-sec-fund-filings-as-month-end-price-source.md) already uses this for S&P 500 members. The same reports cover five times as many companies.
 
 **How it was measured.** I read both families' reports on nine dates and matched names to SEC company numbers, using
@@ -33,7 +37,8 @@ Current price lists leave those out, and tests on them look better than they sho
   half-yearly, and the other quarters would come from the monthly holdings forms, not checked here for these companies.
 - **No splits, dividends or final payments.** A price change across a split is not a return. ADR-475, 477 and 478 solved
   this for S&P 500 members only.
-- **The last price of a vanished company is up to three months before its end.** The loss or gain after it is unknown.
+- **The end of a vanished company is unknown.** The dates in the table are 546 to 1,279 days apart, so the last value
+  seen can be years before the end. The loss or gain after it is unknown.
 - **"Gone" is a count of names and numbers that no longer appear.** It includes companies that moved to a new SEC number
   under a new name, so it is somewhat too high.
 - **About one name in ten did not match** a company number in a check on three of the dates. Those are left out, and the
@@ -57,10 +62,30 @@ December 2012 to December 2018.
 - So every split used in a test needs its ratio and date from the company's own filing. Unconfirmed cases must be left
   without a return.
 
-**What was looked at.** Prices were compared between families on the same date only, never between dates. No return was
+## What was wrong in the first version
+
+- **Rights are not settled.** The SEC lets people copy what is on its site. That does not settle the rights of a
+  pricing service whose figures a fund prints.
+- **The agreement check was too loose.** It passed if any one pair of values agreed, even when others for the same name did
+  not. It allowed for rounding of up to 5 % on each side, so $100 and $109 could count as agreeing. The 99.9 % agreement
+  in the table is therefore not proof of accuracy to the cent.
+- **Names were not tied to one share class.** A name was matched to a company number and a class letter, not to a confirmed
+  security. Later reports for the same date could replace earlier ones, and spelling changes can inflate the
+  "gone" column.
+- **The split check worked on companies, not share classes.** It accepted a matching change in any class of the
+  company, and it took the fund with the most names in each report without checking that it was the same fund. The 37 of 46 are pointers,
+  not confirmed splits.
+- **The sealed studies' companies were not removed first.** The coverage run counted names on nine dates, the last in
+  June 2022, and computed no return. Its rows must not be passed to any sealed study.
+
+A later use needs, in this order: a ruling on rights, sealed names removed before any download, one confirmed share class
+per row, refusal of every conflict, and a rounding limit fixed in advance. The scripts stay as a record of
+what was run and are not to be run again.
+
+**What was looked at.** Values were compared between families on the same date only, never between dates. No return was
 computed and no idea was tested. The count stays at 138 ideas in 178 settings.
 
-**To repeat it:** `measure_coverage.py` and `check_share_counts.py` in `docs/evidence/FINDING-435/`. The counts are in
+**Record of the run:** `measure_coverage.py` and `check_share_counts.py` in `docs/evidence/FINDING-435/`. The counts are in
 `coverage.json` and `share_counts.json`, with the SHA-256 of every file read for the first.
 
 **Before any idea is tested on this source:** confirm splits, dividends and final payments from company filings, leave
