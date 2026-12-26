@@ -247,3 +247,39 @@ def test_capital_prints_every_year_and_the_return_on_money_added_since(tmp_path,
     assert printed["since"] == {
         "2024-12-31": {"added": 200, "profit_change": 40, "return_on_added": 0.15}
     }
+
+
+def _save_ledger(source: Path, cash: float) -> None:
+    where = {"url": "https://www.sec.gov/x", "as_of": "2026-09-30", "filed": "2026-11-05"}
+    row = {"id": "cash", "place": "cash", "amount": cash, "status": "reported", "source": where}
+    debt = {**row, "id": "debt", "place": "debt", "amount": 0}
+    ledger = {"unit": "USD millions", "period_end": "2026-09-30", "items": [row, debt]}
+    source.with_name("ledger.json").write_text(json.dumps(ledger))
+
+
+def test_ledger_command_prints_the_summary_and_writes_nothing(tmp_path, capsys):
+    case = {"revenue_growth": 0, "final_margin": 0.1, "exit_multiple": 10, "claims": 0}
+    inputs = {
+        "symbol": "T",
+        "price": 10,
+        "price_date": "2026-12-24",
+        "shares": 10,
+        "cash": 50,
+        "debt": 0,
+        "after_tax_interest": 0,
+        "revenue": 100,
+        "current_margin": 0.1,
+        "years": 3,
+        "index_return": 0.08,
+        "required_return": 0.1,
+        "cases": {"base": case},
+    }
+    source = tmp_path / "inputs.json"
+    source.write_text(json.dumps(inputs))
+    _save_ledger(source, 50)
+    main(["ledger", str(source)])
+    assert json.loads(capsys.readouterr().out)["net_cash_after_claims"] == {"base": 50}
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["inputs.json", "ledger.json"]
+    _save_ledger(source, 49)
+    with pytest.raises(SystemExit, match="the list has 49, the page has 50"):
+        main(["ledger", str(source)])

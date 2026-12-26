@@ -7,6 +7,7 @@ From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py evaluate <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
+    PYTHONPATH=. uv run python scripts/company_dossier.py ledger <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py capital <companyfacts.json>
     PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
@@ -15,6 +16,8 @@ Margins saves the company's own margin history, which the shortlist uses (ADR-49
 Check prints low tax payments, debts under other names, debt due soon and leadership filings to
 read about, as filed by the price date; it writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419).
 Capital prints each year's profit and capital, and the return on money added since (FINDING-420).
+Ledger checks the page's ledger.json, an itemised list of cash, debt and claims, against the
+inputs (ADR-512); it writes nothing.
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 
@@ -28,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from app.research.equity.capital_returns import capital_years, gaps, new_money
+from app.research.equity.cash_ledger import Ledger, reconcile
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.margin_history import (
     five_year_average,
@@ -132,6 +136,14 @@ def main(argv: list[str]) -> None:
                     path.with_name(path.name.replace("inputs", "result")), output.encode()
                 )
             sys.stdout.write(output)
+        case ["ledger", source] if Path(source).name.startswith("inputs"):
+            path = Path(source)
+            inputs = DossierInputs.model_validate_json(path.read_text())
+            try:
+                ledger = Ledger.model_validate_json(path.with_name("ledger.json").read_text())
+                print(json.dumps(reconcile(ledger, inputs), indent=1, allow_nan=False))
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from exc
         case ["capital", source]:
             facts = json.loads(Path(source).read_text())
             years = capital_years(facts)
