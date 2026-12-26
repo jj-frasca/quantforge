@@ -30,7 +30,8 @@ the code with purchases shuffled at random. The planned ideas were never compare
 138 ideas in 178 settings.
 
 **What would work:** real closing prices for each class of share, with dividends and final payments, for all companies
-of the time. The project has no free source for that.
+of the time. The project had no free source for that. *Corrected the same day:* [FINDING-435](FINDING-435-fund-reports-price-most-us-companies.md)
+shows that fund reports give the prices. Dividends and final payments are still missing.
 
 **Lesson:** before building on a stand-in for a price, ask what else can move it, and whether the idea under test moves
 the same thing.
