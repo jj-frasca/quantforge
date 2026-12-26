@@ -7,7 +7,7 @@ This is research, not an order or a signal (ADR-489). The cases are assumptions 
 
 ## What the filings say
 
-Yalla runs voice chat rooms and phone games, mostly for people in the Middle East and North Africa. It is based in Dubai, and many of its staff are in China. Users pay for virtual gifts and game items.
+Yalla runs voice chat rooms and phone games, mostly for people in the Middle East and North Africa. It is based in Dubai, with large offices in China. Users pay for virtual gifts and game items.
 
 | $M | 2023 | 2024 | 2025 |
 |---|---|---|---|
