@@ -58,6 +58,7 @@ They are in `inputs-care.json`, written before either file was run.
 - **The bad case's 4.2 %** lies between what I get for 2018 and for 2023. It includes $250M repaid to the government, which is my guess.
 - **The base case takes off $2.0B** for homes it must buy to grow that fast: Cantex, and about $300M a year. It spent $623M in the last 12 months.
 - **The multiple of 22** is lower than today's 33, because growth gets harder as it gets larger.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 25 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Pennant, which it spun off in 2019
 

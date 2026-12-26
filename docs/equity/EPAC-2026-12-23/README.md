@@ -49,6 +49,7 @@ They are in `inputs-industry.json`, written before either file was run.
 - **Cash and debt** of $142M and $612M are my estimates after the purchase. The debt is the $300M loan and $312M drawn on the credit line.
 - **Base multiple** is the company's own today, after debt and cash.
 - **Shares** are 52.3M: 51.3M in October plus an allowance for awards, including those given to SFE's staff.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 32 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## What would change the view
 

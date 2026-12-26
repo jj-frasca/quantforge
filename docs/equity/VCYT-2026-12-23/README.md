@@ -56,6 +56,7 @@ They are in `inputs-prostate.json`, written before either file was run.
 - **Base multiple** is the company's own today, after cash and tax losses. It is the weakest part of the base case.
 - **Cash** of $436M is September's $370M, less $24M still owed for the purchase, plus $90M for the tax losses.
 - **Shares** are 84.0M: October's 80.7M plus my allowance for options and unvested stock.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 32 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## What would change the view
 

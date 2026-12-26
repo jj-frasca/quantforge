@@ -49,6 +49,7 @@ They are in `inputs-beef.json`, written before either file was run.
 - **Spending on new restaurants is taken off separately**, at about $200M a year.
 - **The record** on the margin check's own measure is 5.6 % over five years, after paying for growth (`margins.json`).
 - **The price is about 28 times today's owner earnings.** It needs both growth and a high price at the end.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 33 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with a close rival
 

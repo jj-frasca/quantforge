@@ -63,6 +63,7 @@ They are in `inputs-lawsuits.json`, written before either file was run.
 - **A value of $0** means the debt is worth more than the business in that case. It is not a forecast of bankruptcy.
 - **The cases add dividends to the final value** as if they were kept.
 - **Shares** are 140M, including staff awards.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 28 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Energizer
 

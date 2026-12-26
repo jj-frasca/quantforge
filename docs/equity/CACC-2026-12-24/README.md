@@ -63,6 +63,7 @@ They are in `inputs-credit.json`, written before either file was run.
 - **Forecasts keep falling** uses an 11 % margin, close to 2024's 11.5 %.
 - **Exit multiple:** the shares ended 2021, 2022 and 2025 at about 12 times earnings, and 2023 and 2024 at about 24 on low profit. The base uses 10 because its margin is near a good year.
 - **Shares** are 10.5M, including staff awards. Buybacks cut the count from 17.9M in 2020.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 22 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 [Enova's page](../ENVA-2026-12-24/README.md) compares the three lenders. OneMain has the best base return.
 

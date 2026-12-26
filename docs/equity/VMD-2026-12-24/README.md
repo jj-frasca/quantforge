@@ -49,6 +49,7 @@ They are in `inputs-medicare.json`, written before either file was run.
 - **Today's 5 %** is about $16M. Free cash was $26M over 12 months, less $9M paid to staff in shares.
 - **The record is much lower**, about 1 % over five years (`margins.json`). That measure does not credit sales of used equipment, and growth used up cash.
 - **The whole case rests on the margin rising to 7 %.** That has not been shown yet.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.8 times today's figure in three years. In the past, 32 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with a larger rival
 

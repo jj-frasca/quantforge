@@ -55,6 +55,7 @@ They are in `inputs-credit.json`, written before either file was run.
 - **Base growth** is half of today's, because the loan book is nearly five times its 2020 size.
 - **Exit multiple:** the shares ended the last five years at about 6, 6, 10, 13 and 14 times earnings. They trade at 12 now.
 - **Shares** are 26.4M, including staff awards.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 30 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Credit Acceptance and OneMain
 

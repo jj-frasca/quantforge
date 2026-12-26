@@ -54,6 +54,7 @@ They are in `inputs-medicare.json`, written before either file was run.
 - **The base case already assumes most of the recovery.** It still loses money.
 - **I count the diabetes sale as done**, at about $215M after tax and costs.
 - **I count preferred shares as 12.4 million ordinary shares.**
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.8 times today's figure in three years. In the past, 33 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with a smaller rival
 

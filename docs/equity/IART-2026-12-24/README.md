@@ -67,6 +67,7 @@ They are in `inputs-quality.json`.
 - **A value of $0** means the debt is worth more than the business in that case. It is not a forecast of bankruptcy.
 - **Shares** are 80M, including staff awards.
 - **Correction before publishing:** my first run used $108M of interest and gave a base return of +5.4 %. I then found that the low-rate contracts end in 2027 and raised the figure. Nothing else changed.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 24 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Artivion
 

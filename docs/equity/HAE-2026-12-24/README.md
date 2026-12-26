@@ -49,6 +49,7 @@ They are in `inputs-plasma.json`, written before either file was run.
 - **Today's 16 %** is about $230M on this year's forecast sales of about $1,450M. The price is about 31 times that, counting debt.
 - **The record is lower.** On the margin check's own measure, owner earnings averaged 9.3 % of revenue over five years, and 17.5 % in the best (`margins.json`). The base case's 19 % would be a new high.
 - **Convertible notes:** $700M of notes turn into shares above $117. The company bought protection up to about $180, so I count the notes only as debt. In the bull case some extra shares would appear.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 22 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with ICU Medical, Globus and Embecta
 

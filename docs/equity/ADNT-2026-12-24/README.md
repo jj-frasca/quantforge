@@ -27,7 +27,7 @@ Adient makes car seats for almost every large car maker. Stellantis buys 11 % of
 
 ## The main danger is debt
 
-- **It owes $2.35B and holds $886M of cash.** Its debt is twice the value of its shares. None is due before 2031.
+- **It owes $2.35B and holds $886M of cash.** Its debt is twice the value of its shares. About $11M a year is repaid until 2031, when $1.54B falls due.
 - **It also owes $94M to suppliers' banks** and has a $104M pension gap. I count both.
 - **Tax authorities may dispute $336M** of past tax positions. I leave that out.
 - **Interest takes about $190M a year,** or two-thirds of cash before interest.

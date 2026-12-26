@@ -51,6 +51,7 @@ They are in `inputs-wages.json`, written before either file was run.
 - **The bad case's 4.2 %** is a fall of about 2 points. Operating profit fell from 14.3 % of revenue in 2021 to 8.3 % in 2023, so this has happened before.
 - **The multiple of 21** is lower than today's 32.
 - **I take off $120M to $240M** for buying clinics and partners' shares over three years.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 27 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Concentra
 

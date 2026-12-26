@@ -56,6 +56,7 @@ They are in `inputs-care.json`, written before either file was run.
 - **The base growth of 14 % is less bold than it looks.** Homes already bought should lift revenue to about $6.6B a year. After that it needs about 9 % a year.
 - **The base case takes off $1.2B:** the $181M, about $250M more to settle, and about $250M a year for new homes.
 - **The bad case's 3.4 %** is above what I get for 2024, when legal costs and share awards were very high, and below every other year.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.8 times today's figure in three years. In the past, 33 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with two other nursing home companies
 

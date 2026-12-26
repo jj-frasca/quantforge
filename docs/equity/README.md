@@ -242,6 +242,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Perrigo](PRGO-2026-12-24/README.md) | 2026-12-24 | $16.78 | −13.8 % | $8 | Avoid; it looks like 7.5 times earnings, but the dividend costs more than the cash it earns and debt is heavy; −52 % or worse if sales shrink and talc lawsuits grow | Late February 2027 |
 | [Nature's Sunshine](NATR-2026-12-24/README.md) | 2026-12-24 | $10.39 | +7.8 % | $10 | Watch closely, better near $8.50 to $9.80; half the price is cash, but China sales halved; −11 % to −8 % if sellers leave across Asia | Mid-March 2027 |
 | [TriMas](TRS-2026-12-24/README.md) | 2026-12-24 | $38.42 | −0.1 % | $29 | Avoid at this price; half of it is spare cash from selling the aerospace business, but the rest costs 23 times its cash earnings; −13 % to −9 % if the cash is spent badly | Late February 2027 |
+| [Haverty's](HVT-2026-12-24/README.md) | 2026-12-24 | $21.68 | +7.8 % | $20 | Wait, better near $17 to $20; sales grow and it owes nothing, but the dividend costs more than underlying profit; −18 % to −14 % if housing stays weak | Late February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [eGain](EGAN-2026-12-23/README.md) | 2026-12-23 | $4.74 | +5.9 % | $4 | Not cheap enough; cash is over half the price, −17 % if its newer product stalls | February 2027 |
 | [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |
@@ -444,6 +445,10 @@ The assumed index return is 8 % a year for all of them.
 - Say when the debt falls due. Read every filing under `borrowing_filings` first, because a new loan may have replaced the old one.
   If more is due than cash and the earnings up to that date could repay, say what the company must do
   ([FINDING-419](../findings/FINDING-419-debt-due-inside-the-forecast.md)).
+- Save the items behind cash, debt and claims in `ledger.json`, then run from `backend/`
+  `PYTHONPATH=. uv run python scripts/company_dossier.py ledger <dossier folder>/inputs.json`
+  ([ADR-512](../adr/ADR-512-cash-and-claims-ledger.md)). It refuses items counted twice, unpaid deals called cash, and hedges that
+  outlive their dates. [Haverty's](HVT-2026-12-24/ledger.json) is an example.
 - Take cash, debt and the share count from the same date. H&R Block's page counted $170M that had already been paid out.
 - After adding a dossier and its row above, rebuild the shortlist from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity` (ADR-495). A test checks this.

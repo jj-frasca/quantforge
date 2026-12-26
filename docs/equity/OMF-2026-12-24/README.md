@@ -56,6 +56,7 @@ They are in `inputs-credit.json`, written before either file was run.
 - **Heavy losses** means write-offs about 2 points higher, near 9.5 %, plus $400M for reserves.
 - **Exit multiple:** the shares ended the last eight years at 5 to 12 times earnings.
 - **Shares** are 115.5M, including staff awards.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 34 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Sallie Mae
 

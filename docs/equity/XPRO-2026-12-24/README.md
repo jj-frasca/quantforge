@@ -72,6 +72,7 @@ They are in `inputs-slump.json`. All three files were written before any was run
 
 - **Today's 6.5 %** is about $108M: the cash forecast, less $32M of stock pay and about $15M for costs the company calls one-off, plus interest.
 - **The record argues against the base case.** On the margin check's own measure, owner earnings averaged −2 % of revenue from 2021 to 2025, and the best of those years was 5.1 % (`margins.json`). Results before October 2021 are mostly for the company it merged with.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 31 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Cactus, Innovex and Oceaneering
 

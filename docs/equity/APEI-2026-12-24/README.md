@@ -50,6 +50,7 @@ They are in `inputs-aid.json`, written before either file was run.
 - **The base case takes about half of the planned margin gain.**
 - **The record is mixed.** On the margin check's own measure, owner earnings averaged 3.8 % of revenue over five years. They were 9 % to 11 % from 2016 to 2020, before it bought the nursing schools (`margins.json`).
 - **Some of the cash belongs to students' future courses**, so not all $216M is free to spend.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.5 times today's figure in three years. In the past, 26 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with other education companies
 

@@ -57,6 +57,7 @@ They are in `inputs-programmes.json`, written before either file was run.
   normal tax and $12M for growing unpaid bills.
 - **Base multiple** is the company's own today, after debt, cash and payments owed for past purchases.
 - **Shares** are 15.9M, the diluted count in the company's own targets.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 35 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## What would change the view
 

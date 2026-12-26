@@ -1,10 +1,15 @@
 """How dossier cases compare with what listed companies did (ADR-492)."""
 
+import gzip
+import json
+from pathlib import Path
+
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from app.research.equity.base_rates import (
+    BANDS,
     Window,
     case_ratio,
     company_windows,
@@ -171,3 +176,22 @@ def test_a_harder_case_is_never_met_more_often(
     hard = share_at_least(windows, start_margin=0.1, ratio=low + step)
     assert hard.share <= easy.share
     assert easy.low <= easy.share <= easy.high
+
+
+def test_pages_admit_a_base_case_that_few_similar_companies_matched() -> None:
+    """The page rule of ADR-492: below 35 %, the page must say so."""
+    docs = Path(__file__).resolve().parents[3] / "docs"
+    saved = gzip.decompress((docs / "evidence/ADR-492/windows.json.gz").read_bytes())
+    windows = [Window(*row) for row in json.loads(saved)]
+    silent = []
+    for path in sorted((docs / "equity").glob("*/inputs.json")):
+        inputs = DossierInputs.model_validate_json(path.read_text())
+        in_range = BANDS[0][0] <= inputs.current_margin < BANDS[-1][1]
+        if inputs.years != 3 or not in_range or "base" not in inputs.cases:
+            continue
+        ratio = case_ratio(inputs, "base")
+        share = share_at_least(windows, inputs.current_margin, ratio).share
+        page = path.with_name("README.md").read_text()
+        if share < 0.35 and "similar compan" not in page and "FINDING-414" not in page:
+            silent.append((path.parent.name, round(ratio, 2), round(share, 2)))
+    assert silent == []

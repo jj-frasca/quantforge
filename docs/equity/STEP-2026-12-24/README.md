@@ -55,6 +55,7 @@ They are in `inputs-withdrawals.json`, written before either file was run.
 - **Claims** of $1,000M are a quarter of about $3.7B, the size I expect the debt to reach by mid-2027, plus interest. In the other cases it is smaller or larger.
 - **Shares** are 194M: 126.5M shares, units and awards today, plus 67M new units, which are the other three quarters at today's price.
 - **Investments** in its own funds count at 75 % of their $286M value. Unpaid shares of fund profits are left out.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 31 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## What would change the view
 

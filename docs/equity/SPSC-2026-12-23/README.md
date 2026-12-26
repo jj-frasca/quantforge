@@ -62,6 +62,7 @@ The first three are in `inputs-network.json`, written before any file was run. T
 - **Cash** is $173M: September's cash and short-term investments less my estimate of October's buybacks.
 - **Base multiple** is the company's own today, after cash.
 - **Shares** are 36.9M: October's count plus my allowance for unvested stock.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 29 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## What would change the view
 

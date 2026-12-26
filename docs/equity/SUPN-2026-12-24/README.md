@@ -64,6 +64,7 @@ They are in `inputs-rivals.json`, written before either file was run.
 - **Exit multiple** of 8 is what the cautious cash forecasts from 2030 on are worth at a 10 % return. It is low because sales fall later.
 - **Shares** are 227M: 207.7M today, about 4M of staff awards and 15.5M if the notes convert. So I do not count the notes as debt.
 - **Cash** of about $200M is my estimate after the dividend and merger costs. **Claims** of $250M cover the cost of merging and old settlements.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.8 times today's figure in three years. In the past, 12 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 `facts.json` and `margins.json` hold Indivior's figures only, because its SEC record became the merged company's.
 

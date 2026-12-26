@@ -48,6 +48,7 @@ They are in `inputs-imports.json`. I corrected both files once after the first r
 - **The base case needs the margin to nearly double.** The five-year average is only 0.2 %, after heavy spending on plants (`margins.json`).
 - **If the margin stays near today's level, the shares are worth nothing** on my figures.
 - **New shares are a risk.** Lenders could ask for them before 2028. My cases do not include that.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.9 times today's figure in three years. In the past, 29 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with its closest rival
 

@@ -45,6 +45,7 @@ They are in `inputs-slump.json`, written before either file was run.
 - **The price already assumes a lot.** To earn 10 % a year in the base case, a buyer in 2029 must still pay about 24 times earnings. Today's multiple is 26.6.
 - **Today's 6.3 %** is operating profit after tax. It was 15.1 % in the boom year to March 2023 and 4.8 % in the year to March 2020.
 - **Cash** is $600M, not $703M, to allow for Timberline and more share purchases.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 32 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Will the new housing law help?
 

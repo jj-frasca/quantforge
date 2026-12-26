@@ -50,6 +50,7 @@ They are in `inputs-stall.json`, written before either file was run.
 - **Even meeting the full 2029 plan returns 16 % a year.** That leaves little reward for the risk.
 - **The record is weak.** On the margin check's own measure, owner earnings averaged 0.5 % of revenue over five years. The best of the last 18 years was 8.3 %, in 2024 (`margins.json`).
 - **The plan does not end in 2029.** Campuses opened late would still be filling then, which my value counts only through the exit multiple.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 2.2 times today's figure in three years. In the past, 25 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with other education companies
 

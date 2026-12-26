@@ -48,6 +48,7 @@ They are in `inputs-ai.json`, written before either file was run.
 - **Today's 6.1 %** is about $245M. Cash earnings in 2026 were 5.6 %, and adjusted profit was about 7 %.
 - **The record is better.** The five-year average is 8.0 %, but 2023 lifted it with a one-time cut in stock (`margins.json`).
 - **Even my best case earns only about 10 % a year.** The price leaves nothing for things going wrong.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.4 times today's figure in three years. In the past, 29 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with a close rival
 

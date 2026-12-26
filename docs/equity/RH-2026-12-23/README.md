@@ -59,6 +59,7 @@ They are in `inputs-housing.json`. RH's inputs were rewritten once before any ca
 - **Cash** of $354M is $104M in October plus $250M for spare property. The bear case removes the property.
 - **Debt** is the term loans plus a $15M property loan. Leases count as running costs, including the payments on finance leases.
 - **Shares** are 19.4M: December's 18.9M plus an allowance for one million options at $50.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 2.1 times today's figure in three years. In the past, 27 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 [MillerKnoll](../MLKN-2026-12-23/README.md) and [Flexsteel](../FLXS-2026-12-23/README.md) are other furniture makers valued on the same day.
 

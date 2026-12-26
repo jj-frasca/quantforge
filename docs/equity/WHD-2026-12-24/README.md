@@ -50,6 +50,7 @@ They are in `inputs-slump.json`, written before either file was run.
 - **Tax owed to the founders:** the company must pay them $273M over many years, 85 % of certain tax savings. I count neither the savings nor the payments.
 - **The slump is milder than the last one.** Sales fell 45 % in 2020 alone.
 - **There is no five-year margin check.** The filings lack one of the figures the check needs (`margins.json` records this).
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.2 times today's figure in three years. In the past, 35 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with the other oil suppliers I have read
 

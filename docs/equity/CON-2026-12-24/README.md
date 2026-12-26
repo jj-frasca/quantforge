@@ -49,6 +49,7 @@ They are in `inputs-injuries.json`, written before either file was run.
 - **The bad case's 8.5 %** is harsher than any year since 2022, the first I can see. Its filings do not show how it did in an earlier recession.
 - **The multiple of 20** is lower than today's 25.
 - **I take off $230M to $300M** for buying centres and for the billing investigations. The split is my guess.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 33 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with U.S. Physical Therapy
 

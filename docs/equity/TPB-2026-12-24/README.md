@@ -52,6 +52,7 @@ They are in `inputs-refusal.json`, written before either file was run.
 - **The refusal case's 12 %** is below the 2023 level, before pouches mattered. Zig-Zag has shrunk since.
 - **The bear case is about as bad as a refusal**, because heavy spending on pouches would go on without a reward.
 - **I take off $40M to $90M** for the factory, ALP and stock that could not be sold. These are guesses.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 2.3 times today's figure in three years. In the past, 22 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Universal
 

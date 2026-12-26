@@ -47,6 +47,7 @@ They are in `inputs-slump.json`, written before either file was run.
 - **To earn 10 % a year in the base case,** a buyer in 2029 must pay about 27 times earnings. Today's multiple is 28.7.
 - **Today's 7 %** is operating profit after tax, without the $7M refund. The base case's 7.8 % is slightly above each of the last three years.
 - **Cash** is $240M, not $272M, to allow for more share purchases. I also set aside $25M to finish a new factory in El Mirage, Arizona. That is my estimate.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 1.3 times today's figure in three years. In the past, 34 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 The [Champion page](../SKY-2026-12-24/README.md#compared-with-cavco) compares the two and covers the new housing law.
 

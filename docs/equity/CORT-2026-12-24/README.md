@@ -62,6 +62,7 @@ They are in `inputs-copies.json`, written before either file was run.
 - **Copies win** means sales grow 10 % a year and the margin is 20 %. Korlym shrinks while Lifyorli grows.
 - **Lawsuit amounts are my guesses.** The company gives no figure.
 - **Shares** are 123.2M, including share options. About 109M exist now.
+- **Few similar companies did as well as the base case.** It needs yearly owner earnings to reach 5.9 times today's figure in three years. In the past, about 1 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
 
 ## Compared with Halozyme
 
