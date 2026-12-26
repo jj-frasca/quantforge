@@ -51,6 +51,7 @@ They are in `inputs-enterprise.json`, written before either file was run.
 - **Similar companies.** The base case ends with owner earnings about 4 % below today's estimate. In the past, 55 % of companies with a similar starting margin did at least that well ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)). Few of them owed this much.
 - **Enterprise leaves too** means sales shrink 8 % a year and the margin falls to 9.5 %. Verra does not say how much Enterprise brings in, so this is a guess.
 - **Taken off the cash, base $70M:** $38.7M of tax savings owed to former owners, and $31M for the shareholder lawsuit, job cuts and slow payment. `ledger.json` lists every item (ADR-512).
+- **The tax estimate is cautious.** Verra pays former owners half of certain tax savings, about $5.4M a year for seven years. My $40M of tax makes no separate allowance for those savings, but I still take off the payments. So the value here may be a little low.
 
 ## Second check: capital spending may stay higher
 
