@@ -23,6 +23,7 @@ Dave is a phone app that advances small sums to people who run short before payd
 - **Last quarter's net profit of $64M flatters it.** About $26M of that came from changes in the value of warrants and similar promises, not from the business.
 - **Share pay has tripled,** from $7M to $22M a quarter. The company's own "adjusted" profit leaves it out.
 - **Few customers fail to pay.** Only 2.09 % of the money was 28 days late last quarter.
+- **A partner bank now holds $159M of the advances, but Dave still bears the losses.** They are not on its balance sheet. It must buy back advances that are more than 60 days late. It has already set money aside for expected losses, so I take off nothing more. The limit rose to $325M in November.
 - **It applied in November for its own bank licence.** Today other banks hold the accounts and issue the advances.
 
 ## Three cases to late 2029
@@ -51,6 +52,7 @@ They are in `inputs-feecap.json`, written before either file was run.
 - **Last quarter ran slower,** at about 18 % of revenue, because of share pay and higher losses on advances. The base case assumes much of that is temporary.
 - **So the business costs about 19 times owner earnings,** counting its debt and cash.
 - **Similar companies.** Yearly owner earnings must end about 37 % higher. Only 30 % of similar companies managed that in the past, so the base case is on the hopeful side ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)).
+- **Above about $279 a share, the notes can turn into more shares.** The company bought protection up to about $421. The bull case's $451 is above that, so it is a little too high.
 - **One point on the final multiple is worth about $17 a share,** 7 % of today's price.
 
 `ledger.json` lists the cash, the notes, the loan repaid in October and my $100M allowance (ADR-512).
