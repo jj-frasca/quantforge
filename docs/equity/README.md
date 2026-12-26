@@ -243,6 +243,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Nature's Sunshine](NATR-2026-12-24/README.md) | 2026-12-24 | $10.39 | +7.8 % | $10 | Watch closely, better near $8.50 to $9.80; half the price is cash, but China sales halved; −11 % to −8 % if sellers leave across Asia | Mid-March 2027 |
 | [TriMas](TRS-2026-12-24/README.md) | 2026-12-24 | $38.42 | −0.1 % | $29 | Avoid at this price; half of it is spare cash from selling the aerospace business, but the rest costs 23 times its cash earnings; −13 % to −9 % if the cash is spent badly | Late February 2027 |
 | [Haverty's](HVT-2026-12-24/README.md) | 2026-12-24 | $21.68 | +7.8 % | $20 | Wait, better near $17 to $20; sales grow and it owes nothing, but the dividend costs more than underlying profit; −18 % to −14 % if housing stays weak | Late February 2027 |
+| [Strattec](STRT-2026-12-24/README.md) | 2026-12-24 | $57.45 | +6.7 % | $53 | Watch, better near $45 to $52; half the price is cash, but it is looking for a company to buy; −13 % to −9 % if Detroit builds fewer cars | Early February 2027 |
 | [Boston Beer](SAM-2026-12-23/README.md) | 2026-12-23 | $212.26 | +7.2 % | $196 | Not cheap enough | February 2027 |
 | [eGain](EGAN-2026-12-23/README.md) | 2026-12-23 | $4.74 | +5.9 % | $4 | Not cheap enough; cash is over half the price, −17 % if its newer product stalls | February 2027 |
 | [Energy Recovery](ERII-2026-12-23/README.md) | 2026-12-23 | $7.43 | +5.1 % | $6 | Not cheap enough; needs paused Gulf water plants to restart, −22 % if they are slow | February 2027 |
