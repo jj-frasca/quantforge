@@ -19,6 +19,7 @@ GigaCloud runs an online market where factories, mostly in Asia, sell furniture 
 - **Growth is strong.** Revenue rose 27 % last quarter, 23 % without a purchase. It guides to $425M to $450M this quarter.
 - **Europe does most of the work.** Sales through its market rose 65 % there and 13 % in America. Management says Europe will slow as it gets bigger.
 - **Cash has not kept up with profit this year.** Stock of goods and unpaid bills grew, and it paid suppliers faster.
+- **Less of the profit is turning into cash this year.** Operating cash was $83M against $131M of net profit, about 63 %. More goods in stock, advance payments and unpaid customer bills took the difference.
 - **It has $418M of cash and investments and no loans.** It has promised $475M of warehouse rent.
 - **Shipping helped last quarter.** Management credits part of the better service margin to ocean freight prices.
 - **Import taxes keep changing.** Courts struck down some, new ones of 10 % to 12.5 % came in July, and it has had some refunds. I found no figure for them.

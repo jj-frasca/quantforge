@@ -49,6 +49,7 @@ They are in `inputs-carmakers.json`, written before either file was run.
 - **Owner earnings today are about $60M, my estimate.** Operating profit was $92M over the last year. I take off normal tax, $8M because it buys more equipment than it writes off, and about $2M for the outside owners.
 - **So the shares cost about 15.5 times,** after taking off the cash.
 - **Taken off the cash, base $65M:** about $48M for outside owners of its subsidiaries, $7M of retirement promises and the $10M dividend paid in October. `ledger.json` lists every item (ADR-512).
+- **I count the outside owners twice, which is too cautious.** The $2M a year and the $48M cover much the same claim. Without the $48M, the base case would return about +9.8 % a year, still under 10 %.
 - **Similar companies.** Yearly owner earnings must end about 28 % higher. In the past, only 33 % of companies with a similar starting margin managed that ([FINDING-414](../../findings/FINDING-414-dossier-case-base-rates.md)). Ituran's own operating profit rose 31 % from 2022 to 2025.
 - **One point on the final multiple is worth about $3.90 a share,** 7 % of today's price.
 
