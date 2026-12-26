@@ -1,6 +1,6 @@
 # Shortlist
 
-**40 of 378 companies pass both tests.** This page is made by a program from the
+**41 of 380 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,17 +10,17 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 40 stay above
+case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 41 stay above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-16 of the 36 companies with five years of figures still return 10 % a year.
+17 of the 37 companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
 every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
-([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 13 of the 37 with enough figures still pass both tests.
+([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 14 of the 38 with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
 
@@ -62,6 +62,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Urban Outfitters](URBN-2026-12-23/README.md) | $68.41 | +11.6 % | +0.3 % | +0.0 % / −7.8 % | −7.5 % | −20.4 % | $71 | Watch; no debt, largest brand weakening; −7 to +4 % if fashion turns |
 | [HealthEquity](HQY-2026-12-23/README.md) | $102.08 | +10.1 % | −3.5 % | −5.5 % / −12.7 % | −9.7 % | −20.8 % | $102 | Watch; profits depend on interest rates; −10 to +1 % if rates fall two points; +7 % at full taxes |
 | [AZZ](AZZ-2026-12-23/README.md) | $126.71 | +12.2 % | +7.9 % | +7.9 % / −9.5 % | −9.5 % | −21.5 % | $134 | Watch closely; full price, −10 % if construction stalls |
+| [Movado Group](MOV-2026-12-24/README.md) | $25.97 | +11.1 % | +14.9 % | **+11.1 % / −8.1 %** | −8.1 % | −21.8 % | $27 | Attractive, but not a great business; a third of its value is cash, more comes from selling Ebel, and today's margin is enough; −8 % to −4 % if fashion watches fade |
 | [ACI Worldwide](ACIW-2026-12-23/README.md) | $43.84 | +14.2 % | +8.5 % | +8.5 % / −6.6 % | −6.6 % | −22.3 % | $49 | Wait for February; −6.6 % if bank software stalls, and the chief executive just left |
 | [Silgan](SLGN-2026-12-23/README.md) | $37.42 | +14.6 % | +12.0 % | +7.0 % / −17.4 % | −8.4 % | −22.4 % | $42 | Watch closely; heavy debt, −8 % if can sales keep falling, and regulators must clear the deal; −13 % in the stress case if supplier-finance bills count as debt |
 | [Sally Beauty](SBH-2026-12-23/README.md) | $16.96 | +12.8 % | +9.0 % | +9.0 % / −8.2 % | −8.2 % | −22.5 % | $18 | Watch; cheap but barely growing; −8 to +3 % if sales go back to falling |
