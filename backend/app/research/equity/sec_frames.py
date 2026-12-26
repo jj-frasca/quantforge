@@ -1,4 +1,4 @@
-"""Download one SEC filing item for all companies in one year (ADR-492, ADR-496)."""
+"""Download one SEC filing item for all companies in one year, or one quarter such as "2026Q3" (ADR-492, ADR-496)."""
 
 import time
 import urllib.error
@@ -9,7 +9,7 @@ INSTANT = {"RealEstateInvestmentPropertyNet"}
 HEADERS = {"User-Agent": "QuantForge-research-bot"}
 
 
-def fetch_frame(folder: Path, tag: str, year: int) -> None:
+def fetch_frame(folder: Path, tag: str, year: int | str) -> None:
     period = f"CY{year}Q4I" if tag in INSTANT else f"CY{year}"
     url = f"https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/USD/{period}.json"
     time.sleep(0.5)
