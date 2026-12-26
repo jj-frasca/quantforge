@@ -46,7 +46,7 @@ IDT began as a seller of cheap international calls. It now also sells tills and 
 They are in `inputs-migration.json`, written before either file was run.
 
 - **The base margin would be a record.** The five-year average is 3.9 % (`margins.json`), and the best year was 8.4 %, in 2025. Margins rise because the new units keep far more of each dollar than calling does.
-- **IDT does not own all of its best unit.** It has 82.3 % of NRS, or 80.2 % once staff awards vest. The claims stand for the outside owners.
+- **IDT does not own all of its best unit.** It has 82.3 % of NRS, or 80.2 % once staff awards vest. The claims stand for the outside owners. Today's margin already leaves out their part, so I count them twice. That is too cautious: without the claims, the base case would return about +15.6 % a year.
 - **Today's 7.7 %** is about $102M. I start from the middle of the EBITDA forecast and take off capital spending, share pay, tax and the outside owners' part.
 - **One point on the final multiple is worth about $5.90 a share.**
 
