@@ -78,6 +78,23 @@ Interparfums is the better business. Movado's price asks for much less.
 
 **Next review:** late March 2027, with full-year results. Check in early February that the Ebel sale closed.
 
+## Second check
+
+Another reviewer tested this page on 2026-12-26. No input changed.
+
+- **The margin over a 10 % return is thin.** The base case counts the money from selling Ebel. It also counts any profit Ebel makes, because the filings do not show that profit. If it is real, it is counted twice:
+
+| Yearly owner earnings that leave with Ebel | Base return a year |
+|---|---|
+| None, as on this page | +11.1 % |
+| $1.7M | +10.0 % |
+| $3M | +9.2 % |
+| $5M | +7.8 % |
+
+- **These are tests, not estimates.** Ebel may instead lose money, and then the return would be higher.
+- **The bear case may also count Ebel twice.** It adds $20M for keeping the brand, while its margin may already include Ebel's results.
+- **What to check when the sale closes:** the cash received after tax and costs, the terms of the 5 % that Movado keeps, and sales and profit with Ebel taken out of both years. Until then, treat Movado as close to the 10 % line. The source is [note 3 of the November report](https://www.sec.gov/Archives/edgar/data/72573/000119312526473574/R12.htm).
+
 ## Sources
 
 Reports to the SEC of March, October and November 2026, the [company's notice of April 2025 on the Dubai branch](https://www.sec.gov/Archives/edgar/data/72573/000095014225001035/eh250615018_8k.htm), and the [Hugo Boss licence filing of September 2024](https://www.sec.gov/Archives/edgar/data/72573/000095014224002430/eh240533891_8k.htm). The annual report of March 2026 still gives the older end date for that licence. The Coach end date comes from [a news report on the 2024 extension](https://www.investing.com/news/company-news/movado-extends-tapestry-license-agreement-to-2028-93CH-3648332).
