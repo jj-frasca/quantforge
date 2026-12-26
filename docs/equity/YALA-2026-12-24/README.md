@@ -16,7 +16,7 @@ Yalla runs voice chat rooms and phone games, mostly for people in the Middle Eas
 | Net profit | 113 | 134 | 148 |
 | Operating cash | 139 | 173 | 138 |
 
-- **It holds $912M of cash, deposits and investments, and has no loans.** That is about nine-tenths of its market value.
+- **It holds $912M of cash, deposits and investments, and has no loans.** That is about nine-tenths of its market value. About $140M of it is in long-term investments, which may be harder to turn into cash. If $50M of that were lost for good, on top of my allowance, the base case would return about +7.7 % a year.
 - **Most of the cash is outside China.** At the end of 2025, $420M of the $527M in bank accounts was in Hong Kong and $73M in mainland China. Taking money out of China needs approval.
 - **Profit is falling this year.** Operating profit was $69M in nine months, against $96M. Sales were $252M, down 2 %. Spending on adverts for new games rose 73 % last quarter.
 - **Management expects double-digit sales growth in 2027** from the new games. That has not been shown yet. Chat sales fell 4 % in 2025.
