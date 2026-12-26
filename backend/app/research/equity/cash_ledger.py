@@ -62,10 +62,13 @@ class Item(_Strict):
             raise ValueError(f"{self.id}: a deal needs a side, and a side needs a deal")
         if (self.status == "pending") != (self.side == "proceeds"):
             raise ValueError(f"{self.id}: pending money must be the proceeds of a deal")
+        if self.status == "pending" and self.place != "cash":
+            raise ValueError(f"{self.id}: pending proceeds may only be cash")
         if self.side == "stake" and (self.status, self.place) != ("modeled", "claims"):
             raise ValueError(f"{self.id}: the stake in a deal is a modeled claim")
-        if self.adjusts is not None and self.status != "modeled":
-            raise ValueError(f"{self.id}: only a modeled item may adjust another")
+        cuts_debt = self.status == "settled" and self.place == "debt"
+        if self.adjusts is not None and self.status != "modeled" and not cuts_debt:
+            raise ValueError(f"{self.id}: only a modeled item or a repayment may adjust another")
         return self
 
     @model_validator(mode="after")
@@ -83,6 +86,8 @@ class Item(_Strict):
                 raise ValueError(f"{self.id}: a stake adds value, so enter it below zero")
         elif self.status != "settled" and min(values, default=0.0) < 0:
             raise ValueError(f"{self.id}: only a settled item or a stake may be negative")
+        elif self.place == "debt" and min(values, default=0.0) < 0 and self.adjusts is None:
+            raise ValueError(f"{self.id}: a repayment must name the debt it cuts")
         return self
 
     def in_case(self, case: str) -> float:
@@ -102,6 +107,7 @@ class Hedge(_Strict):
 class Loan(_Strict):
     id: str
     principal: float = Field(gt=0.0)
+    book_difference: float = 0.0  # book value less principal, for example unpaid issue costs
     matures: date
     fixed_rate: float | None = None
     floating_rate: float | None = None
@@ -123,6 +129,8 @@ class Loan(_Strict):
 
     def yearly(self, start: date, end: date) -> tuple[float, float]:
         """Average yearly interest before hedges, and average yearly hedge income."""
+        if self.matures <= start:
+            raise ValueError(f"{self.id} matured before the price date; list what replaced it")
         total = (end - start).days
         last = min(self.matures, end)
         alive = max(0, (last - start).days)
@@ -158,6 +166,7 @@ class Ledger(_Strict):
     period_end: date
     items: list[Item] = Field(min_length=1)
     deals: dict[str, dict[str, Outcome]] = {}
+    event_costs: dict[str, dict[str, float]] = {}  # premiums and fees; a discount is below zero
     unknowns: list[str] = []
     interest: InterestPlan | None = None
 
@@ -178,19 +187,41 @@ class Ledger(_Strict):
         for item in self.items:
             if item.adjusts is None:
                 continue
-            if item.adjusts not in places:
+            if item.adjusts not in places or item.adjusts == item.id:
                 raise ValueError(f"{item.id} adjusts an unknown item")
-            if places[item.adjusts] not in ("cash", "working capital"):
-                raise ValueError(f"{item.id} may only adjust cash or working capital")
-        settled = [item for item in self.items if item.status == "settled"]
-        for event in {item.event for item in settled if item.place == "debt"}:
-            if not any(item.event == event and item.place == "cash" for item in settled):
-                raise ValueError(f"{event} changes debt but no cash")
+            allowed = ("debt",) if item.place == "debt" else ("cash", "working capital")
+            if places[item.adjusts] not in allowed:
+                raise ValueError(f"{item.id} may only adjust {' or '.join(allowed)}")
+        for debt in self.items:
+            if debt.place == "debt" and not debt.adjusts and self.debt_left(debt) < -_CENT:
+                raise ValueError(f"repayments take off more than {debt.id}")
         for deal in {item.deal for item in self.items if item.deal} | set(self.deals):
             sides = sorted(item.side or "" for item in self.items if item.deal == deal)
             if deal not in self.deals or sides != ["proceeds", "stake"]:
                 raise ValueError(f"{deal} needs outcomes, one proceeds item and one stake item")
         return self
+
+    @model_validator(mode="after")
+    def _repayments(self) -> "Ledger":
+        """The cash moved must equal the change in debt, less any stated costs."""
+        settled = [item for item in self.items if item.status == "settled"]
+        events = {item.event for item in settled if item.place == "debt"}
+        if stray := set(self.event_costs) - events:
+            raise ValueError(f"{', '.join(sorted(stray))}: costs need an event that changes debt")
+        for event in events:
+            legs = [item for item in settled if item.event == event]
+            debt = sum(item.in_case("") for item in legs if item.place == "debt")
+            cash = sum(item.in_case("") for item in legs if item.place == "cash")
+            due = debt - sum(self.event_costs.get(event or "", {}).values())
+            if not math.isclose(cash, due, abs_tol=_CENT):
+                raise ValueError(f"{event} changes debt, so cash should move {due:g}, not {cash:g}")
+            if len({item.source.as_of for item in legs if item.source}) > 1:
+                raise ValueError(f"{event} has sides with different dates")
+        return self
+
+    def debt_left(self, debt: Item) -> float:
+        cuts = sum(item.in_case("") for item in self.items if item.adjusts == debt.id)
+        return debt.in_case("") + (cuts if debt.place == "debt" else 0.0)
 
 
 def _check_dates(ledger: Ledger, price_date: date) -> None:
@@ -208,7 +239,11 @@ def _check_dates(ledger: Ledger, price_date: date) -> None:
 def _check_adjustments(ledger: Ledger, case: str) -> None:
     for target in ledger.items:
         rows = [item for item in ledger.items if item.adjusts == target.id]
-        if rows and sum(row.in_case(case) for row in rows) > target.in_case(case) + _CENT:
+        if (
+            target.place != "debt"
+            and rows
+            and sum(row.in_case(case) for row in rows) > target.in_case(case) + _CENT
+        ):
             found = " and ".join(row.id for row in rows)
             raise ValueError(f"{case}: {found} takes off more than {target.id} holds")
 
@@ -245,10 +280,23 @@ def _interest(ledger: Ledger, inputs: DossierInputs) -> dict[str, float] | None:
     plan = ledger.interest
     if plan is None:
         return None
-    debts = {item.id for item in ledger.items if item.place == "debt"}
+    debts = {
+        item.id: ledger.debt_left(item)
+        for item in ledger.items
+        if item.place == "debt" and item.adjusts is None
+    }
+    listed = Counter(loan.id for loan in plan.loans)
     for loan in plan.loans:
         if loan.id not in debts:
             raise ValueError(f"{loan.id} is not a debt item")
+        if listed[loan.id] > 1:
+            raise ValueError(f"{loan.id} is listed twice")
+        if not math.isclose(loan.principal + loan.book_difference, debts[loan.id], abs_tol=_CENT):
+            raise ValueError(
+                f"{loan.id}: the principal is {loan.principal:g}, but the debt is {debts[loan.id]:g}"
+            )
+    if missing := [name for name, left in debts.items() if left > _CENT and name not in listed]:
+        raise ValueError(f"no loan is listed for {', '.join(missing)}")
     start = inputs.price_date
     leap_day = (start.month, start.day) == (2, 29)
     end = start.replace(year=start.year + inputs.years, day=28 if leap_day else start.day)
@@ -282,6 +330,7 @@ def reconcile(ledger: Ledger, inputs: DossierInputs) -> dict[str, Any]:
             by_status[item.status] = by_status.get(item.status, 0.0) + item.in_case("")
     return {
         "cash_by_status": by_status,
+        "booked_cash": inputs.cash - by_status.get("pending", 0.0),
         "net_cash_after_claims": {
             name: inputs.cash - inputs.debt - case.claims for name, case in inputs.cases.items()
         },

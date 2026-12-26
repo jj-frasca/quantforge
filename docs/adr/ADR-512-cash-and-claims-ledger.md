@@ -35,7 +35,8 @@ nothing, because the page treats those bills as part of running the business. Th
   The first three need a source, dated no later than the price.
 - **Pending money belongs to a deal.** In a case where the deal closes, the page counts the
   payment and not the stake. Where it fails, it counts the stake and no payment.
-- **A debt repaid since the balance sheet** needs both sides, the lower debt and the lower cash.
+- **A debt repaid since the balance sheet** needs both sides, the lower debt and the lower cash. The two must
+  be equal after any stated premium or fee, and carry the same date.
 - **An adjustment names its item** and cannot be larger than it. It cancels cash that a case
   does not expect, or charges bills that must be paid down.
 - **Unknown amounts are listed.** They are never filled in.
@@ -57,6 +58,21 @@ nothing, because the page treats those bills as part of running the business. Th
   claims, or that nothing is missing.
 - Two items with unrelated names can still be the same debt.
 - The model still charges the same interest every year.
+
+## Correction of 2026-12-26
+
+Dot tried to break the first version and got six wrong lists accepted. All are now refused, each with a
+test:
+
+- a repayment that raises cash, moves no cash or moves the wrong amount;
+- the same loan listed twice;
+- a loan smaller than its debt, or a debt without a loan;
+- pending proceeds entered as debt;
+- a loan that matured before the price date.
+
+A repayment must also name the debt it cuts. Where a loan's book value differs from what is owed, the list must
+state the difference. The summary shows cash already booked apart from pending cash. No page's inputs or results
+changed. The command stays optional.
 
 ## How to reverse
 

@@ -192,21 +192,6 @@ def test_adjustment_needs_a_cash_or_bills_item(target: str, word: str) -> None:
         _run(rows, _inputs(0, 10, {"base": 1}, interest=1))
 
 
-def test_repaid_debt_needs_both_sides() -> None:
-    rows = [
-        _item("cash", "cash", 886),
-        _item("notes", "debt", 2352),
-        _item("notes redeemed", "debt", -25, status="settled", source=LATER, event="redemption"),
-    ]
-    with pytest.raises(ValidationError, match=r"redemption.*cash"):
-        _run(rows, _inputs(886, 2327, {"base": 0}, interest=190))
-    rows.append(
-        _item("paid for notes", "cash", -26, status="settled", source=LATER, event="redemption")
-    )
-    found = _run(rows, _inputs(860, 2327, {"base": 0}, interest=190))
-    assert found["net_cash_after_claims"] == {"base": -1467}
-
-
 @pytest.mark.parametrize(
     ("status", "as_of", "filed", "word"),
     [
@@ -358,3 +343,137 @@ def test_every_published_ledger_matches_its_page() -> None:
         ledger = Ledger.model_validate_json(path.read_text())
         for inputs in path.parent.glob("inputs*.json"):
             reconcile(ledger, DossierInputs.model_validate_json(inputs.read_text()))
+
+
+def _redemption(cash: float | None, **more: Any) -> Any:
+    rows = [
+        _item("cash", "cash", 100),
+        _item("notes", "debt", 100),
+        _item(
+            "part repaid", "debt", -25, status="settled", source=LATER, event="r", adjusts="notes"
+        ),
+    ]
+    if cash is not None:
+        rows.append(_item("paid", "cash", cash, status="settled", source=LATER, event="r"))
+    inputs = _inputs(100 + (cash or 0), 75, {"base": 0}, interest=1)
+    return _run(rows, inputs, **more)
+
+
+def test_repayment_equals_the_debt_and_its_stated_costs() -> None:
+    costs = {"event_costs": {"r": {"premium": 1}}}
+    assert _redemption(-26, **costs)["net_cash_after_claims"] == {"base": -1}
+    assert _redemption(-25)["net_cash_after_claims"] == {"base": 0}
+
+
+@pytest.mark.parametrize("cash", [26, 0, -26, -24, None])
+def test_wrong_or_unexplained_repayment_is_refused(cash: float | None) -> None:
+    with pytest.raises(ValidationError, match="r changes debt"):
+        _redemption(cash)
+
+
+def test_refinancing_counts_both_loans_and_the_cash_left() -> None:
+    def leg(name: str, place: str, amount: float, **more: Any) -> dict[str, Any]:
+        return _item(name, place, amount, status="settled", source=LATER, event="swap", **more)
+
+    rows = [
+        _item("cash", "cash", 50),
+        _item("old", "debt", 90),
+        leg("old repaid", "debt", -90, adjusts="old"),
+        leg("new", "debt", 100),
+        leg("cash left", "cash", 8),
+    ]
+    inputs = _inputs(58, 100, {"base": 0}, interest=5)
+    found = _run(rows, inputs, event_costs={"swap": {"fees": 2}})
+    assert found["net_cash_after_claims"] == {"base": -42}
+
+
+def test_both_sides_of_a_repayment_share_a_date() -> None:
+    other = {**LATER, "as_of": "2026-11-21"}
+    rows = [
+        _item("cash", "cash", 100),
+        _item("notes", "debt", 100),
+        _item("cut", "debt", -25, status="settled", source=LATER, event="r", adjusts="notes"),
+        _item("paid", "cash", -25, status="settled", source=other, event="r"),
+    ]
+    with pytest.raises(ValidationError, match="different dates"):
+        _run(rows, _inputs(75, 75, {"base": 0}, interest=1))
+
+
+def test_a_debt_cut_names_its_debt_and_cannot_exceed_it() -> None:
+    cut = _item("cut", "debt", -25, status="settled", source=LATER, event="r")
+    paid = _item("paid", "cash", -25, status="settled", source=LATER, event="r")
+    rows = [_item("cash", "cash", 100), _item("notes", "debt", 20), _item("bank", "debt", 80)]
+    inputs = _inputs(75, 75, {"base": 0}, interest=1)
+    with pytest.raises(ValidationError, match="must name the debt"):
+        _run([*rows, cut, paid], inputs)
+    with pytest.raises(ValidationError, match="more than notes"):
+        _run([*rows, {**cut, "adjusts": "notes"}, paid], inputs)
+
+
+def test_costs_need_an_event_that_changes_debt() -> None:
+    with pytest.raises(ValidationError, match="nothing"):
+        _run(
+            [_item("cash", "cash", 5)],
+            _inputs(5, 0, {"base": 0}),
+            event_costs={"nothing": {"fees": 1}},
+        )
+
+
+def test_deal_proceeds_may_only_be_cash() -> None:
+    rows = [
+        _item("due", "debt", 100, status="pending", source=LATER, deal="d", side="proceeds"),
+        _modeled("stake", 0, deal="d", side="stake"),
+    ]
+    with pytest.raises(ValidationError, match=r"pending.*cash"):
+        _run(rows, _inputs(0, 100, {"base": 0}, interest=1), deals={"d": {"base": "closes"}})
+
+
+def test_the_summary_separates_booked_cash() -> None:
+    assert _run(_deal_items(), DEAL_INPUTS, **DEAL)["booked_cash"] == 195
+
+
+SIMPLE = {"id": "bank loan", "principal": 100.0, "matures": "2031-06-30", "fixed_rate": 0.05}
+
+
+def _plan(debts: list[dict[str, Any]], loans: list[dict[str, Any]], interest: float) -> Any:
+    total = sum(row["amount"] for row in debts)
+    plan = {"tax_rate": 0.0, "why": "stated rates", "loans": loans}
+    return _run(debts, _inputs(0, total, {"base": 0}, interest=interest), interest=plan)
+
+
+BANK = _item("bank loan", "debt", 100)
+
+
+def test_every_debt_has_one_loan_of_the_same_size() -> None:
+    assert _plan([BANK], [SIMPLE], 5)["interest"]["average_after_tax"] == pytest.approx(5)
+    with pytest.raises(ValueError, match="listed twice"):
+        _plan([BANK], [SIMPLE, SIMPLE], 10)
+    with pytest.raises(ValueError, match="principal is 10, but the debt is 100"):
+        _plan([BANK], [{**SIMPLE, "principal": 10.0}], 0.5)
+    with pytest.raises(ValueError, match="no loan is listed for second"):
+        _plan([BANK, _item("second", "debt", 100)], [SIMPLE], 5)
+
+
+def test_book_value_may_differ_from_principal_only_if_stated() -> None:
+    bank = _item("bank loan", "debt", 97)
+    with pytest.raises(ValueError, match="principal is 100, but the debt is 97"):
+        _plan([bank], [SIMPLE], 5)
+    assert _plan([bank], [{**SIMPLE, "book_difference": -3.0}], 5)["interest"]
+
+
+def test_a_part_repaid_loan_uses_what_is_left() -> None:
+    rows = [
+        _item("cash", "cash", 100),
+        BANK,
+        _item("cut", "debt", -25, status="settled", source=LATER, event="r", adjusts="bank loan"),
+        _item("paid", "cash", -25, status="settled", source=LATER, event="r"),
+    ]
+    plan = {"tax_rate": 0.0, "why": "stated", "loans": [{**SIMPLE, "principal": 75.0}]}
+    inputs = _inputs(75, 75, {"base": 0}, interest=3.75)
+    assert _run(rows, inputs, interest=plan)["interest"]["principal_listed"] == 75
+
+
+def test_a_loan_that_already_matured_is_refused() -> None:
+    old = {**SIMPLE, "matures": "2026-11-30", "at_maturity": "refinanced", "next_rate": 0.05}
+    with pytest.raises(ValueError, match="matured before the price date"):
+        _plan([BANK], [old], 5)
