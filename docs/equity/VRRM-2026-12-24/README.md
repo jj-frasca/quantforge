@@ -52,6 +52,16 @@ They are in `inputs-enterprise.json`, written before either file was run.
 - **Enterprise leaves too** means sales shrink 8 % a year and the margin falls to 9.5 %. Verra does not say how much Enterprise brings in, so this is a guess.
 - **Taken off the cash, base $70M:** $38.7M of tax savings owed to former owners, and $31M for the shareholder lawsuit, job cuts and slow payment. `ledger.json` lists every item (ADR-512).
 
+## Second check: capital spending may stay higher
+
+Added December 26 without changing the cases above. The company expects to spend about $125M on equipment in 2026, mostly on installing cameras. My estimate for the years after Avis is $75M. The filings do not split upkeep from growth, so $75M is a guess.
+
+- **Each extra $1M a year removes about $10.5M of final value:** three years of spending, plus 7.5 times the last year.
+- **An extra $10M a year** cuts the base value from $1.06 to about $0.38 a share, a loss of about 39 % a year.
+- **An extra $15.5M a year** leaves nothing for shareholders.
+
+Cutting the camera work would save cash but also slow the city business, the part that is growing. The February forecast should show spending without Avis, sales lost and sales gained separately. The view stays: avoid.
+
 ## What would change the view
 
 **It becomes worth another look if** Enterprise signs for several years, on terms that are published or that show in the results.
