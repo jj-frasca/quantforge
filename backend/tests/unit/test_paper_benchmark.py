@@ -278,6 +278,8 @@ def test_broker_wires_benchmark_only_with_existing_inception(
     book = tmp_path / "paper_portfolio.json"
     book.write_text("[]", encoding="utf-8")
     monkeypatch.setattr(paper_broker, "PORTFOLIO", book)
+    # An empty book is refused in real use (ADR-463); this test is only about the benchmark.
+    monkeypatch.setattr(paper_broker, "scored_bars_only", lambda _book, provider, _now: provider)
     monkeypatch.setattr(paper_broker, "build_data_adapter", lambda _s: adapter)
     monkeypatch.setattr(
         paper_broker, "AlpacaBroker", lambda *_args: SimpleNamespace(account=lambda: account)

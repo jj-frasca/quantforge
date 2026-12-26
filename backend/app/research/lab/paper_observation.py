@@ -79,7 +79,9 @@ def _score_kind(before: ForwardScore | None, after: ForwardScore | None) -> RowK
         return "later_session"
     if after.as_of < before.as_of:
         raise ValueError("row moved to an earlier session")
-    if after.model_dump(exclude={"evidence"}) != before.model_dump(exclude={"evidence"}):
+    if after.model_dump(exclude={"evidence", "bars_sha256"}) != before.model_dump(
+        exclude={"evidence", "bars_sha256"}
+    ):
         return "revised"
     return "evidence_only"
 

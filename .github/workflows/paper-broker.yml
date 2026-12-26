@@ -4,12 +4,12 @@ name: Paper broker (real fills)
 # paper account in the cloud, so P&L shows in the Alpaca dashboard (ADR-021). Runs only after a
 # successful forward-accrual workflow so the book reflects that run's promote/monitor/exit decisions
 # (ADR-153).
+# There is no manual start (ADR-463): re-run a failed run from its page, which keeps its proof.
 # Idempotent (reconcile places only the diff); market-closed simply queues the orders. Paper only.
 on:
   workflow_run:
     workflows: [Paper forward accrual]
     types: [completed]
-  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -20,9 +20,7 @@ concurrency:
 
 jobs:
   broker:
-    if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
-          github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     # cancel-in-progress is false above (never cancel an in-flight real-order placement), so a
     # hung run has no other backstop — without this, it would block every subsequent day's queued
@@ -31,7 +29,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-        # workflow_run resolves on the default branch, and manual recovery follows the same rule.
+        # workflow_run resolves on the default branch.
         # Read the exact book most recently published on master before placing paper orders.
         with:
           ref: master
@@ -39,20 +37,19 @@ jobs:
 
       - name: Verify triggering book publication
         id: publication
-        if: github.event_name == 'workflow_run'
         run: python3 -I .github/scripts/verify_paper_publication.py
 
       - name: Install uv
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Sync dependencies (Python pinned via .python-version)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         working-directory: backend
         run: uv sync
 
       - name: Place paper orders from the OPEN book (Alpaca)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
+        if: ${{ steps.publication.outputs.authorized == 'true' }}
         working-directory: backend
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
@@ -61,7 +58,7 @@ jobs:
         run: PYTHONPATH=. uv run python scripts/paper_broker.py | tee "$GITHUB_WORKSPACE/broker_out.txt"
 
       - name: Slack the fills
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) && env.SLACK_WEBHOOK_URL != '' }}
+        if: ${{ always() && steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true' && env.SLACK_WEBHOOK_URL != '' }}
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
@@ -69,7 +66,7 @@ jobs:
             | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
 
       - name: Commit the equity curve (if changed)
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) }}
+        if: ${{ always() && steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true' }}
         run: |
           git add data/equity_curve.json 2>/dev/null || true
           if git diff --cached --quiet; then
