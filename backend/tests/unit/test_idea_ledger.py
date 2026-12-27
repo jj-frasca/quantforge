@@ -84,9 +84,20 @@ def test_the_published_ledger_matches_the_saved_results() -> None:
     assert (script.DOCS / "findings" / "IDEA-LEDGER.md").read_text() == script.build()
 
 
-def test_rate_pass_through_is_charged_once_even_after_early_failure() -> None:
+def test_quarantine_counts_the_attempt_without_loading_its_receipt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from pathlib import Path
+
+    read = Path.read_text
+
+    def checked(path: Path, *args: Any, **kwargs: Any) -> str:
+        assert "FINDING-446" not in path.parts
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", checked)
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
-    assert "| 0.4408 | 0.44 | Rejected |" in ledger
-    assert "0.3362" in ledger and "0.05 / 179" in ledger
+    assert "| 1 | withheld | withheld | Quarantined |" in ledger
     assert "139 ideas in 179 settings" in ledger
+    assert "one executed trial" in ledger

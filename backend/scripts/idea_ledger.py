@@ -116,35 +116,8 @@ def build(docs: Path = DOCS) -> str:
                 confirm=json.loads(confirmed.read_text()) if confirmed.exists() else None,
             )
         )
-    # ADR-518 opened both windows together, regardless of the early result.
-    receipt = docs / "evidence/FINDING-446/result.json"
-    rate = json.loads(receipt.read_text())
-    if rate["protocol"] != "ADR-518" or rate["supported"]:
-        raise ValueError("expected the closed ADR-518 receipt")
-
-    def joint(key: str) -> float:
-        return max(float(rate[key]["comparisons"][control]["p"]) for control in ("market", "equal"))
-
-    name = "rate_sensitivity"
-    batches.append(
-        Batch(
-            title="Short-rate sensitivity",
-            protocol="../adr/ADR-518-industry-short-rate-sensitivity.md",
-            reasons={name: "Industries may pass funding changes through with a delay."},
-            screen={
-                "results": [{"name": name, "family": name, "p": joint("early")}],
-                "survivors": [],
-                "paired_late": {name: joint("late")},
-            },
-            confirm=None,
-        )
-    )
-    note = (
-        "ADR-518 opened both historical windows together. Its later p covers one setting. "
-        f"The larger pooled p was {joint('pooled'):.4f} against 0.05 / {rate['settings']}. "
-        "Both comparisons and both windows had to pass."
-    )
-    return render(batches, note=note)
+    # Metadata only. Never load the quarantined receipt, even for counts.
+    return render(batches, include_rate_attempt=True)
 
 
 if __name__ == "__main__":

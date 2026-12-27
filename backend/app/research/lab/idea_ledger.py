@@ -27,8 +27,6 @@ class Line:
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
-    if name in batch.screen.get("paired_late", {}):
-        return "Rejected", batch.screen["paired_late"][name]
     if name in batch.screen.get("overturned", ()):
         return "Supported once, then failed a stricter test", None
     if name in batch.screen.get("supported", ()):
@@ -61,9 +59,18 @@ def lines(batch: Batch) -> list[Line]:
     return out
 
 
-def render(batches: Sequence[Batch], *, note: str = "") -> str:
+def render(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> str:
     ideas = sum(len(batch.reasons) for batch in batches)
     settings = sum(len(batch.screen["results"]) for batch in batches)
+    note = ""
+    if include_rate_attempt:
+        ideas += 1
+        settings += 1
+        note = (
+            "[ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and "
+            "one executed trial. Its evidence is quarantined pending source qualification. "
+            "No performance comparison, screen decision or promotion is permitted."
+        )
     parts = [
         "# Idea ledger",
         "",
@@ -107,5 +114,19 @@ def render(batches: Sequence[Batch], *, note: str = "") -> str:
             f"| {row.idea.replace('_', ' ')} | {row.reason} | {row.settings} | {row.screen_p:.4f} | "
             f"{'' if row.confirm_p is None else f'{row.confirm_p:.2f}'} | {row.outcome} |"
             for row in rows
+        ]
+    if include_rate_attempt:
+        parts.append(
+            "| [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) "
+            "| 1 | 1 | withheld | ineligible |"
+        )
+        tables += [
+            "",
+            "## Short-rate sensitivity",
+            "",
+            "| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |",
+            "|---|---|---|---|---|---|",
+            "| rate sensitivity | Industries may pass funding changes through with a delay. "
+            "| 1 | withheld | withheld | Quarantined |",
         ]
     return "\n".join([*parts, *tables]) + "\n"
