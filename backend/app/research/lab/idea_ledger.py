@@ -27,6 +27,8 @@ class Line:
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
+    if name in batch.screen.get("paired_late", {}):
+        return "Rejected", batch.screen["paired_late"][name]
     if name in batch.screen.get("overturned", ()):
         return "Supported once, then failed a stricter test", None
     if name in batch.screen.get("supported", ()):
@@ -59,14 +61,18 @@ def lines(batch: Batch) -> list[Line]:
     return out
 
 
-def render(batches: Sequence[Batch]) -> str:
+def render(batches: Sequence[Batch], *, note: str = "") -> str:
+    ideas = sum(len(batch.reasons) for batch in batches)
+    settings = sum(len(batch.screen["results"]) for batch in batches)
     parts = [
         "# Idea ledger",
         "",
         "Every idea fixed in advance, with what happened to it. Built by "
         "`scripts/idea_ledger.py` from the saved results; do not edit by hand.",
         "",
-        "Each batch is screened on data to 1999. At most five ideas go on to one test on data "
+        f"This ledger counts {ideas} ideas in {settings} settings.",
+        "",
+        "Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data "
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
         "0.05 after adjusting for the number of ideas tested there. Some had one test on their "
         "whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, "
@@ -75,6 +81,7 @@ def render(batches: Sequence[Batch]) -> str:
         "kind of adjustment. An idea that passed is called supported. It becomes a lead only after "
         "a new test against the S&P 500 that counts every idea tried.",
         "",
+        *([note, ""] if note else []),
         "| Batch | Ideas | Settings | Met the screen's limit | Leads |",
         "|---|---|---|---|---|",
     ]

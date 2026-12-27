@@ -82,3 +82,11 @@ def test_a_missing_idea_is_refused() -> None:
 
 def test_the_published_ledger_matches_the_saved_results() -> None:
     assert (script.DOCS / "findings" / "IDEA-LEDGER.md").read_text() == script.build()
+
+
+def test_rate_pass_through_is_charged_once_even_after_early_failure() -> None:
+    ledger = script.build()
+    assert ledger.count("| rate sensitivity |") == 1
+    assert "| 0.4408 | 0.44 | Rejected |" in ledger
+    assert "0.3362" in ledger and "0.05 / 179" in ledger
+    assert "139 ideas in 179 settings" in ledger
