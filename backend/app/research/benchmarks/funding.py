@@ -56,14 +56,25 @@ def audit_funding(
 
 
 @dataclass(frozen=True)
+class ForwardSplit:
+    """Confirmed first session trading in new units, delivered before trading."""
+
+    event_id: str
+    share_class: str
+    effective: date
+    new_per_old: int
+
+
+@dataclass(frozen=True)
 class FundingPath:
-    """Complete closing instructions for one stable share class."""
+    """Raw closes and actual closing units, including confirmed splits (ADR-526)."""
 
     share_class: str
     prices: Mapping[date, Decimal]
     positions: Mapping[date, Decimal]
     settlements: Mapping[date, date | None]
     events: tuple[CashDividend, ...] = ()
+    splits: tuple[ForwardSplit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -90,12 +101,36 @@ class PortfolioFundingMark:
     equity: Decimal
 
 
+def _split_ratios(path: FundingPath, dates: tuple[date, ...]) -> dict[date, int]:
+    """Keep each ordinary dividend on a constant basis across its ex-date."""
+    if not path.splits:
+        return {}
+    seen = {event.event_id for event in path.events}
+    eligible = set(dates[1:]).difference(event.ex for event in path.events)
+    ratios: dict[date, int] = {}
+    for split in path.splits:
+        if split.share_class != path.share_class:
+            raise ValueError("split must match the share class")
+        if not split.event_id.strip() or split.event_id in seen:
+            raise ValueError("split identity must be present and unique")
+        if split.effective not in eligible:
+            raise ValueError("expected a unique nonopening split session without an ex-dividend")
+        if type(split.new_per_old) is not int or split.new_per_old <= 1:
+            raise ValueError("expected a whole forward split ratio above one")
+        seen.add(split.event_id)
+        eligible.remove(split.effective)
+        ratios[split.effective] = split.new_per_old
+    return ratios
+
+
 def _holding_marks(
     path: FundingPath, dates: tuple[date, ...], fee_rate: Decimal
 ) -> tuple[HoldingMark, ...]:
     share_class, prices, positions = path.share_class, path.prices, path.positions
     if tuple(prices) != dates or any(not p.is_finite() or p <= 0 for p in prices.values()):
         raise ValueError("positive raw prices must cover the ordered calendar")
+    ratios = _split_ratios(path, dates)
+    # Each ex-date uses prior raw units. Once earned, the claim is in dollars.
     dividends = dividend_ledger(share_class, dates, positions, path.events)
     sessions = set(dates)
     pending = dict(path.settlements)
@@ -108,6 +143,11 @@ def _holding_marks(
         for dividend in dividends:
             day = dividend.session
             units = positions[day]
+            if day in ratios:
+                if settled != previous:
+                    raise ValueError(f"unsettled purchase at split on {day}")
+                previous *= ratios[day]
+                settled = previous
             change = units - previous
             amount = abs(change) * prices[day]
             fee = amount * fee_rate
