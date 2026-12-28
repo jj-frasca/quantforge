@@ -8,7 +8,12 @@ from collections import defaultdict
 from datetime import date, timedelta
 from typing import Any
 
-from app.research.equity.facts import annual_series, latest_period_end, trailing_year
+from app.research.equity.facts import (
+    annual_series,
+    annual_span,
+    latest_period_end,
+    trailing_periods,
+)
 from app.research.equity.scenario import DossierInputs
 
 _CHARGE = "IncomeTaxExpenseBenefit"
@@ -83,20 +88,45 @@ def known_by(
 
 def _shared_period(
     facts: dict[str, Any], paid: str, latest_end: date
-) -> tuple[str, str, float, float] | None:
+) -> tuple[str, str, float, float, str | None] | None:
     try:
-        both = trailing_year(facts, _CHARGE, latest_end), trailing_year(facts, paid, latest_end)
-        return latest_end.isoformat(), "last 12 months", *both
+        charge = trailing_periods(facts, _CHARGE, latest_end)
+        payment = trailing_periods(facts, paid, latest_end)
+        if charge.annual == payment.annual and charge.interim == payment.interim:
+            first, last = charge.annual
+            if charge.interim is None:
+                return latest_end.isoformat(), "last 12 months", charge.value, payment.value, None
+            (start, _), (prior, prior_end) = charge.interim
+            if (
+                start - last == timedelta(days=1)
+                and prior == first
+                and first <= prior_end < last < start <= latest_end
+            ):
+                return latest_end.isoformat(), "last 12 months", charge.value, payment.value, None
     except ValueError:
         pass
     try:
         charges, payments = annual_series(facts, _CHARGE), annual_series(facts, paid)
     except ValueError:
         return None
-    end = max(charges.keys() & payments.keys(), default=None)
+    shared = charges.keys() & payments.keys()
+    end = max((d for d in shared if d <= latest_end.isoformat()), default=None)
     if end is None or date.fromisoformat(end) < latest_end - _RECENT:
         return None
-    return end, "last full year with both", charges[end].value, payments[end].value
+    try:
+        close = date.fromisoformat(end)
+        span = annual_span(facts, _CHARGE, close, charges[end])
+        if span != annual_span(facts, paid, close, payments[end]):
+            return None
+    except ValueError:
+        return None
+    return (
+        end,
+        "last full year with both",
+        charges[end].value,
+        payments[end].value,
+        span[0].isoformat(),
+    )
 
 
 def tax_gap(
@@ -107,9 +137,10 @@ def tax_gap(
     found = [p for tag in _PAID if (p := _shared_period(facts, tag, latest_end))]
     if not found:
         return {"not_found": "no recent period has both figures; read the cash flow statement"}
-    end, basis, charge, paid = max(found, key=lambda p: p[0])
+    end, basis, charge, paid, start = max(found, key=lambda p: p[0])
     return {
         "basis": basis,
+        **({"period_start": start} if start else {}),
         "period_end": end,
         "charge": charge / _MILLION,
         "paid": paid / _MILLION,

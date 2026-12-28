@@ -87,16 +87,37 @@ def trailing_year(facts: dict[str, Any], tag: str, latest_end: date) -> float:
 
     Refuses rather than guess when the parts are missing, ambiguous or on different bases.
     """
+    return trailing_periods(facts, tag, latest_end).value
+
+
+class TrailingPeriods(NamedTuple):
+    value: float
+    annual: tuple[date, date]
+    interim: tuple[tuple[date, date], tuple[date, date]] | None = None
+
+
+def annual_span(facts: dict[str, Any], tag: str, end: date, year: FiledFigure) -> tuple[date, date]:
+    """Validate the winning accession even when a caller uses an annual fallback."""
+    filed = [
+        r
+        for r in _rows(facts, tag)
+        if "start" in r and r["accn"] == year.accession and _span(r)[1] == end
+    ]
+    span, _ = _only([r for r in filed if _is_full_year(r)], f"full year of {tag}")
+    return span
+
+
+def trailing_periods(facts: dict[str, Any], tag: str, latest_end: date) -> TrailingPeriods:
+    """Return the value and its annual, current and comparative dates (ADR-523)."""
     annual = annual_series(facts, tag)
     if not annual:
         raise ValueError(f"no full year of {tag}")
     year_end = date.fromisoformat(list(annual)[-1])
     year = annual[year_end.isoformat()]
-    rows = [r for r in _rows(facts, tag) if "start" in r]
-    filed = [r for r in rows if r["accn"] == year.accession and _span(r)[1] == year_end]
-    _only([r for r in filed if _is_full_year(r)], f"full year of {tag}")
+    full = annual_span(facts, tag, year_end, year)
     if year_end == latest_end:
-        return year.value
+        return TrailingPeriods(year.value, full)
+    rows = [r for r in _rows(facts, tag) if "start" in r]
     current = [
         r for r in rows if _span(r)[1] == latest_end and abs(_span(r)[0] - year_end) <= _NEAR
     ]
@@ -122,4 +143,4 @@ def trailing_year(facts: dict[str, Any], tag: str, latest_end: date) -> float:
             f"{tag} for {span[0]} to {span[1]} was restated from {before[-1]} to {prior},"
             " but the full year was not"
         )
-    return year.value + to_date - prior
+    return TrailingPeriods(year.value + to_date - prior, full, ((start, end), span))

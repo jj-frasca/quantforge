@@ -295,3 +295,79 @@ def test_check_command_prints_and_writes_nothing(tmp_path, capsys):
 def test_check_command_refuses_another_companys_filing_list(tmp_path):
     with pytest.raises(SystemExit, match="different companies"):
         main(_saved(tmp_path, cik=8))
+
+
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_check_refuses_same_end_tax_periods_with_distinct_starts(tmp_path, capsys, ambiguous):
+    argv = _saved(tmp_path)
+    paid = [_year(30e6) | {"start": "2025-01-08"}]
+    if ambiguous:
+        paid.append(_year(30e6))
+    Path(argv[1]).write_text(
+        json.dumps(_facts(IncomeTaxExpenseBenefit=[_year(90e6)], IncomeTaxesPaidNet=paid))
+    )
+    main(argv)
+    assert "not_found" in json.loads(capsys.readouterr().out)["tax"]
+
+
+def _tax_periods(start="2026-01-01", prior="2025-01-01", prior_end="2025-06-30"):
+    return [
+        _year(60e6),
+        _row(prior_end, 30e6, prior, "2026-08-01") | {"accn": "q"},
+        _row("2026-06-30", 10e6, start, "2026-08-01") | {"accn": "q"},
+    ]
+
+
+@pytest.mark.parametrize(
+    "changed,both",
+    [
+        ({"prior_end": "2025-07-01"}, False),
+        ({"start": "2026-01-02"}, False),
+        ({"start": "2026-01-02"}, True),
+        ({"start": "2025-12-31"}, True),
+        ({"prior": "2025-01-02"}, True),
+    ],
+)
+def test_unmatched_or_broken_interim_legs_use_valid_annual_only(changed, both):
+    facts = _facts(
+        IncomeTaxExpenseBenefit=_tax_periods(**changed) if both else _tax_periods(),
+        IncomeTaxesPaidNet=_tax_periods(**changed),
+    )
+    listed = _submissions(("10-Q", "2026-06-30", "2026-08-01", ""), ANNUAL)
+    gap = tax_gap(facts, listed, MODEL)
+    assert gap["basis"] == "last full year with both"
+    assert (gap["period_start"], gap["period_end"]) == ("2025-01-01", "2025-12-31")
+    assert gap["charge"] == gap["paid"] == 60
+
+
+def test_tax_fallback_never_uses_a_period_beyond_submissions():
+    future = [_year(50e6, 2026)]
+    facts = _facts(IncomeTaxExpenseBenefit=future, IncomeTaxesPaidNet=future)
+    assert "not_found" in tax_gap(facts, _submissions(ANNUAL), MODEL)
+
+
+def test_tax_accepts_duplicate_53_week_year_and_keeps_filing_cutoff():
+    rows = [
+        _row("2026-01-03", 60e6, "2024-12-29"),
+        _row("2026-01-03", 60e6, "2024-12-29"),
+        _row("2025-06-28", 30e6, "2024-12-29", "2026-08-01") | {"accn": "q"},
+        _row("2026-07-04", 10e6, "2026-01-04", "2026-08-01") | {"accn": "q"},
+    ]
+    later = rows[-1] | {"filed": "2026-09-01", "val": 99e6, "accn": "later"}
+    raw = _facts(IncomeTaxExpenseBenefit=rows, IncomeTaxesPaidNet=[*rows, later])
+    listed = _submissions(("10-Q", "2026-07-04", "2026-08-01", ""))
+    facts, filings, _ = known_by(raw, listed, date(2026, 8, 1))
+    gap = tax_gap(facts, filings, MODEL)
+    assert gap["basis"] == "last 12 months"
+    assert gap["charge"] == gap["paid"] == 40
+
+
+def test_future_year_cannot_be_used_as_the_base_of_a_trailing_pair():
+    rows = [
+        _year(60e6),
+        _row("2025-09-30", 20e6, "2026-01-01") | {"accn": "q"},
+        _row("2024-09-30", 15e6, "2025-01-01") | {"accn": "q"},
+    ]
+    facts = _facts(IncomeTaxExpenseBenefit=rows, IncomeTaxesPaidNet=rows)
+    listed = _submissions(("10-Q", "2025-09-30", "2025-11-01", ""))
+    assert "not_found" in tax_gap(facts, listed, MODEL)
