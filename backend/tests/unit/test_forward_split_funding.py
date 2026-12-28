@@ -1,8 +1,9 @@
 """ADR-526: split the units before funding the closing trade."""
 
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal as D
+from typing import Any
 
 import pytest
 from hypothesis import given
@@ -114,10 +115,12 @@ def test_pending_purchase_cannot_cross_split(due: date | None) -> None:
         {"new_per_old": 1},
         {"new_per_old": 1.5},
         {"effective": BUY},
+        {"effective": datetime(2024, 6, 5, 16)},
         {"effective": date(2024, 6, 8)},
     ],
 )
-def test_invalid_split_refused(change: dict[str, object]) -> None:
+def test_invalid_split_refused(change: dict[str, Any]) -> None:
+    # Malformed runtime values include a non-integer ratio outside the declared type.
     p = path()
     with pytest.raises(ValueError, match="split"):
         f.minimum_opening_cash(DAYS, [replace(p, splits=(replace(p.splits[0], **change),))], FEE)
@@ -157,3 +160,48 @@ def test_sequential_splits_compound_only_in_the_affected_class() -> None:
     marks = f.audit_portfolio_funding(DAYS, [p, b], D("40.04"), FEE)
     assert all(mark.equity == 40 for mark in marks)
     assert [row.settled_units for row in marks[-1].holdings] == [6, 2]
+
+
+def test_padded_split_replay_cannot_create_an_extra_sale() -> None:
+    p = path()
+    replay = replace(p.splits[0], event_id=" s ", effective=SALE)
+    dividend = CashDividend(" s ", "A", "ordinary_usd", DELIVERY, DELIVERY, END, END, D(1))
+    for case in (replace(p, splits=(*p.splits, replay)), replace(p, events=(dividend,))):
+        with pytest.raises(ValueError, match="unpadded"):
+            f.audit_portfolio_funding(DAYS, [case], CASH, FEE)
+
+
+def test_intraday_labels_cannot_clear_delivery_on_the_split_date() -> None:
+    days: tuple[date, ...] = (
+        datetime(2024, 6, 3, 16),
+        datetime(2024, 6, 4, 9),
+        datetime(2024, 6, 4, 16),
+        datetime(2024, 6, 6, 16),
+        datetime(2024, 6, 7, 16),
+    )
+    p = path()
+    case = replace(
+        p,
+        prices=dict(zip(days, p.prices.values(), strict=True)),
+        positions=dict(zip(days, p.positions.values(), strict=True)),
+        settlements={days[0]: days[1], days[3]: days[4]},
+        splits=(replace(p.splits[0], effective=days[2]),),
+    )
+    with pytest.raises(ValueError, match="date-only"):
+        f.minimum_opening_cash(days, [case], FEE)
+
+
+def test_fractional_split_delivery_refused_before_a_residual_sale() -> None:
+    qty = map(D, ("1.25", "1.25", "2.5", "2", "2"))
+    p = replace(path(), positions=dict(zip(DAYS, qty, strict=True)))
+    with pytest.raises(ValueError, match="fractional split"):
+        f.audit_portfolio_funding(DAYS, [p], CASH, FEE)
+
+
+def test_fractional_holding_can_receive_whole_split_delivery() -> None:
+    qty = map(D, ("1.5", "1.5", "3", "2", "2"))
+    p = replace(path(), positions=dict(zip(DAYS, qty, strict=True)))
+    marks = f.audit_portfolio_funding(DAYS, [p], D("15.015"), FEE)
+    assert marks[2].holdings[0].settled_units == 3
+    assert marks[2].fee == 0
+    assert marks[-1].cash == D("4.995")

@@ -105,21 +105,25 @@ def _split_ratios(path: FundingPath, dates: tuple[date, ...]) -> dict[date, int]
     """Keep each ordinary dividend on a constant basis across its ex-date."""
     if not path.splits:
         return {}
+    if any(type(day) is not date for day in dates):
+        raise ValueError("split funding requires date-only sessions")
     seen = {event.event_id for event in path.events}
     eligible = set(dates[1:]).difference(event.ex for event in path.events)
     ratios: dict[date, int] = {}
     for split in path.splits:
         if split.share_class != path.share_class:
             raise ValueError("split must match the share class")
-        if not split.event_id.strip() or split.event_id in seen:
-            raise ValueError("split identity must be present and unique")
-        if split.effective not in eligible:
+        if split.event_id in seen:
+            raise ValueError("split identity must be unique")
+        if type(split.effective) is not date or split.effective not in eligible:
             raise ValueError("expected a unique nonopening split session without an ex-dividend")
         if type(split.new_per_old) is not int or split.new_per_old <= 1:
             raise ValueError("expected a whole forward split ratio above one")
         seen.add(split.event_id)
         eligible.remove(split.effective)
         ratios[split.effective] = split.new_per_old
+    if any(not isinstance(key, str) or not key or key != key.strip() for key in seen):
+        raise ValueError("split paths require nonempty unpadded event identities")
     return ratios
 
 
@@ -147,6 +151,8 @@ def _holding_marks(
                 if settled != previous:
                     raise ValueError(f"unsettled purchase at split on {day}")
                 previous *= ratios[day]
+                if previous != previous.to_integral_value():
+                    raise ValueError("fractional split delivery requires separate terms")
                 settled = previous
             change = units - previous
             amount = abs(change) * prices[day]
