@@ -16,7 +16,8 @@ both growth and margin, 15 of 36 shortlisted companies still pass in every versi
 [FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md) and
 [FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md). After every later check, four are
 left, and H&R Block has the most room for error. None is a buy yet. See
-[FINDING-511](../findings/FINDING-511-four-companies-left-after-every-check.md).
+[FINDING-511](../findings/FINDING-511-four-companies-left-after-every-check.md). LKQ came later and has
+not been through all of those checks.
 
 **Most survivors do not earn much on new money.** I compared nine of them with rivals and kept three to follow, none of them a buy today. See
 [FINDING-420](../findings/FINDING-420-do-the-survivors-earn-on-new-money.md).
@@ -443,6 +444,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Envista](NVST-2026-12-23/README.md) | 2026-12-23 | $23.54 | +11.0 % | $24 | Watch; profit recovering, but China's price cuts are still to come; −11 to +2 % if they are not made up | February 2027 |
 | [BellRing Brands](BRBR-2026-12-24/README.md) | 2026-12-24 | $17.72 | +10.1 % | $18 | Worth watching near $13; heavy debt and three customers with 74 % of sales, −19 % to −11 % if the price fight in protein shakes goes on | February 2027 |
 | [Simply Good Foods](SMPL-2026-12-24/README.md) | 2026-12-24 | $13.47 | +4.3 % | $11 | Cheap for a reason, better near $9 to $11; sales are about to fall 13 % to 17 %, −21 % to −14 % if Quest shrinks as Atkins has | Early January 2027 |
+| [LKQ](LKQ-2026-12-28/README.md) | 2026-12-28 | $19.12 | +15.1 % | $22 | Watch closely, not a buy yet; its European business broke after a computer change while a rival's grew, −10 % to 0 % if it does not recover | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 

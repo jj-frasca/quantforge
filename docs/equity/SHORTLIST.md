@@ -1,6 +1,6 @@
 # Shortlist
 
-**41 of 412 companies pass both tests.** This page is made by a program from the
+**42 of 413 companies pass both tests.** This page is made by a program from the
 [dossiers](README.md). Do not edit it by hand.
 
 A company is listed when:
@@ -10,17 +10,17 @@ A company is listed when:
    the money over three years.
 
 **The stress file does not include the bear case.** It holds one trend that could break the base case. The bear
-case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 41 stay above
+case is usually worse, and for a company with debt it can be a total loss. Only 5 of the 42 stay above
 −10 % a year in every case, bear included. The last return column shows the worst of all cases.
 
 **Many base cases assume a better margin than the company usually earns.** An unusually good margin mostly fades
 within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)). The third column works out
 the base case again with the margin ending halfway between today's and the company's five-year average. Only
-17 of the 37 companies with five years of figures still return 10 % a year.
+18 of the 38 companies with five years of figures still return 10 % a year.
 
 **Later checks found faults in many of these pages.** The published figures stay as they were. The fourth column applies
 every fault recorded in a file together with the lower margin, and gives the base return and the worst stress return
-([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 14 of the 38 with enough figures still pass both tests.
+([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)). Only 15 of the 39 with enough figures still pass both tests.
 They are in bold. Start with those. This is a strict reading: it counts amounts that may never be paid. It cannot count risks that
 nobody can size, so read the page's second check too.
 
@@ -75,6 +75,7 @@ Prices are those on each dossier's date. The smallest loss in any case comes fir
 | [Blackbaud](BLKB-2026-12-23/README.md) | $47.08 | +16.8 % | −4.8 % | −6.6 % / −7.4 % | −5.6 % | −25.7 % | $56 | Wait for February; −5.6 % if price rises stop, after a debt-funded buyback of 18 % |
 | [Crocs](CROX-2026-12-23/README.md) | $157.59 | +11.0 % | +15.0 % | **+11.0 % / +4.0 %** | +4.0 % | −26.1 % | $162 | Watch demand. Stagnation would yield 3.91% after costs |
 | [PVH](PVH-2026-12-23/README.md) | $89.01 | +16.9 % | +8.5 % | +5.5 % / −13.7 % | −9.3 % | −26.9 % | $107 | Worth watching; fair price if sales stop falling and savings last; −14 % in the stress case if supplier-finance bills count as debt |
+| [LKQ](LKQ-2026-12-28/README.md) | $19.12 | +15.1 % | +19.0 % | **+15.1 % / −9.7 %** | −9.7 % | −37.1 % | $22 | Watch closely, not a buy yet; its European business broke after a computer change while a rival's grew, −10 % to 0 % if it does not recover |
 | [Bright Horizons](BFAM-2026-12-23/README.md) | $48.08 | +13.9 % | +12.3 % | **+12.3 % / −10.0 %** | −10.0 % | −37.2 % | $53 | Wait; claims from nursery abuse cases cannot be sized, and the regulator found more breaches in September |
 | [Wix.com](WIX-2026-12-23/README.md) | $60.54 | +29.7 % | not known | not known | −7.4 % | −56.6 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints |
 | [Progress Software](PRGS-2026-12-23/README.md) | $29.52 | +14.1 % | +17.2 % | **+14.1 % / −8.3 %** | −8.3 % | −100.0 % | $33 | Wait for results; debt makes a slow decline −8 % |
