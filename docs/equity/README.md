@@ -447,6 +447,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [LKQ](LKQ-2026-12-28/README.md) | 2026-12-28 | $19.12 | +15.1 % | $22 | Watch closely, not a buy yet; its European business broke after a computer change while a rival's grew, −10 % to 0 % if it does not recover | February 2027 |
 | [UFP Industries](UFPI-2026-12-28/README.md) | 2026-12-28 | $72.83 | +7.6 % | $68 | Sound company at a fair price, better near $60 to $68; more cash than debt, but freight costs are eating its growth, −8 % to −4 % if that lasts | Late February 2027 |
 | [Flowers Foods](FLO-2026-12-28/README.md) | 2026-12-28 | $5.08 | +2.5 % | $4 | Avoid for now; bread volumes down 7 %, dividend almost gone and banks holding security, −72 % to −33 % if volumes keep falling | February 2027 |
+| [Owens Corning](OC-2026-12-28/README.md) | 2026-12-28 | $130.92 | +2.8 % | $107 | Strong company, not cheap yet; better near $107; shingle volumes down 17 % in a market down 13 %, −22 % to −14 % if roofing recovers only half way | Late February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
