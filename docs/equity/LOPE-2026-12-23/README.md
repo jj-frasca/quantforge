@@ -111,6 +111,9 @@ These come from the data files behind the Urban Institute's charts: [graduate](h
 No input changes. Sources: [Urban Institute, 15 December](https://www.urban.org/urban-wire/federal-data-indicates-student-borrowing-down-13-percent-fall) and
 [National Student Clearinghouse](https://www.studentclearinghouse.org/news/total-higher-ed-enrollment-holds-steady-in-preliminary-fall-enrollment-trends-report/). The final student count is due in January 2027.
 
+**Added 2026-12-28: online growth is slowing.** It went from 10.1 % in June 2025 to 7.1 % in September 2026. Most listed rivals slowed more, but Walden still grows about
+13 % ([FINDING-515](../../findings/FINDING-515-grand-canyon-is-slowing-and-walden-is-not.md)). At this pace it would fall just below the 6 % mark above by March 2027. No input changed.
+
 ## Can GCU pay?
 
 Added 2026-12-24, after the peer agent found GCU's published accounts.
