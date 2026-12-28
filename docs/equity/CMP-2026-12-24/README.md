@@ -34,6 +34,8 @@ Compass Minerals digs road salt from the largest underground salt mine in the wo
 
 - **It owes $778M and holds $19M of cash.** That is almost as much as the shares are worth, $857M.
 - **Its $650M of notes pay 8 % and fall due in 2030.** Another $128M falls due in 2028 and 2029.
+  **Updated 2026-12-28:** on 23 December it extended its $325M credit line from 2028 to January 2032. It says nothing it has borrowed falls due before 2029.
+  The line ends early if the 8 % notes are still unpaid 91 days before they fall due. No input changed.
 - **Interest took more than two-thirds of 2026 cash before interest,** even without the tax settlement.
 - **I count $40M of other claims:** tax positions that may be disputed, equipment leases and clean-up costs that insurance does not cover.
 - **Winter decides sales.** About two-thirds of road salt is sold from November to March.
@@ -91,5 +93,7 @@ Minerals Technologies is better in the base and bull cases. Neither is cheap eno
 **Next review:** early February 2027, with first-quarter results and news of the mine.
 
 ## Sources
+
+Credit line: 8-K of 2026-12-28, 0001227654-26-000110.
 
 Annual report and results release of November 2026 (SEC). The finance chief's cash forecast and the mine's restart come from the [earnings call](https://www.fool.com/earnings/call-transcripts/2026/11/24/compass-minerals-cmp-q4-2026-earnings-call-transcript/), which I read only in part.
