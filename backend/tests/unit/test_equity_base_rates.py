@@ -183,6 +183,7 @@ def test_pages_admit_a_base_case_that_few_similar_companies_matched() -> None:
     docs = Path(__file__).resolve().parents[3] / "docs"
     saved = gzip.decompress((docs / "evidence/ADR-492/windows.json.gz").read_bytes())
     windows = [Window(*row) for row in json.loads(saved)]
+    by_band = {b: [w for w in windows if b[0] <= w.start_margin < b[1]] for b in BANDS}
     silent = []
     for path in sorted((docs / "equity").glob("*/inputs.json")):
         inputs = DossierInputs.model_validate_json(path.read_text())
@@ -190,7 +191,8 @@ def test_pages_admit_a_base_case_that_few_similar_companies_matched() -> None:
         if inputs.years != 3 or not in_range or "base" not in inputs.cases:
             continue
         ratio = case_ratio(inputs, "base")
-        share = share_at_least(windows, inputs.current_margin, ratio).share
+        band = next(b for b in BANDS if b[0] <= inputs.current_margin < b[1])
+        share = share_at_least(by_band[band], inputs.current_margin, ratio).share
         page = path.with_name("README.md").read_text()
         if share < 0.35 and "similar compan" not in page and "FINDING-414" not in page:
             silent.append((path.parent.name, round(ratio, 2), round(share, 2)))
