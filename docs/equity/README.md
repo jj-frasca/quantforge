@@ -445,6 +445,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [BellRing Brands](BRBR-2026-12-24/README.md) | 2026-12-24 | $17.72 | +10.1 % | $18 | Worth watching near $13; heavy debt and three customers with 74 % of sales, −19 % to −11 % if the price fight in protein shakes goes on | February 2027 |
 | [Simply Good Foods](SMPL-2026-12-24/README.md) | 2026-12-24 | $13.47 | +4.3 % | $11 | Cheap for a reason, better near $9 to $11; sales are about to fall 13 % to 17 %, −21 % to −14 % if Quest shrinks as Atkins has | Early January 2027 |
 | [LKQ](LKQ-2026-12-28/README.md) | 2026-12-28 | $19.12 | +15.1 % | $22 | Watch closely, not a buy yet; its European business broke after a computer change while a rival's grew, −10 % to 0 % if it does not recover | February 2027 |
+| [UFP Industries](UFPI-2026-12-28/README.md) | 2026-12-28 | $72.83 | +7.6 % | $68 | Sound company at a fair price, better near $60 to $68; more cash than debt, but freight costs are eating its growth, −8 % to −4 % if that lasts | Late February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
