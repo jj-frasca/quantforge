@@ -477,3 +477,99 @@ def test_a_loan_that_already_matured_is_refused() -> None:
     old = {**SIMPLE, "matures": "2026-11-30", "at_maturity": "refinanced", "next_rate": 0.05}
     with pytest.raises(ValueError, match="matured before the price date"):
         _plan([BANK], [old], 5)
+
+
+FEE = {
+    "facility_id": "2024 revolver",
+    "commitment": 700,
+    "other_usage": 100,
+    "rate": 0.0025,
+    "day_basis": 360,
+    "expires": SIMPLE["matures"],
+    "source": SOURCE,
+    "rate_excludes_fee": True,
+    "scenario": "Hold draw, facility usage and pricing flat.",
+}
+
+
+def test_unused_fee_reconciles_face_draw_without_changing_borrowed_principal() -> None:
+    loan = {**SIMPLE, "book_difference": -3, "commitment_fee": FEE}
+    debt = _item("bank loan", "debt", 97)
+    fee = 500 * 0.0025 * 1096 / 360 / 3
+    found = _plan([debt], [loan], 5 + fee)["interest"]
+    assert found["average_commitment_fee"] == pytest.approx(fee)
+    assert found["principal_listed"] == 100
+    assert found["average_before_hedges"] == 5
+    with pytest.raises(ValueError, match="loans average"):
+        _plan([debt], [loan], 5)
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ({"source": {**SOURCE, "filed": "2026-12-25"}}, "filed after"),
+        ({"rate_excludes_fee": False}, "must exclude"),
+        ({"other_usage": 601}, "usage exceeds"),
+        ({"expires": "2030-12-31"}, "expire at maturity"),
+        ({"rate": -0.01}, "rate"),
+        ({"day_basis": 366}, "day_basis"),
+        ({"scenario": " "}, "scenario"),
+    ],
+)
+def test_fee_requires_consistent_dated_terms(change: dict[str, Any], error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        _plan([BANK], [{**SIMPLE, "commitment_fee": {**FEE, **change}}], 5)
+
+
+def test_fee_is_not_repeated_across_loans() -> None:
+    loan = {**SIMPLE, "commitment_fee": FEE}
+    with pytest.raises(ValueError, match="duplicate facility"):
+        _plan([BANK, _item("other", "debt", 100)], [loan, {**loan, "id": "other"}], 10)
+
+
+def test_fee_stops_at_repayment_and_cannot_roll_into_replacement() -> None:
+    expires = "2027-12-24"
+    loan = {
+        **SIMPLE,
+        "matures": expires,
+        "at_maturity": "repaid",
+        "commitment_fee": {**FEE, "expires": expires, "day_basis": 365},
+    }
+    result = _plan([BANK], [loan], 5 * 365 / 1096 + 1.25 / 3)
+    assert result["interest"]["average_commitment_fee"] == pytest.approx(1.25 / 3)
+    with pytest.raises(ValueError, match="refinanced commitment"):
+        _plan([BANK], [{**loan, "at_maturity": "refinanced", "next_rate": 0.06}], 6)
+
+
+def test_fee_on_hedged_draw_is_taxed_once_even_at_horizon_maturity() -> None:
+    end = "2029-12-24"
+    fee = {**FEE, "commitment": 1600, "expires": end}
+    loan = {**LOAN, "matures": end, "commitment_fee": fee}
+    hedge_days = (date(2027, 12, 31) - date(2026, 12, 24)).days
+    expected = (60 - 12 * hedge_days / 1096 + 500 * 0.0025 * 1096 / 360 / 3) * 0.75
+    assert _loan_run(loan, expected)["interest"]["average_after_tax"] == pytest.approx(expected)
+
+
+def test_absent_and_zero_fees_have_distinct_disclosure() -> None:
+    assert "average_commitment_fee" not in _plan([BANK], [SIMPLE], 5)["interest"]
+    for fee in ({**FEE, "commitment": 200}, {**FEE, "rate": 0}):
+        result = _plan([BANK], [{**SIMPLE, "commitment_fee": fee}], 5)
+        assert result["interest"]["average_commitment_fee"] == 0
+
+
+@given(st.integers(0, 599), st.integers(1, 100))
+def test_fee_falls_with_usage_by_the_charge_on_one_more_million(used: int, bp: int) -> None:
+    def annual(other: int) -> float:
+        fee = {**FEE, "rate": bp / 10000, "other_usage": other}
+        expected = (600 - other) * bp * 1096 / (10000 * 360 * 3)
+        found = _plan([BANK], [{**SIMPLE, "commitment_fee": fee}], 5 + expected)
+        return float(found["interest"]["average_commitment_fee"])
+
+    assert annual(used) - annual(used + 1) == pytest.approx(bp * 1096 / (10000 * 360 * 3))
+
+
+def test_facility_identity_uses_ledger_name_rules() -> None:
+    first = {**SIMPLE, "commitment_fee": FEE}
+    other = {**SIMPLE, "id": "second", "commitment_fee": {**FEE, "facility_id": "2024 REVOLVER "}}
+    with pytest.raises(ValueError, match="duplicate facility"):
+        _plan([BANK, _item("second", "debt", 100)], [first, other], 12.54)

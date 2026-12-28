@@ -21,7 +21,8 @@ Capital prints each year's profit and capital, and the return on money added sin
 With --show-defaults, stderr lists missing debt and amortization. One observed debt
 component suppresses the debt warning even if other borrowings are missing (FINDING-471).
 Ledger checks the page's ledger.json, an itemised list of cash, debt and claims, against the
-inputs (ADR-512); it writes nothing.
+inputs (ADR-512). For a fixed drawn facility, commitment_fee reports the average
+annual unused fee separately and includes it before tax (ADR-524). No files are written.
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
 """
 

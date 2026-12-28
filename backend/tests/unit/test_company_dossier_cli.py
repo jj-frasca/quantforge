@@ -283,3 +283,40 @@ def test_ledger_command_prints_the_summary_and_writes_nothing(tmp_path, capsys):
     _save_ledger(source, 49)
     with pytest.raises(SystemExit, match="the list has 49, the page has 50"):
         main(["ledger", str(source)])
+
+
+def test_ledger_command_reports_unused_fee_without_modifying_inputs(source, capsys):
+    raw = json.loads(source.read_text())
+    raw.update(debt=100, after_tax_interest=6)
+    source.write_text(json.dumps(raw))
+    _save_ledger(source, 0)
+    path = source.with_name("ledger.json")
+    ledger = json.loads(path.read_text())
+    debt = ledger["items"][1]
+    debt["amount"] = 100
+    fee = {
+        "facility_id": "revolver",
+        "commitment": 300,
+        "other_usage": 0,
+        "rate": 0.005,
+        "day_basis": 365,
+        "expires": "2029-01-01",
+        "source": debt["source"],
+        "rate_excludes_fee": True,
+        "scenario": "Unchanged utilization and fee tier",
+    }
+    loan = {
+        "id": "debt",
+        "principal": 100,
+        "fixed_rate": 0.05,
+        "matures": fee["expires"],
+        "commitment_fee": fee,
+    }
+    ledger["interest"] = {"tax_rate": 0, "why": "no shield", "loans": [loan]}
+    path.write_text(json.dumps(ledger))
+    main(["ledger", str(source)])
+    result = json.loads(capsys.readouterr().out)["interest"]
+    assert result["average_commitment_fee"] == 1
+    assert result["average_after_tax"] == 6
+    assert json.loads(source.read_text()) == raw
+    assert json.loads(path.read_text()) == ledger

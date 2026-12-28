@@ -7,6 +7,7 @@ import math
 from collections import Counter
 from collections.abc import Iterator
 from datetime import date
+from decimal import Decimal
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -104,6 +105,33 @@ class Hedge(_Strict):
     expires: date
 
 
+class CommitmentFee(_Strict):
+    """One drawn facility, with unchanged usage and pricing until termination."""
+
+    facility_id: str = Field(min_length=1, pattern=r"^\S")
+    commitment: float = Field(gt=0, strict=True)
+    other_usage: float = Field(ge=0, strict=True)
+    rate: float = Field(ge=0, strict=True)
+    day_basis: Literal[360, 365]
+    expires: date
+    source: Source
+    rate_excludes_fee: bool = Field(strict=True)
+    scenario: str = Field(min_length=1, pattern=r"\S")
+
+    def charge(self, principal: float, start: date, end: date) -> float:
+        if not self.rate_excludes_fee:
+            raise ValueError(f"{self.facility_id}: loan rate must exclude commitment fee")
+        if self.source.filed > start:
+            raise ValueError(f"{self.facility_id}: fee filed after the price date")
+        unused = (
+            Decimal(str(self.commitment)) - Decimal(str(principal)) - Decimal(str(self.other_usage))
+        )
+        if unused < 0:
+            raise ValueError(f"{self.facility_id}: usage exceeds commitment")
+        days = (min(self.expires, end) - start).days
+        return float(unused) * self.rate * days / self.day_basis
+
+
 class Loan(_Strict):
     id: str
     principal: float = Field(gt=0.0)
@@ -116,6 +144,7 @@ class Loan(_Strict):
     hedges: list[Hedge] = []
     at_maturity: Literal["repaid", "refinanced"] | None = None
     next_rate: float | None = None
+    commitment_fee: CommitmentFee | None = None
 
     @model_validator(mode="after")
     def _one_kind_of_rate(self) -> "Loan":
@@ -302,7 +331,21 @@ def _interest(ledger: Ledger, inputs: DossierInputs) -> dict[str, float] | None:
     end = start.replace(year=start.year + inputs.years, day=28 if leap_day else start.day)
     rows = [loan.yearly(start, end) for loan in plan.loans]
     gross, income = sum(row[0] for row in rows), sum(row[1] for row in rows)
-    average = (gross - income) * (1 - plan.tax_rate)
+    charges: dict[str, float] = {}
+    for loan in plan.loans:
+        fee = loan.commitment_fee
+        if fee is None:
+            continue
+        facility = fee.facility_id.strip().casefold()
+        if facility in charges:
+            raise ValueError(f"{fee.facility_id}: duplicate facility")
+        if fee.expires != loan.matures:
+            raise ValueError(f"{loan.id}: commitment must expire at maturity")
+        if fee.expires < end and loan.at_maturity != "repaid":
+            raise ValueError(f"{loan.id}: cannot project a refinanced commitment")
+        charges[facility] = fee.charge(loan.principal, start, end)
+    annual_fee = sum(charges.values()) / inputs.years
+    average = (gross - income + annual_fee) * (1 - plan.tax_rate)
     if abs(average - inputs.after_tax_interest) > _INTEREST_ROUNDING:
         raise ValueError(
             f"interest: the loans average {average:.1f}, the page has {inputs.after_tax_interest:g}"
@@ -310,6 +353,7 @@ def _interest(ledger: Ledger, inputs: DossierInputs) -> dict[str, float] | None:
     return {
         "average_before_hedges": gross,
         "average_hedge_income": income,
+        **({"average_commitment_fee": annual_fee} if charges else {}),
         "average_after_tax": average,
         "principal_listed": sum(loan.principal for loan in plan.loans),
     }
