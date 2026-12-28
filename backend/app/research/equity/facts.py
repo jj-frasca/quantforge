@@ -20,6 +20,17 @@ _WEIGHTED_SHARE_COUNTS = {
     "WeightedAverageNumberOfDilutedSharesOutstanding",
     "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted",
 }
+# Reviewed US GAAP 2026 documentation labels. Units alone cannot establish additivity.
+# Callers must still check other concepts and the consistency of the reporting basis.
+_NONADDITIVE_DURATIONS = {
+    "EarningsPerShareBasic": "earnings per share",
+    "EarningsPerShareDiluted": "earnings per share",
+    "IncomeLossFromContinuingOperationsPerBasicShare": "earnings per share",
+    "IncomeLossFromContinuingOperationsPerDilutedShare": "earnings per share",
+    "EffectiveIncomeTaxRateContinuingOperations": "a tax rate",
+    "LineOfCreditFacilityAverageOutstandingAmount": "an average balance",
+    "ShorttermDebtAverageOutstandingAmount": "an average balance",
+}
 
 
 def _rows(facts: dict[str, Any], tag: str) -> list[dict[str, Any]]:
@@ -124,6 +135,8 @@ def trailing_periods(facts: dict[str, Any], tag: str, latest_end: date) -> Trail
         return TrailingPeriods(year.value, full)
     if tag in _WEIGHTED_SHARE_COUNTS:
         raise ValueError(f"{tag} is a weighted average and cannot be added across periods")
+    if measure := _NONADDITIVE_DURATIONS.get(tag):
+        raise ValueError(f"{tag} reports {measure} and cannot be added across periods")
     rows = [r for r in _rows(facts, tag) if "start" in r]
     current = [
         r for r in rows if _span(r)[1] == latest_end and abs(_span(r)[0] - year_end) <= _NEAR
