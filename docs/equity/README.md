@@ -10,6 +10,11 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 **Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md).
 
+**Growth is not the weak spot.** The base cases assume a little less growth than similar companies went on to have. If history sets
+both growth and margin, 15 of 36 shortlisted companies still pass in every version. See
+[FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md) and
+[FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md).
+
 **Most survivors do not earn much on new money.** I compared nine of them with rivals and kept three to follow, none of them a buy today. See
 [FINDING-420](../findings/FINDING-420-do-the-survivors-earn-on-new-money.md).
 
