@@ -46,6 +46,7 @@ faster than its bull case.
   that started in 2017. In 9 of the 12 starting years the middle was between 3 % and 6.2 %.
 - **Neighbouring years overlap,** so these are far fewer than 24,273 independent cases.
 - This says nothing about returns, or about whether the estimates rank companies correctly. The first plan to test that,
-  [ADR-514](../adr/ADR-514-forward-test-of-business-estimates.md), is on hold.
+  [ADR-514](../adr/ADR-514-forward-test-of-business-estimates.md), was withdrawn.
+  [ADR-527](../adr/ADR-527-forward-test-of-sales-estimates.md) will test sales growth in 2028.
 
 **To repeat it:** `docs/evidence/FINDING-436/growth_history.py`. The figures are in `growth.json` beside it.

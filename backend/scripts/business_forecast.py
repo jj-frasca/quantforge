@@ -1,12 +1,10 @@
-"""Freeze the pages' growth and margin estimates, and later compare them with filings (ADR-514).
+"""Freeze the pages' growth and margin estimates (ADR-514, withdrawn before any look; see ADR-527).
 
 No price, return, order or signal. From backend/:
     PYTHONPATH=. uv run python scripts/business_forecast.py freeze FOLDER INDUSTRY_CSV
-    PYTHONPATH=. uv run python scripts/business_forecast.py look growth FOLDER
-    PYTHONPATH=. uv run python scripts/business_forecast.py look margin FOLDER
 
-Each command downloads what it needs from the SEC into FOLDER. INDUSTRY_CSV has a company number and
-its SEC industry code on each line. A look runs once, and not before its date.
+It downloads what it needs from the SEC into FOLDER. INDUSTRY_CSV has a company number and its SEC
+industry code on each line.
 """
 
 import argparse
@@ -14,13 +12,12 @@ import hashlib
 import json
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pandas as pd
 
 from app.research.equity import base_rates as br
-from app.research.equity.business_forecast import freeze, growth_look, margin_look
+from app.research.equity.business_forecast import freeze
 from app.research.equity.margin_history import DOSSIER_TAGS, dossier_earnings
 from app.research.equity.sec_frames import fetch_frame
 
@@ -28,7 +25,6 @@ DOCS = Path(__file__).resolve().parents[2] / "docs"
 EVIDENCE = DOCS / "evidence/ADR-514"
 ESTIMATES = EVIDENCE / "estimates.csv"
 SHA256 = "1044fefe0cf4045e5d16dbe7972f92d1f2e4b9a277ffbeb9f3eef7ecf2757bae"
-OPENS = {"growth": date(2027, 9, 1), "margin": date(2028, 5, 1)}
 MARGIN_TAGS = (
     *br.REVENUE,
     *br.OPERATING_CASH,
@@ -97,41 +93,18 @@ def _freeze(folder: Path, industry: Path) -> None:
     print("sha256", hashlib.sha256(ESTIMATES.read_bytes()).hexdigest())
 
 
-def _look(question: str, folder: Path) -> None:
-    today = datetime.now(UTC).date()
-    if today < OPENS[question]:
-        raise SystemExit(f"this look opens on {OPENS[question]}")
-    target = EVIDENCE / f"{question}.json"
-    if target.exists():
-        raise SystemExit("this look has already been taken")
-    frozen = estimates()
-    if question == "growth":
-        periods = [f"{year}Q{quarter}" for year in (2026, 2027) for quarter in (1, 2)]
-        fetch(folder, br.REVENUE, periods)
-        result = growth_look(frozen, quarterly_revenue(folder, periods))
-    else:
-        years = range(2022, 2028)
-        fetch(folder, MARGIN_TAGS, years)
-        result = margin_look(frozen, yearly_margins(folder, years))
-    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.iterdir())}
-    body = result.model_dump() | {"taken": today.isoformat(), "files": files}
-    target.write_text(json.dumps(body, indent=1) + "\n")
-
-
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     freezing = commands.add_parser("freeze")
     freezing.add_argument("folder", type=Path)
     freezing.add_argument("industry", type=Path)
-    looking = commands.add_parser("look")
-    looking.add_argument("question", choices=sorted(OPENS))
-    looking.add_argument("folder", type=Path)
+    commands.add_parser("look")
     args = parser.parse_args(argv)
     if args.command == "freeze":
         _freeze(args.folder, args.industry)
     else:
-        _look(args.question, args.folder)
+        raise SystemExit("ADR-514 is withdrawn; ADR-527 replaces it")
 
 
 if __name__ == "__main__":

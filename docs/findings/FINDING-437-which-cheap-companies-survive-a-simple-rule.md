@@ -45,6 +45,7 @@ above its past. Some have a real reason, which FINDING-416 lists.
 - **I knew the shortlist when I chose this check.** It is a test of my estimates, not evidence about returns.
 
 No page, view or shortlist rule changed. Nothing here shows which set of numbers is better. The first plan to test
-that, [ADR-514](../adr/ADR-514-forward-test-of-business-estimates.md), is on hold.
+that, [ADR-514](../adr/ADR-514-forward-test-of-business-estimates.md), was withdrawn.
+[ADR-527](../adr/ADR-527-forward-test-of-sales-estimates.md) will test sales growth in 2028.
 
 **To repeat it:** `docs/evidence/FINDING-437/simple_rule.py`. All 351 results are in `returns.csv` beside it.

@@ -45,21 +45,9 @@ def test_yearly_margins_follow_the_pages_rules(tmp_path: Path) -> None:
     assert margins[2026].to_dict() == pytest.approx({1: 0.12})
 
 
-@pytest.mark.parametrize("question", ["growth", "margin"])
-def test_a_look_is_refused_before_its_date(
-    question: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setitem(script.OPENS, question, script.date(9999, 1, 1))
-    with pytest.raises(SystemExit, match="opens on"):
-        script.main(["look", question, str(tmp_path)])
-
-
-def test_a_look_is_taken_only_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setitem(script.OPENS, "growth", script.date(2026, 1, 1))
-    monkeypatch.setattr(script, "EVIDENCE", tmp_path)
-    (tmp_path / "growth.json").write_text("{}")
-    with pytest.raises(SystemExit, match="already"):
-        script.main(["look", "growth", str(tmp_path)])
+def test_the_withdrawn_look_is_refused() -> None:
+    with pytest.raises(SystemExit, match="withdrawn"):
+        script.main(["look"])
 
 
 def test_the_estimates_are_frozen_only_once(tmp_path: Path) -> None:

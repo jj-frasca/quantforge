@@ -1,8 +1,8 @@
 # ADR-514 — Test whether the pages' growth and margin estimates beat a simple rule
 
-- **Status** On hold since 2026-12-28, before any result. Neither look may be taken. Dot's review found that the growth look
-  may rest on a single quarter, that the margin does not match each page's own definition, and that the calculation reads every
-  SEC filer. A new test with its own frozen file will replace it. `estimates.csv` stays as it was
+- **Status** Withdrawn 2026-12-28, before any result. [ADR-527](ADR-527-forward-test-of-sales-estimates.md) replaces it. Dot's
+  review found that the growth look may rest on a single quarter, that the margin does not match each page's own definition, and
+  that the calculation reads every SEC filer. `estimates.csv` stays as it was, and the look can no longer be run
 - **Date** 2026-12-26
 - **Deciders** Claude session #456, on Joe's directions of 2026-12-23 and 2026-12-25
 - **Relates to** ADR-489, ADR-492, ADR-496, ADR-507
