@@ -98,6 +98,10 @@ page mixes two dates. Cash and debt are from June, while the share count is from
   below both, so the base case does not need an unusually good year
   ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+**Added 2026-12-28: clients have been going to other preparers.** Its assisted returns trailed the whole professional market in all ten
+normal seasons since 2014, by about 2.8 points in a typical one and 0.4 points in 2026 ([FINDING-512](../../findings/FINDING-512-hr-block-has-lost-ground-every-season.md)). Price rises more than covered it.
+At 2 % sales growth, with nothing else changed, the base case returns about 11.1 % a year. No input changed. In May 2027, a gap of 2.5 points or more would mean that 2026 was an exception.
+
 ## Sources
 
 SEC EDGAR, CIK 12659 (`facts.json` holds annual figures with accession numbers):
