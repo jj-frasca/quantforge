@@ -14,8 +14,9 @@ From backend/, with saved SEC companyfacts and submissions responses:
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
 Preview prints the computation without writing a result (ADR-490).
 Margins saves the company's own margin history, which the shortlist uses (ADR-496).
-Check prints low tax payments, debts under other names, debt due soon and leadership filings to
-read about, as filed by the price date; it writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419).
+Check prints tax, debt and leadership prompts plus Item 2.02 results candidates filed after
+the latest known period end through the price date. Inspect the exhibits and acceptance times
+separately. It writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419, FINDING-495).
 Capital-amortization prints selected USD filings, conflicts and flow coverage (ADR-522).
 Capital prints each year's profit and capital, and the return on money added since (FINDING-420).
 With --show-defaults, stderr lists missing debt and amortization. One observed debt

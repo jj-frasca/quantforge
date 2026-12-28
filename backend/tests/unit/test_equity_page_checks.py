@@ -371,3 +371,48 @@ def test_future_year_cannot_be_used_as_the_base_of_a_trailing_pair():
     facts = _facts(IncomeTaxExpenseBenefit=rows, IncomeTaxesPaidNet=rows)
     listed = _submissions(("10-Q", "2025-09-30", "2025-11-01", ""))
     assert "not_found" in tax_gap(facts, listed, MODEL)
+
+
+def test_check_lists_same_day_results_separately_from_borrowing(tmp_path, capsys):
+    argv = _saved(tmp_path)
+    filings = _submissions(
+        ("8-K", "2026-11-19", "2026-11-19", "2.02,9.01"),
+        ("8-K", "2026-11-18", "2026-11-19", "1.01,2.01,2.03,9.01"),
+        ("10-K", "2026-09-30", "2026-11-19", ""),
+    )
+    filings["filings"]["recent"]["accessionNumber"] = [
+        "0001032220-26-000048",
+        "0001032220-26-000052",
+        "0001032220-26-000056",
+    ]
+    Path(argv[2]).write_text(json.dumps(filings))
+    before = {p: p.read_bytes() for p in tmp_path.iterdir()}
+    main(argv)
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["results_filings"] == [
+        {"filed": "2026-11-19", "accession": "0001032220-26-000048"}
+    ]
+    assert printed["borrowing_filings"] == [
+        {"filed": "2026-11-19", "accession": "0001032220-26-000052"}
+    ]
+    assert {p: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+def test_results_candidates_use_exact_items_forms_and_known_fiscal_end():
+    listed = _submissions(
+        ("8-K/A", "2026-08-31", "2026-12-21", "9.01, 2.02 , 2.02 "),
+        ("8-K", "2026-10-31", "2026-11-01", "2.02,2.03"),
+        ("8-K", "2026-10-01", "2026-10-02", "12.02,2.020"),
+        ("8-K", "2026-09-30", "2026-09-30", "2.02"),
+        ("8-K", "2026-12-20", "2026-12-22", "2.02"),
+        ("8-K", "2026-11-30", "2026-12-01", ""),
+        ("8-K12B", "2026-11-30", "2026-12-01", "2.02"),
+        ("10-Q", "2026-09-30", "2026-11-10", ""),
+        ("10-K", "2026-11-30", "2026-12-30", ""),
+    )
+    printed = report(_facts(), listed, MODEL)
+    assert printed["results_filings"] == [
+        {"filed": "2026-12-21", "accession": "n0"},
+        {"filed": "2026-11-01", "accession": "n1"},
+    ]
+    assert printed["borrowing_filings"] == [{"filed": "2026-11-01", "accession": "n1"}]

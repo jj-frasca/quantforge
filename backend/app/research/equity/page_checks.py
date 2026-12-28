@@ -57,6 +57,7 @@ _MILLION = 1e6
 _RECENT = timedelta(days=460)
 _LEADERS = "5.02"
 _BORROWING = "2.03"
+_RESULTS = "2.02"
 
 
 def known_by(
@@ -212,12 +213,16 @@ def _filings(
     """8-Ks with an item, filed between two days."""
     recent = submissions["filings"]["recent"]
     columns = ("form", "filingDate", "items", "accessionNumber")
+
+    def matches(form: str, items: str) -> bool:
+        if item == _RESULTS:
+            return form in {"8-K", "8-K/A"} and item in map(str.strip, items.split(","))
+        return form.startswith("8-K") and item in items.split(",")
+
     return [
         {"filed": filed, "accession": accession}
         for form, filed, items, accession in zip(*(recent[c] for c in columns), strict=True)
-        if form.startswith("8-K")
-        and item in items.split(",")
-        and first.isoformat() <= filed <= last.isoformat()
+        if first.isoformat() <= filed <= last.isoformat() and matches(form, items)
     ]
 
 
@@ -238,6 +243,7 @@ def report(
 ) -> dict[str, object]:
     """Every check, using only what had been filed by the dossier's price date."""
     facts, submissions, conflicting = known_by(facts, submissions, inputs.price_date)
+    first = latest_period_end(submissions) + timedelta(days=1)
     return {
         "filed_by": inputs.price_date.isoformat(),
         "symbol_matches_filer": inputs.symbol in submissions["tickers"],
@@ -246,5 +252,6 @@ def report(
         "hidden_debts": hidden_debts(facts, submissions, inputs),
         "debt_due": debt_due(facts, submissions, inputs),
         "borrowing_filings": borrowing_filings(submissions, inputs),
+        "results_filings": _filings(submissions, _RESULTS, first, inputs.price_date),
         "leader_filings": leader_filings(submissions, inputs),
     }
