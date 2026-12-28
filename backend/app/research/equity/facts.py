@@ -43,8 +43,8 @@ def _from_proxy(row: dict[str, Any]) -> bool:
     return bool(row["form"].removesuffix("/A").endswith(("14A", "14C")))
 
 
-def annual_series(facts: dict[str, Any], tag: str) -> dict[str, FiledFigure]:
-    """Full-year figures (52 or 53 weeks) by period end."""
+def annual_rows(facts: dict[str, Any], tag: str) -> list[dict[str, Any]]:
+    """Eligible annual rows in selection order. Last row per end wins."""
     rows = [r for r in _rows(facts, tag) if "start" in r]
     # Some quarterly reports date a quarter as a full year, and give it again with its own dates.
     parts = {
@@ -53,6 +53,12 @@ def annual_series(facts: dict[str, Any], tag: str) -> dict[str, FiledFigure]:
     years = [r for r in rows if _is_full_year(r) and (r["accn"], r["val"]) not in parts]
     # A stable sort: the latest filing still wins, but a proxy statement never replaces another.
     years.sort(key=_from_proxy, reverse=True)
+    return years
+
+
+def annual_series(facts: dict[str, Any], tag: str) -> dict[str, FiledFigure]:
+    """Full-year figures (52 or 53 weeks) by period end."""
+    years = annual_rows(facts, tag)
     series = {r["end"]: FiledFigure(r["val"], r["accn"], r["filed"]) for r in years}
     return dict(sorted(series.items()))
 
