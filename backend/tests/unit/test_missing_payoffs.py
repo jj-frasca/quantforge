@@ -34,6 +34,22 @@ def test_a_missing_name_only_in_the_benchmark_hurts_when_it_rises() -> None:
     assert high == pytest.approx(0.1)
 
 
+def test_unknown_upside_in_the_benchmark_is_never_decided() -> None:
+    book, bench, known = {"A": 1.0}, {"B": 0.9, "GONE": 0.1}, {"A": 0.2, "B": 0.0}
+    assert active_return_range(book, bench, known)[0] == -math.inf
+    assert not decided_without_missing(book, bench, known, hurdle=0.0)
+    assert decided_without_missing(book, bench, known, hurdle=0.0, most=1.0)
+    assert not decided_without_missing(book, bench, known, hurdle=0.0, most=3.0)
+
+
+def test_unknown_upside_in_the_book_does_not_block_a_result() -> None:
+    book, bench, known = {"A": 0.98, "GONE": 0.02}, {"INDEX": 1.0}, {"A": 0.1, "INDEX": 0.05}
+    low, high = active_return_range(book, bench, known)
+    assert low == pytest.approx(0.98 * 0.1 - 0.02 - 0.05)
+    assert high == math.inf
+    assert decided_without_missing(book, bench, known, hurdle=0.0)
+
+
 def test_two_point_lead_is_gone_at_the_stated_missing_weight() -> None:
     assert tolerable_missing_weight(0.10, 0.08) == pytest.approx(0.0181818, abs=1e-6)
 
@@ -59,7 +75,7 @@ def test_a_result_is_decided_only_if_the_worst_case_clears_the_hurdle() -> None:
         ({"A": 1.5, "B": -0.5}, {"A": 1.0}, {"A": 0.1, "B": 0.1}, 1.0),
         ({"A": 1.0}, {"A": 1.0}, {"A": math.nan}, 1.0),
         ({"A": 1.0}, {"A": 1.0}, {"A": -1.1}, 1.0),
-        ({"A": 1.0}, {"A": 1.0}, {"A": 0.1}, math.inf),
+        ({"A": 1.0}, {"A": 1.0}, {"A": 0.1}, math.nan),
         ({"A": 1.0}, {"A": 1.0}, {"A": 0.1}, -0.5),
         ({"A": math.nan}, {"A": 1.0}, {"A": 0.1}, 1.0),
     ],

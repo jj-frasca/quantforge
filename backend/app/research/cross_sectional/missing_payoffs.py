@@ -4,7 +4,7 @@ Weights are those at the purchase. Returns cover the whole holding period, divid
 """
 
 from collections.abc import Mapping
-from math import isfinite
+from math import inf, isfinite
 
 TOTAL_LOSS = -1.0
 
@@ -21,22 +21,25 @@ def active_return_range(
     benchmark: Mapping[str, float],
     known: Mapping[str, float],
     *,
-    most: float,
+    most: float = inf,
 ) -> tuple[float, float]:
     """Lowest and highest book return less benchmark return.
 
     A name absent from `known` may return anything from a total loss to `most`. Its return is the
-    same on both sides, so only the difference in weight matters.
+    same on both sides, so only the difference in weight matters. A share has no highest return, so
+    a finite `most` needs a documented limit, such as a fixed cash offer. A guess is only a stress.
     """
     _check_weights(book)
     _check_weights(benchmark)
     if not all(isfinite(r) and r >= TOTAL_LOSS for r in known.values()):
         raise ValueError("known returns must be finite and at least -100 %")
-    if not isfinite(most) or most < 0.0:
-        raise ValueError("the highest possible return must be finite and not negative")
+    if not most >= 0.0:
+        raise ValueError("the highest possible return must not be negative")
     low = high = 0.0
     for name in sorted(book.keys() | benchmark.keys()):
         extra = book.get(name, 0.0) - benchmark.get(name, 0.0)
+        if extra == 0.0:
+            continue
         ends = (known[name],) * 2 if name in known else (TOTAL_LOSS, most)
         low += min(extra * end for end in ends)
         high += max(extra * end for end in ends)
@@ -49,9 +52,12 @@ def decided_without_missing(
     known: Mapping[str, float],
     hurdle: float,
     *,
-    most: float,
+    most: float = inf,
 ) -> bool:
-    """Whether the book beats the benchmark by more than `hurdle` whatever the missing returns are."""
+    """Whether the book beats the benchmark by more than `hurdle` whatever the missing returns are.
+
+    Without a documented `most`, this is never true if the benchmark holds more of a missing name.
+    """
     if not isfinite(hurdle):
         raise ValueError("the hurdle must be finite")
     return active_return_range(book, benchmark, known, most=most)[0] > hurdle
