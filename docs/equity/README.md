@@ -8,12 +8,15 @@ three years as a typical stress case here, and about one in four as badly as a b
 companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
 **Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
-mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md).
+mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from
+real profit has not made it last longer. See [FINDING-510](../findings/FINDING-510-why-a-margin-is-high-does-not-help.md).
 
 **Growth is not the weak spot.** The base cases assume a little less growth than similar companies went on to have. If history sets
 both growth and margin, 15 of 36 shortlisted companies still pass in every version. See
 [FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md) and
-[FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md).
+[FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md). After every later check, four are
+left, and H&R Block has the most room for error. None is a buy yet. See
+[FINDING-511](../findings/FINDING-511-four-companies-left-after-every-check.md).
 
 **Most survivors do not earn much on new money.** I compared nine of them with rivals and kept three to follow, none of them a buy today. See
 [FINDING-420](../findings/FINDING-420-do-the-survivors-earn-on-new-money.md).
@@ -438,6 +441,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Cracker Barrel](CBRL-2026-12-23/README.md) | 2026-12-23 | $62.67 | +6.7 % | $57 | Avoid for now; recovery already in the price; −23 to −1 % if visits fall again | March 2027 |
 | [SEI Investments](SEIC-2026-12-23/README.md) | 2026-12-23 | $100.14 | +12.2 % | $106 | Watch closely; growing fast, little debt; −6 to +4 % if markets fall and stay low | January 2027 |
 | [Envista](NVST-2026-12-23/README.md) | 2026-12-23 | $23.54 | +11.0 % | $24 | Watch; profit recovering, but China's price cuts are still to come; −11 to +2 % if they are not made up | February 2027 |
+| [BellRing Brands](BRBR-2026-12-24/README.md) | 2026-12-24 | $17.72 | +10.1 % | $18 | Worth watching near $13; heavy debt and three customers with 74 % of sales, −19 % to −11 % if the price fight in protein shakes goes on | February 2027 |
+| [Simply Good Foods](SMPL-2026-12-24/README.md) | 2026-12-24 | $13.47 | +4.3 % | $11 | Cheap for a reason, better near $9 to $11; sales are about to fall 13 % to 17 %, −21 % to −14 % if Quest shrinks as Atkins has | Early January 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
