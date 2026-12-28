@@ -16,7 +16,7 @@ def _submissions(*rows: tuple[str, str, str]) -> dict[str, Any]:
         "items": list(items),
         "accessionNumber": [f"n{i}" for i in range(len(rows))],
     }
-    return {"filings": {"recent": recent}}
+    return {"filings": {"recent": recent, "files": []}}
 
 
 def test_only_new_filings_that_matter_are_listed_oldest_first() -> None:
@@ -31,6 +31,15 @@ def test_only_new_filings_that_matter_are_listed_oldest_first() -> None:
         ("2026-12-28T21:10:00.000Z", "8-K", "1.01,2.03", "n0"),
     ]
     assert script.since(_submissions(), START) == []
+
+
+def test_a_start_older_than_the_recent_list_is_refused() -> None:
+    body = _submissions(("2026-12-28T21:10:00.000Z", "8-K", "2.02"))
+    body["filings"]["files"] = [{"name": "older.json", "filingTo": "2026-12-22"}]
+    assert len(script.since(body, START)) == 1
+    body["filings"]["files"].append({"name": "newer.json", "filingTo": "2026-12-23"})
+    with pytest.raises(ValueError, match=r"newer\.json"):
+        script.since(body, START)
 
 
 @pytest.mark.parametrize("form", ["4", "4/A", "144", "424B2", "S-8", "SCHEDULE 13G/A", "ARS"])
@@ -59,5 +68,7 @@ def test_the_list_names_the_company(
     rows = {1: _submissions(("2026-12-28T21:10:00.000Z", "8-K", "5.02")), 2: _submissions()}
     monkeypatch.setattr(script, "_submissions", rows.__getitem__)
     script.main(["2026-12-28"])
-    assert capsys.readouterr().out == "AAA 2026-12-28T21:10:00.000Z 8-K 5.02 n0\n"
+    printed = capsys.readouterr()
+    assert printed.out == "AAA 2026-12-28T21:10:00.000Z 8-K 5.02 n0\n"
+    assert printed.err == "checked 2 of 2 companies, 1 filing\n"
     assert script.EQUITY.is_relative_to(Path(script.__file__).parents[2])

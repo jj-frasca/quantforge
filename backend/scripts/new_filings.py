@@ -3,7 +3,8 @@
 SEC filing lists only: no price, order or signal. From backend/:
     PYTHONPATH=. uv run python scripts/new_filings.py 2026-12-28
 
-A filing counts from the time the SEC accepted it, in UTC. About two minutes for 400 companies.
+A filing counts from the time the SEC accepted it, in UTC. About a minute for 400 companies.
+It ends with a count of the companies checked. Without that line the list is not complete.
 """
 
 import json
@@ -29,6 +30,9 @@ def is_routine(form: str) -> bool:
 
 def since(submissions: dict[str, Any], start: datetime) -> list[tuple[str, str, str, str]]:
     """(accepted, form, items, accession number) for each filing that is not routine, oldest first."""
+    for older in submissions["filings"]["files"]:
+        if older["filingTo"] >= start.date().isoformat():
+            raise ValueError(f"the recent list starts too late, also read {older['name']}")
     recent = submissions["filings"]["recent"]
     columns = ("acceptanceDateTime", "form", "items", "accessionNumber")
     rows = zip(*(recent[name] for name in columns), strict=True)
@@ -40,7 +44,7 @@ def since(submissions: dict[str, Any], start: datetime) -> list[tuple[str, str, 
 
 
 def _submissions(cik: int) -> dict[str, Any]:
-    time.sleep(0.5)
+    time.sleep(1)  # nine at a time, so under the SEC's ten requests a second
     url = f"https://data.sec.gov/submissions/CIK{cik:010d}.json"
     with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as answer:
         body: dict[str, Any] = json.loads(answer.read())
@@ -57,11 +61,15 @@ def companies(root: Path) -> dict[str, int]:
 def main(argv: list[str]) -> None:
     start = datetime.fromisoformat(argv[0]).replace(tzinfo=UTC)
     found = companies(EQUITY)
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(9) as pool:
         lists = pool.map(lambda cik: since(_submissions(cik), start), found.values())
+        checked = total = 0
         for symbol, filings in zip(found, lists, strict=True):
+            checked, total = checked + 1, total + len(filings)
             for filing in filings:
                 print(symbol, *filing)
+    noun = "filing" if total == 1 else "filings"
+    print(f"checked {checked} of {len(found)} companies, {total} {noun}", file=sys.stderr)
 
 
 if __name__ == "__main__":
