@@ -320,3 +320,54 @@ def test_ledger_command_reports_unused_fee_without_modifying_inputs(source, caps
     assert result["average_after_tax"] == 6
     assert json.loads(source.read_text()) == raw
     assert json.loads(path.read_text()) == ledger
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "WeightedAverageNumberOfSharesOutstandingBasic",
+        "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted",
+    ],
+)
+def test_facts_does_not_add_weighted_average_shares(tmp_path, tag):
+    from datetime import date
+
+    from app.research.equity.facts import trailing_periods, trailing_year
+
+    # Two equal 26-week halves. Averages of 100 then 80 imply 90, not 100 + 80 - 100.
+    def row(start, end, value, annual=False):
+        return {
+            "start": start,
+            "end": end,
+            "val": value,
+            "form": "10-K" if annual else "10-Q",
+            "filed": "2026-02-01" if annual else "2026-08-01",
+            "accn": "k" if annual else "q",
+        }
+
+    rows = [
+        row("2024-12-29", "2025-12-27", 100, True),
+        row("2024-12-29", "2025-06-28", 100),
+        row("2025-12-28", "2026-06-27", 80),
+    ]
+    flow = "StockRepurchasedDuringPeriodShares"
+    tags = {key: {"units": {"shares": rows}} for key in (tag, flow)}
+    facts = {"entityName": "Example", "cik": 1, "facts": {"us-gaap": tags}}
+    source = tmp_path / "companyfacts.json"
+    source.write_text(json.dumps(facts))
+    listed = tmp_path / "submissions.json"
+    recent = {"form": ["10-Q"], "reportDate": ["2026-06-27"]}
+    listed.write_text(json.dumps({"cik": 1, "filings": {"recent": recent}}))
+    main(["facts", str(source), str(listed), str(tmp_path), tag, flow])
+    figures = json.loads((tmp_path / "facts.json").read_text())["figures"]
+    assert figures[flow]["trailing_year"] == 80
+    assert figures[tag]["trailing_year"] is None
+    assert "weighted average" in figures[tag]["trailing_year_refused"]
+    assert figures[tag]["annual"]["2025-12-27"]["accession"] == "k"
+    assert trailing_year(facts, tag, date(2025, 12, 27)) == 100
+    for calculate in (trailing_periods, trailing_year):
+        with pytest.raises(ValueError, match="weighted average"):
+            calculate(facts, tag, date(2026, 6, 27))
+        with pytest.raises(ValueError, match="reports no"):
+            calculate({"facts": {"us-gaap": {}}}, tag, date(2026, 6, 27))

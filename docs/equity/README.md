@@ -461,8 +461,9 @@ The assumed index return is 8 % a year for all of them.
   similar companies did as well, say so in the dossier and give the evidence for expecting more.
 - When `trailing_year` is null in `facts.json`, `trailing_year_refused` says why (ADR-493). Work the figure out from the filing's
   own statements. Never use the last annual value under a "12 months to" heading.
-- Ignore `trailing_year` for average share counts in `facts.json`. That sum is right for money flows and
-  meaningless for averages. No valuation used it. Take shares from the latest filing.
+- Take shares from the latest filing. Ignore historical interim `trailing_year` sums for weighted-average shares.
+  New reports keep filed annual averages and refuse interim sums for the three concepts in
+  [Finding 500](../findings/FINDING-500-weighted-share-counts.md).
 - If a company is measured just after its busy season, or holds money customers paid in advance, compare its cash with the average of
   the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
 - Save the company's margin history from `backend/` with

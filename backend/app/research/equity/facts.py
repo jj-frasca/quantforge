@@ -15,6 +15,11 @@ _YEAR = timedelta(days=364)
 _PERIODIC = {"10-Q", "10-K", "20-F", "40-F"}
 # A comparative may move this far, as a share of the full year, through rounding or relabelling.
 _SAME_BASIS = 0.01
+_WEIGHTED_SHARE_COUNTS = {
+    "WeightedAverageNumberOfSharesOutstandingBasic",
+    "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted",
+}
 
 
 def _rows(facts: dict[str, Any], tag: str) -> list[dict[str, Any]]:
@@ -117,6 +122,8 @@ def trailing_periods(facts: dict[str, Any], tag: str, latest_end: date) -> Trail
     full = annual_span(facts, tag, year_end, year)
     if year_end == latest_end:
         return TrailingPeriods(year.value, full)
+    if tag in _WEIGHTED_SHARE_COUNTS:
+        raise ValueError(f"{tag} is a weighted average and cannot be added across periods")
     rows = [r for r in _rows(facts, tag) if "start" in r]
     current = [
         r for r in rows if _span(r)[1] == latest_end and abs(_span(r)[0] - year_end) <= _NEAR
