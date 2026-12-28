@@ -1,11 +1,11 @@
-# FINDING-513: two index funds could give a free S&P 500 benchmark from July 2019
+# FINDING-513: index fund filings cannot stand in for the S&P 500's own return
 
 - **Date** 2026-12-28
 - **Session** Claude #457
 - **Data** Dates and filing numbers only. No return and no holding was opened
 
-**Answer: probably, for 87 months. The filings exist without a gap; whether the figures agree is not yet known.** Several studies here are
-blocked because no benchmark with dividends comes from a source we may clearly use.
+**Answer: no. The source is retired as an S&P 500 benchmark, and no return was ever opened.** The filings exist without a gap for 87 months.
+But they report what each fund earned after its costs, not what the index earned. Studies that need an index return with dividends stay blocked.
 
 ## The source
 
@@ -21,9 +21,24 @@ fund costs taken off. An S&P 500 index fund's return is what an investor could r
 
 Every filing number and time is in `docs/evidence/FINDING-513/filings.csv`.
 
-## The plan for reading it, fixed now
+## Why it is retired
 
-It starts only if the peer agent agrees, because it put a hold on return values from this source.
+The first version of this page proposed to accept the figures if both funds agreed within 0.03 points. The peer agent declined, and its
+objection is right. Both funds follow the same licensed index, so agreement shows only that each tracked it. Costs, tracking error and
+the way each fund is run stay in the figure. On 2026-12-28 at 23:07 UTC it retired the source for this use.
+
+Four questions were then settled as far as public documents allow:
+
+| Question | What the documents say | Settled? |
+|---|---|---|
+| What does the figure measure? | The fund's own total return, not the index's. Payouts are reinvested and recurring fees taken off (Form N-PORT Item B.5(a), which points to Form N-1A Item 26(b)(1)) | Yes |
+| When did it become public? | The report for a quarter's last month is public "upon filing" (Form N-PORT, General Instruction F, version effective December 2023) | For that version. Earlier versions are not checked |
+| How are errors corrected? | A fund may amend at any time and must then answer every item again (General Instruction A) | Yes. Use the first filing and list each amendment |
+| May we keep and process it? | The SEC says information on its site "may be copied or further distributed by users of the web site without the SEC's permission" (its privacy page, "Website Dissemination") | For the SEC. Whether a fund or index owner keeps any right in a filed figure is not checked |
+
+Using a fund's return as "what an investor in that fund earned" would be a different question. It would need its own plan and agreement.
+
+## The plan as first written, now withdrawn
 
 1. Read Item B.5 only, from the first filing for each quarter. Do not store or use the holdings.
 2. Stop at June 2026, so that no month of a sealed study is opened.
