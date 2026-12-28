@@ -8,7 +8,7 @@ From backend/, with saved SEC companyfacts and submissions responses:
     PYTHONPATH=. uv run python scripts/company_dossier.py preview <dossier dir>/inputs.json
     PYTHONPATH=. uv run python scripts/company_dossier.py net <dossier dir>/inputs.json ENTRY_BPS EXIT_BPS
     PYTHONPATH=. uv run python scripts/company_dossier.py ledger <dossier dir>/inputs.json
-    PYTHONPATH=. uv run python scripts/company_dossier.py capital <companyfacts.json>
+    PYTHONPATH=. uv run python scripts/company_dossier.py capital [--show-defaults] <companyfacts.json>
     PYTHONPATH=. uv run python scripts/company_dossier.py capital-amortization <companyfacts.json>
     PYTHONPATH=. uv run python scripts/company_dossier.py shortlist ../docs/equity
 Evaluate creates result.json (inputs-x.json gives result-x.json) or accepts an exact replay.
@@ -18,6 +18,8 @@ Check prints low tax payments, debts under other names, debt due soon and leader
 read about, as filed by the price date; it writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419).
 Capital-amortization prints selected USD filings, conflicts and flow coverage (ADR-522).
 Capital prints each year's profit and capital, and the return on money added since (FINDING-420).
+With --show-defaults, stderr lists missing debt and amortization. One observed debt
+component suppresses the debt warning even if other borrowings are missing (FINDING-471).
 Ledger checks the page's ledger.json, an itemised list of cash, debt and claims, against the
 inputs (ADR-512); it writes nothing.
 Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
@@ -33,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from app.research.equity.capital_amortization import amortization_audit
-from app.research.equity.capital_returns import capital_years, gaps, new_money
+from app.research.equity.capital_returns import capital_inputs, gaps, new_money
 from app.research.equity.cash_ledger import Ledger, reconcile
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.margin_history import (
@@ -155,9 +157,22 @@ def main(argv: list[str]) -> None:
                     allow_nan=False,
                 )
             )
-        case ["capital", source]:
+        case ["capital", source] | ["capital", "--show-defaults", source]:
             facts = json.loads(Path(source).read_text())
-            years = capital_years(facts)
+            selected = capital_inputs(facts)
+            years = selected.years
+            if len(argv) == 3:
+                for end in years:
+                    if end in selected.missing_debt:
+                        print(
+                            f"{end}: debt defaulted to zero (no recognized USD balance)",
+                            file=sys.stderr,
+                        )
+                    if end in selected.missing_amortization:
+                        print(
+                            f"{end}: amortization defaulted to zero (no eligible annual USD fact)",
+                            file=sys.stderr,
+                        )
             *starts, last = years
             table = {
                 "entity": facts["entityName"],

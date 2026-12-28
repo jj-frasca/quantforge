@@ -129,6 +129,17 @@ def _first(found: Iterable[Mapping[str, float]], end: str) -> float:
 
 def capital_years(facts: Mapping[str, Any]) -> dict[str, CapitalYear]:
     """Every full year with a profit and equity, in millions. Absent items count as zero."""
+    return capital_inputs(facts).years
+
+
+class CapitalInputs(NamedTuple):
+    years: dict[str, CapitalYear]
+    missing_debt: set[str]
+    missing_amortization: set[str]
+
+
+def capital_inputs(facts: Mapping[str, Any]) -> CapitalInputs:
+    """Keep fact presence alongside values for the two documented omissions (F469 and F470)."""
 
     def years(tags: Iterable[str]) -> list[dict[str, float]]:
         return [_over_years(facts, tag) for tag in tags]
@@ -143,7 +154,7 @@ def capital_years(facts: Mapping[str, Any]) -> dict[str, CapitalYear]:
     debts = [dates(_LONG_DEBT), dates(_SHORT_DEBT)]
     investments = [dates(_SHORT_INVESTMENTS), dates(_LONG_INVESTMENTS)]
     ends = set(profit).union(*pretax) & set().union(*equity)
-    return {
+    selected = {
         end: CapitalYear(
             operating_profit=profit.get(end, _first(pretax, end) + _first(interest, end)),
             equity=_first(equity, end),
@@ -154,3 +165,8 @@ def capital_years(facts: Mapping[str, Any]) -> dict[str, CapitalYear]:
         )
         for end in sorted(ends)
     }
+    return CapitalInputs(
+        selected,
+        ends.difference(*(series for group in debts for series in group)),
+        ends.difference(*amortization),
+    )
