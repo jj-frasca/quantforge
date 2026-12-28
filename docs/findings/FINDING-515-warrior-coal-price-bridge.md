@@ -1,4 +1,4 @@
-# Finding 510 — At 15.5 million short tons, Warrior needs a higher net price
+# Finding 515 — At 15.5 million short tons, Warrior needs a higher net price
 
 The [December 24 Warrior case](../equity/HCC-2026-12-24/README.md)
 requires **$135.16 per short ton** at 15.5 million short tons sold.
