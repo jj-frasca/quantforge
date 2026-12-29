@@ -108,7 +108,7 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "168 ideas in 208 settings" in ledger
+    assert "171 ideas in 211 settings" in ledger
     assert "one executed trial" in ledger
 
 
