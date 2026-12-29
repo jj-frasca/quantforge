@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 199 ideas in 239 settings.
+This ledger counts 205 ideas in 245 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, closed-end funds in January, newspaper counts, countries in danger, net liquidity, borrowed calm, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes, Treasury auctions, closed-end funds, expected swings, holders of futures and fuel stocks were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, closed-end funds in January, newspaper counts, countries in danger, net liquidity, borrowed calm, pay taxes, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes, Treasury auctions, closed-end funds, expected swings, holders of futures, fuel stocks, moods and votes, page views and flu were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -48,6 +48,10 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Fuel stocks](../adr/ADR-555-scarce-fuels.md) | 1 | 1 | 0 | 0 |
 | [Net liquidity](../adr/ADR-556-fed-money.md) | 1 | 1 | 0 | 0 |
 | [Borrowed calm](../adr/ADR-557-borrowed-calm.md) | 2 | 2 | 0 | 0 |
+| [Moods and votes](../adr/ADR-558-moods-and-votes.md) | 3 | 3 | 0 | 0 |
+| [Page views](../adr/ADR-559-calm-attention.md) | 1 | 1 | 0 | 0 |
+| [Pay taxes](../adr/ADR-560-growing-pay.md) | 1 | 1 | 0 | 0 |
+| [Flu](../adr/ADR-561-little-flu.md) | 1 | 1 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -437,6 +441,32 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 |---|---|---|---|---|---|
 | borrowed calm | Many investors may not borrow, so they pay too much for shares that swing a lot. | 1 | 0.4070 |  | Rejected |
 | borrowed low beta | The same, for shares that move most with the market. | 1 | 0.2948 |  | Rejected |
+
+## Moods and votes
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| new moon | If a full moon lowers moods, investors pay less for shares around it. | 1 | 0.8660 |  | Rejected |
+| quiet field | Magnetic storms may lower moods, and people blame the economy for it. | 1 | 0.6056 |  | Rejected |
+| congress away | Shares may gain when nobody can pass a law that hurts companies. | 1 | 0.5374 |  | Rejected |
+
+## Page views
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| calm attention | People look things up when they worry, and sell some time after that. | 1 | 0.1883 |  | Rejected |
+
+## Pay taxes
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| growing pay | Taxes held back from pay show incomes before the official figures do. | 1 | 0.9551 |  | Rejected |
+
+## Flu
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| little flu | Investors who are ill trade less and shy away from risk. | 1 | 0.4011 |  | Rejected |
 
 ## Short-rate sensitivity
 

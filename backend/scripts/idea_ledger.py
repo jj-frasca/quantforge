@@ -15,6 +15,7 @@ from app.research.lab import (
     borrowed_calm,
     buyers_batch,
     calendar_batch,
+    calm_attention,
     commodity_batch,
     countries_in_danger,
     countries_on_top,
@@ -34,9 +35,11 @@ from app.research.lab import (
     linked_industries,
     month_end_abroad,
     month_end_notes,
+    moods_and_votes,
     news_timing,
     option_prices,
     output_batch,
+    pay_and_flu,
     producer_prices,
     scarce_fuels,
     share_owners,
@@ -157,6 +160,20 @@ BATCHES = (
     ("Fuel stocks", "ADR-555-scarce-fuels", scarce_fuels.REASONS, "FINDING-551"),
     ("Net liquidity", "ADR-556-fed-money", fed_money.REASONS, "FINDING-552"),
     ("Borrowed calm", "ADR-557-borrowed-calm", borrowed_calm.REASONS, "FINDING-553"),
+    ("Moods and votes", "ADR-558-moods-and-votes", moods_and_votes.REASONS, "FINDING-554"),
+    ("Page views", "ADR-559-calm-attention", calm_attention.REASONS, "FINDING-555"),
+    (
+        "Pay taxes",
+        "ADR-560-growing-pay",
+        {"growing_pay": pay_and_flu.REASONS["growing_pay"]},
+        "FINDING-556",
+    ),
+    (
+        "Flu",
+        "ADR-561-little-flu",
+        {"little_flu": pay_and_flu.REASONS["little_flu"]},
+        "FINDING-557",
+    ),
 )
 
 
