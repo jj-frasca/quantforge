@@ -32,10 +32,12 @@ from app.research.lab import (
     industry_batch,
     industry_investment,
     labour_batch,
+    lean_stocks,
     linked_industries,
     month_end_abroad,
     month_end_notes,
     moods_and_votes,
+    new_rules,
     news_timing,
     option_prices,
     output_batch,
@@ -173,6 +175,18 @@ BATCHES = (
         "ADR-561-little-flu",
         {"little_flu": pay_and_flu.REASONS["little_flu"]},
         "FINDING-557",
+    ),
+    (
+        "New rules",
+        "ADR-562-new-rules",
+        new_rules.REASONS,
+        "FINDING-559",
+    ),
+    (
+        "Goods in stock and orders",
+        "ADR-563-lean-stocks",
+        lean_stocks.REASONS,
+        "FINDING-560",
     ),
 )
 
