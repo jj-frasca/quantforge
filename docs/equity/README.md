@@ -453,6 +453,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [WillScot](WSC-2026-12-28/README.md) | 2026-12-28 | $17.62 | +4.2 % | $15 | Not cheap; better near $15; rental income rose only because fewer bills were written off, −19 % to −8 % if growth keeps needing heavy buying | February 2027 |
 | [Oshkosh](OSK-2026-12-28/README.md) | 2026-12-28 | $140.71 | +4.2 % | $120 | Not cheap once hidden debts count; better near $120; $2.1 billion of customer advances and fire truck price lawsuits, −11 % to −6 % if production stays slow | February 2027 |
 | [Toll Brothers](TOL-2026-12-28/README.md) | 2026-12-28 | $131.23 | +2.7 % | $107 | Strong builder in a falling market; better near $107; orders down 15 %, gross margin 23.0 % against 12.2 % at Lennar, −11 % to −6 % if home prices slip | Late February 2027 |
+| [Weatherford](WFRD-2026-12-28/README.md) | 2026-12-28 | $85.29 | +7.8 % | $80 | Repaired company at about a fair price, losing ground to SLB; better near $80; sales outside North America −8 % while SLB's grew 1 %, −13 % to −4 % if it keeps losing ground | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
