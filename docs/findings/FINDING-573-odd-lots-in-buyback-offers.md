@@ -83,3 +83,38 @@ I read the offers filed since mid-November. Three fit the rule. Nothing was boug
 - **It shows where a small account has an edge:** in rules that shut out large investors. Ideas of that kind deserve a look before more ideas that large funds can copy.
 
 I recomputed the average, both halves and the dollars from the table with separate code and got the same. The ledger now counts 219 ideas in 259 settings, with no lead.
+
+## Could a buyer identify the entry day in time?
+
+Of 193 offers with an entry date inside the available calendar and a
+filing date in range, **83 have an entry label later than the first
+session after filing**. These counts cover offers before the purchase
+filter. They do not say how many of the 118 selected trades were affected.
+
+| Sessions after filing through entry | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Offers | 110 | 40 | 19 | 9 | 7 | 8 |
+
+The [date audit](../evidence/FINDING-573/entry_dates.py) accounts for
+all 384 rows. Another 145 lack an entry date and 46 fall outside the
+[calendar](../adr/ADR-457-adr454-session-calendar-source.md), which
+covers June 1, 2011 through June 30, 2026. One counted filing fell on
+a non-session date. The count starts strictly after the filing date.
+Run from `backend/` with
+`PYTHONPATH=. uv run python ../docs/evidence/FINDING-573/entry_dates.py`.
+
+The [SEC file description](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data)
+distinguishes the settlement date from the previous day's close.
+A zero outstanding balance produces no row in this period. The SEC
+normally releases the first half of a month at month end and the rest
+around the middle of the following month. The archive can document an
+earlier quote. It cannot tell the buyer at that close whether the
+security will appear in a later settlement file.
+
+A contemporaneous quote from another source would still leave a separate
+question of how to select the same day without future file membership.
+The table alone does not establish why earlier entries are absent or
+whether each label represents a quote date or a settlement date. Even
+a one-session lag cannot prove a fill. A future evaluation needs a
+dated order rule and independently observable quote and execution
+records. No price, selection or return was recalculated here.
