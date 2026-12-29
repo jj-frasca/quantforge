@@ -27,6 +27,18 @@
 - Picking the best quarter by its first half makes that half look too good. Some shrinking is expected even if nothing changed in the markets.
 - Three second looks at earlier ideas are left out. Holding notes at the month's end still counts twice, once with US notes and once with foreign ones. Batches that saved no halves are left out, among them most of the two-stage ones.
 
+## Would holding them all together help?
+
+Added the same day, from the saved summaries only. One idea is too noisy to prove itself, but 40 of them sit on top of US shares or change how many are held. Held together, with the rejected ones too, much of their noise might cancel. So I asked how many new months a joint test would need ([mix.py](../evidence/FINDING-566/mix.py), [output](../evidence/FINDING-566/mix-output.txt)).
+
+| Average correlation between ideas | Years to a t-value of 2, at the strength of the whole span | At the strength of the second half |
+|---|---|---|
+| 0.00 | 4 | 12 |
+| 0.05 | 11 | 34 |
+| 0.10 | 18 | 57 |
+
+**No.** Several of these ideas share the same shares, notes or funds, so a correlation of zero is out of reach. At their recent strength the joint test would take decades. I did not rebuild the monthly returns, because that would use the data of finished tests again, and this estimate gives no reason to ask for it. The correlations are assumed, not measured.
+
 ## How to use it
 
 - When a finding quotes a gain over the whole span, expect less later. A plan for forward testing should assume half of it or less.

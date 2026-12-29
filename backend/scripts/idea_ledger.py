@@ -35,6 +35,7 @@ from app.research.lab import (
     gold_on_top,
     industry_batch,
     industry_investment,
+    inflation_risk,
     kinds_of_work,
     labour_batch,
     lean_stocks,
@@ -235,6 +236,12 @@ BATCHES = (
         "ADR-570-scarce-workers",
         tight_labour.REASONS,
         "FINDING-568",
+    ),
+    (
+        "Inflation risk",
+        "ADR-571-hurt-by-inflation",
+        inflation_risk.REASONS,
+        "FINDING-569",
     ),
 )
 
