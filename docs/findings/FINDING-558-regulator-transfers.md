@@ -57,9 +57,15 @@ without mapping successors could instead create a false zero.
 - Leave an uncovered agency interval unknown. A measured zero requires
   evidence that the relevant agencies and dates were covered.
 
-These are two source controls selected by type of transfer. They do not
-establish whether either agency appears in the proposed mapping or how
-the producer counts documents. There was no panel access, historical
+[ADR-562](../adr/ADR-562-new-rules.md), published during this review,
+explicitly adds predecessor and successor counts and counts joint rules
+once per linked agency. The [implementation](../../backend/app/research/lab/new_rules.py)
+sums the mapped columns before computing the two windows. Interpret this
+as a count of agency appearances. A unique-document count would be a
+different measure and must not be substituted into the frozen test.
+
+These controls were selected by type of transfer. They do not establish
+which agencies were mapped. There was no panel access, historical
 recalculation, strategy trial, cost estimate or holdout look. Preserve
 the registered rules and results. A count can measure publication
 activity without measuring the cost of compliance.
