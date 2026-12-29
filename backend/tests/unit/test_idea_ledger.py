@@ -71,8 +71,11 @@ def test_a_supported_idea_that_failed_its_follow_up_says_so() -> None:
 
 
 def test_a_saved_follow_up_decides_the_line() -> None:
-    assert "| **Supported**" not in script.build()
-    assert "Supported once, then failed a stricter test" in script.build()
+    ledger = script.build().splitlines()
+    (overturned,) = [line for line in ledger if line.startswith("| partners year |")]
+    (waiting,) = [line for line in ledger if line.startswith("| bonds in trend |")]
+    assert "Supported once, then failed a stricter test" in overturned
+    assert "**Supported**, not yet a lead" in waiting
 
 
 def test_a_missing_idea_is_refused() -> None:
@@ -99,7 +102,7 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "158 ideas in 198 settings" in ledger
+    assert "161 ideas in 201 settings" in ledger
     assert "one executed trial" in ledger
 
 

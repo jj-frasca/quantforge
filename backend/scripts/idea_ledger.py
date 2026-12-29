@@ -10,6 +10,7 @@ from typing import Any
 from app.research.lab import (
     age_demand,
     announcement_days,
+    bonds_on_top,
     buyers_batch,
     calendar_batch,
     commodity_batch,
@@ -97,6 +98,7 @@ BATCHES = (
         survey_timing.REASONS,
         "FINDING-523",
     ),
+    ("Treasury notes", "ADR-535-bonds-on-top", bonds_on_top.REASONS, "FINDING-524"),
 )
 
 
@@ -125,6 +127,7 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
                 "p": max(
                     result.get("p_vs_market", result.get("p_vs_us")),
                     result.get("p_vs_matched", 0.0),
+                    result.get("p_sharpe", 0.0),
                 ),
             }
             for name, result in saved["ideas"].items()
