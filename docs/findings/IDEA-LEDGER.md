@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 139 ideas in 179 settings.
+This ledger counts 142 ideas in 182 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, and two single ideas, winners outside the US and insider buying. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -21,6 +21,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Producer prices](../adr/ADR-508-producer-price-batch.md) | 3 | 3 | 0 | 0 |
 | [Countries](../adr/ADR-509-country-batch.md) | 4 | 4 | 0 | 0 |
 | [Linked industries](../adr/ADR-510-linked-industry-batch.md) | 3 | 3 | 1 | 0 |
+| [Investment](../adr/ADR-528-industry-investment-batch.md) | 3 | 3 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -215,6 +216,14 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | customers month | Good news for an industry's customers reaches its own price a month late. | 1 | 0.5266 |  | Rejected |
 | suppliers month | Good news for an industry's suppliers reaches its own price a month late. | 1 | 0.4202 |  | Rejected |
 | partners year | The same news spreads over many months, and is cheaper to follow slowly. | 1 | 0.0045 |  | Supported once, then failed a stricter test |
+
+## Investment
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| slow building | Companies build most when they are too hopeful, and returns then disappoint. | 1 | 0.4636 |  | Rejected |
+| little capacity | Years of little building leave too little capacity, so profits recover. | 1 | 0.1881 |  | Rejected |
+| more research | Research lowers profit today, so investors may miss what it earns later. | 1 | 0.0490 |  | Rejected |
 
 ## Short-rate sensitivity
 

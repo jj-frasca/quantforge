@@ -12,6 +12,7 @@ from app.research.lab import (
     country_batch,
     filing_batch,
     industry_batch,
+    industry_investment,
     labour_batch,
     linked_industries,
     producer_prices,
@@ -62,6 +63,12 @@ BATCHES = (
         "ADR-510-linked-industry-batch",
         linked_industries.REASONS,
         "FINDING-432",
+    ),
+    (
+        "Investment",
+        "ADR-528-industry-investment-batch",
+        industry_investment.REASONS,
+        "FINDING-517",
     ),
 )
 
