@@ -62,24 +62,19 @@ def country_months(yields: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def look(market: pd.Series, bills: pd.Series, yields: dict[str, pd.DataFrame]) -> AbroadLook:
-    """`market` and `bills` are monthly total returns of the US."""
-    if tuple(yields) != COUNTRIES:
-        raise ValueError("the countries differ from the plan")
-    found = {name: country_months(table).loc[START:END].dropna() for name, table in yields.items()}
-    span = pd.period_range(START, END, freq="M")
-    if min(months.index[0] for months in found.values()) > START:
-        raise ValueError("no country has data at the start")
-    if any(months.index[-1] != END for months in found.values()) or market.index[-1] < END:
-        raise ValueError("the data ends too early")
+def together(found: dict[str, pd.DataFrame], column: str) -> pd.Series:
+    """The equal-weighted average of the countries that have data in a month."""
+    return pd.DataFrame({name: months[column] for name, months in found.items()}).mean(axis=1)
 
-    def together(column: str) -> pd.Series:
-        return pd.DataFrame({k: v[column] for k, v in found.items()}).mean(axis=1).loc[span]
 
-    gap, part = together("gap"), together("part")
-    result = judge({"month_end_abroad": gap}, {"month_end_abroad": part}, market, bills)
+def summary(
+    idea: str, found: dict[str, pd.DataFrame], market: pd.Series, bills: pd.Series, least: int
+) -> AbroadLook:
+    """The whole rule: ADR-535's test, `least` countries that gain, and a gain from the timing."""
+    gap, part = together(found, "gap"), together(found, "part")
+    result = judge({idea: gap}, {idea: part}, market, bills)
     by_country = {name: float(months["gap"].mean() * 12.0) for name, months in found.items()}
-    timing = float((gap - part.mean() * together("always")).mean() * 12.0)
+    timing = float((gap - part.mean() * together(found, "always")).mean() * 12.0)
     return AbroadLook(
         look=result,
         yearly_by_country=by_country,
@@ -88,7 +83,19 @@ def look(market: pd.Series, bills: pd.Series, yields: dict[str, pd.DataFrame]) -
         },
         yearly_from_timing=timing,
         yearly_since_2019=float(gap.loc["2019-01":].mean() * 12.0),
-        holds_up=result.ideas["month_end_abroad"].supported
-        and sum(gain > 0.0 for gain in by_country.values()) >= LEAST_COUNTRIES
+        holds_up=result.ideas[idea].supported
+        and sum(gain > 0.0 for gain in by_country.values()) >= least
         and timing > 0.0,
     )
+
+
+def look(market: pd.Series, bills: pd.Series, yields: dict[str, pd.DataFrame]) -> AbroadLook:
+    """`market` and `bills` are monthly total returns of the US."""
+    if tuple(yields) != COUNTRIES:
+        raise ValueError("the countries differ from the plan")
+    found = {name: country_months(table).loc[START:END].dropna() for name, table in yields.items()}
+    if min(months.index[0] for months in found.values()) > START:
+        raise ValueError("no country has data at the start")
+    if any(months.index[-1] != END for months in found.values()) or market.index[-1] < END:
+        raise ValueError("the data ends too early")
+    return summary("month_end_abroad", found, market, bills, LEAST_COUNTRIES)
