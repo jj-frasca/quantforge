@@ -23,6 +23,7 @@ from app.research.lab import (
     industry_investment,
     labour_batch,
     linked_industries,
+    month_end_abroad,
     month_end_notes,
     option_prices,
     output_batch,
@@ -111,6 +112,12 @@ BATCHES = (
     ("Option prices", "ADR-541-option-prices", option_prices.REASONS, "FINDING-530"),
     ("Merger funds", "ADR-542-deals-on-top", deals_on_top.REASONS, "FINDING-531"),
     ("Month-end notes", "ADR-543-month-end-notes", month_end_notes.REASONS, "FINDING-532"),
+    (
+        "Month-end notes abroad",
+        "ADR-544-month-end-abroad",
+        month_end_abroad.REASONS,
+        "FINDING-537",
+    ),
 )
 
 
