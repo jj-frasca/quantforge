@@ -459,6 +459,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Investors Title](ITIC-2026-12-28/README.md) | 2026-12-28 | $226.51 | +7.5 % | $210 | Sound, debt-free small insurer at about a fair price; better near $210; premiums +21 % against 7 % at Fidelity National, but claims tripled as a share of premiums, −10 % to −7 % if home sales stay low | March 2027 |
 | [Hornbeck Offshore](HOS-2026-12-28/README.md) | 2026-12-28 | $5.61 | +7.5 % | $5.20 | Looks very cheap after a 47 % fall, but its cash measure leaves out fitting ships for customers; 155M of 326M shares may be sold from 28 February 2027; −27 % if day rates fall by a tenth | March 2027 |
 | [Sensata](ST-2026-12-28/README.md) | 2026-12-28 | $37.87 | +6.9 % | $35 | Better-run and paying off debt, at about a fair price; better near $35; car sales about −2 % without a one-time payment while TE Connectivity's grew 5.9 %, −13 % to −6 % if that lasts | February 2027 |
+| [Mobileye](MBLY-2026-12-28/README.md) | 2026-12-28 | $4.87 | +7.4 % | $4.53 | Cheap against sales and cash, but share pay takes all it earns; better near $4.50; leans on a new Israeli research grant, −9 % a year without half of it | January 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
