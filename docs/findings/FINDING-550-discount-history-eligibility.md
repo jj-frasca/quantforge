@@ -6,9 +6,12 @@ discounts** gets half the widest-discount portfolio. Both strategies
 ranking changes from the usual discount give it zero weight. Yet the
 equal-weight comparison for each assigns it 10%.
 
-This is a source-level discrepancy. We do not know whether any actual
-holding or comparison was affected. The original protocol, code and
-one-time result remain frozen.
+This is a source-level discrepancy. In a later coverage check, the
+[study author](FINDING-544-no-lead-from-closed-end-fund-discounts.md)
+reports complete histories for all 36,861 eligible fund-months and
+unchanged selections across all 176 months. This diagnostic did not
+access those tables or independently verify the count. The original
+protocol, code and one-time result remain frozen.
 
 ## Fixed comparison
 
