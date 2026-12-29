@@ -261,10 +261,22 @@ def _load_frame(
     adapter: DataSourceAdapter,
     repository: PriceBarRepository,
 ) -> "pd.DataFrame":
-    """Cache-aside load: read the store, ingest on a miss, return the canonical frame."""
+    """Cache-aside load: read the store, ingest on a miss, return the canonical frame.
+
+    Refuses (422) when stored bars do not cover the range and the refresh was not stored.
+    """
     bars = repository.get_bars(symbol, start, end, source=adapter.source)
     if len(bars) < _MIN_BARS or not _covers_range(bars, start, end):
-        DataIngestionPipeline(adapter, repository).ingest(symbol, start, end)
+        refreshed = DataIngestionPipeline(adapter, repository).ingest(symbol, start, end)
+        if not refreshed.stored and len(bars) >= _MIN_BARS:
+            # Enough bars to pass the callers' count check, so they would look like a full answer.
+            raise HTTPException(
+                status_code=422,
+                detail=(
+                    f"could not refresh {symbol}: the stored prices only cover "
+                    f"{bars[0].timestamp_utc:%Y-%m-%d} to {bars[-1].timestamp_utc:%Y-%m-%d}"
+                ),
+            )
         bars = repository.get_bars(symbol, start, end, source=adapter.source)
     return bars_to_frame(bars)
 
