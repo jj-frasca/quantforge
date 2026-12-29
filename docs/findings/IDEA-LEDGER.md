@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 161 ideas in 201 settings.
+This ledger counts 165 ideas in 205 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -29,6 +29,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Announcement days](../adr/ADR-533-announcement-days.md) | 3 | 3 | 0 | 0 |
 | [Forecasters and banks](../adr/ADR-534-survey-timing.md) | 4 | 4 | 0 | 0 |
 | [Treasury notes](../adr/ADR-535-bonds-on-top.md) | 3 | 3 | 0 | 0 |
+| [Who owns shares](../adr/ADR-536-share-owners.md) | 4 | 4 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -285,6 +286,15 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | bonds on top | Notes pay more than short bills, and often rise when shares fall. | 1 | 0.3186 |  | Rejected |
 | bonds when paid | The extra pay is larger when long yields stand above short ones. | 1 | 0.1141 |  | Rejected |
 | bonds in trend | Yields move slowly in one direction for months. | 1 | 0.0115 |  | **Supported**, not yet a lead |
+
+## Who owns shares
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| households out | When households hold few shares, there are more buyers left. | 1 | 0.6166 |  | Rejected |
+| households selling | Households sell after falls, when shares are cheap. | 1 | 0.9285 |  | Rejected |
+| few new shares | Companies sell shares when they are dear and buy them back when cheap. | 1 | 0.6432 |  | Rejected |
+| little margin | Shares bought with borrowed money must be sold in a fall. | 1 | 0.2025 |  | Rejected |
 
 ## Short-rate sensitivity
 

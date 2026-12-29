@@ -22,6 +22,7 @@ from app.research.lab import (
     linked_industries,
     output_batch,
     producer_prices,
+    share_owners,
     style_batch,
     survey_timing,
     timing_batch,
@@ -99,6 +100,7 @@ BATCHES = (
         "FINDING-523",
     ),
     ("Treasury notes", "ADR-535-bonds-on-top", bonds_on_top.REASONS, "FINDING-524"),
+    ("Who owns shares", "ADR-536-share-owners", share_owners.REASONS, "FINDING-525"),
 )
 
 
