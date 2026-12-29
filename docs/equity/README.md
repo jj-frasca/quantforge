@@ -23,7 +23,8 @@ not been through all of those checks.
 [FINDING-420](../findings/FINDING-420-do-the-survivors-earn-on-new-money.md).
 
 **Are the estimates any good?** Nobody knows yet. The first 347 are frozen, and will be compared with real returns at the end of 2027, 2028
-and 2029. See [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md).
+and 2029. See [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md). The 82 that followed
+are frozen too, and get one look after December 2029. See [ADR-573](../adr/ADR-573-second-list-of-company-estimates.md).
 
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
 It also shows what is left of each when the faults recorded later are applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).

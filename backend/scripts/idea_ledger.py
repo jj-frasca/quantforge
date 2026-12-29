@@ -52,6 +52,7 @@ from app.research.lab import (
     producer_prices,
     scarce_fuels,
     share_owners,
+    spin_offs,
     style_batch,
     survey_timing,
     tight_labour,
@@ -256,6 +257,12 @@ BATCHES = (
         "ADR-574-odd-lots-in-buyback-offers",
         odd_lots.REASONS,
         "FINDING-573",
+    ),
+    (
+        "Spin-offs",
+        "ADR-575-spin-offs",
+        spin_offs.REASONS,
+        "FINDING-574",
     ),
 )
 
