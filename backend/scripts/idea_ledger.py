@@ -52,6 +52,7 @@ from app.research.lab import (
     share_owners,
     style_batch,
     survey_timing,
+    tight_labour,
     timing_batch,
     volatility_basis,
 )
@@ -228,6 +229,12 @@ BATCHES = (
         "ADR-569-kinds-of-work",
         kinds_of_work.REASONS,
         "FINDING-567",
+    ),
+    (
+        "Scarce workers",
+        "ADR-570-scarce-workers",
+        tight_labour.REASONS,
+        "FINDING-568",
     ),
 )
 
