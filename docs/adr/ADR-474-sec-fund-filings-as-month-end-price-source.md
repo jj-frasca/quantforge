@@ -136,7 +136,7 @@ two different values in its report; their prices are unchanged.
 The month was rebuilt from its three filings, downloaded again. With the old aliases all 490 marks of that month came out
 as committed, and the correction moves this one mark and nothing else. The SEC now adds a script to
 these pages when it serves them, so their SHA-256 values no longer match `filings.json.gz`. How it was found:
-[FINDING-570](../findings/FINDING-570-departed-prices-confirmed.md).
+[FINDING-572](../findings/FINDING-572-departed-prices-confirmed.md).
 
 ## What this ADR does NOT do
 

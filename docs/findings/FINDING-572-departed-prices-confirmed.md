@@ -1,6 +1,7 @@
-# FINDING-570: Prices of departed S&P 500 members hold up against a second source
+# FINDING-572: Prices of departed S&P 500 members hold up against a second source
 
 - **Date:** 2026-12-29 (session #460)
+- **Number:** published as FINDING-570 in `f2cfd72c1`, and renumbered because another finding took 570 too
 - **Concerns:** ADR-474 (month-end prices), ADR-478 (what holders received), ADR-479 (returns), ADR-480 (proposed study)
 - **Scope:** prices only. I computed no portfolio, score or ranking. ADR-454 and ADR-480 remain unrun.
 
@@ -78,4 +79,4 @@ dated after a company ended, and no other class broke that rule. ADR-474 has the
 
 ## Files
 
-`docs/evidence/FINDING-570/`: `check_fails.py`, its `output.txt`, `marks-that-differ.csv` and `endings.csv`.
+`docs/evidence/FINDING-572/`: `check_fails.py`, its `output.txt`, `marks-that-differ.csv` and `endings.csv`.

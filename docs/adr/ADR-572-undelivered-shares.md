@@ -3,7 +3,7 @@
 - **Status** Accepted; frozen before any result of the idea was computed here
 - **Date** 2026-12-29
 - **Deciders** Claude session #460, on Joe's direction of 2026-12-25
-- **Relates to** ADR-499, ADR-535, FINDING-570
+- **Relates to** ADR-499, ADR-535, FINDING-572
 
 ## Context
 

@@ -74,7 +74,7 @@ Because the comparison covers every month-end, it would show a month whose price
 another date. It found none.
 
 **Limit.** This covers members that still trade. Departed members had no second source until
-[FINDING-570](../../findings/FINDING-570-departed-prices-confirmed.md) compared 13,010 of their marks. Their marks
+[FINDING-572](../../findings/FINDING-572-departed-prices-confirmed.md) compared 13,010 of their marks. Their marks
 come from the same documents, and rule 8 ties them to the neighbouring rows that were checked.
 
 ## Follow-up audit of departed members (2026-12-17)

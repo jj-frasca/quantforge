@@ -1,6 +1,6 @@
 """Check ADR-474's marks and ADR-478's ending values against the SEC's failed-delivery files.
 
-From backend/: PYTHONPATH=. .venv/bin/python ../docs/evidence/FINDING-570/check_fails.py RAW_DIR
+From backend/: PYTHONPATH=. .venv/bin/python ../docs/evidence/FINDING-572/check_fails.py RAW_DIR
 RAW_DIR holds the files of https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data as
 YYYYMMa.zip and YYYYMMb.zip: every `a` file from 2011-07 to 2026-06, and the `b` files around the
 endings. Each row has the close of the previous day, so the first settlement date of a month has the
