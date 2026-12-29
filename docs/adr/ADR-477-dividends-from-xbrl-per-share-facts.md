@@ -3,6 +3,7 @@
 - **Status:** Accepted (data derivation only; no run)
 - **Date:** 2026-12-17
 - **Deciders:** Autonomous Claude session 415 under standing autonomy
+- **Revised:** 2026-12-29 (session #462), rules 10 and 11, after [FINDING-578](../findings/FINDING-578-dividend-repair.md)
 - **Related:** ADR-474 (marks), ADR-475 (splits), ADR-476 (separations), ADR-454 (frozen, unrun)
 
 ## Context
@@ -50,14 +51,22 @@ Filings do not give the ex-dividend date in tagged form.
    Without a `regular` amount the tagged figure is kept and must contain the filed special amount; with
    it, the quarter is the special plus the regular dividend. Specials paid partly in shares (Iron
    Mountain 2012 and 2014, Aimco 2020) are counted at their declared value.
-9. **yfinance is a check, not an input.**
+9. **yfinance is a check, not an input.** It may show where to look. The amount comes from a filing.
+10. **Rates tagged as totals (revision).** Some filers tag the quarter's rate for six, nine and twelve
+    months too (Visa). A run of year-to-date figures is read as rates when its first quarter paid and a
+    later figure equals both the quarter reported with it and the figure before it. The annual figure is
+    then the last quarter's dividend. A quarter filed after the year-to-date figure does not count,
+    because later reports repeat amounts under wrong dates (TechnipFMC).
+11. **Whole periods from filings (revision).** The `periods` list in `reviewed.json` replaces every quarter
+    from the first to the last it names. It is for companies whose tags are missing, are per share class,
+    or whose cash total includes preferred dividends or minority holders. Each entry cites one filing.
+    Where a report gives only the year, the year is divided by four, or by the rates that add up to it.
 
 ## What this ADR does NOT do
 
 - It does not give ex-dividend dates, so it cannot support a daily return.
 - It does not cover the value received when a class ended.
-- It does not cover returns of capital that are not tagged as dividends (ConocoPhillips' variable
-  returns of cash, 2022), nor cash a separated company paid (CSRA's $8.25 in 2015).
+- It does not cover cash a separated company paid (CSRA's $8.25 in 2015).
 - It does not compute a portfolio, unblock ADR-454, or change it.
 
 ## Alternatives considered
@@ -71,9 +80,9 @@ Filings do not give the ex-dividend date in tagged form.
 ## Consequences
 
 - Monthly returns carry small timing errors that cancel within a quarter.
-- A company that paid a dividend and tagged nothing looks like one that paid none. Among surviving
-  members this happens in 47 of 4,743 paying class-years, mostly filers with two share classes
-  (Hershey, Tyson, Baker Hughes) whose figures are tagged per class.
+- A company that paid a dividend and tagged nothing looks like one that paid none. The revision removed
+  every such class-year found among surviving members. First Republic and Signature Bank remain: they
+  filed with the FDIC, not the SEC.
 - Dividend equivalents paid to option holders inflate the cash source slightly (TransDigm).
 
 ## How to reverse

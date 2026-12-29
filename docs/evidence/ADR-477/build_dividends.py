@@ -26,6 +26,7 @@ from app.data.dividends import (
     month_near,
     on_final_basis,
     quarterly_dividends,
+    replace_quarters,
 )
 from app.research.cross_sectional.adr454_classes import class_keys, load_class_links
 
@@ -101,12 +102,15 @@ def cash_per_share(
     return out
 
 
+def later_splits(splits: list[tuple[date, float]], filed: str) -> float:
+    return prod(ratio for when, ratio in splits if when > date.fromisoformat(filed))
+
+
 def with_filing(
     value: float, entry: dict, splits: list[tuple[date, float]], price: float
 ) -> float:
     """The quarter's dividend on the final basis, given what a filing says was declared."""
-    declared = date.fromisoformat(entry["filed"])
-    basis = prod(ratio for when, ratio in splits if when > declared)
+    basis = later_splits(splits, entry["filed"])
     if "regular" in entry:
         return (entry["amount"] + entry["regular"]) / basis
     filed = entry["amount"] / basis
@@ -125,8 +129,11 @@ def main(facts: pathlib.Path) -> None:
     for (key, by), ratio in load_splits().items():
         splits[key].append((date(int(by[:4]), int(by[5:]), 1), ratio))
 
-    entries = json.loads((HERE / "reviewed.json").read_text())["dividends"]
-    reviewed = {(e["class_key"], e["quarter_end"]): e for e in entries}
+    filings = json.loads((HERE / "reviewed.json").read_text())
+    reviewed = {(e["class_key"], e["quarter_end"]): e for e in filings["dividends"]}
+    periods: dict[str, list[dict]] = defaultdict(list)
+    for entry in filings["periods"]:
+        periods[entry["class_key"]].append(entry)
 
     table = io.StringIO()
     writer = csv.writer(table, lineterminator="\n")
@@ -148,6 +155,12 @@ def main(facts: pathlib.Path) -> None:
         ]
         cash = [cash_per_share(raw, t, splits[key], last) for t in TOTALS]
         rows = quarterly_dividends([*tagged, *cash])
+        filed: set[str] = set()
+        for entry in periods.pop(key, []):
+            basis = later_splits(splits[key], entry["filed"])
+            stated = {m: v / basis for m, v in entry["quarters"].items()}
+            rows = replace_quarters(rows, stated)
+            filed |= set(stated)
         by_tag, by_cash = quarterly_dividends(tagged), quarterly_dividends(cash)
 
         def seen(found: dict[str, float], month: str, value: float) -> bool:
@@ -174,7 +187,9 @@ def main(facts: pathlib.Path) -> None:
             )
             sources = seen(by_tag, month, value) + 2 * seen(by_cash, month, value)
             source = ("year total", "per share", "cash", "both")[sources]
-            if (key, month) in reviewed:
+            if month in filed:
+                source = "filing"
+            elif (key, month) in reviewed:
                 value = with_filing(
                     value, reviewed.pop((key, month)), splits[key], price
                 )
@@ -188,8 +203,8 @@ def main(facts: pathlib.Path) -> None:
                 agree[source] += 1
             quarters[key][month] = status
             writer.writerow([key, month, f"{value:.6g}", source, status])
-    if reviewed:
-        raise ValueError(f"reviewed quarters without a tagged figure: {list(reviewed)}")
+    if reviewed or periods:
+        raise ValueError(f"no such class or quarter: {list(reviewed)} {list(periods)}")
     (HERE / "dividends.csv.gz").write_bytes(
         gzip.compress(table.getvalue().encode(), compresslevel=9, mtime=0)
     )
