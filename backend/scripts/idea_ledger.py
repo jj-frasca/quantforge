@@ -16,6 +16,7 @@ from app.research.lab import (
     industry_investment,
     labour_batch,
     linked_industries,
+    output_batch,
     producer_prices,
     style_batch,
     timing_batch,
@@ -77,6 +78,7 @@ BATCHES = (
         commodity_batch.REASONS,
         "FINDING-518",
     ),
+    ("Industrial output", "ADR-530-output-batch", output_batch.REASONS, "FINDING-519"),
 )
 
 
