@@ -150,6 +150,23 @@ def test_hidden_debts_show_the_newest_amount_under_every_tag():
     assert found["pension"] == []
 
 
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "ContractWithCustomerLiability",
+        "ContractWithCustomerLiabilityCurrent",
+        "ContractWithCustomerLiabilityNoncurrent",
+        "CustomerAdvancesCurrent",
+        "CustomerDepositsCurrent",
+    ],
+)
+def test_hidden_debts_show_what_customers_paid_in_advance(tag):
+    found = hidden_debts(_facts(**{tag: [_row("2025-12-31", 270e6)]}), _submissions(ANNUAL), MODEL)
+    assert [(row["tag"], row["share_of_market_value"]) for row in found["customer_advances"]] == [
+        (tag, 0.27)
+    ]
+
+
 def test_hidden_debts_ignore_old_amounts():
     old = _facts(MinorityInterest=[_row("2022-12-31", 90e6)])
     assert hidden_debts(old, _submissions(ANNUAL), MODEL)["minority_interest"] == []

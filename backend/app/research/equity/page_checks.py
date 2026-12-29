@@ -40,6 +40,14 @@ _DEBTS = {
         "BusinessCombinationContingentConsiderationLiability",
         "BusinessCombinationContingentConsiderationLiabilityNoncurrent",
     ),
+    # Normal for a steady business. It acts like debt if buyers earn interest or orders shrink.
+    "customer_advances": (
+        "ContractWithCustomerLiability",
+        "ContractWithCustomerLiabilityCurrent",
+        "ContractWithCustomerLiabilityNoncurrent",
+        "CustomerAdvancesCurrent",
+        "CustomerDepositsCurrent",
+    ),
 }
 _MATURITY = "LongTermDebtMaturitiesRepaymentsOfPrincipal"
 # Companies count either fiscal years or rolling twelve months, and name the first year differently.
