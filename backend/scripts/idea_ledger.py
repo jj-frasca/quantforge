@@ -9,6 +9,7 @@ from typing import Any
 
 from app.research.lab import (
     calendar_batch,
+    commodity_batch,
     country_batch,
     filing_batch,
     industry_batch,
@@ -69,6 +70,12 @@ BATCHES = (
         "ADR-528-industry-investment-batch",
         industry_investment.REASONS,
         "FINDING-517",
+    ),
+    (
+        "Commodity prices",
+        "ADR-529-commodity-price-batch",
+        commodity_batch.REASONS,
+        "FINDING-518",
     ),
 )
 
