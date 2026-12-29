@@ -87,31 +87,24 @@ def _worst_fall(returns: pd.Series) -> float:
     return float((level / np.maximum.accumulate(level)).min() - 1.0)
 
 
-def look(market: pd.Series, bills: pd.Series, yields: pd.DataFrame) -> OverlayLook:
-    """`market` and `bills` are monthly total returns."""
-    span = pd.period_range(START - 1, END, freq="M")
-    if not (span.isin(market.index).all() and span.isin(yields.index).all()):
-        raise ValueError("the returns or yields do not cover the tested months")
-    held = shares(yields, bills).loc[START - 1 : END]
-    if held.isna().any().any():
-        raise ValueError("a month has no choice")
-    note = (note_returns(yields) - bills.reindex(yields.index)).loc[START:END]
-    plain = (market - bills).loc[START:END]
-    bill = bills.loc[START:END]
+def judge(
+    gaps: dict[str, pd.Series], held: dict[str, pd.Series], market: pd.Series, bills: pd.Series
+) -> OverlayLook:
+    """Judge monthly gains that come on top of US shares. ADR-538 uses this test again."""
+    first = next(iter(gaps.values()))
+    start, end = first.index[0], first.index[-1]
+    plain, bill = (market - bills).loc[start:end], bills.loc[start:end]
     half = len(plain) // 2
     found: dict[str, dict[str, float | int | str]] = {}
     worst: list[float] = []
-    for idea in REASONS:
-        before = held[idea].shift(1).loc[START:END]
-        traded = held[idea].diff().abs().shift(1).loc[START:END].fillna(before.iloc[0])
-        gap = before * (note - BORROWING_SPREAD / 12.0) - DEFAULT_COST_RATE * traded
+    for idea, gap in gaps.items():
         net = plain + gap
         p_market, p_sharpe = one_sided_p(gap), one_sided_p(sharpe_gap(net, plain))
         worst.append(max(p_market, p_sharpe))
         found[idea] = {
             "middle": str(gap.index[half - 1]),
-            "average_held": float(before.mean()),
-            "changes": int((traded.iloc[1:] > 0.0).sum()),
+            "average_held": float(held[idea].mean()),
+            "changes": int((held[idea].diff().iloc[1:] != 0.0).sum()),
             "yearly_vs_market": _yearly(gap),
             "p_vs_market": p_market,
             "sharpe": _sharpe(net),
@@ -135,4 +128,22 @@ def look(market: pd.Series, bills: pd.Series, yields: pd.DataFrame) -> OverlayLo
         )
         for (idea, values), p in zip(found.items(), holm(worst), strict=True)
     }
-    return OverlayLook(start=str(START), end=str(END), ideas=ideas)
+    return OverlayLook(start=str(start), end=str(end), ideas=ideas)
+
+
+def look(market: pd.Series, bills: pd.Series, yields: pd.DataFrame) -> OverlayLook:
+    """`market` and `bills` are monthly total returns."""
+    span = pd.period_range(START - 1, END, freq="M")
+    if not (span.isin(market.index).all() and span.isin(yields.index).all()):
+        raise ValueError("the returns or yields do not cover the tested months")
+    chosen = shares(yields, bills).loc[START - 1 : END]
+    if chosen.isna().any().any():
+        raise ValueError("a month has no choice")
+    note = (note_returns(yields) - bills.reindex(yields.index)).loc[START:END]
+    held = {idea: chosen[idea].shift(1).loc[START:END] for idea in REASONS}
+    gaps = {
+        idea: part * (note - BORROWING_SPREAD / 12.0)
+        - DEFAULT_COST_RATE * part.diff().abs().fillna(part)
+        for idea, part in held.items()
+    }
+    return judge(gaps, held, market, bills)
