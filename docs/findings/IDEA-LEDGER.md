@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 222 ideas in 262 settings.
+This ledger counts 223 ideas in 263 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, closed-end funds in January, newspaper counts, countries in danger, net liquidity, borrowed calm, pay taxes, new rules, goods in stock and orders, trades of Americans abroad, house prices abroad, cheap currencies, gloomy consumers, outside investors in closed-end funds, kinds of work, scarce workers, inflation risk, undelivered shares, odd lots, spin-offs, discounts on new shares, bank offerings, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes, Treasury auctions, closed-end funds, expected swings, holders of futures, fuel stocks, moods and votes, page views and flu were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, closed-end funds in January, newspaper counts, countries in danger, net liquidity, borrowed calm, pay taxes, new rules, goods in stock and orders, trades of Americans abroad, house prices abroad, cheap currencies, gloomy consumers, outside investors in closed-end funds, kinds of work, scarce workers, inflation risk, undelivered shares, odd lots, spin-offs, discounts on new shares, bank offerings, share classes, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes, Treasury auctions, closed-end funds, expected swings, holders of futures, fuel stocks, moods and votes, page views and flu were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -67,6 +67,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Spin-offs](../adr/ADR-575-spin-offs.md) | 1 | 1 | 0 | 0 |
 | [Discounts on new shares](../adr/ADR-576-plan-discounts.md) | 1 | 1 | 1 | 0 |
 | [Savings banks' share offerings](../adr/ADR-577-bank-offerings.md) | 1 | 1 | 0 | 0 |
+| [The cheaper of two share classes](../adr/ADR-578-share-classes.md) | 1 | 1 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -574,6 +575,12 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
 | bank offerings | Savings banks sell their first shares cheaply, and few people order. | 1 | 0.0663 |  | Rejected |
+
+## The cheaper of two share classes
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| cheaper class | Few investors compare two classes of one share, so one can be too cheap. | 1 | 0.3353 |  | Rejected |
 
 ## Short-rate sensitivity
 

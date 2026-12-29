@@ -53,6 +53,7 @@ from app.research.lab import (
     plan_discounts,
     producer_prices,
     scarce_fuels,
+    share_classes,
     share_owners,
     spin_offs,
     style_batch,
@@ -278,6 +279,12 @@ BATCHES = (
         bank_offerings.REASONS,
         "FINDING-576",
     ),
+    (
+        "The cheaper of two share classes",
+        "ADR-578-share-classes",
+        share_classes.REASONS,
+        "FINDING-577",
+    ),
 )
 
 
@@ -312,7 +319,7 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
                 "name": name,
                 "family": name,
                 "p": max(
-                    result.get("p_vs_market", result.get("p_vs_us")),
+                    result.get("p_vs_market", result.get("p_vs_us", result.get("p_vs_both"))),
                     result.get("p_vs_matched", 0.0),
                     result.get("p_sharpe", 0.0),
                 ),
