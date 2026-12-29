@@ -293,3 +293,60 @@ def test_the_command_freezes_and_looks_once(
     prices.write_text("symbol,price\n")
     with pytest.raises(SystemExit, match="opening prices have changed"):
         script.main(["look", str(table), str(ended), str(prices)])
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [("C148", ""), ("", "C148"), ("C148", "C147"), ("C148", "C148")],
+)
+def test_look_preserves_exits_at_the_previous_boundary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, before: str, after: str
+) -> None:
+    monkeypatch.setattr(script, "EVIDENCE", tmp_path)
+    monkeypatch.setattr(script, "forecasts", _forecasts)
+    forecasts = tmp_path / "forecasts.csv"
+    _forecasts().to_csv(forecasts)
+    monkeypatch.setattr(script, "FORECASTS", forecasts)
+    prices = tmp_path / "opening.csv"
+    _opening_table().to_csv(prices, index=False)
+    script.main(["opening", str(prices)])
+    table = tmp_path / "returns.csv"
+    ended = tmp_path / "ended.csv"
+    args = ["look", str(table), str(ended), str(prices)]
+    returns, index = _returns(36, 0.3)
+
+    def write_inputs(months: int, exits: list[tuple[str, str]]) -> None:
+        panel = returns.iloc[:months].copy()
+        for symbol, month in exits:
+            panel.loc[panel.index > pd.Period(month, "M"), symbol] = np.nan
+        panel.assign(INDEX=index).to_csv(table, index_label="month")
+        pd.DataFrame(exits, columns=["symbol", "month"]).to_csv(ended, index=False)
+
+    original = [(before, "2027-12")] if before else []
+    write_inputs(12, original)
+    script.main(args)
+    month = "2028-01" if before == after else "2027-12"
+    write_inputs(24, [(after, month)] if after else [])
+    with pytest.raises(SystemExit, match="first 12 months of exits have changed"):
+        script.main(args)
+    assert not (tmp_path / "look-24.json").exists()
+
+    extended = [("C145", "2028-12"), *original]
+    write_inputs(24, extended)
+    receipt = tmp_path / "look-12.json"
+    saved = receipt.read_text()
+    record = json.loads(saved)
+    del record["exits"]
+    receipt.write_text(json.dumps(record))
+    with pytest.raises(SystemExit, match="unverified"):
+        script.main(args)
+    assert not (tmp_path / "look-24.json").exists()
+    receipt.write_text(saved)
+    script.main(args)
+    write_inputs(36, original)
+    with pytest.raises(SystemExit, match="first 24 months of exits have changed"):
+        script.main(args)
+    assert not (tmp_path / "look-36.json").exists()
+    write_inputs(36, [*reversed(extended), ("C144", "2029-02")])
+    script.main(args)
+    assert (tmp_path / "look-36.json").exists()

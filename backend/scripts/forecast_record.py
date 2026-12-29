@@ -19,7 +19,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.research.equity.forecast_record import LIMITS, Outcome, freeze, look, opening_prices
+from app.research.equity.forecast_record import (
+    FIRST_MONTH,
+    LIMITS,
+    Outcome,
+    freeze,
+    look,
+    opening_prices,
+)
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 EVIDENCE = DOCS / "evidence/ADR-507"
@@ -41,6 +48,13 @@ def _months(table: pd.DataFrame, months: int) -> str:
     """Exact fingerprint of the first `months` of returns, so a later look must keep them."""
     ordered = table.iloc[:months].sort_index(axis=1)
     return hashlib.sha256(ordered.to_csv().encode()).hexdigest()
+
+
+def _exits(ended: dict[str, pd.Period], months: int) -> str:
+    """An exit in the last observed month is invisible in the returns prefix."""
+    cutoff = FIRST_MONTH + months
+    rows = sorted((symbol, str(month)) for symbol, month in ended.items() if month < cutoff)
+    return hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
 
 
 def _opening(path: Path) -> pd.Series:
@@ -82,6 +96,7 @@ def main(argv: list[str] | None = None) -> None:
     ended = pd.read_csv(args.ended, index_col="symbol", keep_default_na=False)["month"]
     if not ended.index.is_unique:
         raise SystemExit("a company that ended is listed twice")
+    exits = {str(symbol): pd.Period(month, "M") for symbol, month in ended.items()}
     opening = _opening(args.opening)
     earlier = []
     for months in LIMITS:
@@ -90,12 +105,16 @@ def main(argv: list[str] | None = None) -> None:
             record = json.loads(saved.read_text())
             if record["returns"] != _months(table, months):
                 raise SystemExit(f"the first {months} months of returns have changed")
+            if record.get("exits") != _exits(exits, months):
+                raise SystemExit(
+                    f"the first {months} months of exits have changed or are unverified"
+                )
             earlier.append(Outcome.model_validate(record))
     outcome = look(
         forecasts(),
         table.drop(columns="INDEX"),
         table["INDEX"],
-        {str(symbol): pd.Period(month, "M") for symbol, month in ended.items()},
+        exits,
         opening,
         earlier,
     )
@@ -110,7 +129,13 @@ def main(argv: list[str] | None = None) -> None:
     }
     target.write_text(
         json.dumps(
-            outcome.model_dump() | {"returns": _months(table, len(table)), "files": files}, indent=2
+            outcome.model_dump()
+            | {
+                "returns": _months(table, len(table)),
+                "exits": _exits(exits, len(table)),
+                "files": files,
+            },
+            indent=2,
         )
         + "\n"
     )
