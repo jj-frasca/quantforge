@@ -126,7 +126,7 @@ itself changes (§2.12).
 6. **A step that spans several months** (`gap`) inside a holding year. The member is carried at its last
    mark through the missing months (zero return), and the whole step is booked in its `by` month. Each
    year's compounded return is kept, and no path is invented. ADR-454's daily account refuses any
-   unexplained missing close, but with 498 gap steps that rule would refuse the run, so some tolerance
+   unexplained missing close, but with 497 gap steps that rule would refuse the run, so some tolerance
    is forced. The tolerance is capped:
    - **Carried member-months** = months spanned − 1, for each gap step and each multi-month ending
      step (flag `ending after effective month`) inside the year.
