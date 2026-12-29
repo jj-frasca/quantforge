@@ -65,6 +65,38 @@ def _reported(facts: Iterable[Fact]) -> dict[str, float]:
     return {f.month: f.value for f in facts if f.quarters == 1}
 
 
+def _repeats_a_rate(run: Mapping[int, Fact], paid: Mapping[str, Fact]) -> bool:
+    """Whether a year-to-date figure fails to grow over a quarter reported with it that paid."""
+    if 1 not in run or run[1].value <= 0:
+        return False
+    return any(
+        count > 1
+        and count - 1 in run
+        and (quarter := paid.get(f.month)) is not None
+        and quarter.value > 0
+        and quarter.filed <= f.filed
+        and _close(f.value, quarter.value, ANNUAL_TOLERANCE)
+        and _close(f.value, run[count - 1].value, ANNUAL_TOLERANCE)
+        for count, f in run.items()
+    )
+
+
+def _rates_as_quarters(facts: Sequence[Fact]) -> list[Fact]:
+    """Without year-to-date figures that repeat a quarter's rate; an annual one is the last quarter's."""
+    paid = {f.month: f for f in facts if f.quarters == 1}
+    runs: dict[date, dict[int, Fact]] = {}
+    for f in facts:
+        if f.quarters is not None:
+            runs.setdefault(f.start, {})[f.quarters] = f
+    rates = {start for start, run in runs.items() if _repeats_a_rate(run, paid)}
+    kept = [f for f in facts if f.start not in rates or f.quarters == 1]
+    return kept + [
+        replace(f, start=f.end - timedelta(days=90))
+        for f in facts
+        if f.start in rates and f.quarters == 4 and f.month not in paid
+    ]
+
+
 def _from_year_to_date(facts: Sequence[Fact]) -> dict[str, float]:
     """Differences between year-to-date figures that share a first day."""
     found = {}
@@ -83,6 +115,15 @@ def month_near(found: Mapping[str, object], month: str) -> str | None:
     """The key for this quarter, which an uneven calendar can put a month to either side."""
     return next(
         (m for m in (month, _months_back(month, -1), _months_back(month, 1)) if m in found), None
+    )
+
+
+def replace_quarters(found: Mapping[str, float], filed: Mapping[str, float]) -> dict[str, float]:
+    """``found`` with every quarter from the first to the last of ``filed`` as a filing states it."""
+    replaced = {m for m in found if min(filed) <= m <= max(filed)}
+    replaced |= {near for m in filed if (near := month_near(found, m)) is not None}
+    return dict(
+        sorted(({m: v for m, v in found.items() if m not in replaced} | dict(filed)).items())
     )
 
 
@@ -156,7 +197,7 @@ def quarterly_dividends(sources: Sequence[Iterable[Fact]]) -> dict[str, float]:
     ``sources`` are in order of preference, per share and on one share basis. A quarter with no
     figure is absent from the result, which is not the same as a dividend of zero.
     """
-    cleaned = [_first_filed(facts) for facts in sources]
+    cleaned = [_rates_as_quarters(_first_filed(facts)) for facts in sources]
     direct = [_reported(facts) for facts in cleaned]
     to_date = [_from_year_to_date(facts) for facts in cleaned]
     # Year-to-date figures contain the first quarter only as a reported one.

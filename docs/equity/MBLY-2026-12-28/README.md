@@ -62,3 +62,56 @@ They are in `inputs-grant.json`.
 ## Sources
 
 [Results for the third quarter](https://www.sec.gov/Archives/edgar/data/1910139/000110465926119830/), 29 October 2026, with the quarterly report. Annual report for 2025.
+
+## Finding from the December 29 review
+
+**The $4.50 review depends on collecting the grant and sustaining almost
+the full modeled margin.** With 10 basis points each on purchase and
+sale, the base case at $4.87 earns 7.28% a year. The quoted ceilings
+are $4.7733 for the assumed 8% net index return and $4.5177 for 10%.
+The condition on share pay still applies.
+
+### Recognition and collection
+
+[Mobileye's September 26 quarterly report](https://www.sec.gov/Archives/edgar/data/1910139/000110465926120226/mbly-20260926x10q.htm)
+records a $162 million long-term asset with a corresponding reduction
+in research expense. Its adjusted operating income calculation removes
+$18 million tied to employee share sales. That leaves $144 million in
+the nine-month adjusted measure. The [October outlook](https://ir.mobileye.com/news-releases/news-release-details/mobileye-releases-third-quarter-2026-results-updates-guidance)
+includes about $190 million at the full-year midpoint. Neither figure
+measures cash collected.
+
+The benefit depends on qualifying Israeli research spending. Management
+expects receipts for 2026 to **begin** in 2028. The filing also describes
+tax offsets and a cash election. Neither source fixes the amount unpaid
+at the end of 2029 or guarantees the benefit throughout the period
+implicit in the exit multiple.
+
+The $270 million allowance less $83 million of severance leaves $187
+million for timing. If projected earnings include accrued grants, bridge
+to cash using the increase in unpaid amounts since the opening balance,
+allowing for offsets and other movements. If earnings already reflect
+receipts, another deduction can charge the same delay twice. The $187
+million is an assumption until that bridge is available. Separately,
+the filing describes restricted severance deposits. The reported
+liability alone does not establish the unfunded amount.
+
+### How much annual profit must persist?
+
+The three modeled years add $357.11 million to cash. Holding the
+resulting $1,586.11 million after claims fixed, the annual owner
+earnings needed to capitalize at 16 times are, in millions,
+
+```text
+(4.50 × 850 × 1.001 × 1.10³ / 0.999 − 1,586.11) / 16 = 219.70
+```
+
+That is an 8.95% margin against the base 9%, or $1.25 million below
+the modeled $220.95 million. This isolates the exit valuation. A change
+in operating results during the three years would also change cash.
+At the next review, reconcile grant additions, collections and offsets
+by year before treating the benefit as recurring cash earnings.
+
+Reproduce the fee comparison from `backend/` with
+`PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/MBLY-2026-12-28/inputs.json 10 10`.
+The original inputs and case results are unchanged.

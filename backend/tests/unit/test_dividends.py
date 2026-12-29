@@ -6,7 +6,13 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from app.data.dividends import Fact, in_dollars, on_final_basis, quarterly_dividends
+from app.data.dividends import (
+    Fact,
+    in_dollars,
+    on_final_basis,
+    quarterly_dividends,
+    replace_quarters,
+)
 
 QUARTERS = [
     (date(2013, 1, 1), date(2013, 3, 31)),
@@ -154,3 +160,45 @@ def test_a_quarters_rate_tagged_as_annual_does_not_erase_quarters_known_from_cas
     rate = [Fact(START, QUARTERS[3][1], 0.32, date(2016, 2, 20))]
     cash = [_to_date(i, 0.32 * (i + 1)) for i in range(4)]
     assert list(quarterly_dividends([rate, cash]).values()) == pytest.approx([0.32] * 4)
+
+
+def test_year_to_date_figures_that_repeat_the_quarterly_rate_are_not_totals() -> None:
+    """Visa tags $0.59 for three, six, nine and twelve months of the same fiscal year."""
+    facts = [_quarter(i, 0.59) for i in range(3)] + [_to_date(i, 0.59) for i in (1, 2, 3)]
+    assert quarterly_dividends([facts]) == pytest.approx(dict.fromkeys(MONTHS, 0.59))
+
+
+def test_a_rate_raised_during_the_year_is_still_read_as_a_rate() -> None:
+    facts = [_quarter(i, v) for i, v in enumerate((0.5, 0.5, 0.6))]
+    facts += [_to_date(i, v) for i, v in ((1, 0.5), (2, 0.6), (3, 0.6))]
+    assert list(quarterly_dividends([facts]).values()) == pytest.approx([0.5, 0.5, 0.6, 0.6])
+
+
+def test_one_payment_a_year_is_not_a_rate() -> None:
+    facts = [_quarter(0, 1.0), _quarter(1, 0.0), _quarter(2, 0.0)]
+    facts += [_to_date(i, 1.0) for i in (1, 2, 3)]
+    assert list(quarterly_dividends([facts]).values()) == [1.0, 0, 0, 0]
+
+
+def test_quarters_read_from_a_filing_replace_everything_tagged_between_them() -> None:
+    tagged = {"2013-03": 0.1, "2013-07": 0.9, "2013-09": 0.8, "2013-12": 0.3}
+    filed = {"2013-06": 0.2, "2013-09": 0.0}
+    assert replace_quarters(tagged, filed) == {
+        "2013-03": 0.1,
+        "2013-06": 0.2,
+        "2013-09": 0.0,
+        "2013-12": 0.3,
+    }
+    assert replace_quarters({}, filed) == filed
+
+
+def test_a_quarter_filed_a_year_after_the_year_to_date_figure_does_not_make_it_a_rate() -> None:
+    """TechnipFMC paid once in 2020; its 2021 reports repeat the $0.13 for later quarters."""
+    facts = [_quarter(0, 0.13), _quarter(1, 0.13, date(2014, 7, 29))]
+    facts += [Fact(START, QUARTERS[1][1], 0.13, date(2013, 7, 31)), _to_date(3, 0.13)]
+    assert sum(quarterly_dividends([facts]).values()) == pytest.approx(0.13)
+
+
+def test_a_run_without_a_first_quarter_is_not_a_rate() -> None:
+    facts = [_quarter(1, 2.05), _quarter(2, 2.05), _to_date(1, 2.05), _to_date(2, 2.05)]
+    assert sum(quarterly_dividends([[*facts, _to_date(3, 2.05)]]).values()) == pytest.approx(2.05)

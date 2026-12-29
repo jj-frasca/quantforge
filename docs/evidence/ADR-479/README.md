@@ -42,13 +42,13 @@ close on that exact session, the step is counted as unavailable; an earlier clos
 
 | Measure | Value |
 |---|---|
-| Candidate steps (one-month, non-ending, class in the 2026 snapshot) | 67,389 |
+| Candidate steps (one-month, non-ending, class in the 2026 snapshot) | 67,391 |
 | Unavailable: no vendor close on a month's last session | 993 |
-| Steps compared | 66,396 (471 tickers) |
-| Median absolute difference | 18.6 basis points |
-| Mean difference | −0.17 basis points |
-| Within 0.1 % / 0.5 % / 1 % / 5 % | 31.4 % / 89.8 % / 99.0 % / 99.96 % |
-| Months without a dividend here, within 0.1 % | 94.5 % of 12,436 |
+| Steps compared | 66,398 (471 tickers) |
+| Median absolute difference | 18.7 basis points |
+| Mean difference | −0.01 basis points |
+| Within 0.1 % / 0.5 % / 1 % / 5 % | 30.9 % / 90.0 % / 99.0 % / 99.96 % |
+| Months without a dividend here, within 0.1 % | 96.5 % of 11,947 |
 
 Most of the difference is dividend timing. yfinance applies a dividend on its ex-date. Here it is spread
 over the quarter (ADR-477 rule 6). 28 steps differ by more than 5 %, of two kinds:
@@ -64,7 +64,12 @@ unchanged, so the first version had used no stale close. This is still a consist
 It does not validate mergers, delistings or data rights.
 
 **Changed on 2026-12-29:** ADR-474's fourth revision moved one January 2016 price from old Chubb to ACE.
-Three steps replaced three others, and the comparison above was not run again.
+Three steps replaced three others.
+
+**Changed again on 2026-12-29:** ADR-477's dividends were repaired for 94 classes
+([FINDING-578](../../findings/FINDING-578-dividend-repair.md)). The steps and flags above are the same. Returns
+changed in 314 class-years. The comparison above was run again and shows the new figures; before, the mean
+difference was −0.17 basis points, and 94.5 % of the months without a dividend agreed within 0.1 %.
 
 ## Spot checks
 

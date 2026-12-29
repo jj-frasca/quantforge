@@ -84,3 +84,34 @@ def test_both_missing_in_date_order(tmp_path, capsys):
         assert [line.split(" defaulted")[0] for line in lines] == [
             f"{day}: {item}" for day in (OPEN, MID, END) for item in ("debt", "amortization")
         ]
+
+
+def test_unused_current_debt_lines_prompt_reconciliation_without_changing_totals(tmp_path, capsys):
+    tags = base() | {
+        "LongTermDebtNoncurrent": usd(disclosure(OPEN, 95_281_000_000)),
+        "LongTermDebtCurrent": usd(disclosure(OPEN, 9_822_000_000)),
+        "CommercialPaper": usd(disclosure(OPEN, 5_985_000_000), disclosure(END, 0)),
+        "DebtCurrent": usd(disclosure(MID, 20_879_000_000)),
+        "ShortTermBorrowings": usd(disclosure(MID, 9_967_000_000), disclosure(END, 10_000_000)),
+        "AdjustmentForAmortization": usd(
+            *[dict(r, val=0) for r in base()["OperatingIncomeLoss"]["units"]["USD"]]
+        ),
+    }
+    for lines, table in run_check(tmp_path, capsys, tags):
+        assert lines == [
+            f"{OPEN}: reconcile CommercialPaper with LongTermDebtCurrent (possible overlap)",
+            f"{MID}: reconcile ShortTermBorrowings with DebtCurrent (possible overlap)",
+        ]
+        assert [row["debt"] for row in table["years"].values()] == [105103, 20879, 10]
+
+
+def test_paper_alone_is_disclosed_even_when_debt_defaults(tmp_path, capsys):
+    tags = base()
+    tags["CommercialPaper"] = usd(disclosure(OPEN, 1_000_000))
+    tags["CommercialPaper"]["units"]["EUR"] = [disclosure(MID, 1_000_000)]
+    for lines, table in run_check(tmp_path, capsys, tags):
+        assert lines[0] == f"{OPEN}: debt defaulted to zero (no recognized USD balance)"
+        assert [line for line in lines if "CommercialPaper" in line] == [
+            f"{OPEN}: CommercialPaper reported without a selected current debt line"
+        ]
+        assert table["years"][OPEN]["debt"] == 0

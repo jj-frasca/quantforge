@@ -45,3 +45,25 @@ December. Append newly documented exits with their last return month.
 If the command reports changed or unverified exits, reconcile the local
 prior file with its saved checksum and the underlying filings. Preserve
 the earlier receipt and stop the look while the discrepancy is unresolved.
+
+## Which earlier reviews can unlock the second list?
+
+[ADR-573](../adr/ADR-573-second-list-of-company-estimates.md) requires
+all three ADR-507 reviews before its single look. A ranking pass at any
+one of the three allows a repeat pass. Checking only the filenames
+allowed a copy of the 12-month result in all three slots. The evaluator
+also accepted a 12-month pass with a p-value of 0.0436, even though that
+review requires at most 0.0015.
+
+The [synthetic controls](../../backend/tests/unit/test_second_list.py)
+reproduced both faults before any scheduled look. The command now
+checks the month count, registered limit and agreement of each ranking
+decision with its p-value before reading second-list returns or exits.
+The evaluator checks the same conditions for direct callers. Missing
+or contradictory results stop the look even after an earlier pass.
+
+A valid first list with no ranking pass still allows the second statistic
+to be reported without a pass. The shortlist result and the separate
+firmness label have no role in this decision. These checks establish
+internal consistency only. They cannot authenticate a receipt or
+reconstruct its p-value. No review date, cutoff or forecast changed.
