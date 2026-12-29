@@ -15,12 +15,16 @@ from app.research.lab import (
     buyers_batch,
     calendar_batch,
     commodity_batch,
+    countries_in_danger,
     countries_on_top,
     country_batch,
     credit_on_top,
     currencies_on_top,
     deals_on_top,
     filing_batch,
+    fund_discounts,
+    funds_in_january,
+    futures_interest,
     gold_on_top,
     industry_batch,
     industry_investment,
@@ -28,6 +32,7 @@ from app.research.lab import (
     linked_industries,
     month_end_abroad,
     month_end_notes,
+    news_timing,
     option_prices,
     output_batch,
     producer_prices,
@@ -35,6 +40,7 @@ from app.research.lab import (
     style_batch,
     survey_timing,
     timing_batch,
+    volatility_basis,
 )
 from app.research.lab.idea_ledger import Batch, render
 
@@ -129,6 +135,22 @@ BATCHES = (
     ),
     ("Gold on top", "ADR-545-gold-on-top", gold_on_top.REASONS, "FINDING-542"),
     ("Treasury auctions", "ADR-548-notes-around-auctions", auction_notes.REASONS, "FINDING-543"),
+    (
+        "Closed-end funds",
+        "ADR-549-closed-end-fund-discounts",
+        fund_discounts.REASONS,
+        "FINDING-544",
+    ),
+    ("Expected swings", "ADR-550-volatility-basis", volatility_basis.REASONS, "FINDING-545"),
+    ("Funds in January", "ADR-551-funds-in-january", funds_in_january.REASONS, "FINDING-546"),
+    ("Who holds futures", "ADR-552-futures-interest", futures_interest.REASONS, "FINDING-547"),
+    ("Newspaper counts", "ADR-553-news-timing", news_timing.REASONS, "FINDING-548"),
+    (
+        "Countries in danger",
+        "ADR-554-countries-in-danger",
+        countries_in_danger.REASONS,
+        "FINDING-549",
+    ),
 )
 
 

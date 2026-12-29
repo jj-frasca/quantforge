@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 184 ideas in 224 settings.
+This ledger counts 195 ideas in 235 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes and Treasury auctions were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, closed-end funds in January, newspaper counts, countries in danger, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes, Treasury auctions, closed-end funds, expected swings and holders of futures were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -39,6 +39,12 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Other countries on top](../adr/ADR-546-countries-on-top.md) | 3 | 3 | 0 | 0 |
 | [Gold on top](../adr/ADR-545-gold-on-top.md) | 3 | 3 | 0 | 0 |
 | [Treasury auctions](../adr/ADR-548-notes-around-auctions.md) | 1 | 1 | 0 | 0 |
+| [Closed-end funds](../adr/ADR-549-closed-end-fund-discounts.md) | 3 | 3 | 0 | 0 |
+| [Expected swings](../adr/ADR-550-volatility-basis.md) | 1 | 1 | 0 | 0 |
+| [Funds in January](../adr/ADR-551-funds-in-january.md) | 1 | 1 | 0 | 0 |
+| [Who holds futures](../adr/ADR-552-futures-interest.md) | 3 | 3 | 0 | 0 |
+| [Newspaper counts](../adr/ADR-553-news-timing.md) | 2 | 2 | 0 | 0 |
+| [Countries in danger](../adr/ADR-554-countries-in-danger.md) | 1 | 1 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -368,6 +374,47 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
 | notes around auctions | Dealers make room for new notes before an auction and sell them after. | 1 | 0.8808 |  | Rejected |
+
+## Closed-end funds
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| wide discounts | Few large investors can buy small funds, so some stay below what they own. | 1 | 0.9480 |  | Rejected |
+| wider than usual | Fear or neglect pushes a fund below its usual discount, and that passes. | 1 | 0.9765 |  | Rejected |
+| wider than usual hedged | The same, with the ups and downs of shares and bonds taken out. | 1 | 0.9937 |  | Rejected |
+
+## Expected swings
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| volatility basis | Buyers of insurance overpay for futures on expected swings while markets are calm. | 1 | 0.4708 |  | Rejected |
+
+## Funds in January
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| funds in january | Holders sell losing funds in December for the tax loss, and prices come back. | 1 | 0.1354 |  | Rejected |
+
+## Who holds futures
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| commodities when interest grows | More open contracts show demand before prices do. | 1 | 0.9639 |  | Rejected |
+| notes when interest fades | Fewer open contracts point to a weaker economy, which helps notes. | 1 | 0.7021 |  | Rejected |
+| notes when speculators are short | Speculators who are all short must buy back when they are wrong. | 1 | 0.5110 |  | Rejected |
+
+## Newspaper counts
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| danger | Investors who read about war want more pay for holding shares. | 1 | 0.9279 |  | Rejected |
+| doubt | Investors who doubt what the government will do want more pay for holding shares. | 1 | 0.9177 |  | Rejected |
+
+## Countries in danger
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| countries in danger | Shares of a country that is in the news for danger must pay more to be held. | 1 | 0.9720 |  | Rejected |
 
 ## Short-rate sensitivity
 
