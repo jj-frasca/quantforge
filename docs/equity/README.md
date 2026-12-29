@@ -456,6 +456,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Weatherford](WFRD-2026-12-28/README.md) | 2026-12-28 | $85.29 | +7.8 % | $80 | Repaired company at about a fair price, losing ground to SLB; better near $80; sales outside North America −8 % while SLB's grew 1 %, −13 % to −4 % if it keeps losing ground | February 2027 |
 | [Vistance Networks](VISN-2026-12-28/README.md) | 2026-12-28 | $4.60 | +7.2 % | $4 | Watch; cheap against today's profit but Comcast buys 60 % of what it sells; better near $4; no debt, chief executive leaving, −14 % to −11 % if orders keep going to rivals | Late February 2027 |
 | [CPI Card Group](PMTS-2026-12-28/README.md) | 2026-12-28 | $28.34 | +7.1 % | $26 | Good year at about a fair price, too much debt to be safe; better near $26; sales +15 % but a rival grew as fast, $239M of 10 % notes due July 2029, −35 % to −21 % if orders flatten | March 2027 |
+| [Investors Title](ITIC-2026-12-28/README.md) | 2026-12-28 | $226.51 | +7.5 % | $210 | Sound, debt-free small insurer at about a fair price; better near $210; premiums +21 % against 7 % at Fidelity National, but claims tripled as a share of premiums, −10 % to −7 % if home sales stay low | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
