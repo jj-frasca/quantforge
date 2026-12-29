@@ -22,6 +22,7 @@ from app.research.lab import (
     output_batch,
     producer_prices,
     style_batch,
+    survey_timing,
     timing_batch,
 )
 from app.research.lab.idea_ledger import Batch, render
@@ -89,6 +90,12 @@ BATCHES = (
         "ADR-533-announcement-days",
         announcement_days.REASONS,
         "FINDING-522",
+    ),
+    (
+        "Forecasters and banks",
+        "ADR-534-survey-timing",
+        survey_timing.REASONS,
+        "FINDING-523",
     ),
 )
 

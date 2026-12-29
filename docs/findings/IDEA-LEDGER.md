@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 154 ideas in 194 settings.
+This ledger counts 158 ideas in 198 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -27,6 +27,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Ages of buyers](../adr/ADR-531-age-demand.md) | 1 | 1 | 0 | 0 |
 | [Who buys](../adr/ADR-532-buyers-batch.md) | 2 | 2 | 0 | 0 |
 | [Announcement days](../adr/ADR-533-announcement-days.md) | 3 | 3 | 0 | 0 |
+| [Forecasters and banks](../adr/ADR-534-survey-timing.md) | 4 | 4 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -266,6 +267,15 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | fed day | Investors want to be paid for holding shares into a Fed decision. | 1 | 0.3396 |  | Rejected |
 | report days | The same, for the reports on jobs and consumer prices. | 1 | 0.8467 |  | Rejected |
 | fed weeks | News from the Fed reaches investors every second week after a meeting. | 1 | 0.9194 |  | Rejected |
+
+## Forecasters and banks
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| gloomy forecasts | Investors want more pay for holding shares when the economy looks weak. | 1 | 0.4272 |  | Rejected |
+| doubted shares | Forecasters expect most after shares have risen, and are then let down. | 1 | 0.1239 |  | Rejected |
+| forecasters disagree | Investors want more pay when nobody agrees on what comes next. | 1 | 0.9571 |  | Rejected |
+| easier loans | Cheaper credit reaches profits slowly. | 1 | 0.4773 |  | Rejected |
 
 ## Short-rate sensitivity
 

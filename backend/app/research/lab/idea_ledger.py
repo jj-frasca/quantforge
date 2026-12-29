@@ -83,7 +83,7 @@ def render(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> s
         f"from 2000. The screen needs a p-value of {SCREEN_ALPHA} or less, and the later test needs "
         "0.05 after adjusting for the number of ideas tested there. Some had one test on their "
         "whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, "
-        "producer prices, countries, linked industries, investment, commodity prices, output, who buys, and "
+        "producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, and "
         "three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same "
         "kind of adjustment. An idea that passed is called supported. It becomes a lead only after "
         "a new test against the S&P 500 that counts every idea tried.",
