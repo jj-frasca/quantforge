@@ -44,3 +44,24 @@ The average company barely moves. A study that holds a few dozen companies could
 - **Some quarters are a year's total divided by four,** or two rates that add up to the year. The year is right, and a single quarter can be slightly off.
 
 I took 986 quarters for 80 share classes from 181 passages in SEC reports. A script checked that each amount, or the yearly total it belongs to, appears in the report it cites.
+
+## National Semiconductor's missing quarter
+
+**No omitted common dividend was identified from June 2011 through
+closing.** Carrying the previous $0.10 payment forward would add cash
+without support from the filings.
+
+- The [March 8-K](https://www.sec.gov/Archives/edgar/data/70530/000007053011000007/form8k_031011.htm)
+  gives March 21 as the record date and April 11 as the payment date.
+  Both precede the first June mark for `0000070530:NSM`.
+- In its [June 9 release](https://www.sec.gov/Archives/edgar/data/70530/000007053011000019/form8k_060911.htm),
+  National said it would neither declare nor pay further dividends while
+  the merger was pending. [Merger agreement §6.02(f)](https://www.sec.gov/Archives/edgar/data/70530/000104746911005185/a2204001zdefm14a.htm)
+  restricts distributions subject to exceptions including Texas Instruments'
+  written consent. The announcement alone cannot rule out a later waiver.
+- The [September 23 closing filing](https://www.sec.gov/Archives/edgar/data/70530/000009747611000043/d8k09232011national.htm)
+  confirms the $25 cash consideration. [ADR-478](../evidence/ADR-478/values.json)
+  already records it after the 2011-08 mark. It belongs only in the ending step.
+
+The quarter remains absent from ADR-477. This source check leaves coverage
+counts unchanged and does not convert other missing quarters to zero.
