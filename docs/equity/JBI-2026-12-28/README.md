@@ -132,3 +132,29 @@ The rounded bridge gives $78 million. The model starts from $77.4 million
 Reproduce from `backend/` with
 `PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/JBI-2026-12-28/inputs.json 10 10`.
 No case, target margin, share count or published result changed.
+
+### How much restructuring expense remained unpaid?
+
+The [July 4 quarterly report](https://www.sec.gov/Archives/edgar/data/1839839/000183983926000018/jbi-20260704.htm)
+and [October 3 quarterly report, note 12](https://www.sec.gov/Archives/edgar/data/1839839/000183983926000025/jbi-20261003.htm)
+reconcile the accrued restructuring balance. The third quarter below
+is the difference between the two cumulative periods.
+
+| $ millions | Opening liability | Charges | Payments | Closing liability |
+|---|---:|---:|---:|---:|
+| First six months | 0.3 | 4.2 | 3.3 | 1.2 |
+| Third quarter | 1.2 | 1.3 | 2.3 | 0.2 |
+| First nine months | 0.3 | 5.5 | 5.6 | 0.2 |
+
+Payments exceeded third-quarter expense by $1 million as earlier
+accruals were settled. Only $0.2 million remained accrued on October 3.
+Subtracting the $5.6 million paid again from October cash would charge
+it twice.
+
+The [September notice](https://www.sec.gov/Archives/edgar/data/1839839/000110465926111032/tm2626113d1_8k.htm)
+also mentions $5.6 million. That figure estimates pretax charges for
+specific initiatives. Its numerical match to year-to-date payments
+does not show that the initiatives were complete. Nor does the
+restructuring balance settle the separate acquisition expenses.
+The filings do not identify a further uncovered claim large enough
+to consume the $0.90 million margin calculated above.
