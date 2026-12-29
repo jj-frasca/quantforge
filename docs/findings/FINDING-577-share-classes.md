@@ -27,3 +27,30 @@
 I recalculated all figures in the table with separate code, and got the same ones.
 
 These prices will not be used for another try with other limits, windows, trading days or groups of pairs.
+
+## Could cheaper trading change the decision?
+
+**Even free switching could earn at most 0.2387 account points a year**
+on these same holdings, less than half the required 0.5. The exact gain
+without charges is unknown. This ceiling applies even if every pair gets
+free execution, including the less liquid classes.
+
+The [calculation](../../backend/app/research/lab/share_classes.py) adds up
+the fraction switched across all pairs. Two half switches count as one.
+The receipt covers all 246 months, so the annual switch total and the
+account gain use the same 20.5 years. At 2% of the account per pair, even
+charging the higher 1% rate on all 219 full-switch equivalents would cost
+only 0.21366 account points a year. Adding that maximum refund to the
+reported net result gives
+
+    0.02501409548 + 100 × 0.02 × 0.010 × (219 / 20.5) = 0.2386726321
+
+A separate, looser ceiling is **0.3494 points**. With matching gross and
+net observations and one row per pair per month, each month's total cost
+is its average cost times at most 20 pairs. That gives an upper bound of
+0.0250141 + 100 × 0.02 × 20 × (0.008995605 − 0.000887058).
+Using the average number of pairs instead would miss how costs vary with
+the number trading each month.
+
+This checks the economic gate from the saved totals alone. It leaves the
+statistical test, missing pairs and original rejection unchanged.
