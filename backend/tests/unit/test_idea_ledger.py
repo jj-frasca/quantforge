@@ -70,12 +70,18 @@ def test_a_supported_idea_that_failed_its_follow_up_says_so() -> None:
     assert line.outcome == "Supported once, then failed a stricter test"
 
 
+def test_a_supported_idea_that_passed_its_follow_up_says_so() -> None:
+    screen = {**_batch().screen, "survivors": [], "supported": ["a_2"], "held_up": ["a_2"]}
+    line = lines(_batch(confirm=None, screen=screen))[0]
+    assert line.outcome == "**Supported twice**, not yet a lead"
+
+
 def test_a_saved_follow_up_decides_the_line() -> None:
     ledger = script.build().splitlines()
     (overturned,) = [line for line in ledger if line.startswith("| partners year |")]
-    (waiting,) = [line for line in ledger if line.startswith("| bonds in trend |")]
+    (held_up,) = [line for line in ledger if line.startswith("| bonds in trend |")]
     assert "Supported once, then failed a stricter test" in overturned
-    assert "**Supported**, not yet a lead" in waiting
+    assert "**Supported twice**, not yet a lead" in held_up
 
 
 def test_a_missing_idea_is_refused() -> None:

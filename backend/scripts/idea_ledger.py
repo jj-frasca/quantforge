@@ -104,15 +104,17 @@ BATCHES = (
 )
 
 
-# Supported ideas that had a stricter test of their own (ADR-511).
-FOLLOW_UPS = {"partners_year": "FINDING-433"}
+# Supported ideas that had a stricter test of their own (ADR-511, ADR-537).
+FOLLOW_UPS = {"partners_year": "FINDING-433", "bonds_in_trend": "FINDING-526"}
 
 
-def _failed_follow_up(evidence: Path, idea: str) -> bool:
-    if idea not in FOLLOW_UPS:
-        return False
-    saved = json.loads((evidence / FOLLOW_UPS[idea] / "result.json").read_text())
-    return not saved["supported"]
+def _follow_ups(evidence: Path, supported: list[str]) -> dict[str, bool]:
+    """Whether each supported idea that had a stricter test passed it."""
+    return {
+        idea: json.loads((evidence / FOLLOW_UPS[idea] / "result.json").read_text())["supported"]
+        for idea in supported
+        if idea in FOLLOW_UPS
+    }
 
 
 def _screen(folder: Path, idea: str) -> dict[str, Any]:
@@ -135,12 +137,13 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
             for name, result in saved["ideas"].items()
         ]
         supported = [name for name, result in saved["ideas"].items() if result["supported"]]
-        overturned = [name for name in supported if _failed_follow_up(folder.parent, name)]
+        passed = _follow_ups(folder.parent, supported)
         return {
             "results": rows,
             "survivors": [],
             "supported": supported,
-            "overturned": overturned,
+            "overturned": [name for name, held_up in passed.items() if not held_up],
+            "held_up": [name for name, held_up in passed.items() if held_up],
         }
     if single := saved.get("together", saved if "p_vs_market" in saved else None):
         p = max(single["p_vs_market"], single.get("p_vs_large", 0.0))

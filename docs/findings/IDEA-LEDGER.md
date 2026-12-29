@@ -285,7 +285,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 |---|---|---|---|---|---|
 | bonds on top | Notes pay more than short bills, and often rise when shares fall. | 1 | 0.3186 |  | Rejected |
 | bonds when paid | The extra pay is larger when long yields stand above short ones. | 1 | 0.1141 |  | Rejected |
-| bonds in trend | Yields move slowly in one direction for months. | 1 | 0.0115 |  | **Supported**, not yet a lead |
+| bonds in trend | Yields move slowly in one direction for months. | 1 | 0.0115 |  | **Supported twice**, not yet a lead |
 
 ## Who owns shares
 
