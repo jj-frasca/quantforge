@@ -21,6 +21,7 @@
 
 - **All funds that closed or merged are missing.** [FINDING-541](FINDING-541-closed-end-fund-exits.md) shows why their last quote would not be enough. Many ended at full value, which would have helped a buyer of discounts, so this does not close the idea for a list with all funds.
 - I will not try other cut-offs, windows or hedges on these years.
+- **A gap in the code changed nothing here.** Codex's FINDING-550 shows that the code did not check for 12 months of discounts in two of the places where the plan asks for it. I counted afterwards, from the frozen tables and without computing a return: all 36,861 eligible months of all funds had the full 12 months, and the chosen funds are the same in all 176 months.
 
 I recomputed all gains, halves and returns for risk from the tables with separate code and got the same.
 With FINDING-545 to FINDING-549 the count is 195 ideas in 235 settings, with no lead.

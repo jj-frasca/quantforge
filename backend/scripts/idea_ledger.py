@@ -36,6 +36,7 @@ from app.research.lab import (
     option_prices,
     output_batch,
     producer_prices,
+    scarce_fuels,
     share_owners,
     style_batch,
     survey_timing,
@@ -151,6 +152,7 @@ BATCHES = (
         countries_in_danger.REASONS,
         "FINDING-549",
     ),
+    ("Fuel stocks", "ADR-555-scarce-fuels", scarce_fuels.REASONS, "FINDING-551"),
 )
 
 
