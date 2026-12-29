@@ -1,4 +1,4 @@
-# Finding 570 — A final-month exit is invisible in the return history
+# Finding 571 — A final-month exit is invisible in the return history
 
 [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md) gives a
 company its final return in the month it stops trading. Its proceeds then
