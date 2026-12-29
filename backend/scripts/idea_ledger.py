@@ -17,6 +17,7 @@ from app.research.lab import (
     calendar_batch,
     calm_attention,
     commodity_batch,
+    cool_houses,
     countries_in_danger,
     countries_on_top,
     country_batch,
@@ -25,6 +26,7 @@ from app.research.lab import (
     deals_on_top,
     fed_money,
     filing_batch,
+    follow_americans,
     fund_discounts,
     funds_in_january,
     futures_interest,
@@ -187,6 +189,18 @@ BATCHES = (
         "ADR-563-lean-stocks",
         lean_stocks.REASONS,
         "FINDING-560",
+    ),
+    (
+        "Following Americans abroad",
+        "ADR-564-follow-americans",
+        follow_americans.REASONS,
+        "FINDING-561",
+    ),
+    (
+        "House prices abroad",
+        "ADR-565-cool-houses",
+        cool_houses.REASONS,
+        "FINDING-562",
     ),
 )
 
