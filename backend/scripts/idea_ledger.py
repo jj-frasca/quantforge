@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from app.research.lab import (
+    activists,
     age_demand,
     announcement_days,
     auction_notes,
@@ -214,6 +215,12 @@ BATCHES = (
         "ADR-567-gloomy-consumers",
         {"gloomy_consumers": currencies_and_moods.REASONS["gloomy_consumers"]},
         "FINDING-564",
+    ),
+    (
+        "Outside investors in closed-end funds",
+        "ADR-568-activists-arrive",
+        activists.REASONS,
+        "FINDING-565",
     ),
 )
 
