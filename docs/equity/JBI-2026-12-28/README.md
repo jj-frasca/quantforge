@@ -93,3 +93,42 @@ Reports for the third quarter of 2026 and for 2025, and the September notice on 
 [Call transcript](https://www.webull.com/news/15901240961844224), 10 November 2026.
 [Extra Space's release](https://www.sec.gov/Archives/edgar/data/1289490/000128949026000061/q32026ex991earningsrelease.htm), 27 October 2026, and
 [Public Storage's](https://www.sec.gov/Archives/edgar/data/1393311/000162828026067283/psa-102626xex99_1.htm), 26 October 2026.
+
+## Finding from the December 29 review
+
+**The $3.30 review price leaves little room for error.** At the
+published $3.63 quote, the three-year base case earns 6.62% a year
+after an assumed 10 basis points on purchase and another 10 on sale.
+That trails the assumed net index return by 1.38 percentage points a
+year. The maximum quotes are $3.4922 for 8% and $3.3051 for 10%.
+These are model break-even prices, not estimates of execution costs.
+
+At $3.30, the terminal equity value exceeds the amount needed for 10%
+by just **$0.90 million** across the assumed 132 million shares. The
+calculation subtracts `3.30 × 1.001 × 1.10³ / 0.999` from the unrounded
+terminal value per share, then multiplies by 132 million. The $15 million
+base allowance is already deducted.
+
+Two items to reconcile at the March review, using the [nine-month
+results](https://www.sec.gov/Archives/edgar/data/1839839/000183983926000023/janusearningsrelease2026q3.htm):
+
+- **Stock pay.** Operating cash flow adds back $12.2 million. The separate
+  EBITDA reconciliation goes from $75.4 million to $107.2 million by
+  adding $5.5 million of restructuring, $5.2 million of acquisition costs,
+  $18.3 million of impairment, $2.1 million of debt charges and $0.7 million
+  of other items. It shows no separate $12.2 million addback. Deducting
+  that full amount again from adjusted EBITDA lacks support. The
+  acquisition adjustment includes some compensation, and the release
+  does not fully reconcile forward guidance.
+- **Closure and integration costs.** The first two adjustments already
+  total $10.7 million through nine months. The annual estimate above
+  deducts $8 million for closures and mergers. Check actual cash paid,
+  noncash charges and amounts covered by the $15 million allowance
+  before assigning any additional cost. The $2.7 million difference
+  alone does not establish a cash shortfall.
+
+The rounded bridge gives $78 million. The model starts from $77.4 million
+(9% of $860 million). The fee calculation uses the model unchanged.
+Reproduce from `backend/` with
+`PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/JBI-2026-12-28/inputs.json 10 10`.
+No case, target margin, share count or published result changed.
