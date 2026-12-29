@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 174 ideas in 214 settings.
+This ledger counts 176 ideas in 216 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds and month-end notes were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -33,6 +33,8 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Currencies](../adr/ADR-538-currencies-on-top.md) | 3 | 3 | 0 | 0 |
 | [Credit funds](../adr/ADR-540-credit-on-top.md) | 3 | 3 | 0 | 0 |
 | [Option prices](../adr/ADR-541-option-prices.md) | 3 | 3 | 0 | 0 |
+| [Merger funds](../adr/ADR-542-deals-on-top.md) | 1 | 1 | 0 | 0 |
+| [Month-end notes](../adr/ADR-543-month-end-notes.md) | 1 | 1 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -322,6 +324,18 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | dear insurance | When insurance against falls is dear, investors are afraid and shares pay more. | 1 | 0.4188 |  | Rejected |
 | puts on top | Investors pay too much for insurance against falls, so its sellers earn more. | 1 | 0.2745 |  | Rejected |
 | puts when dear | The seller earns most when that insurance is dear. | 1 | 0.3938 |  | Rejected |
+
+## Merger funds
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| deals on top | Holders sell after a takeover is announced, and pay others to bear its risk. | 1 | 0.1137 |  | Rejected |
+
+## Month-end notes
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| month end notes | Index funds and insurers must buy longer bonds at each month's end. | 1 | 0.0691 |  | Rejected |
 
 ## Short-rate sensitivity
 

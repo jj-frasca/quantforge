@@ -17,11 +17,13 @@ from app.research.lab import (
     country_batch,
     credit_on_top,
     currencies_on_top,
+    deals_on_top,
     filing_batch,
     industry_batch,
     industry_investment,
     labour_batch,
     linked_industries,
+    month_end_notes,
     option_prices,
     output_batch,
     producer_prices,
@@ -107,6 +109,8 @@ BATCHES = (
     ("Currencies", "ADR-538-currencies-on-top", currencies_on_top.REASONS, "FINDING-527"),
     ("Credit funds", "ADR-540-credit-on-top", credit_on_top.REASONS, "FINDING-529"),
     ("Option prices", "ADR-541-option-prices", option_prices.REASONS, "FINDING-530"),
+    ("Merger funds", "ADR-542-deals-on-top", deals_on_top.REASONS, "FINDING-531"),
+    ("Month-end notes", "ADR-543-month-end-notes", month_end_notes.REASONS, "FINDING-532"),
 )
 
 
@@ -129,6 +133,7 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
     saved: dict[str, Any] = json.loads(
         (once if once.exists() else folder / "screen.json").read_text()
     )
+    saved = saved.get("look", saved)
     if "ideas" in saved:
         rows = [
             {
