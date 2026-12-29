@@ -49,6 +49,7 @@ from app.research.lab import (
     option_prices,
     output_batch,
     pay_and_flu,
+    plan_discounts,
     producer_prices,
     scarce_fuels,
     share_owners,
@@ -263,6 +264,12 @@ BATCHES = (
         "ADR-575-spin-offs",
         spin_offs.REASONS,
         "FINDING-574",
+    ),
+    (
+        "Discounts on new shares",
+        "ADR-576-plan-discounts",
+        plan_discounts.REASONS,
+        "FINDING-575",
     ),
 )
 
