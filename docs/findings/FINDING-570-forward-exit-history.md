@@ -1,4 +1,4 @@
-# Finding 571 — A final-month exit is invisible in the return history
+# Finding 570 — A final-month exit is invisible in the return history
 
 [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md) gives a
 company its final return in the month it stops trading. Its proceeds then
@@ -37,3 +37,11 @@ strategy trial or actual look was run. The frozen forecasts, initial
 10 basis point cost, S&P 500 total return comparison, three review dates
 and decision limits are unchanged. The next input is still a verified
 31 December 2026 close in the share units of each estimate.
+
+## Preparing the next exit file
+
+Carry forward every earlier row, including exits in the previous
+December. Append newly documented exits with their last return month.
+If the command reports changed or unverified exits, reconcile the local
+prior file with its saved checksum and the underlying filings. Preserve
+the earlier receipt and stop the look while the discrepancy is unresolved.
