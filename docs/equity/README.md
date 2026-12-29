@@ -462,6 +462,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Sensata](ST-2026-12-28/README.md) | 2026-12-28 | $37.87 | +6.9 % | $35 | Better-run and paying off debt, at about a fair price; better near $35; car sales about −2 % without a one-time payment while TE Connectivity's grew 5.9 %, −13 % to −6 % if that lasts | February 2027 |
 | [Mobileye](MBLY-2026-12-28/README.md) | 2026-12-28 | $4.87 | +7.4 % | $4.53 | Cheap against sales and cash, but share pay takes all it earns; better near $4.50; leans on a new Israeli research grant, −9 % a year without half of it | January 2027 |
 | [Advanced Drainage Systems](WMS-2026-12-28/README.md) | 2026-12-28 | $114.34 | +4.0 % | $96.65 | Very profitable, but US pipe sales have fallen two years running and only prices hold the profit; better near $97; −8 % to −15 % a year if prices follow | February 2027 |
+| [Janus International](JBI-2026-12-28/README.md) | 2026-12-28 | $3.63 | +6.7 % | $3.31 | Wait; storage owners do better but builders have stopped planning new sites, and net debt is 2.9 times yearly profit; −27 % if the weak end of 2026 lasts | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
