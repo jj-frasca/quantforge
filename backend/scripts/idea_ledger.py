@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from app.research.lab import (
+    age_demand,
     calendar_batch,
     commodity_batch,
     country_batch,
@@ -79,6 +80,7 @@ BATCHES = (
         "FINDING-518",
     ),
     ("Industrial output", "ADR-530-output-batch", output_batch.REASONS, "FINDING-519"),
+    ("Ages of buyers", "ADR-531-age-demand", age_demand.REASONS, "FINDING-520"),
 )
 
 
