@@ -455,6 +455,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Toll Brothers](TOL-2026-12-28/README.md) | 2026-12-28 | $131.23 | +2.7 % | $107 | Strong builder in a falling market; better near $107; orders down 15 %, gross margin 23.0 % against 12.2 % at Lennar, −11 % to −6 % if home prices slip | Late February 2027 |
 | [Weatherford](WFRD-2026-12-28/README.md) | 2026-12-28 | $85.29 | +7.8 % | $80 | Repaired company at about a fair price, losing ground to SLB; better near $80; sales outside North America −8 % while SLB's grew 1 %, −13 % to −4 % if it keeps losing ground | February 2027 |
 | [Vistance Networks](VISN-2026-12-28/README.md) | 2026-12-28 | $4.60 | +7.2 % | $4 | Watch; cheap against today's profit but Comcast buys 60 % of what it sells; better near $4; no debt, chief executive leaving, −14 % to −11 % if orders keep going to rivals | Late February 2027 |
+| [CPI Card Group](PMTS-2026-12-28/README.md) | 2026-12-28 | $28.34 | +7.1 % | $26 | Good year at about a fair price, too much debt to be safe; better near $26; sales +15 % but a rival grew as fast, $239M of 10 % notes due July 2029, −35 % to −21 % if orders flatten | March 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
