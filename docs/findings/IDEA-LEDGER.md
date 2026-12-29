@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 149 ideas in 189 settings.
+This ledger counts 151 ideas in 191 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, and three single ideas, winners outside the US, insider buying and the ages of buyers. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, and three single ideas, winners outside the US, insider buying and the ages of buyers. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -25,6 +25,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Commodity prices](../adr/ADR-529-commodity-price-batch.md) | 3 | 3 | 0 | 0 |
 | [Industrial output](../adr/ADR-530-output-batch.md) | 3 | 3 | 0 | 0 |
 | [Ages of buyers](../adr/ADR-531-age-demand.md) | 1 | 1 | 0 | 0 |
+| [Who buys](../adr/ADR-532-buyers-batch.md) | 2 | 2 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -249,6 +250,13 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
 | ageing demand | Births fix demand years ahead, but investors look only a few years forward. | 1 | 0.1287 |  | Rejected |
+
+## Who buys
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| state customers | Investors expect too little of public spending under Democrats, and too much under Republicans. | 1 | 0.0661 |  | Rejected |
+| weak dollar | A cheaper dollar helps exporters for a long time, and investors notice slowly. | 1 | 0.2432 |  | Rejected |
 
 ## Short-rate sensitivity
 
