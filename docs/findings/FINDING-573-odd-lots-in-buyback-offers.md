@@ -17,10 +17,39 @@
 | Gain a year on $100,000 | **0.14 points** | 0.5 points for a lead |
 
 - **118 offers were cheap enough to buy,** about six a year. 65 % beat the market. The worst lost 13.6 % against it, and the best gained 27 %.
-- **Broker fees decide everything.** With $38 for each offer, the $140 a year turns into a loss of $93. The idea works only at a broker that charges nothing for company offers.
+- **The break-even fee was about $22.84 per offer.** A smaller positive fee still left a gain in the historical calculation. At $38 per offer the loss was about $93 a year.
 - **Both kinds of offer paid.** Before costs and the market, 39 offers at a single price returned 5.7 % on average, and 77 with a price range returned 3.6 %. I looked at this split after the run, so it decides nothing.
 - **The largest losses** came when a company lowered its price, as Home Depot did in 2007, or paid the bottom of its range, as GameStop did in 2019.
 - **Two of the 118 offers were withdrawn.** That includes one of March 2020.
+
+## What the fee comparison establishes
+
+The [saved totals](../evidence/FINDING-573/result.json) give $140.5123
+per year before the flat fee and −$93.2227 after it. The difference
+divided by $38 implies 6.1509 charges a year. Dividing $140.5123 by that
+rate gives the break-even fee above. This uses the study's one charge
+per selected offer, including withdrawals. The purchase cost and market
+comparison are already included. Even at zero flat fee the annual gain
+fell $359.49 short of the $500 lead requirement.
+
+Three public schedules checked on December 29, 2026 illustrate what
+needs verifying before treating either endpoint as attainable.
+
+- [Schwab's individual pricing guide](https://www.schwab.com/legal/schwab-pricing-guide-for-individual-investors)
+  lists $0 for voluntary security reorganizations.
+- [Interactive Brokers](https://www.interactivebrokers.com/en/pricing/other-fees.php)
+  lists no processing fee for voluntary actions outside its named
+  exceptions. The applicable event category still matters.
+- A [2016 Fidelity schedule, page 3](https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/595_online_equity.pdf#page=3)
+  explicitly includes tenders at $38 subject to waivers. The [separate
+  brokerage schedule](https://www.fidelity.com/bin-public/060_www_fidelity_com/documents/Brokerage_Commissions_Fee_Schedule.pdf)
+  reviewed here did not establish a current US tender fee.
+
+These schedules cannot establish what a historical account paid, whether
+a withdrawn offer incurred a charge, or whether the intermediary would
+transmit the odd-lot certification by its deadline. The calculation
+uses only the two published totals. It does not retest significance
+after fees or change the original decision.
 
 ## Why it may last
 
