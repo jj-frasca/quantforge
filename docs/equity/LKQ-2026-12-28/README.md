@@ -78,3 +78,36 @@ At about $14 it would earn 10 % a year even without a recovery, at an unchanged 
 LKQ's reports for the third quarter of 2026 and for 2025, and its announcements of 23 October to 19 November 2026.
 [Genuine Parts' third-quarter results](https://www.sec.gov/Archives/edgar/data/40987/000004098726000037/gpc-earnq32026.htm), 20 October 2026.
 [CCC's count of repair estimates](https://www.cccis.com/news-and-insights/posts/crash-course-2026-mid-year-update).
+
+## How much of a European recovery would the base case need?
+
+**At the third quarter's sales mix, Europe would need about a 7.84%
+segment EBITDA margin to bring the group to 10.3% on its own.** Crossing
+7% would be a reason to review the business alongside sales and leverage.
+It would still matter how much North America and Specialty earned.
+
+[LKQ's October 29 release](https://investor.lkqcorp.com/news/news-details/2026/LKQ-Corporation-Announces-Results-For-Third-Quarter-2026/default.aspx)
+reports $3,319M of quarterly sales after $1M of eliminations. Of $296M
+in segment EBITDA, North America earned $203M, Specialty $25M and Europe
+$68M. Hold the first two profits and all three sales figures fixed.
+
+| Europe on $1,453M of sales | European EBITDA | Group margin |
+|---|---:|---:|
+| At the 7% review boundary | $101.7M | 9.93% |
+| At the base case's group margin | $113.9M | 10.30% |
+
+The difference is about $12.1M for the quarter, calculated before rounding
+as 10.3% × $3,319M − $228M − 7% × $1,453M. In February, compare the
+actual European contribution with 10.3% of updated group sales less the
+other segments' EBITDA. Check cash taxes, investment and working capital
+separately. A single quarter at that margin would leave the 2029 owner
+earnings assumption of 6.2% unproven.
+
+At the December 28 price of $19.12, the unchanged $29.19 base exit value
+implies **15.07% a year** after 10 basis points each way, against an
+assumed net index return of 8%. The corresponding price for 10% is $21.89.
+The calculation already retains earnings, so adding the dividend yield
+would count cash twice. These are scenarios only.
+
+Reproduce from `backend/` with
+`PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/LKQ-2026-12-28/inputs.json 10 10`.
