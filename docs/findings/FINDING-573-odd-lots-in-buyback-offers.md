@@ -34,6 +34,20 @@ The rule stops at 99 shares, so a fund cannot use it. The price already reflects
 - Some offers may need forms that a broker handles slowly or not at all. I did not test this.
 - I will not try other price limits, holding times or groups of offers on this table.
 
+## Offers open on the day of this finding
+
+I read the offers filed since mid-November. Three fit the rule. Nothing was bought, and this is not advice.
+
+| Company | Filed | Price range | First close after filing | Close on 28 December | Ends |
+|---|---|---|---|---|---|
+| Seer (SEER) | 30 November | $2.05 to $2.35 | not recorded | $1.96 | 29 December |
+| BARK (BARK) | 14 December | $9.50 to $10.50 | $9.57 | $9.42 | 18 February |
+| Gran Tierra (GTE) | 18 December | $9.95 to $10.95 | $9.84 | $9.95 | 19 January |
+
+- BARK and Seer traded below the lowest price of their ranges. Gran Tierra traded at its lowest price.
+- **The risk is that an offer is withdrawn or lowered.** Both offers that remain open depend on conditions, such as staying listed on the exchange.
+- These offers lie outside the test. Their results will be the first new evidence.
+
 ## What it means for the project
 
 - **It does not get us to the goal.** On $100,000 it adds about a seventh of a percentage point a year. A smaller account would gain more in percent, but could not pay for every purchase: the dearest took $40,000, and a third took more than $2,500.
