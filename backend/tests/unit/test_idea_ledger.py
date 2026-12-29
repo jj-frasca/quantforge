@@ -80,8 +80,10 @@ def test_a_saved_follow_up_decides_the_line() -> None:
     ledger = script.build().splitlines()
     (overturned,) = [line for line in ledger if line.startswith("| partners year |")]
     (held_up,) = [line for line in ledger if line.startswith("| bonds in trend |")]
+    (again,) = [line for line in ledger if line.startswith("| month end abroad |")]
     assert "Supported once, then failed a stricter test" in overturned
     assert "**Supported twice**, not yet a lead" in held_up
+    assert "**Supported twice**, not yet a lead" in again
 
 
 def test_a_missing_idea_is_refused() -> None:
@@ -108,7 +110,7 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "177 ideas in 217 settings" in ledger
+    assert "180 ideas in 220 settings" in ledger
     assert "one executed trial" in ledger
 
 

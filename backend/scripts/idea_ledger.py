@@ -14,6 +14,7 @@ from app.research.lab import (
     buyers_batch,
     calendar_batch,
     commodity_batch,
+    countries_on_top,
     country_batch,
     credit_on_top,
     currencies_on_top,
@@ -118,20 +119,31 @@ BATCHES = (
         month_end_abroad.REASONS,
         "FINDING-537",
     ),
+    (
+        "Other countries on top",
+        "ADR-546-countries-on-top",
+        countries_on_top.REASONS,
+        "FINDING-539",
+    ),
 )
 
 
-# Supported ideas that had a stricter test of their own (ADR-511, ADR-537).
-FOLLOW_UPS = {"partners_year": "FINDING-433", "bonds_in_trend": "FINDING-526"}
+# Supported ideas that had a stricter test of their own (ADR-511, ADR-537, ADR-547).
+FOLLOW_UPS = {
+    "partners_year": "FINDING-433",
+    "bonds_in_trend": "FINDING-526",
+    "month_end_abroad": "FINDING-540",
+}
 
 
 def _follow_ups(evidence: Path, supported: list[str]) -> dict[str, bool]:
     """Whether each supported idea that had a stricter test passed it."""
-    return {
-        idea: json.loads((evidence / FOLLOW_UPS[idea] / "result.json").read_text())["supported"]
-        for idea in supported
-        if idea in FOLLOW_UPS
-    }
+    passed = {}
+    for idea in supported:
+        if idea in FOLLOW_UPS:
+            saved = json.loads((evidence / FOLLOW_UPS[idea] / "result.json").read_text())
+            passed[idea] = saved["holds_up"] if "holds_up" in saved else saved["supported"]
+    return passed
 
 
 def _screen(folder: Path, idea: str) -> dict[str, Any]:
