@@ -12,6 +12,7 @@ from app.research.lab import (
     age_demand,
     announcement_days,
     auction_notes,
+    bank_offerings,
     bonds_on_top,
     borrowed_calm,
     buyers_batch,
@@ -270,6 +271,12 @@ BATCHES = (
         "ADR-576-plan-discounts",
         plan_discounts.REASONS,
         "FINDING-575",
+    ),
+    (
+        "Savings banks' share offerings",
+        "ADR-577-bank-offerings",
+        bank_offerings.REASONS,
+        "FINDING-576",
     ),
 )
 
