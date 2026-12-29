@@ -1,5 +1,7 @@
 """Four ideas that time the market by what forecasters and banks say, judged once (ADR-534)."""
 
+from collections.abc import Mapping
+
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
@@ -86,14 +88,19 @@ def _yearly(gap: pd.Series) -> float:
     return float(gap.mean() * 12.0)
 
 
-def look(market: pd.Series, bills: pd.Series, chosen: pd.DataFrame) -> SurveyLook:
-    """`market` and `bills` are monthly total returns."""
+def look(
+    market: pd.Series,
+    bills: pd.Series,
+    chosen: pd.DataFrame,
+    starts: Mapping[str, pd.Period] = STARTS,
+) -> SurveyLook:
+    """`market` and `bills` are monthly total returns. ADR-536 uses this test again."""
     if market.index[-1] < END:
         raise ValueError("the monthly returns end too early")
     market, bills, chosen = market.loc[:END], bills.loc[:END], chosen.loc[:END]
     found: dict[str, dict[str, float | int | str]] = {}
     worst: list[float] = []
-    for idea, start in STARTS.items():
+    for idea, start in starts.items():
         share = chosen[idea].loc[start - 1 :]
         if share.isna().any():
             raise ValueError(f"{idea}: a month has no survey to use")
