@@ -2,9 +2,9 @@
 
 Every idea fixed in advance, with what happened to it. Built by `scripts/idea_ledger.py` from the saved results; do not edit by hand.
 
-This ledger counts 180 ideas in 220 settings.
+This ledger counts 184 ideas in 224 settings.
 
-Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds and month-end notes were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
+Two-stage batches are screened on data to 1999. At most five ideas go on to one test on data from 2000. The screen needs a p-value of 0.01 or less, and the later test needs 0.05 after adjusting for the number of ideas tested there. Some had one test on their whole span instead: SEC filings, which start in 1998, employment, which starts in 1990, producer prices, countries, linked industries, investment, commodity prices, output, who buys, forecasters and banks, Treasury notes, who owns shares, currencies, credit funds, option prices, other countries on top, gold, and three single ideas, winners outside the US, insider buying and the ages of buyers. Announcement days, merger funds, month-end notes and Treasury auctions were tested only on the years after each paper's own data. Those needed 0.05 after the same kind of adjustment. An idea that passed is called supported. It becomes a lead only after a new test against the S&P 500 that counts every idea tried.
 
 [ADR-518](FINDING-446-short-rate-sensitivity.md) counts as one frozen idea and one executed trial. Its evidence is quarantined pending source qualification. No performance comparison, screen decision or promotion is permitted.
 
@@ -37,6 +37,8 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [Month-end notes](../adr/ADR-543-month-end-notes.md) | 1 | 1 | 0 | 0 |
 | [Month-end notes abroad](../adr/ADR-544-month-end-abroad.md) | 1 | 1 | 1 | 0 |
 | [Other countries on top](../adr/ADR-546-countries-on-top.md) | 3 | 3 | 0 | 0 |
+| [Gold on top](../adr/ADR-545-gold-on-top.md) | 3 | 3 | 0 | 0 |
+| [Treasury auctions](../adr/ADR-548-notes-around-auctions.md) | 1 | 1 | 0 | 0 |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -352,6 +354,20 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | strong countries | News about a whole country reaches its share prices over many months. | 1 | 0.0142 |  | Rejected |
 | countries in trend | Investors follow rises and falls of a market for months. | 1 | 0.0720 |  | Rejected |
 | us leads | News from the US reaches other markets with a delay. | 1 | 0.1388 |  | Rejected |
+
+## Gold on top
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| gold on top | Gold moves on its own, so a little of it steadies shares and still pays. | 1 | 0.5480 |  | Rejected |
+| gold in trend | Buyers of gold follow each other for months. | 1 | 0.0760 |  | Rejected |
+| gold when bills lose | Savers buy gold when bills pay less than inflation. | 1 | 0.3078 |  | Rejected |
+
+## Treasury auctions
+
+| Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
+|---|---|---|---|---|---|
+| notes around auctions | Dealers make room for new notes before an auction and sell them after. | 1 | 0.8808 |  | Rejected |
 
 ## Short-rate sensitivity
 

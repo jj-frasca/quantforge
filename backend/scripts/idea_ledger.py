@@ -10,6 +10,7 @@ from typing import Any
 from app.research.lab import (
     age_demand,
     announcement_days,
+    auction_notes,
     bonds_on_top,
     buyers_batch,
     calendar_batch,
@@ -20,6 +21,7 @@ from app.research.lab import (
     currencies_on_top,
     deals_on_top,
     filing_batch,
+    gold_on_top,
     industry_batch,
     industry_investment,
     labour_batch,
@@ -125,6 +127,8 @@ BATCHES = (
         countries_on_top.REASONS,
         "FINDING-539",
     ),
+    ("Gold on top", "ADR-545-gold-on-top", gold_on_top.REASONS, "FINDING-542"),
+    ("Treasury auctions", "ADR-548-notes-around-auctions", auction_notes.REASONS, "FINDING-543"),
 )
 
 
