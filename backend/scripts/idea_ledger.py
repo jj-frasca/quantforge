@@ -12,6 +12,7 @@ from app.research.lab import (
     announcement_days,
     auction_notes,
     bonds_on_top,
+    borrowed_calm,
     buyers_batch,
     calendar_batch,
     commodity_batch,
@@ -21,6 +22,7 @@ from app.research.lab import (
     credit_on_top,
     currencies_on_top,
     deals_on_top,
+    fed_money,
     filing_batch,
     fund_discounts,
     funds_in_january,
@@ -153,6 +155,8 @@ BATCHES = (
         "FINDING-549",
     ),
     ("Fuel stocks", "ADR-555-scarce-fuels", scarce_fuels.REASONS, "FINDING-551"),
+    ("Net liquidity", "ADR-556-fed-money", fed_money.REASONS, "FINDING-552"),
+    ("Borrowed calm", "ADR-557-borrowed-calm", borrowed_calm.REASONS, "FINDING-553"),
 )
 
 
