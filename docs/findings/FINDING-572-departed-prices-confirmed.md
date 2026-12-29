@@ -54,8 +54,28 @@ Of the eight gaps above 3 %:
   consolidation (Johnson Controls) or a spin-off (Raytheon).
 - **Three look like doubt about the deal just before it closed:** Hess, Medco and Pepco. I did not check the news of those days.
 - **Walgreens** also gave a right to later payments, which the table counts as zero and marks as such.
-- **Ansys** last traded 5 % below what holders received. I have no explanation. Its terms were
-  already checked against its filing.
+- **Ansys** had a reported close about 5 % below the implied deal value. The gap remains unresolved.
+
+### Ansys follow-up, December 29, 2026
+
+The comparison used settlement date `20250717` for both Ansys and Synopsys.
+The [SEC's field definition](https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data)
+puts both closes on the previous day, July 16. [Nasdaq's merger notice](https://m.nasdaqtrader.com/TraderNews.aspx?id=ECA2025-373)
+identifies that as the last trading day. Trading halted after the extended
+session and the merger closed before the next open.
+
+[Synopsys announced all necessary approvals on July 14](https://news.synopsys.com/2025-07-14-Synopsys-Receives-All-Necessary-Approvals-for-Proposed-Acquisition-of-Ansys).
+That announcement preceded the final trading day. The [closing filing](https://www.sec.gov/Archives/edgar/data/1013462/000114036125026141/ef20052066_8k.htm)
+and Nasdaq agree on $199.91 plus 0.3399 Synopsys shares per ordinary
+eligible share. The comparison values the stock leg at the same nominal
+close as the target. ADR-478 separately uses the first admitted mark on
+or after the effective date.
+
+This check of one previously flagged gap found neither a late approval
+announcement nor a difference in the intended quote dates. The SEC
+cautions that its closes can differ from other sources. Resolving the
+gap requires independently verified July 16 closes for both securities.
+No price was replaced and no return was recomputed.
 
 ## One error found and fixed
 
