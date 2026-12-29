@@ -1,6 +1,8 @@
 """Build the sales between industry groups used by ADR-510, or by ADR-511 with --early.
 
-Usage: PYTHONPATH=. uv run python scripts/linked_table.py OUT_CSV_GZ FOLDER [--early]
+With --final it builds each group's sales to governments and abroad instead, for ADR-532.
+
+Usage: PYTHONPATH=. uv run python scripts/linked_table.py OUT_CSV_GZ FOLDER [--early | --final]
 
 FOLDER holds the unpacked tables from https://www.bea.gov/industry/historical-benchmark-input-output-tables
 under the names below. Each is the use table: sales of a commodity (row) to an industry (column).
@@ -120,13 +122,48 @@ def build(folder: Path, sources: Mapping[int, str] = SOURCES) -> pd.DataFrame:
     return rounded[rounded["value"] > 0.0]
 
 
+def final_buyers(year: int) -> dict[str, str]:
+    """What the codes from 93 mean. Stocks and imports are not sales, so they are left out."""
+    if year == 1967:
+        # Exports are printed only after imports are taken off, so they count for the total alone.
+        return {"93": "", "94": "", "95": "government", "96": "government", "98": "government"}
+    states = dict.fromkeys(("96", "97", "98", "99"), "government")
+    return {"93": "", "94": "abroad", "95": "", **states}
+
+
+def final_sales(folder: Path) -> pd.DataFrame:
+    """Each group's sales to governments, abroad and to everybody, in millions of dollars."""
+    rows = []
+    for year, name in SOURCES.items():
+        meaning = final_buyers(year)
+        for line in (folder / name).read_text(encoding="latin1").splitlines():
+            if not line.strip():
+                continue
+            seller, buyer, value = cells(year, line)
+            group, kind = group_of(seller), meaning.get(buyer.strip()[:2], "others")
+            if group and kind and value > 0.0:
+                rows.append((year, group, kind, value))
+    table = pd.DataFrame(rows, columns=["table", "group", "kind", "value"])
+    wide = table.pivot_table(
+        index=["table", "group"], columns="kind", values="value", aggfunc="sum", fill_value=0.0
+    )
+    wide["total"] = wide.sum(axis=1)
+    return wide[["government", "abroad", "total"]].round(1).reset_index()
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--early", action="store_true")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--early", action="store_true")
+    choice.add_argument("--final", action="store_true")
     args = parser.parse_args(argv)
-    text = build(args.folder, EARLY_SOURCES if args.early else SOURCES).to_csv(index=False)
+    if args.final:
+        table = final_sales(args.folder)
+    else:
+        table = build(args.folder, EARLY_SOURCES if args.early else SOURCES)
+    text = table.to_csv(index=False)
     args.out.write_bytes(gzip.compress(text.encode(), mtime=0))
 
 
