@@ -35,6 +35,7 @@ from app.research.lab import (
     gold_on_top,
     industry_batch,
     industry_investment,
+    kinds_of_work,
     labour_batch,
     lean_stocks,
     linked_industries,
@@ -221,6 +222,12 @@ BATCHES = (
         "ADR-568-activists-arrive",
         activists.REASONS,
         "FINDING-565",
+    ),
+    (
+        "Kinds of work",
+        "ADR-569-kinds-of-work",
+        kinds_of_work.REASONS,
+        "FINDING-567",
     ),
 )
 
