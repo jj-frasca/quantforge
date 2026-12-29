@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.research.equity.forecast_record import LIMITS, Outcome, freeze
-from app.research.equity.second_list import repeat
+from app.research.equity.second_list import check_first_looks, repeat
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 FIRST = DOCS / "evidence/ADR-507"
@@ -61,6 +61,7 @@ def main(argv: list[str] | None = None) -> None:
         saved = FIRST / f"look-{months}.json"
         if saved.exists():
             first[months] = Outcome.model_validate(json.loads(saved.read_text()))
+    check_first_looks(first)
     returns = pd.read_csv(args.returns, index_col="month")
     returns.index = pd.PeriodIndex(returns.index, freq="M")
     ended = pd.read_csv(args.ended, index_col="symbol", keep_default_na=False)["month"]

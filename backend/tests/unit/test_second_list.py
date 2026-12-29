@@ -18,7 +18,13 @@ NAMES = [f"C{n:02d}" for n in range(82)]
 
 
 def _first(months: int, passed: bool) -> Outcome:
-    result = Verdict(monthly_mean=0.05, together=0.2, p=0.001, passed=passed, firm=passed)
+    result = Verdict(
+        monthly_mean=0.05,
+        together=0.2,
+        p=LIMITS[months] if passed else 0.5,
+        passed=passed,
+        firm=False,
+    )
     return Outcome(
         months=months,
         limit=LIMITS[months],
@@ -141,3 +147,33 @@ def test_changed_estimates_are_refused(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr(script, "FORECASTS", changed)
     with pytest.raises(SystemExit, match="have changed"):
         script.forecasts()
+
+
+@pytest.mark.parametrize("fault", ["copy", "limit", "pass", "fail", "nan", "missing"])
+def test_first_list_receipts_must_identify_the_registered_looks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    first = _all(12)
+    if fault == "copy":
+        first = dict.fromkeys(LIMITS, first[12])
+    elif fault == "limit":
+        first[12] = first[12].model_copy(update={"limit": LIMITS[36]})
+    elif fault == "pass":
+        wrong = first[12].ranking.model_copy(update={"p": LIMITS[36]})
+        first[12] = first[12].model_copy(update={"ranking": wrong})
+    elif fault == "missing":
+        del first[36]
+    else:
+        wrong = first[36].ranking.model_copy(update={"p": 0.001 if fault == "fail" else np.nan})
+        first[36] = first[36].model_copy(update={"ranking": wrong})
+    with pytest.raises(ValueError, match="first list"):
+        lab.repeat(_forecasts(), _returns(0.3), {}, first)
+
+    monkeypatch.setattr(script, "FIRST", tmp_path)
+    monkeypatch.setattr(script, "EVIDENCE", tmp_path)
+    for months, outcome in first.items():
+        (tmp_path / f"look-{months}.json").write_text(json.dumps(outcome.model_dump()))
+    # Neither source exists. The prerequisite must fail before either is opened.
+    with pytest.raises(ValueError, match="first list"):
+        script.main(["look", str(tmp_path / "returns.csv"), str(tmp_path / "ended.csv")])
+    assert not (tmp_path / "look.json").exists()

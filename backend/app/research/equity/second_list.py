@@ -28,14 +28,29 @@ class Repeat(BaseModel):
     ranking: Verdict
 
 
+def check_first_looks(first: Mapping[int, Outcome]) -> None:
+    """Validate every first-list ranking, even after an early pass."""
+    if set(first) != set(LIMITS):
+        raise ValueError("the first list's three looks come before this one")
+    for months, limit in LIMITS.items():
+        outcome = first[months]
+        ranking = outcome.ranking
+        if (
+            outcome.months != months
+            or outcome.limit != limit
+            or not 0 <= ranking.p <= 1
+            or ranking.passed != (ranking.p <= limit)
+        ):
+            raise ValueError(f"inconsistent first list ranking at {months} months")
+
+
 def repeat(
     forecasts: pd.DataFrame,
     returns: pd.DataFrame,
     ended: Mapping[str, pd.Period],
     first: Mapping[int, Outcome],
 ) -> Repeat:
-    if set(first) != set(LIMITS):
-        raise ValueError("the first list's three looks come before this one")
+    check_first_looks(first)
     if not returns.index.equals(pd.period_range(FIRST_MONTH, periods=MONTHS, freq="M")):
         raise ValueError(f"returns must be {MONTHS} consecutive months from {FIRST_MONTH}")
     if not returns.columns.is_unique or set(returns.columns) != set(forecasts.index):
