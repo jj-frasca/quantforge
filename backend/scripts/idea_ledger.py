@@ -55,6 +55,7 @@ from app.research.lab import (
     survey_timing,
     tight_labour,
     timing_batch,
+    undelivered_shares,
     volatility_basis,
 )
 from app.research.lab.idea_ledger import Batch, render
@@ -242,6 +243,12 @@ BATCHES = (
         "ADR-571-hurt-by-inflation",
         inflation_risk.REASONS,
         "FINDING-569",
+    ),
+    (
+        "Undelivered shares",
+        "ADR-572-undelivered-shares",
+        undelivered_shares.REASONS,
+        "FINDING-571",
     ),
 )
 
