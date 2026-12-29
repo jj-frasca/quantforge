@@ -45,6 +45,7 @@ from app.research.lab import (
     moods_and_votes,
     new_rules,
     news_timing,
+    odd_lots,
     option_prices,
     output_batch,
     pay_and_flu,
@@ -249,6 +250,12 @@ BATCHES = (
         "ADR-572-undelivered-shares",
         undelivered_shares.REASONS,
         "FINDING-571",
+    ),
+    (
+        "Odd lots",
+        "ADR-574-odd-lots-in-buyback-offers",
+        odd_lots.REASONS,
+        "FINDING-573",
     ),
 )
 
