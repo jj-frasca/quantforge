@@ -128,3 +128,19 @@ from the text above, this section holds.
 
 **Still open:** the test cannot tell whether a recorded final payment is right. Whoever runs a look must
 check each one against a filing.
+
+## Note of 2026-12-29: how the opening prices are taken
+
+Written before the opening day. No rule, estimate or limit changes, and no return was tested.
+
+- **`scripts/frozen_opening_prices.py` writes the file** that `forecast_record.py opening` records. I
+  rehearsed it on the closes of 28 December: all 347 companies had a price and none had split.
+- **HEI means HEICO's class A shares.** The estimate starts from $257.80, the price of class A
+  (`HEI-A` at Yahoo). The common shares, whose symbol is HEI, cost about $347. The check
+  against the estimate's price allows a factor of three, so it would not notice the wrong class. The opening price and every monthly
+  return must use class A.
+- **The Crocs price is older than the others.** The estimate starts from $157.59, the close of
+  8 December. The close of 23 December was $141.87. The last look joins the two through the opening price, so
+  nothing needs correcting.
+- **A split stops the script,** even one after 31 December, because Yahoo then rewrites the
+  earlier closes. The price must then be put back into the units of the estimate by hand.
