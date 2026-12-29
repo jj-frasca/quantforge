@@ -22,6 +22,7 @@ from app.research.lab import (
     countries_on_top,
     country_batch,
     credit_on_top,
+    currencies_and_moods,
     currencies_on_top,
     deals_on_top,
     fed_money,
@@ -201,6 +202,18 @@ BATCHES = (
         "ADR-565-cool-houses",
         cool_houses.REASONS,
         "FINDING-562",
+    ),
+    (
+        "Cheap currencies",
+        "ADR-566-cheap-currencies",
+        {"cheap_currencies": currencies_and_moods.REASONS["cheap_currencies"]},
+        "FINDING-563",
+    ),
+    (
+        "Gloomy consumers",
+        "ADR-567-gloomy-consumers",
+        {"gloomy_consumers": currencies_and_moods.REASONS["gloomy_consumers"]},
+        "FINDING-564",
     ),
 )
 
