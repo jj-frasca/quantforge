@@ -54,3 +54,34 @@ The check stops before portfolio selection. It identifies no historical
 misclassification or direction of return bias. Distinguishing a clean
 delivery record from an unlisted security requires independent dated
 listing evidence. The original result stands.
+
+### Can filing covers supply the missing listing evidence?
+
+Only in part. The [SEC filing manual, volume II, page 6-26](https://www.sec.gov/info/edgar/specifications/edgarfm-vol2-v56.pdf#page=231)
+illustrates one issuer with two common classes. XYZ appears on two
+exchanges and XYZ.B on one. Counting exchange rows gives three listings.
+Counting filing names gives one issuer. Neither count identifies the two
+separate securities whose delivery records need matching.
+
+The [class check](../evidence/FINDING-571/cover_classes.py) takes that
+example and invents a filing named `xyz-20221201.xml`, 100,000 shares
+at issuer level and 100 failed deliveries per reported class on one day.
+The builder extracts XYZ from the filename. With only XYZ.B in the file
+the issuer disappears. With XYZ alone or both classes, the builder
+reports the same 0.1%. The second class adds nothing. The one-file
+example isolates matching before any scoring. It cannot tell us the
+right class denominators or how often this occurred.
+
+A dated filing can pair class title, trading symbol and exchange by
+Inline XBRL context. Keep both venues for XYZ without duplicating its
+share count. The [SEC's aggregate APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+cover entity-wide facts, so they cannot be relied on to recover these
+class contexts. The [tagging timetable](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/fast-act-modernization-simplification-regulation-s-k)
+phased in by filer group for fiscal periods ending from June 15 in
+2019, 2020 and 2021. It provides no such guarantee back to July 2011.
+
+For a future source review, retain each original filing and its public
+availability time. Bridge the intervals between reports with dated
+listing and suspension notices and require a share count on the same
+class basis as the failure balance. A later cover cannot establish an
+earlier listing. No actual filing panel was collected or amended.
