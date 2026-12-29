@@ -450,6 +450,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Owens Corning](OC-2026-12-28/README.md) | 2026-12-28 | $130.92 | +2.8 % | $107 | Strong company, not cheap yet; better near $107; shingle volumes down 17 % in a market down 13 %, −22 % to −14 % if roofing recovers only half way | Late February 2027 |
 | [Mohawk Industries](MHK-2026-12-28/README.md) | 2026-12-28 | $136.54 | +7.7 % | $128 | Sound company, about fairly priced; better near $128; flooring volumes down 4 %, −9 % to −3 % if the margin returns to its average, and a €1.2 billion Belgian tax claim is open | February 2027 |
 | [Quanex Building Products](NX-2026-12-28/README.md) | 2026-12-28 | $15.56 | +9.3 % | $15 | Fair price for a fragile company; wait for lower debt or about $11; $548M of debt due by October 2029, −19 % to −8 % if window sales keep shrinking | March 2027 |
+| [WillScot](WSC-2026-12-28/README.md) | 2026-12-28 | $17.62 | +4.2 % | $15 | Not cheap; better near $15; rental income rose only because fewer bills were written off, −19 % to −8 % if growth keeps needing heavy buying | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
