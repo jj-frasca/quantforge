@@ -127,6 +127,24 @@ def _first(found: Iterable[Mapping[str, float]], end: str) -> float:
     return next((series[end] for series in found if end in series), 0.0)
 
 
+def current_debt_notes(facts: Mapping[str, Any], ends: Iterable[str]) -> dict[str, list[str]]:
+    """Flag unused short borrowing lines without assuming the amounts are additive."""
+    balances = {tag: _at_dates(facts, tag) for tag in (*_SHORT_DEBT, "CommercialPaper")}
+    notes: dict[str, list[str]] = {}
+    for end in ends:
+        selected = next((tag for tag in _SHORT_DEBT if end in balances[tag]), None)
+        for tag in ("CommercialPaper", "ShortTermBorrowings"):
+            if tag == selected or not balances[tag].get(end):
+                continue
+            message = (
+                f"reconcile {tag} with {selected} (possible overlap)"
+                if selected
+                else f"{tag} reported without a selected current debt line"
+            )
+            notes.setdefault(end, []).append(message)
+    return notes
+
+
 def capital_years(facts: Mapping[str, Any]) -> dict[str, CapitalYear]:
     """Every full year with a profit and equity, in millions. Absent items count as zero."""
     return capital_inputs(facts).years

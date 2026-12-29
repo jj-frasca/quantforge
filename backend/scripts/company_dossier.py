@@ -19,8 +19,8 @@ the latest known period end through the price date. Inspect the exhibits and acc
 separately. It writes nothing. Inputs must be in millions (FINDING-417 to FINDING-419, FINDING-495).
 Capital-amortization prints selected USD filings, conflicts and flow coverage (ADR-522).
 Capital prints each year's profit and capital, and the return on money added since (FINDING-420).
-With --show-defaults, stderr lists missing debt and amortization. One observed debt
-component suppresses the debt warning even if other borrowings are missing (FINDING-471).
+With --show-defaults, stderr lists missing debt and amortization and flags unused
+commercial paper and short borrowings for reconciliation (FINDING-471).
 Ledger checks the page's ledger.json, an itemised list of cash, debt and claims, against the
 inputs (ADR-512). For a fixed drawn facility, commitment_fee reports the average
 annual unused fee separately and includes it before tax (ADR-524). No files are written.
@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from app.research.equity.capital_amortization import amortization_audit
-from app.research.equity.capital_returns import capital_inputs, gaps, new_money
+from app.research.equity.capital_returns import capital_inputs, current_debt_notes, gaps, new_money
 from app.research.equity.cash_ledger import Ledger, reconcile
 from app.research.equity.facts import annual_series, latest_period_end, trailing_year
 from app.research.equity.margin_history import (
@@ -164,12 +164,15 @@ def main(argv: list[str]) -> None:
             selected = capital_inputs(facts)
             years = selected.years
             if len(argv) == 3:
+                debt_notes = current_debt_notes(facts, years)
                 for end in years:
                     if end in selected.missing_debt:
                         print(
                             f"{end}: debt defaulted to zero (no recognized USD balance)",
                             file=sys.stderr,
                         )
+                    for note in debt_notes.get(end, []):
+                        print(f"{end}: {note}", file=sys.stderr)
                     if end in selected.missing_amortization:
                         print(
                             f"{end}: amortization defaulted to zero (no eligible annual USD fact)",

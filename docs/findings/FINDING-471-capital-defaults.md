@@ -35,7 +35,7 @@ for conflicting amounts and periods between year ends.
 
 The check uses the same input maps as the calculation. One recognized
 current or long-term balance, including an explicit zero, suppresses
-the debt warning. Silence cannot establish completeness. Reconcile
+the zero-default warning. Silence cannot establish completeness. Reconcile
 both parts with the filing, including separately presented related-party
 debt. Check missing charges against realized annual expenses before
 drawing a conclusion.
@@ -81,3 +81,11 @@ The opening balance also enters the 5% test through absolute opening
 capital. This check uses one filing's comparative figures and invented
 non-debt inputs. It does not reproduce a historical CompanyFacts
 response, estimate Apple's return on capital or change any ranking.
+
+With `--show-defaults`, the command now flags nonzero USD
+`CommercialPaper` and `ShortTermBorrowings` balances left out of the
+current debt selection at each reported year end. It names the selected
+line, if any. For example, a selected `DebtCurrent` may already include
+the short borrowings. Check the balance sheet and note before making
+any adjustment. The messages go to stderr and do not change the JSON
+or certify that all debt was identified.
