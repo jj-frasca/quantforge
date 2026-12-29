@@ -176,3 +176,71 @@ rewrite of the caching strategy). Three call sites need the same fix
 (`backtest.py::_load_frame`, `validation.py`'s inlined copy, and `monte_carlo.py` gets it for
 free via `_load_frame` once that's fixed) — consider consolidating `validation.py`'s copy to call
 the shared `_load_frame` helper while fixing this, rather than fixing the logic twice.
+
+## Follow-up, December 29 — Detecting a miss does not ensure a refill
+
+**Open, review only.** At `11826df69` the original fix correctly requests
+a refresh on a narrow cache hit. The [shared loader](../../backend/app/api/v1/backtest.py)
+then discards the ingestion result and accepts the second read without
+rechecking its endpoints. A strategy can therefore be evaluated on a
+different period from the one requested. This also affects the
+[validation](../../backend/app/api/v1/validation.py) and [simulation](../../backend/app/api/v1/monte_carlo.py)
+routes. No historical incidence is claimed.
+
+### Reproduction through FastAPI
+
+Run the [offline diagnostic](../evidence/FINDING-061/refresh_routes.py)
+from `backend/` in the checkout containing this update.
+
+```sh
+PYTHONPATH=. .venv/bin/python ../docs/evidence/FINDING-061/refresh_routes.py
+```
+
+The invented feed has 240 weekdays in [January 1, December 2) of 2024,
+UTC. These are fixture dates, with no exchange holiday assumptions. An
+extra bar exactly at the end stays outside the response. An interior
+cache has only bars 41–200. The test uses the ordinary ingestion quality
+gate, source-filtered in-memory repository, strategy, validation and
+simulation code. No vendor or database is involved.
+
+| Provider response on miss | Quality | Published primary routes | Review-only loader |
+| --- | --- | --- | --- |
+| Empty | Failed, no storage | All three return 200 | All three return 422 |
+| Same interior 160 bars | Passed, stored | All three return 200 | All three return 422 |
+| Complete 240 bars | Passed, stored | All three return 200 | Identical response bodies |
+
+Both narrow backtests return exactly 160 curve points. A storage flag
+alone would fix only the empty case. On a complete cache hit neither
+loader calls the feed. All complete hit responses match as well.
+
+When only SPY has the narrow history, the original route reports a
+comparison in both failure cases. The isolated candidate keeps the
+complete 240-point primary result, changing only the optional comparison
+to null. This follows ADR-013 for this API. A study requiring a matched
+benchmark cannot qualify on that response.
+
+### Compatibility and remaining limits
+
+The diagnostic temporarily replaces all three references to the loader
+inside its own process and restores them. It rejects a failed quality
+gate and checks endpoint coverage after a stored refresh. Existing short
+sample checks remain with the callers. It leaves the engine, first-bar
+costs, minimum count and five-day tolerance unchanged.
+
+The existing backtest, validation, Monte Carlo and API range integration
+modules passed 62 tests on the published code. With the candidate, 60
+passed and two successful-response fixtures failed. Both request a
+December 1, 2024 exclusive end. The short Sharpe interval test supplies
+100 bars through May 17 and the simulation summary supplies 400 through
+July 12. Each passed its original assertions when only its exclusive end
+was moved in memory to May 18 or July 13 respectively. No repository
+test or service was changed.
+
+**This candidate still accepts a cache with 80 middle weekdays removed.**
+It also cannot establish a price's validity, first-public availability,
+revision history, permissions or an independently verified session list.
+Do not deploy it as a calendar check. Before release, distinguish failed
+refresh from incomplete history in the client, verify provider exception
+handling and require independent session coverage for claims of complete
+daily data. This review used no market observations, research trials,
+holdouts or orders.

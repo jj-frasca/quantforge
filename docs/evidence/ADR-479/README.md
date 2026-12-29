@@ -22,7 +22,7 @@
 
 | Flag (a step can carry several) | Steps |
 |---|---|
-| `gap`: the step spans more than one month | 498 |
+| `gap`: the step spans more than one month | 497 |
 | `large move`: ADR-475 found no ratio, and no split or separation explains it | 330 |
 | `split unconfirmed`: a 3-for-2, 4-for-3 or 5-for-4 change without a filing, so not used | 11 |
 | `dividend under review`: a month of a quarter ADR-477 left as `review` | 6 |
@@ -62,6 +62,9 @@ The rules were not changed after this comparison. Dot's review (QF-ADR474-PRICE-
 dated sessions and the full denominator. With both in place the compared set and every figure above are
 unchanged, so the first version had used no stale close. This is still a consistency check on survivors.
 It does not validate mergers, delistings or data rights.
+
+**Changed on 2026-12-29:** ADR-474's fourth revision moved one January 2016 price from old Chubb to ACE.
+Three steps replaced three others, and the comparison above was not run again.
 
 ## Spot checks
 

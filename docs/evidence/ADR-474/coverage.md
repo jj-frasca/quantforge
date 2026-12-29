@@ -13,8 +13,8 @@
 | Admitted: two fund families agree | 89,874 | 98.4 % |
 | One family only | 459 | 0.5 % |
 | Conflict | 28 | under 0.1 % |
-| No price, before the class's last mark | 49 | 0.1 % |
-| No price, after the class's last mark | 923 | 1.0 % |
+| No price, before the class's last mark | 48 | 0.1 % |
+| No price, after the class's last mark | 924 | 1.0 % |
 | **Total** | **91,333** | |
 
 The months are counted over the fixed interval 2011-06 to 2026-06, whether or not a filing was found for
@@ -73,7 +73,8 @@ snapshot that yfinance still serves.
 Because the comparison covers every month-end, it would show a month whose prices were taken from
 another date. It found none.
 
-**Limit.** This covers members that still trade. Departed members have no second source. Their marks
+**Limit.** This covers members that still trade. Departed members had no second source until
+[FINDING-572](../../findings/FINDING-572-departed-prices-confirmed.md) compared 13,010 of their marks. Their marks
 come from the same documents, and rule 8 ties them to the neighbouring rows that were checked.
 
 ## Follow-up audit of departed members (2026-12-17)

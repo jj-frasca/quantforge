@@ -126,6 +126,18 @@ BorgWarner 2019-12); 47 marks gained a corroborating family; no admitted price m
 0.0014 %. FMC Technologies 2019-03 and 2019-06 lost TIAA as a family, because a coarse row had hidden
 two different values in its report; their prices are unchanged.
 
+## Fourth revision (2026-12-29, session #460)
+
+17. **Old Chubb no longer has a price for January 2016.** ACE closed its purchase of Chubb on 2016-01-15
+    and took the name, so the funds' "Chubb" at that month's end is ACE's share ($113.07). The alias gave
+    it to old Chubb. The name now passes to ACE in 2016-01, and a test refuses any month-end price dated
+    after a class ended. The old table broke that rule only here.
+
+The month was rebuilt from its three filings, downloaded again. With the old aliases all 490 marks of that month came out
+as committed, and the correction moves this one mark and nothing else. The SEC now adds a script to
+these pages when it serves them, so their SHA-256 values no longer match `filings.json.gz`. How it was found:
+[FINDING-572](../findings/FINDING-572-departed-prices-confirmed.md).
+
 ## What this ADR does NOT do
 
 - **It does not unblock ADR-454.** That protocol requires daily adjusted closes and is frozen. These

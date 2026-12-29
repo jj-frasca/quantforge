@@ -6,6 +6,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+from app.research.cross_sectional.adr454_calendar import load_pinned_calendar
 from app.research.cross_sectional.adr454_classes import class_keys, load_class_links
 
 EVIDENCE = Path(__file__).resolve().parents[3] / "docs" / "evidence"
@@ -39,6 +40,22 @@ def test_every_class_without_a_june_end_price_is_classified_once() -> None:
     listed = [str(e["class_key"]) for e in [*table["terminals"], *table["pending"]]]
     assert len(listed) == len(set(listed))
     assert _without_june_end() <= set(listed)
+
+
+def test_no_class_has_a_month_end_price_after_it_ended() -> None:
+    """Old Chubb once had ACE's January 2016 price, because ACE took the name that month."""
+    sessions = load_pinned_calendar(EVIDENCE.parents[1]).sessions
+    last_session = {day.strftime("%Y-%m"): day.date().isoformat() for day in sessions}
+    ended = {str(e["class_key"]): str(e["effective_by"]) for e in _table()["terminals"]}
+    late = []
+    for path in (EVIDENCE / "ADR-474").glob("marks-*.csv.gz"):
+        with gzip.open(path, "rt") as handle:
+            late += [
+                (row["class_key"], row["month"])
+                for row in csv.DictReader(handle)
+                if last_session[row["month"]] > ended.get(row["class_key"], "9999")
+            ]
+    assert late == []
 
 
 def test_every_terminal_names_an_sec_filing() -> None:

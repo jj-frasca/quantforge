@@ -10,7 +10,7 @@ Usage: PYTHONPATH=. uv run python scripts/cross_sectional_hunt.py [SYMBOLS_OR_UN
 Ranks the whole universe each period and goes long the top / short the bottom (cross-sectional
 momentum + short-term reversal), realizes ONE dollar-neutral portfolio return series per config,
 and runs it through the SAME graduation gate a single-name strategy must clear (DSR/PBO/stability/
-MinTRL/holdout/beat-benchmark). Findings accumulate in data/cross_sectional_pool.json so search
+MinTRL/holdout/beat-benchmark). Findings accumulate in data/cross_sectional_pool/ so search
 effort compounds via the MinTRL flywheel. Local-only / cloud cron (live network); never in CI.
 
 DATA SOURCE (load-bearing): forces YFinanceAdapter — cross-sectional momentum needs a long common
@@ -27,7 +27,7 @@ from pathlib import Path
 from app.data.sources.retry import CLOUD
 from app.data.sources.yfinance_pending_close import PendingCloseYFinanceAdapter
 from app.research.cross_sectional.hunt import run_cross_sectional_hunt
-from app.research.cross_sectional.store import JsonFileCrossSectionalStore
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.fundamentals.record import load_fundamentals_pool, score_maps
 from app.research.lab.history import RECENT_HISTORY_START
@@ -64,7 +64,7 @@ def main() -> None:
     history_start = _resolve_history_start(os.environ)
     # forced: cross-sectional momentum needs a long common history.
     adapter = PendingCloseYFinanceAdapter(retry=CLOUD)
-    store = JsonFileCrossSectionalStore(POOL)
+    store = PiecedCrossSectionalStore(POOL)
     now = datetime.now(UTC)
     git_revision = current_git_revision()
 

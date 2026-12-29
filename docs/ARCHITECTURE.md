@@ -140,9 +140,10 @@ cloud, for free:
   unlimited Actions minutes, so discovery is token-free (ADR-026).
 
 **Data files under `data/` are generated state and part of the record** — `research_pool/` (per-symbol
-partitions, ADR-032), `paper_portfolio.json`, `equity_curve.json`, `cross_sectional_pool.json`,
-`fundamentals_pool.json`. **The cloud workflows are their single writer** (ADR-030); never add a
-second one.
+partitions, ADR-032), `paper_portfolio.json`, `equity_curve.json`, `cross_sectional_pool.json`
+(frozen; later hunts are pieces in `cross_sectional_pool/`, sealed by
+`cross_sectional_pool.frozen.json`, ADR-473), `fundamentals_pool.json`. **The cloud workflows are
+their single writer** (ADR-030); never add a second one.
 
 **Operational invariants learned the hard way (2026-08-18):**
 - yfinance rate-limits GitHub-runner IPs at the session bootstrap. Every cloud driver must use the
@@ -1492,6 +1493,12 @@ branches with one fixed-b Newey-West test (`cross_sectional/fixed_b_test.py`) an
 from the calendar alone and saves it before it reads any financial input (FINDING-404).
 ADR-482 / FINDING-391 records a completed fixed generated full-parser capacity attempt; it does
 not qualify actual-corpus geometry or the designated worker's resources, and its root is frozen.
+
+**Company research dossiers (ADR-489, 2026-12-23).** `app/research/equity/` turns one company's filed
+figures and stated assumptions into bear, base and bull returns against an index hurdle, with the
+highest entry price that earns a required return. Dossiers live in `docs/equity/`. They are research
+only: no signal, order, trial count or paper book reads them, and none may cover a name in a sealed
+cohort roster.
 
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the

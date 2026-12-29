@@ -47,6 +47,9 @@ def test_aliases_stay_inside_the_window(aliases: list[Alias]) -> None:
     ("issuer", "month", "key"),
     [
         ("chubb", "2013-06", "0000020171:CB"),
+        ("chubb", "2015-12", "0000020171:CB"),
+        # ACE closed its purchase of Chubb on 2016-01-15 and took the name.
+        ("chubb", "2016-01", "0000896159:ACE"),
         ("chubb", "2017-06", "0000896159:ACE"),
         ("broadcom", "2013-06", "0001054374:BRCM"),
         ("broadcom", "2017-06", "0001441634:AVGO"),
