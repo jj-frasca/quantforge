@@ -58,6 +58,7 @@ from app.research.lab import (
     share_owners,
     spac_cash,
     spin_offs,
+    split_offs,
     style_batch,
     survey_timing,
     tight_labour,
@@ -299,6 +300,12 @@ BATCHES = (
         cash_deals.REASONS,
         "FINDING-580",
     ),
+    (
+        "Small holders in split-off offers",
+        "ADR-581-split-offs",
+        split_offs.REASONS,
+        "FINDING-581",
+    ),
 )
 
 
@@ -346,6 +353,7 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
             "results": rows,
             "survivors": [],
             "supported": supported,
+            "leads": [name for name in supported if saved["ideas"][name].get("lead")],
             "overturned": [name for name, held_up in passed.items() if not held_up],
             "held_up": [name for name, held_up in passed.items() if held_up],
         }

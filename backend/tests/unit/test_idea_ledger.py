@@ -64,6 +64,21 @@ def test_a_supported_idea_is_not_called_a_lead() -> None:
     assert "| 3 | 4 | 2 | 0 |" in render([once])
 
 
+def test_an_idea_whose_one_test_counted_all_ideas_can_lead() -> None:
+    screen = {**_batch().screen, "survivors": [], "supported": ["a_2"], "leads": ["a_2"]}
+    once = _batch(confirm=None, screen=screen)
+    assert lines(once)[0].outcome == "**Lead**, still to be repeated on new data"
+    assert "| 3 | 4 | 2 | 1 |" in render([once])
+
+
+def test_a_saved_lead_is_counted() -> None:
+    ledger = script.build().splitlines()
+    (split_offs,) = [line for line in ledger if line.startswith("| split offs |")]
+    (batch,) = [line for line in ledger if "ADR-581" in line]
+    assert "**Lead**" in split_offs
+    assert batch.endswith("| 1 | 1 | 1 | 1 |")
+
+
 def test_a_supported_idea_that_failed_its_follow_up_says_so() -> None:
     screen = {**_batch().screen, "survivors": [], "supported": ["a_2"], "overturned": ["a_2"]}
     line = lines(_batch(confirm=None, screen=screen))[0]
@@ -110,7 +125,7 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "225 ideas in 265 settings" in ledger
+    assert "226 ideas in 266 settings" in ledger
     assert "one executed trial" in ledger
 
 
