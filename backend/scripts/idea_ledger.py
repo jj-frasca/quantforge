@@ -22,6 +22,7 @@ from app.research.lab import (
     industry_investment,
     labour_batch,
     linked_industries,
+    option_prices,
     output_batch,
     producer_prices,
     share_owners,
@@ -105,6 +106,7 @@ BATCHES = (
     ("Who owns shares", "ADR-536-share-owners", share_owners.REASONS, "FINDING-525"),
     ("Currencies", "ADR-538-currencies-on-top", currencies_on_top.REASONS, "FINDING-527"),
     ("Credit funds", "ADR-540-credit-on-top", credit_on_top.REASONS, "FINDING-529"),
+    ("Option prices", "ADR-541-option-prices", option_prices.REASONS, "FINDING-530"),
 )
 
 
