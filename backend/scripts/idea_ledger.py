@@ -18,6 +18,7 @@ from app.research.lab import (
     buyers_batch,
     calendar_batch,
     calm_attention,
+    cash_deals,
     commodity_batch,
     cool_houses,
     countries_in_danger,
@@ -291,6 +292,12 @@ BATCHES = (
         "ADR-579-spac-cash",
         spac_cash.REASONS,
         "FINDING-579",
+    ),
+    (
+        "Cash kept in cash takeovers",
+        "ADR-580-cash-deals",
+        cash_deals.REASONS,
+        "FINDING-580",
     ),
 )
 
