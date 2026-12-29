@@ -29,3 +29,48 @@
 I recalculated the gain, both halves and the averages with separate code, and got the same figures.
 
 These figures will not be used for another try with other holding times, sizes, discounts or groups of plans. What remains useful is a watch: when banks next need capital, such plans may return, and their prospectuses are public on the day they start.
+
+## Can the Peapack illustration be repeated?
+
+**The $800 figure extrapolates old purchases.** All five Peapack periods
+in the [plan table](../evidence/ADR-576/plans.csv) end by 2019-01-29.
+None tests execution after the [September 2026 reinstatement](https://www.sec.gov/Archives/edgar/data/1050743/000119312526402807/d135705ds3d.htm).
+The following review concerns the one issuer highlighted above, selected
+after the result. It does not reprice any purchase.
+
+The [September quarter report](https://www.sec.gov/Archives/edgar/data/1050743/000119312526451100/pgc-20260930.htm)
+gives November 27 as the dividend payment date and November 12 as the
+record date. The plan uses the payment date for investment. The historical
+table instead schedules the 15th or next trading day. The report also
+says all plan purchases in the September quarter used the open market.
+That establishes a real alternative to direct issuance, without telling
+us which route applied in November.
+
+The [December 18 amendment](https://www.sec.gov/Archives/edgar/data/1050743/000119312526503108/d218233ds3dpos.htm)
+names Broadridge as administrator. Its terms explain why the historical
+assumptions cannot establish four executable round trips a year.
+
+- **Eligibility and cash.** Participation requires share ownership and
+  enrollment, directly or through a nominee. The $25,000 model purchase
+  fits the $100 to $200,000 quarterly range. Funds must arrive 3 to 35
+  business days before payment and earn no interest. Leaving the market
+  five trading days before purchase does not establish timely receipt.
+  A one-time online debit deducts $5 from the investment.
+- **Pricing.** The board can change the stated 3% discount. Each quarter
+  the issuer can supply shares, use market purchases or mix both. Only
+  direct issuance uses the preceding ten closing prices. Market batches
+  use execution prices and may take 35 days for optional cash, with a
+  further exception for securities law. The discount need not equal 3%
+  of the closing quote on the investment date.
+- **Exit.** A sale requires share credit, which may come after the model's
+  fifth through fifteenth trading days. An online market sale can fill
+  partially or fail. It costs $25 plus $0.10 per share, rounding fractions
+  up for the fee. The model charges $25 plus $0.12 per share, 0.5% of
+  proceeds and 0.1% of committed cash for switching. Those allowances
+  cannot secure a closing execution. Either the issuer or administrator
+  may end participation. That discretion alone establishes no resale ban.
+
+A prospective check would need the applicable quarter's terms, purchase
+route, cash receipt, allocation price, credit time and actual sale costs.
+No transaction or return was observed here. The original test and its
+decision stand.
