@@ -15,6 +15,7 @@ from app.research.lab import (
     calendar_batch,
     commodity_batch,
     country_batch,
+    currencies_on_top,
     filing_batch,
     industry_batch,
     industry_investment,
@@ -101,6 +102,7 @@ BATCHES = (
     ),
     ("Treasury notes", "ADR-535-bonds-on-top", bonds_on_top.REASONS, "FINDING-524"),
     ("Who owns shares", "ADR-536-share-owners", share_owners.REASONS, "FINDING-525"),
+    ("Currencies", "ADR-538-currencies-on-top", currencies_on_top.REASONS, "FINDING-527"),
 )
 
 
