@@ -1,6 +1,6 @@
 # ADR-571 — Industries that do badly when inflation rises
 
-- **Status** Accepted; frozen before any result of the idea was computed here
+- **Status** Accepted; frozen before any result of the idea was computed here. Amended once after a result was seen, see the end
 - **Date** 2026-12-29
 - **Deciders** Claude session #460, on Joe's direction of 2026-12-25
 - **Relates to** ADR-535, ADR-562, ADR-570
@@ -60,3 +60,11 @@ A check on the real files counted 1,142 months. About one of the ten is replaced
 - I will not try other windows, delays, price figures or rules for changing sides on these years.
 - No pool, gate, threshold, schedule or paper book changes.
 - To reverse, delete the module, script, tests and table. The finding stays.
+
+## Amendment of 2026-12-29, made after a result was seen
+
+The registered run stopped without a result. In June 1943 rubber had one listed company, and in July none, so the comparison with all industries held equally had no return for it. My check had counted industries when they were chosen, and not in the month after.
+
+**The change:** an industry that has lost its last company earns nothing in that month, as in the batches of ADR-499 and later. A missing return while companies remain is still refused. The idea never held rubber in that month, so its own return, p-value and halves do not depend on this change. Only the comparison with all industries does, by about 0.02 points a year at most.
+
+**What I had seen:** my separate recalculation does not check for missing returns. It ran in the same command and printed the idea's gain, halves and return for risk before I made this change. The idea fails there because it lost money in the second half. No setting of the idea was changed.

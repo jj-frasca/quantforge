@@ -104,6 +104,21 @@ def test_unusable_data_is_refused() -> None:
         lab.look(panel, bills, prices)
 
 
+def test_an_industry_that_loses_its_last_company_earns_nothing_for_the_month() -> None:
+    panel, bills, prices = _world(0.0)
+    whole = lab.look(panel, bills, prices).ideas["hurt_by_inflation"]
+    month = pd.Period("1943-07", "M")
+    lost = float(panel.value.loc[month, "i40"])
+    panel.value.loc[month, "i40"] = np.nan
+    with pytest.raises(ValueError, match="no usable return"):
+        lab.look(panel, bills, prices)
+    panel.firms.loc[month, "i40"] = 0.0
+    found = lab.look(panel, bills, prices).ideas["hurt_by_inflation"]
+    assert found.peers_vs_market - whole.peers_vs_market == pytest.approx(
+        -lost / 49.0 * 12.0 / 1142.0, abs=2e-5
+    )
+
+
 def test_the_stored_table_is_whole() -> None:
     prices = script.prices()
     assert prices.index.equals(FIGURES)

@@ -52,7 +52,8 @@ def look(industries: IndustryPanel, bills: pd.Series, prices: pd.Series) -> Stoc
         raise ValueError("the data does not cover the tested months")
     score = -loadings(industries.value, bills, shocks(prices), chosen)
     market = industries.market.loc[span]
-    returns = industries.value.loc[span].to_numpy()
+    gone = industries.value.isna() & (industries.firms == 0)
+    returns = industries.value.mask(gone, 0.0).loc[span].to_numpy()
     live = (industries.value.notna() & (industries.firms > 0)).loc[chosen]
     everyone = live.div(live.sum(axis=1), axis=0).astype(float)
     peers, _ = funded_returns(returns, everyone.to_numpy(), DEFAULT_COST_RATE)
