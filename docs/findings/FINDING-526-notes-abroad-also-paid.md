@@ -35,6 +35,11 @@ and got the same.
 - **Yields fell for most of this span.** They cannot fall as far again from today's levels, so I would not expect the same gain ahead.
 - **It needs borrowing** worth 100 % of the money, at the bill rate plus 0.5 % a year. Each country's bill rate is an estimate.
 
+## Added later on 2026-12-29: the cost of keeping notes at five years
+
+As in [FINDING-524](FINDING-524-notes-in-trend.md), the test does not count the monthly sale and purchase that keeps the notes at five years. The 0.5 % a year for borrowing covers rolling futures.
+With real notes the gain would be about +1.3 points a year at 0.02 % for each trade, and about −0.1 points at 0.1 %. These are sums on the published figures, not a new run. So the gain abroad rests on trading cheaply.
+
 ## What comes next
 
 Real prices against the S&P 500, with a bar that counts every idea tried, as ADR-535 said. The rule stays unchanged, and these yields will not be used for another try.

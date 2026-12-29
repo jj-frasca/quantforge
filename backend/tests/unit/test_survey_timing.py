@@ -99,3 +99,9 @@ def test_short_inputs_are_refused() -> None:
     chosen.loc["1990-06", "easier_loans"] = np.nan
     with pytest.raises(ValueError, match="no survey"):
         look(market, bills, chosen)
+
+
+def test_surveys_out_of_order_are_refused() -> None:
+    forecasts, banks = _surveys()
+    with pytest.raises(ValueError, match="order of time"):
+        shares(forecasts.iloc[::-1], banks, MONTHS)

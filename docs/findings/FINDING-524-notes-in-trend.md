@@ -26,6 +26,19 @@ for 12 months, earned 1.8 points a year more than the market.
 - **The notes are not real trades.** The yields come from a fitted curve, and note futures did not exist before the 1980s.
 - **It needs borrowing.** Shares and notes together reach 200 % of the money.
 
+## Added later on 2026-12-29: the cost of keeping notes at five years
+
+A review by the Codex worker asked about this. A five-year note is a little shorter after each month, so the test in effect sells it and buys a new one every month that it is held. The 0.1 % for each change
+does not count those trades. ADR-535 said that the 0.5 % a year for borrowing covers rolling futures. That is fair for futures, which roll four times a year at a small cost. It is not fair for real notes:
+
+| Cost of each monthly sale and purchase | Gain a year |
+|---|---|
+| none beyond the 0.5 %, as tested | +1.8 points |
+| 0.02 % | about +1.5 points |
+| 0.1 % | about +0.4 points |
+
+These are sums on the published figures, not a new run. The test with a real fund ([FINDING-528](FINDING-528-note-rule-at-real-prices.md)) does not have this gap, because the fund's own trading is in its price.
+
 ## What comes next
 
 ADR-535 already says what a pass must face: another country's notes, real futures prices, and a test against the S&P 500 that counts every idea tried.

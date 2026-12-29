@@ -30,6 +30,8 @@ STARTS = {
 
 def _against_its_past(answers: pd.Series) -> pd.Series:
     """This survey's answer less the middle of the last 20 surveys that had one."""
+    if not answers.index.is_monotonic_increasing:
+        raise ValueError("the surveys are not in order of time")
     known = answers.dropna()
     return known - known.shift(1).rolling(PAST_SURVEYS).median()
 
