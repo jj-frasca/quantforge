@@ -9,6 +9,7 @@ from typing import Any
 
 from app.research.lab import (
     age_demand,
+    announcement_days,
     buyers_batch,
     calendar_batch,
     commodity_batch,
@@ -83,6 +84,12 @@ BATCHES = (
     ("Industrial output", "ADR-530-output-batch", output_batch.REASONS, "FINDING-519"),
     ("Ages of buyers", "ADR-531-age-demand", age_demand.REASONS, "FINDING-520"),
     ("Who buys", "ADR-532-buyers-batch", buyers_batch.REASONS, "FINDING-521"),
+    (
+        "Announcement days",
+        "ADR-533-announcement-days",
+        announcement_days.REASONS,
+        "FINDING-522",
+    ),
 )
 
 
@@ -105,7 +112,14 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
     )
     if "ideas" in saved:
         rows = [
-            {"name": name, "family": name, "p": result.get("p_vs_market", result.get("p_vs_us"))}
+            {
+                "name": name,
+                "family": name,
+                "p": max(
+                    result.get("p_vs_market", result.get("p_vs_us")),
+                    result.get("p_vs_matched", 0.0),
+                ),
+            }
             for name, result in saved["ideas"].items()
         ]
         supported = [name for name, result in saved["ideas"].items() if result["supported"]]

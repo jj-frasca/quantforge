@@ -99,5 +99,11 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "151 ideas in 191 settings" in ledger
+    assert "154 ideas in 194 settings" in ledger
     assert "one executed trial" in ledger
+
+
+def test_an_idea_with_two_comparisons_shows_the_weaker_one() -> None:
+    assert "| fed day |" in script.build()
+    (line,) = [row for row in script.build().splitlines() if row.startswith("| fed day |")]
+    assert "| 0.3396 |" in line
