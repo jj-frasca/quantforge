@@ -55,6 +55,7 @@ from app.research.lab import (
     scarce_fuels,
     share_classes,
     share_owners,
+    spac_cash,
     spin_offs,
     style_batch,
     survey_timing,
@@ -284,6 +285,12 @@ BATCHES = (
         "ADR-578-share-classes",
         share_classes.REASONS,
         "FINDING-577",
+    ),
+    (
+        "Cash kept in blank-cheque companies",
+        "ADR-579-spac-cash",
+        spac_cash.REASONS,
+        "FINDING-579",
     ),
 )
 
