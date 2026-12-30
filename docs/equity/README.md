@@ -104,7 +104,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Primerica](PRI-2026-12-24/README.md) | 2026-12-24 | $261.79 | +11.8 % | $275 | Follow closely; seller of life insurance and funds at 10 times earnings, −5 % to +1 % if share prices fall by a third | February 2027 |
 | [Stewart](STC-2026-12-24/README.md) | 2026-12-24 | $46.47 | +3.2 % | $38 | Avoid, look again near $30; spends far more than depreciation, and −33 % to −24 % if orders stay low | February 2027 |
 | [Sallie Mae](SLM-2026-12-24/README.md) | 2026-12-24 | $15.52 | +19.9 % | $20 | Follow, wait for proof; needs loan sales to return, −13 % to −6 % if they do not and defaults rise | January 2027 |
-| [OneMain](OMF-2026-12-24/README.md) | 2026-12-24 | $54.91 | +16.2 % | $65 | Follow closely; late payments are falling, but heavy debt and −17 % to −11 % in a recession | February 2027 |
+| [OneMain](OMF-2026-12-24/README.md) | 2026-12-24 | $54.91 | +16.2 % | $65 | Follow closely; late payments are falling, but heavy debt and −17 % to −11 % in a recession, −23 % to −17 % in one like 2008 | February 2027 |
 | [Piper Sandler](PIPR-2026-12-24/README.md) | 2026-12-24 | $54.98 | +8.7 % | $53 | Wait for $43 to $50; record fees resting on fewer, larger deals, −17 % to −12 % in a deal slump | February 2027 |
 | [Moelis](MC-2026-12-24/README.md) | 2026-12-24 | $45.38 | +11.4 % | $47 | Wait for $39 to $45; grows faster, but made a loss in 2023, −25 % to −20 % in a deal slump | February 2027 |
 | [CVR Partners](UAN-2026-12-24/README.md) | 2026-12-24 | $93.90 | −1.1 % | $68 | Too expensive; needs war to keep fertiliser scarce, −24 % to −19 % if supply returns | February 2027 |

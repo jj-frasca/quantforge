@@ -94,6 +94,8 @@ SEC EDGAR, CIK 1584207 (`facts.json` holds annual figures with accession numbers
 - Results call, 2026-10-30 (transcript, stockanalysis.com)
 - FRED: unemployment rate (UNRATE). Share prices: Yahoo closes
 
+**A recession like 2008, added 2026-12-30:** write-offs on such loans rose by 4.2 points at the peak then, not by the 2 points assumed above. With those losses holders would lose about 17 % to 23 % a year, and one year would bring no profit. See [FINDING-638](../../findings/FINDING-638-onemain-with-the-losses-of-2009.md).
+
 ## Second check
 
 **Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
