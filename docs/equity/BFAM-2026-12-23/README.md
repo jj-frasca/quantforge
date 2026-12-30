@@ -101,6 +101,9 @@ I checked the cash flow statement and balance sheet against the September report
 - The view stays "wait". The September finding counts against the base case, and the December one only partly answers it. Do not use the
   13.9 % until the review is out and the company has sized the claims.
 
+**Added 2026-12-30: February's sales forecast can be taken at face value.** In ten years outside the pandemic the median miss was zero, and none was larger than 4 %
+([FINDING-620](../../findings/FINDING-620-bright-horizons-first-forecasts-hold.md)). The base case needs about $3,193M in 2027. A forecast with its middle below about $3,130M would speak against it. The abuse claims remain the main risk. No input changed.
+
 ## Sources
 
 SEC EDGAR, CIK 1437578 (`facts.json` holds annual figures with accession numbers):
