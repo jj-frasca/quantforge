@@ -109,6 +109,9 @@ SEC EDGAR, CIK 1472787 (`facts.json` holds annual figures with accession numbers
 **Added 2026-12-28: it has held its ground against rivals.** Its share of the four largest title insurers' premiums rose from 30.8 % in 2020 to 32.3 % in 2025
 ([FINDING-514](../../findings/FINDING-514-first-american-has-held-its-ground.md)). The weak spot is the housing market, not the company. No input changed.
 
+**Added 2026-12-30: weak orders are a poor forecast.** From 2010 to 2026 the change in new commercial orders told commercial revenue two quarters later hardly better than the
+latest revenue trend did ([FINDING-613](../../findings/FINDING-613-commercial-orders-do-not-foretell-revenue.md)). Falls of 10 % or more did come before lower revenue each time, but that was in only two slumps. No input changed.
+
 **Interest rates are still rising.** I should have checked this before the first version. The Federal Reserve raised its rate on 9 December to between 4 % and 4.25 %, the second rise since September. Its own projection is 4.6 % for the end of 2027.
 
 The two effects pull in opposite directions. Management says each quarter-point rise adds about $5M a year after interest it pays. But the 30-year mortgage rate was 7.21 % on 24 December, and high mortgage rates are why home sales are so low.
