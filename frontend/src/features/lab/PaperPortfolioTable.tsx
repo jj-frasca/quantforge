@@ -1,4 +1,5 @@
 import type { PaperPosition } from '../../types/lab'
+import { OldFigures } from './OldFigures'
 
 interface Props {
   positions: PaperPosition[]
@@ -20,12 +21,17 @@ export function PaperPortfolioTable({ positions }: Props) {
   }
 
   const nOpen = positions.filter((p) => p.status === 'open').length
+  const scored = positions
+    .flatMap((p) => (p.status === 'open' && p.score ? [p.score.as_of] : []))
+    .sort()
+    .at(-1)
 
   return (
     <section aria-label="paper portfolio" className="paper-portfolio">
       <p className="summary">
         {positions.length} position{positions.length === 1 ? '' : 's'} · {nOpen} open
       </p>
+      {scored && <OldFigures what="The scores of open positions are" since={scored} />}
       <p className="section-lede">
         Forward trade counts record turnover events. Legacy default-zero counts do not attest historical execution.
       </p>

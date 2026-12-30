@@ -177,3 +177,13 @@ test('qualifies legacy default counts without inferring historical execution', (
   render(<PaperPortfolioTable positions={[open]} />)
   expect(screen.getByText(/legacy default-zero counts do not attest historical execution/i)).toBeInTheDocument()
 })
+
+test('says how old the scores of open positions are, and ignores closed ones', () => {
+  const later = { ...closed, score: { ...open.score!, as_of: '2026-07-20T00:00:00Z' } }
+  const { rerender } = render(<PaperPortfolioTable positions={[open, later]} />)
+  expect(screen.getByText(/^The scores of open positions are \d+ days old\.$/)).toBeInTheDocument()
+  expect(screen.getByText(/last updated on 2026-07-08/)).toBeInTheDocument()
+
+  rerender(<PaperPortfolioTable positions={[later]} />)
+  expect(screen.queryByText(/days old/)).not.toBeInTheDocument()
+})

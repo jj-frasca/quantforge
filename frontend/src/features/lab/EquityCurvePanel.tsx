@@ -11,6 +11,7 @@ import {
 
 import type { EquityPoint } from '../../types/lab'
 import { fmtCompact } from './format'
+import { OldFigures } from './OldFigures'
 import { useEquityCurve } from './useEquityCurve'
 
 const PAPER_START = 100_000
@@ -58,6 +59,7 @@ function EquityCurveView({ points }: { points: EquityPoint[] }) {
 
   return (
     <div className="equity-curve">
+      <OldFigures what="These figures are" since={latest.timestamp} />
       <div className="equity-headline">
         <span className="equity-value">{fmtCurrency(latest.equity)}</span>
         <span className={`status-badge ${up ? 'pass' : 'muted'}`}>

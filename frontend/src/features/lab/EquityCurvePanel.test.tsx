@@ -124,3 +124,11 @@ test('shows a loading indicator while the equity curve is pending', async () => 
   await waitForElementToBeRemoved(() => screen.queryByText(/loading equity curve/i))
   expect(await screen.findByText('$92,488.99')).toBeInTheDocument()
 })
+
+test('says how old the newest snapshot is when updates have stopped', async () => {
+  server.use(http.get('/api/v1/equity-curve', () => HttpResponse.json(curve)))
+  renderWithClient(<EquityCurvePanel />)
+
+  expect(await screen.findByText(/^These figures are \d+ days old\.$/)).toBeInTheDocument()
+  expect(screen.getByText(/last updated on 2026-08-05/)).toBeInTheDocument()
+})
