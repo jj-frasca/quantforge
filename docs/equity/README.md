@@ -24,7 +24,7 @@ not been through all of those checks.
 
 **Are the estimates any good?** Nobody knows yet. The first 347 are frozen, and will be compared with real returns at the end of 2027, 2028
 and 2029. See [ADR-507](../adr/ADR-507-forward-test-of-company-estimates.md). The 82 that followed
-are frozen too, and get one look after December 2029. See [ADR-573](../adr/ADR-573-second-list-of-company-estimates.md).
+are frozen too, and get one look after December 2029. See [ADR-573](../adr/ADR-573-second-list-of-company-estimates.md). Pages added since then are in neither list.
 
 **Where to start:** the [shortlist](SHORTLIST.md) holds the companies that pass in the base case and in one added stress test. Most still lose heavily in their bear case.
 It also shows what is left of each when the faults recorded later are applied at once ([ADR-497](../adr/ADR-497-apply-measured-corrections-together.md)).
@@ -463,6 +463,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Mobileye](MBLY-2026-12-28/README.md) | 2026-12-28 | $4.87 | +7.4 % | $4.53 | Cheap against sales and cash, but share pay takes all it earns; better near $4.50; leans on a new Israeli research grant, −9 % a year without half of it | January 2027 |
 | [Advanced Drainage Systems](WMS-2026-12-28/README.md) | 2026-12-28 | $114.34 | +4.0 % | $96.65 | Very profitable, but US pipe sales have fallen two years running and only prices hold the profit; better near $97; −8 % to −15 % a year if prices follow | February 2027 |
 | [Janus International](JBI-2026-12-28/README.md) | 2026-12-28 | $3.63 | +6.7 % | $3.31 | Wait; storage owners do better but builders have stopped planning new sites, and net debt is 2.9 times yearly profit; −27 % if the weak end of 2026 lasts | March 2027 |
+| [Steve Madden](SHOO-2026-12-28/README.md) | 2026-12-28 | $30.16 | +11.5 % | $31 | Watch closely, better near $25 to $27; a growing brand after a fall of a third; −10 % if fashion moves on | Late February 2027 |
+| [Insteel Industries](IIIN-2026-12-28/README.md) | 2026-12-28 | $24.55 | +7.4 % | $23 | Wait; no debt, but the price already expects better margins; −13 % if costs stay ahead of prices | Mid-January 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
