@@ -2,6 +2,7 @@
 per-strategy trials, graduation verdict, and universe size — for the dashboard. Reads the committed
 JSON pool with a dependency-injected path; an empty/missing pool returns null, never a 500."""
 
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from app.api.v1 import cross_sectional as endpoint
 from app.api.v1.cross_sectional import get_pool_path
 from app.main import app
 from app.research.cross_sectional.ic import ICSummary
-from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore, PoolIntegrityError
 from app.research.cross_sectional.search import CrossSectionalExperiment, CrossSectionalTrial
 from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.lab.gate import GateConfig
@@ -146,3 +147,37 @@ def test_the_pool_is_checked_again_only_after_it_changes(
     second = view(pool)
     assert second is not None and second.created_at > first.created_at
     assert len(reads) == 3
+
+
+def test_a_broken_rewrite_that_restores_the_modified_time_fails(tmp_path: Path) -> None:
+    pool = tmp_path / "pool.json"
+    pool.write_text("[]")
+    view = endpoint._LatestView().view
+    assert view(pool) is None
+    before = pool.stat()
+    pool.write_text("xx")
+    os.utime(pool, ns=(before.st_atime_ns, before.st_mtime_ns))
+    for _ in range(2):
+        with pytest.raises(ValueError):
+            view(pool)
+
+
+@pytest.mark.parametrize("name", ["stray.txt", "link"])
+def test_an_unexpected_file_in_the_folder_fails_after_a_good_answer(
+    tmp_path: Path, name: str
+) -> None:
+    pool = tmp_path / "pool.json"
+    PiecedCrossSectionalStore(pool).add(
+        _experiment(datetime(2026, 1, 1, tzinfo=UTC), ["A"], "xs_reversal")
+    )
+    view = endpoint._LatestView().view
+    good = view(pool)
+    stray = tmp_path / "pool" / name
+    if name == "link":
+        stray.symlink_to(tmp_path / "nowhere")
+    else:
+        stray.write_text("x")
+    with pytest.raises(PoolIntegrityError):
+        view(pool)
+    stray.unlink()
+    assert view(pool) == good

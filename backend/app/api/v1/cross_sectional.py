@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.cross_sectional.purged import PurgedDiagnostic
 from app.research.cross_sectional.search import CrossSectionalExperiment, Weighting
-from app.research.lab.pool_cache import Stamp, stamp
+from app.research.lab.pool_cache import Stamp, read_stable, stamp
 from app.research.trial_counts import require_trial_count
 
 router = APIRouter(tags=["cross-sectional"])
@@ -165,20 +165,25 @@ class _LatestView:
 
     def view(self, pool_path: Path) -> CrossSectionalView | None:
         with self._lock:
-            key = (pool_path, _stamps(pool_path))
-            if key != self._key:
-                experiments = PiecedCrossSectionalStore(pool_path).all()
-                newest = max(experiments, key=lambda e: e.created_at, default=None)
-                self._view = None if newest is None else _view(newest)
-                self._key = key
+            if (pool_path, _stamps(pool_path)) != self._key:
+                stamps, self._view = read_stable(
+                    lambda: _stamps(pool_path), lambda _: _newest(pool_path)
+                )
+                self._key = (pool_path, stamps)
             return self._view
 
 
+def _newest(pool_path: Path) -> CrossSectionalView | None:
+    experiments = PiecedCrossSectionalStore(pool_path).all()
+    newest = max(experiments, key=lambda e: e.created_at, default=None)
+    return None if newest is None else _view(newest)
+
+
 def _stamps(pool_path: Path) -> dict[Path, Stamp]:
-    """Every file the store reads: the frozen pool, its seal, and the pieces."""
+    """Every file the store reads: the frozen pool, its seal, and all entries of the pieces' folder."""
     files = [pool_path, pool_path.with_suffix(".frozen.json")]
     files += pool_path.with_suffix("").glob("*")
-    return {path: stamp(path) for path in files if path.exists()}
+    return {path: stamp(path) for path in files}
 
 
 _LATEST = _LatestView()

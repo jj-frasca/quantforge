@@ -3,6 +3,7 @@
 - **Status** Accepted
 - **Date** 2026-12-30
 - **Deciders** Claude session #464
+- **Corrected by** [ADR-592](ADR-592-pool-cache-stamp.md): the check for a changed file
 - **Relates to** ADR-032 (one file per symbol), ADR-016
 
 ## Context
