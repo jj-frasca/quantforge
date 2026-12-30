@@ -3,9 +3,11 @@
 One folder per company and date, built as [ADR-489](../adr/ADR-489-company-research-dossiers.md)
 describes. They are research, not orders or signals. No name here is in a sealed cohort roster.
 
-**The bad cases are not rare.** Among listed companies with similar margins, about one in three did as badly over
-three years as a typical stress case here, and about one in four as badly as a bear case. As a group these
-companies look close to an even bet against the index. See [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
+**The base cases lean hopeful, and the bad cases are not rare.** Among listed companies with similar margins, about one in three did as well
+over three years as a typical base case here, once the cost of buying other companies is counted. About four in ten did worse than a typical bear
+case. As a group these companies look like a worse than even bet against the index. See
+[FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md), which corrects
+[FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
 **Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from
@@ -493,7 +495,8 @@ The assumed index return is 8 % a year for all of them.
 - Compare the starting margin with last year's cash, without one-off receipts. If it is higher, run a case that starts from
   last year's figure. YETI's base case began at 8 % when the cash showed 5.4 %.
 - Test the base case against the one trend most likely to break it before calling a company attractive.
-- Compare the base case with history before publishing, using `scripts/dossier_base_rates.py` (ADR-492). If fewer than 35 % of
+- Compare the base case with history before publishing, using `docs/evidence/FINDING-601/cases_without_deals.py` and its row that
+  charges 8 % a year on purchases. `scripts/dossier_base_rates.py` (ADR-492) counts bought growth as free. If fewer than 35 % of
   similar companies did as well, say so in the dossier and give the evidence for expecting more.
 - When `trailing_year` is null in `facts.json`, `trailing_year_refused` says why (ADR-493). Work the figure out from the filing's
   own statements. Never use the last annual value under a "12 months to" heading.

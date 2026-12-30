@@ -1,5 +1,9 @@
 # FINDING-414: The dossiers' bad cases are not rare
 
+> **Corrected on 2026-12-30.** This history counts growth that companies bought as if it were free. With its cost counted, about one in three
+> did as well as a typical base case, not 45 %, so the base cases do lean hopeful. See
+> [FINDING-601](FINDING-601-base-cases-without-bought-growth.md).
+
 **Read every stress case as a likely outcome, not a remote one.** Among US-listed companies with similar
 cash margins, about one in three did as badly over three years as a typical dossier's stress case, and
 about one in four did as badly as its bear case. The base cases show no clear lean: about 45 % of
