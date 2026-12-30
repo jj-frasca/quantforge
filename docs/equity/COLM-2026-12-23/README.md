@@ -63,6 +63,8 @@ year at a multiple of 11.
 
 **Next review:** fourth-quarter results and the 2027 forecast in early February 2027. The fourth quarter earns a large part of the year's profit.
 
+**Before using the new forecast:** Columbia's profit a share ended a median 12 % below the middle of its first forecast from 2019 to 2025, and below the range in four of seven years ([FINDING-628](../../findings/FINDING-628-how-far-first-forecasts-miss.md)). Test the base case about 12 % lower as well.
+
 ## Limits
 
 - One point of margin changes the value by about $12.70 a share.

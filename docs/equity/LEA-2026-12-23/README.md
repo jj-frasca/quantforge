@@ -66,6 +66,8 @@ stress case. The base case is about an even bet.
 
 **Next review:** fourth-quarter results and the 2027 forecast in early February 2027.
 
+**Before using the new forecast:** Lear's free cash flow ended a median 17 % below the middle of its first forecast from 2019 to 2025, and below the range in four of seven years, though only 1 % below in 2025 ([FINDING-628](../../findings/FINDING-628-how-far-first-forecasts-miss.md)). Test the base case at the low end of the range as well.
+
 ## Limits
 
 - Margins are thin: one point changes the value by about $62 a share, or more than half of today's price.

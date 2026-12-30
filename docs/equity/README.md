@@ -529,6 +529,8 @@ point to, so "beats the index" on a page is a strict test. See [FINDING-606](../
   ([FINDING-615](../findings/FINDING-615-gentex-first-sales-forecasts-run-high.md)), Bright Horizons' were spot on
   ([FINDING-620](../findings/FINDING-620-bright-horizons-first-forecasts-hold.md)), and Progress missed on sales but not on cash
   ([FINDING-619](../findings/FINDING-619-progress-misses-sales-not-cash.md)). Leave out years in which the company bought another one.
+  Over 17 companies the first forecast was right on average, but a normal year missed by about 7 % either way
+  ([FINDING-628](../findings/FINDING-628-how-far-first-forecasts-miss.md)). Mark years with a purchase, and show 2020 to 2022 apart.
 - Test an early sign against the plain trend before giving it weight. New orders at First American
   ([FINDING-613](../findings/FINDING-613-commercial-orders-do-not-foretell-revenue.md)) and direct sales at Crocs
   ([FINDING-622](../findings/FINDING-622-crocs-direct-sales-are-no-early-sign.md)) both sounded convincing and told little more than the latest growth in sales.

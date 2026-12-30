@@ -73,6 +73,8 @@ They are in `inputs-tours.json`, written before either file was run.
 
 **Next review:** mid to late February 2027, with full-year results.
 
+**Before using the new forecast:** Travel + Leisure's EBITDA ended below its first range in three of the five years with one, but outside 2020 by less than 3 % ([FINDING-628](../../findings/FINDING-628-how-far-first-forecasts-miss.md)). Use the low end of the range.
+
 ## Limits
 
 - **Conflict of interest:** Wyndham Hotels, which licenses its name to this company, works with Anthropic. An Anthropic model wrote this page. I found no direct tie between Anthropic and Travel + Leisure.

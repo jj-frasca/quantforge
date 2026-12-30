@@ -78,6 +78,8 @@ then earns 10 % even if the multiple falls to 12.
 
 **Next review:** late February 2027, with full-year results.
 
+**Before using the new forecast:** SPS Commerce's adjusted profit a share beat the middle of its first forecast by 7 % or more in every year from 2019 to 2025 ([FINDING-628](../../findings/FINDING-628-how-far-first-forecasts-miss.md)). A result that only matches the forecast would be weak.
+
 ## Limits
 
 - My 7 % growth estimate assumes the sold business had about the same revenue a year ago as the $10.5M the company removed from its
