@@ -1,18 +1,14 @@
-name: Paper broker (real fills)
+name: Paper publication audit
 
-# Token-free (no Claude): mirror the OPEN managed paper book into REAL orders on the free Alpaca
-# paper account in the cloud, so P&L shows in the Alpaca dashboard (ADR-021). Runs only after a
-# successful forward-accrual workflow so the book reflects that run's promote/monitor/exit decisions
-# (ADR-153).
-# Idempotent (reconcile places only the diff); market-closed simply queues the orders. Paper only.
+# Shared Alpaca paper account. A published research book cannot authorize
+# account-wide reconciliation. Keep this job read-only and credential-free.
 on:
   workflow_run:
     workflows: [Paper forward accrual]
     types: [completed]
-  workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: paper-broker
@@ -21,71 +17,22 @@ concurrency:
 jobs:
   broker:
     if: >-
-      ${{ github.event_name == 'workflow_dispatch' ||
+      ${{ github.event_name == 'workflow_run' && github.run_attempt == 1 &&
           github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    # cancel-in-progress is false above (never cancel an in-flight real-order placement), so a
-    # hung run has no other backstop — without this, it would block every subsequent day's queued
-    # run for up to the 6h default. Typical run is ~30-45s; 15m is generous headroom for a slow
-    # Alpaca API call, not a normal-case budget.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-        # workflow_run resolves on the default branch, and manual recovery follows the same rule.
-        # Read the exact book most recently published on master before placing paper orders.
         with:
           ref: master
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Verify triggering book publication
         id: publication
         if: github.event_name == 'workflow_run'
         run: python3 -I .github/scripts/verify_paper_publication.py
 
-      - name: Install uv
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
-        uses: astral-sh/setup-uv@v10.4.2
-
-      - name: Sync dependencies (Python pinned via .python-version)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
-        working-directory: backend
-        run: uv sync
-
-      - name: Place paper orders from the OPEN book (Alpaca)
-        if: ${{ github.event_name == 'workflow_dispatch' || steps.publication.outputs.authorized == 'true' }}
-        working-directory: backend
-        env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        shell: bash
-        run: PYTHONPATH=. uv run python scripts/paper_broker.py | tee "$GITHUB_WORKSPACE/broker_out.txt"
-
-      - name: Slack the fills
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) && env.SLACK_WEBHOOK_URL != '' }}
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-        run: |
-          jq -Rs '{text: ("*QuantForge paper broker (cloud fills)*\n```" + . + "```")}' broker_out.txt \
-            | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
-
-      - name: Commit the equity curve (if changed)
-        if: ${{ always() && (github.event_name == 'workflow_dispatch' || (steps.publication.outcome == 'success' && steps.publication.outputs.authorized == 'true')) }}
-        run: |
-          git add data/equity_curve.json 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "no equity-curve change"
-            exit 0
-          fi
-          git config user.name "quantforge-broker-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git commit -m "chore(paper): equity-curve snapshot $(date +%F)"
-          for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin master && git push; then
-              echo "pushed on attempt $attempt"
-              exit 0
-            fi
-            echo "push attempt $attempt failed; retrying..."
-            sleep 5
-          done
-          echo "could not push after retries"
-          exit 1
+      - name: Report verified research publication only
+        if: steps.publication.outputs.authorized == 'true'
+        run: echo "MANUAL_PAPER_ONLY - book verified. Shared account execution held."

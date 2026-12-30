@@ -279,13 +279,10 @@ def test_broker_wires_benchmark_only_with_existing_inception(
     book.write_text("[]", encoding="utf-8")
     monkeypatch.setattr(paper_broker, "PORTFOLIO", book)
     monkeypatch.setattr(paper_broker, "build_data_adapter", lambda _s: adapter)
-    monkeypatch.setattr(
-        paper_broker, "AlpacaBroker", lambda *_args: SimpleNamespace(account=lambda: account)
-    )
     monkeypatch.setattr(paper_broker, "reconcile", lambda *_args: [])
     monkeypatch.setattr(paper_broker, "current_git_revision", lambda: "a" * 40)
     monkeypatch.setattr(paper_broker, "fetch_benchmark_return", helper)
-    paper_broker.main()
+    paper_broker._legacy_exclusive_main(Mock(account=Mock(return_value=account)))
     point = curve.all()[-1]
     if existing:
         helper.assert_called_once_with(adapter, inception, now, git_commit_hash="a" * 40)
