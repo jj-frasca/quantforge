@@ -13,9 +13,9 @@ case. As a group these companies look like a worse than even bet against the ind
 companies did well enough to beat that in about 36 % of past cases with complete figures. See
 [FINDING-604](../findings/FINDING-604-a-treasury-note-is-hard-to-beat.md).
 
-**Money that waits for a lower price should wait in an index fund, not in bills.** Bills give up about 2 to 3.5 points a year. A target that is
-reached is a reason to read the new filings, not to buy: swings alone would touch most targets within three years. See
-[FINDING-611](../findings/FINDING-611-what-waiting-for-a-price-costs.md).
+**Waiting for a lower price has a cost only if the index does well meanwhile.** If it earns the 6.5 % to 8 % a year assumed here, bills give up about 2 to 3.5 points a year.
+If it earns less than bills, they win. A target that is reached is a reason to read the new filings, not to buy: swings alone would touch most targets
+within three years. See [FINDING-611](../findings/FINDING-611-what-waiting-for-a-price-costs.md).
 
 **Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from

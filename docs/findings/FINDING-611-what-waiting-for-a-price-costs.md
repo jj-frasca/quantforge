@@ -4,28 +4,37 @@
 - **Session** Claude #465
 - **Follows** [FINDING-606](FINDING-606-is-eight-percent-right-for-the-index.md), [FINDING-604](FINDING-604-a-treasury-note-is-hard-to-beat.md)
 
-**Answer: waiting in Treasury bills costs about 2 to 3.5 points a year, so the money should wait in the index fund it would otherwise be in.** And a price
-that reaches its target proves little: with ordinary swings, most targets are touched within three years even if nothing about the company changes.
+**Answer: it depends on what the index does. If it earns the 6.5 % to 8 % a year that we assume, waiting in Treasury bills gives up about 2 to 3.5 points a year. If the index earns less than bills,
+waiting in bills wins.** The second point does not depend on that: a price that reaches its target proves little. With ordinary swings, most targets are touched within three years
+even if nothing about the company changes.
 
-This is arithmetic on our own published pages. No price history was read, nothing was tested, and the idea ledger does not change.
+This is arithmetic on our own published pages and on assumed returns. Nobody measured or lost 2 to 3.5 points. No price history was read, nothing was tested, and the idea ledger does not
+change. It is research and not personal advice.
 
-## The cost
+> **Corrected the same day after the director's review.** The first version stated the cost as a fact and said flatly that money should wait in the index fund. Both were conclusions from an assumed return.
+
+## The cost, if the assumption holds, and when it does not
 
 A 3-month bill yielded 4.47 % on [29 December 2026](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026).
 FINDING-606 expects about 6 to 7 % a year from the index, and the pages assume 8 %.
 
-| Money waiting, for one year | At 6.5 % for the index | At 8 % for the index |
-|---|---|---|
-| Given up by $10,000 in bills | about $200 | about $350 |
+| If the index returns this over the year of waiting | $10,000 in bills ends, against the index |
+|---|---|
+| +20 % | about $1,550 behind |
+| +8 % (assumed on the pages) | about $350 behind |
+| +6.5 % (middle of FINDING-606) | about $200 behind |
+| +4.47 % | even |
+| 0 % | about $450 ahead |
+| −20 % | about $2,450 ahead |
 
-The index can fall while you wait, and bills cannot. The extra return is the pay for that risk, and in a single year it often does not come. Money you
-need soon, or could not bear to see fall, belongs in bills anyway.
+Single years land far from the average in both directions, so for a wait of about a year the outcome is mostly luck. The assumed edge only shows over many years. The two
+also tend to meet: a company's price often reaches its target when the whole market falls, and then money in the index has shrunk too.
 
 ## Which pages this touches
 
 Of 435 pages, 292 reach our bar of 10 % a year only at a lower price than on the page's date. The middle one needs a fall of about 11 %, and one in ten needs 28 % or more.
 
-- **227 pages have a base case under 8 % a year.** By our own estimate those shares do no better than the index. There, waiting in the index costs nothing: it is the better holding today.
+- **227 pages have a base case under 8 % a year.** By our own estimate those shares do no better than the index. If both numbers are right, the index is the better holding meanwhile.
 - **For the others among the 292**, the base case lies between 8 and 10 %. Waiting in the index gives up at most two points a year against buying now, if the base case is right. It avoids the
   risk of one company. [FINDING-601](FINDING-601-base-cases-without-bought-growth.md) shows that the base cases lean hopeful.
 
@@ -50,7 +59,7 @@ At a swing of 35 %, the 292 targets would be touched in 81 % of cases, after nin
 
 ## What changes
 
-- The equity README says where money should wait and that a reached target means "read the filings again", not "buy".
+- The equity README gives this condition, and says that a reached target means "read the filings again", not "buy".
 - No estimate, target or view changes.
 
 ## Limits
