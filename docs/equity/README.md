@@ -507,6 +507,8 @@ The assumed index return is 8 % a year for all of them.
   the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
 - Compare base growth with companies that bought few others ([FINDING-599](../findings/FINDING-599-growth-without-buying-companies.md)). If the
   page assumes more, say where the growth comes from. If it comes from buying companies, take their price out of the cash.
+  Value planned purchases at no more than their price, unless the company's own record shows more
+  ([FINDING-602](../findings/FINDING-602-what-bought-companies-earn.md)).
 - Save the company's margin history from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier folder>` (ADR-496). Add
   `YEAR_END=DOLLARS` for each large one-off receipt. Give the
