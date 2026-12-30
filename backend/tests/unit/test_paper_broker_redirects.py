@@ -129,3 +129,21 @@ def test_paper_broker_local_transport_bypasses_global_custom_opener(
     broker = AlpacaBroker(PAPER, "synthetic-key", "synthetic-secret")
     assert broker._request("GET", "/v2/account", None) == {"synthetic": True}
     assert len(fake.calls) == 1
+
+
+@pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
+def test_market_data_redirect_stops_after_first_request(code: int, fake_transport: Any) -> None:
+    from datetime import UTC, datetime
+
+    from app.data.sources.alpaca import AlpacaDataAdapter
+
+    fake = fake_transport(code, "https://other.invalid/redirect")
+    adapter = AlpacaDataAdapter("synthetic-key", "synthetic-secret")
+    with pytest.raises(HTTPError) as error:
+        adapter.fetch_price_bars(
+            "LAAA", datetime(2026, 2, 2, tzinfo=UTC), datetime(2026, 2, 4, tzinfo=UTC)
+        )
+    error.value.close()
+    assert len(fake.calls) == 1
+    assert fake.calls[0].full_url.startswith("https://data.alpaca.markets/v2/stocks/LAAA/bars?")
+    assert "feed=iex" in fake.calls[0].full_url
