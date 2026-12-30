@@ -63,6 +63,8 @@ They are in `inputs-glut.json`, written before either file was run.
 
 **Next review:** results for the November quarter, due in early January 2027.
 
+**What to compare, added 2026-12-30:** Last year this quarter made an operating profit of $124M; the quarter before this one lost $82M. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - **The normal margin decides the answer, and I cannot measure it.** One point of margin changes the value by about $8 a share.

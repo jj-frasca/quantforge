@@ -75,6 +75,8 @@ They are in `inputs-flying.json`, written before either file was run.
 
 **Next review:** early January 2027, with second-quarter results and the first forecast that includes MRO Holdings.
 
+**What to compare, added 2026-12-30:** The quarter ended before MRO Holdings was bought. The company expects sales up 14 % to 16 % without it. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - I have not seen full accounts for MRO Holdings. Its figures come from AAR.

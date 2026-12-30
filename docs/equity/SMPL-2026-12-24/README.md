@@ -62,6 +62,8 @@ They are in `inputs-quest.json`, written before either file was run.
 
 **Next review:** early January 2027, with first-quarter results.
 
+**What to compare, added 2026-12-30:** The company expects sales to fall 19 % to 22 % in this quarter alone. That does not break the case by itself: the rest of the year may fall up to 15.8 %. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Sources
 
 Annual report and results of October 2026.

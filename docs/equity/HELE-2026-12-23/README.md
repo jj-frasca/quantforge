@@ -65,6 +65,8 @@ stress case. The base case is therefore somewhat hopeful. The evidence for it is
 
 **Next review:** third-quarter results in early January 2027, or any news on the bid.
 
+**What to compare, added 2026-12-30:** The 5 % mark means beauty and wellness sales under $269M. The company's own forecast already allows that, so a miss would break this base case but not its plan. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - The price already contains some hope of a deal. The shares were $29.54 the day before the bid became public. If the bid goes away they could fall back quickly; no case shows that.

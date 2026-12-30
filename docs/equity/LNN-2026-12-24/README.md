@@ -72,6 +72,8 @@ The market pays the same multiple for both. Lindsay's profits are low and could 
 
 **Next review:** early January 2027, with first-quarter results and the annual meeting on January 5.
 
+**What to compare, added 2026-12-30:** Compare North American irrigation sales with $74.3M and the irrigation margin with 17.2 %, last year's figures for the quarter. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - Large projects come and go, so any single year can mislead.

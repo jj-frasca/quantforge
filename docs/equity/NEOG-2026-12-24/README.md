@@ -75,6 +75,8 @@ They are in `inputs-plant.json`, written before either file was run.
 
 **Next review:** early January 2027, with second-quarter results. The ruling on the genetics sale may come later.
 
+**What to compare, added 2026-12-30:** Compare adjusted EBITDA with $48.7M a year ago. The mark of $170M needs $42.8M a quarter from here. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - The company has missed its own plans for the 3M business before.

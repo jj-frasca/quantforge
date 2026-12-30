@@ -67,6 +67,8 @@ the base business earns 10 % a year even at a multiple of 14.
 
 **Next review:** early January 2027, with results for the quarter to November. Last year they came on January 7.
 
+**What to compare, added 2026-12-30:** Compare the galvanizing margin with 30.3 % a year ago. It does not dip in winter. See [FINDING-621](../../findings/FINDING-621-what-to-compare-in-january.md).
+
 ## Limits
 
 - One point of margin changes the 2029 value by about $15 a share.
