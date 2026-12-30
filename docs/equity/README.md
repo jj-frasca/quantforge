@@ -465,6 +465,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Janus International](JBI-2026-12-28/README.md) | 2026-12-28 | $3.63 | +6.7 % | $3.31 | Wait; storage owners do better but builders have stopped planning new sites, and net debt is 2.9 times yearly profit; −27 % if the weak end of 2026 lasts | March 2027 |
 | [Steve Madden](SHOO-2026-12-28/README.md) | 2026-12-28 | $30.16 | +11.5 % | $31 | Watch closely, better near $25 to $27; a growing brand after a fall of a third; −10 % if fashion moves on | Late February 2027 |
 | [Insteel Industries](IIIN-2026-12-28/README.md) | 2026-12-28 | $24.55 | +7.4 % | $23 | Wait; no debt, but the price already expects better margins; −13 % if costs stay ahead of prices | Mid-January 2027 |
+| [Wendy's](WEN-2026-12-28/README.md) | 2026-12-28 | $9.61 | +3.4 % | $8 | Avoid; 31 % above the one bid its board rejected, visits falling, franchisees failing, and debt above its market value; −9 % if nothing improves, nearly all lost in the bear case | February 2027 |
 
 The assumed index return is 8 % a year for all of them.
 
