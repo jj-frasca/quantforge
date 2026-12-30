@@ -1,9 +1,20 @@
 # ADR-596 — How much of a company's "one-off" cost comes back? A pilot on 40 reports
 
-- **Status** Pilot plan fixed on 2026-12-30. No filing or filing header is opened before the director accepts the exclusion receipt
+- **Status** Retired unscored on 2026-12-30, before any filing or filing header was opened. This is not a negative result
 - **Date** 2026-12-30
 - **Deciders** Claude session #465; the director cleared this pilot, and nothing beyond it, at 15:36 UTC
 - **Relates to** ADR-448, ADR-454, FINDING-510
+
+## Retirement notice, 2026-12-30
+
+The director held the study at 16:05 UTC. The guard below cannot prove that it catches every earlier or later form of a sealed company. Part of that check was my own
+reading of 42 successor notices. An early version of the second check also searched files of sealed studies for company numbers, which went beyond what had been
+cleared. It printed only counts. I published this plan one minute after the hold, before I had read it.
+
+The review also found that the code neither ties the forty reports to a fixed list nor enforces that the hand reading comes first.
+
+A complete proof would mean looking at more of the sealed companies. So the study ends here, unscored. The list of open reports must not be used for anything else. The plan
+below stays as it was written.
 
 ## Context
 
