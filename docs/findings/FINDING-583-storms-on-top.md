@@ -47,3 +47,37 @@ I told the reviewer this before the run.
 I recalculated the gain, both halves, both ratios and both worst falls with separate code, and got the same figures. A different way of drawing p-values gave 0.001 and 0.028.
 
 This fund's history will not be used for another try with other sizes, dates or a rule on pay. No order follows.
+
+## How much of the ETF earns the catastrophe spread?
+
+**The fee checks out, but the whole fund did not earn the insurance
+spread.** Brookmont's [September 30 schedule, pages 7–8](https://ilsetf.com/hubfs/ILS%20ETF%20Fund%20Documents/Brookmont%20Catastrophic%20Bond%20ETF%20SOI%209.30.2026.pdf?hsLang=en#page=7)
+shows $98,034,769 of insurance-linked securities against $114,629,838
+of net assets, or 85.52%. Treasury bills made up 3.47%, a Treasury note
+due in 2028 another 9.57%, and other net assets 1.44%. The insurance
+weight was 95.53% at June 30. Neither date establishes November holdings.
+
+The [prospectus fee table](https://www.sec.gov/Archives/edgar/data/1771146/000177114626000850/ck0001771146-20260428.htm)
+shows 2.65% gross less 1.07% waived. The [June semiannual report](https://www.sec.gov/Archives/edgar/data/1771146/000199937126020092/ils-ncsrs_063026.htm)
+shows actual annualized expenses of 1.68% gross and 1.58% net. The
+adviser waived $30,040 of $494,725. The contractual cap runs through
+April 30, 2027, subject to exclusions including brokerage and interest.
+The gross prospectus figure does not predict the next year's charge.
+
+For a sensitivity check, assume September's insurance allocation earns
+November's market spread less modeled losses and everything else, including
+collateral, earns bills. Apply expenses and incremental financing to the
+full amount allocated to the fund. In percentage points per year,
+
+    0.8552 × (4.25 − 2.56) − 1.58 − 0.50 ≈ −0.63
+
+At the registered half weight that is **−0.32 account points**. The
+insurance spread after expected losses would have to reach 2.43 points
+to break even, or 4.77 to add one point to the account. The full-exposure
+example above gives lower hurdles because it applies the spread to every
+dollar.
+
+These dates and risk pools differ. The Treasury note also bears duration
+risk. A fund-specific estimate needs same-date holdings, spreads, modeled
+losses and collateral returns. This arithmetic leaves the Stone Ridge test
+and its embedded expenses untouched.
