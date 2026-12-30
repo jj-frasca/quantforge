@@ -48,6 +48,10 @@ test('shows the totals, each idea and a link to its plan', async () => {
   renderWithClient(<IdeasPage />)
 
   expect(await screen.findByText('3 ideas, 4 versions tested, 0 leads.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /what they would pay now/ })).toHaveAttribute(
+    'href',
+    expect.stringContaining('FINDING-605'),
+  )
   const calendar = screen.getByRole('region', { name: 'Calendar' })
   expect(within(calendar).getByRole('cell', { name: '0.2586' })).toBeInTheDocument()
   expect(within(calendar).getByRole('cell', { name: '<0.0001' })).toBeInTheDocument()

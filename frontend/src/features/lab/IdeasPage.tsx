@@ -68,7 +68,16 @@ function LedgerView({ ledger }: { ledger: IdeaLedger }) {
       </p>
       <p className="section-lede">
         A supported idea passed the test that was set for it. With this many ideas, some are likely to pass by
-        luck. A lead must also pass a stricter limit that counts every idea tried.
+        luck. A lead must also pass a stricter limit that counts every idea tried. Most supported ideas have
+        faded:{' '}
+        <a
+          href={`${REPO_DOCS}/findings/FINDING-605-what-the-supported-ideas-pay-now.md`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          what they would pay now ↗
+        </a>
+        .
       </p>
       <label>
         Show{' '}
