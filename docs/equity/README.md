@@ -11,10 +11,11 @@ companies look close to an even bet against the index. See [FINDING-414](../find
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from
 real profit has not made it last longer. See [FINDING-510](../findings/FINDING-510-why-a-margin-is-high-does-not-help.md).
 
-**Growth is not the weak spot.** The base cases assume a little less growth than similar companies went on to have. If history sets
-both growth and margin, 15 of 36 shortlisted companies still pass in every version. See
-[FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md) and
-[FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md). After every later check, four are
+**Growth is about right, not cautious.** The base cases assume about as much growth as similar companies had without buying others, and
+about one point a year too much for slow growers. With that history for growth and margin, 10 of 36 shortlisted companies still pass
+in every version, not 15 as first published. See [FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md),
+[FINDING-437](../findings/FINDING-437-which-cheap-companies-survive-a-simple-rule.md) and the correction in
+[FINDING-599](../findings/FINDING-599-growth-without-buying-companies.md). After every later check, four are
 left, and H&R Block has the most room for error. None is a buy yet. See
 [FINDING-511](../findings/FINDING-511-four-companies-left-after-every-check.md). LKQ came later and has
 not been through all of those checks.
@@ -501,6 +502,8 @@ The assumed index return is 8 % a year for all of them.
   [Finding 500](../findings/FINDING-500-weighted-share-counts.md).
 - If a company is measured just after its busy season, or holds money customers paid in advance, compare its cash with the average of
   the last four quarter-ends and say what the difference does to the return ([FINDING-415](../findings/FINDING-415-dossier-seasonal-cash.md)).
+- Compare base growth with companies that bought few others ([FINDING-599](../findings/FINDING-599-growth-without-buying-companies.md)). If the
+  page assumes more, say where the growth comes from. If it comes from buying companies, take their price out of the cash.
 - Save the company's margin history from `backend/` with
   `PYTHONPATH=. uv run python scripts/company_dossier.py margins <companyfacts.json> <dossier folder>` (ADR-496). Add
   `YEAR_END=DOLLARS` for each large one-off receipt. Give the

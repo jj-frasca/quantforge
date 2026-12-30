@@ -5,6 +5,10 @@
 - **Data** SEC filings only; no prices or returns
 - **Follows** [FINDING-414](FINDING-414-dossier-case-base-rates.md) and [FINDING-416](FINDING-416-margins-return-to-average.md)
 
+> **Corrected on 2026-12-30.** This history includes growth that companies bought. Among companies that bought few others, the base
+> cases are about right, and about one point a year too high for slow growers. See
+> [FINDING-599](FINDING-599-growth-without-buying-companies.md).
+
 **Answer: no. The base cases assume about one point a year less growth than similar companies went on to have.** FINDING-416
 showed that my margins lean too high. This looks at the other half of each estimate, sales growth.
 

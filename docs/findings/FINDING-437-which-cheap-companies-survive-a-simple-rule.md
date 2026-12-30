@@ -5,6 +5,10 @@
 - **Data** SEC filings and the prices already on the pages; no return was looked up
 - **Follows** [FINDING-416](FINDING-416-margins-return-to-average.md) and [FINDING-436](FINDING-436-growth-estimates-are-not-too-hopeful.md)
 
+> **Corrected on 2026-12-30.** The growth used here includes growth that companies bought, without its cost. Without it, 10 of the 15
+> still pass. Central Garden & Pet, Crocs, Hamilton Lane, La-Z-Boy and Pool drop out. See
+> [FINDING-599](FINDING-599-growth-without-buying-companies.md).
+
 **Answer: the case for most cheap-looking companies rests on my margin.** I replaced my growth and margin with numbers
 from history and recalculated 351 pages. 15 of the 36 shortlisted companies I could check return 10 % a year or more in every version.
 
