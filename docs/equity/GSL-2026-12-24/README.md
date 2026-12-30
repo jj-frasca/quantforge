@@ -88,6 +88,8 @@ The comparison with Danaos is on [its page](../DAC-2026-12-24/README.md).
 I tested signed contracts alone on 2026-12-24, with every ship sold when its contract ends. That would leave holders $41 to $51 a share over many years, worth $21 to $27 today at 10 % a year. The price is $42.05, so a third to a half of
 it depends on renting ships again. The method and the comparison are on [Danaos's page](../DAC-2026-12-24/README.md). No input changed.
 
+**Does signed revenue arrive? Added 2026-12-30:** since 2014 revenue was never more than 2.4 % below the amount signed a year before. But most ships were rented to CMA CGM, which never failed. Danaos lost a fifth of its contracts when a customer did. See [FINDING-635](../../findings/FINDING-635-does-signed-ship-revenue-arrive.md).
+
 ## Sources
 
 SEC EDGAR, CIK 1430725 (`facts.json` holds annual figures with accession numbers):

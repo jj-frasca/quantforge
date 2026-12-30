@@ -113,6 +113,8 @@ I read the contracts, the managers' agreement and the insider filings again on 2
 - Danaos has lent $60M to its manager as advances for running costs.
 - Assumptions and results are in [contracts-only.json](../../evidence/container-ship-owners/contracts-only.json). The weight of its ships and the resale values are my estimates.
 
+**Does signed revenue arrive? Added 2026-12-30:** since 2006 it mostly did, but when Hanjin failed in 2016 Danaos lost 21 % of its future contracts at once. A repeat would cost about $39 a share and cut the base return to about 12 % a year. The stress case above keeps every customer, so it is too kind if one fails. See [FINDING-635](../../findings/FINDING-635-does-signed-ship-revenue-arrive.md).
+
 ## Sources
 
 SEC EDGAR, CIK 1369241 (`facts.json` holds annual figures with accession numbers):
