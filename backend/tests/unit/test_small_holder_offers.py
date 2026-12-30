@@ -76,7 +76,10 @@ def test_asks_for_offers_and_registrations_from_the_given_day(
     monkeypatch.setattr(script, "_fetch", fake)
     script.main(["2026-12-01"])
     assert all("startdt=2026-12-01" in url for url in asked)
-    assert ["SC+TO-I" in url for url in asked] == [True, True, False]
+    assert ["SC+TO-I" in url for url in asked] == [True, True, True, False]
+    assert "q=%22odd+lots%22" in asked[0]
+    assert "q=%22odd+lot%22" in asked[1]
+    assert "q=%22exchange+offer%22" in asked[2]
     # Naming S-4/A as well makes the search drop the first filings.
     assert "forms=S-4%2CS-1%2CF-4" in asked[-1]
     assert "1 coming exchanges" in capsys.readouterr().out
@@ -101,3 +104,27 @@ def test_asks_again_when_the_search_fails(monkeypatch: pytest.MonkeyPatch) -> No
     replies.extend(io.BytesIO(b"{}") for _ in script.WAITS)
     with pytest.raises(SystemExit, match="try again later"):
         script._fetch("https://sec.example")
+
+
+def test_parent_offer_can_omit_odd_lot_words(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from urllib.parse import parse_qs, urlsplit
+
+    def fake(url: str) -> dict[str, Any]:
+        query = parse_qs(urlsplit(url).query)
+        if query["forms"] != ["SC TO-I"]:
+            return _answer()
+        if query["q"] == ['"exchange offer"']:
+            parent = _hit("0001-26-2", "Parent plc  (PAR)  (CIK 0001819574)")
+            fee = {**parent, "_id": "0001-26-2:fees.htm"}
+            return _answer(_hit("0001-26-1", BARK), parent, fee)
+        return _answer(_hit("0001-26-1", BARK))
+
+    monkeypatch.setattr(script, "_fetch", fake)
+    script.main(["2026-09-14"])
+    lines = capsys.readouterr().out
+    assert lines.count("Parent plc") == 1
+    assert lines.count("Bark, Inc.") == 1
+    assert "/0001262/offer.htm" in lines
+    assert "2 offers since" in lines

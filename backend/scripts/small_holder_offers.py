@@ -1,14 +1,15 @@
-"""List new company offers that mention holders of fewer than 100 shares.
+"""List issuer filings that mention odd lots or exchange offers for manual review.
 
 SEC text search only: no price, order or signal. From backend/:
     PYTHONPATH=. uv run python scripts/small_holder_offers.py 2026-12-01
 
-It shows offers by listed companies for their own shares, for cash or for another company's
-shares. Read each document before acting: a mention is not yet a promise to take small holders in
-full. ADR-574 tested the cash offers. ADR-581 tested the exchanges, and ADR-582 follows new ones.
+Read the original Schedule TO and the registration together. An exchange offer can
+involve debt or provide no priority. Only the terms establish eligibility.
+ADR-574 tested the cash offers. ADR-581 tested the exchanges, and ADR-582 follows new ones.
 
-A parent's own offer document may leave out the words, as Medtronic's did in September 2026. So it
-also shows registrations of the shares to be handed out, which come weeks or months earlier.
+Medtronic's September 2026 Schedule TO omitted the odd-lot language. The scanner
+also searches for exchange offers and shows registrations, which can precede
+the parent's filing by months.
 """
 
 import argparse
@@ -26,7 +27,7 @@ from urllib.error import HTTPError
 from app.research.equity.sec_frames import HEADERS
 
 SEARCH = "https://efts.sec.gov/LATEST/search-index?"
-WORDS = ('"odd lots"', '"odd lot"')
+WORDS = ('"odd lots"', '"odd lot"', '"exchange offer"')
 SWAP_WORDS = '"exchange offer" "odd lots" "subject to proration"'
 PAGE = 100
 WAITS = (1, 2, 4, 8)
