@@ -45,3 +45,23 @@ the limit I had set for saying that the bear cases cover such a recession. The R
 Files: [`slump.csv`](../evidence/FINDING-637/slump.csv), [`bear.py`](../evidence/FINDING-637/bear.py) and [`repeat.py`](../evidence/FINDING-637/repeat.py).
 
 Sources, SEC annual reports (form 10-K, or 20-F for Danaos) filed between 2009-11 and 2011-06 by each company in `slump.csv`.
+
+## Scope correction, December 30, 2026
+
+The [rule](../evidence/FINDING-637/rule.md) specified reported operating
+profit. The [saved notes](../evidence/FINDING-637/slump.csv) identify
+two substitutions of profit before tax. Robert Half (RHI) was among
+the seven misses and AZZ was among the 21 covered. Profit before tax
+can include financing costs that operating profit excludes.
+
+The published count stays **7 of 28**. Subtracting only these two rows
+from the printed counts leaves **6 of 26** misses (23.1%), still within
+the one-quarter limit. Independent review confirmed that arithmetic.
+This sensitivity check does not certify the other rows. For example,
+GAP's starting profit came from a rounded margin and SEI's reporting
+perimeter changed. No company was rescored and no test was repeated.
+
+The statement above about the true odds goes beyond the evidence.
+Selection of surviving businesses limits what we can infer. This one
+episode cannot tell us the probability of a future miss or how severe
+the losses might be before year three.
