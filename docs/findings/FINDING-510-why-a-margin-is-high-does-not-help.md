@@ -47,3 +47,7 @@ There were 3,037 cases to fit and 2,299 to judge, from 908 and 921 companies.
 - It looks at typical companies. It cannot say whether one company's reason is good.
 
 **To repeat it:** `docs/evidence/FINDING-510/margin_parts.py`. The figures are in `result.json` beside it.
+
+**30 December 2026 follow-up.** [FINDING-595](FINDING-595-margin-forecast-timing.md)
+qualifies forecast timing, missing outcomes and the effect of clipping each
+component. The original decision stands.
