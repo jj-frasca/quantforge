@@ -21,6 +21,7 @@ Ituran tracks cars so that stolen ones can be found. Drivers, lenders and fleets
 - **Most of its income repeats.** Monthly fees are 76 % of sales and keep about 60 cents of each dollar as gross profit.
 - **It adds about 160,000 to 180,000 subscribers a year,** on a base of 2.68 million. It just dropped 67,000 from a bankrupt US customer, worth about $1M a year.
 - **It has $108M of cash and no debt.** It pays $2.00 a share in dividends each year, 3.8 % of the price. It also paid extra dividends this year.
+- **Israel keeps 25 % of that dividend.** This costs an American holder about 0.8 points a year: +7.7 % and not +8.5 % in the base case ([FINDING-641](../../findings/FINDING-641-tax-kept-abroad-on-dividends.md)).
 - **The founding family runs it.** A holding company of the founders owns 19.5 % of the shares, and brothers share the chief executive job. All officers together were paid $15.7M in 2025, a fifth of operating profit.
 - **New lines are small so far.** They include motorcycles with BMW and Yamaha, and a four-year data contract with Israel's transport ministry worth about $7M.
 

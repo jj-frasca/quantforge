@@ -18,6 +18,7 @@ Logitech sells mice, keyboards, gaming gear and video meeting equipment around t
 - **A chip supplier's plant closed in June.** It reopened in September but is not at full output. Logitech expects this to cost $70M to $80M of sales this quarter and forecasts total sales between −4 % and +1 % from a year earlier.
 - **Tariff refunds of $61M** lifted the last two quarters. They will not repeat.
 - **It has $1.51B of cash and no debt.** It returned $406M to shareholders last quarter.
+- **Switzerland keeps 35 % of the dividend.** Americans can claim back 20 points of it. The base case falls from +6.7 % to +6.4 % a year, or to +6.1 % without a claim ([FINDING-641](../../findings/FINDING-641-tax-kept-abroad-on-dividends.md)).
 - **The shares are 24 % below** their high of $129.66 this year.
 
 ## Three cases to late 2029

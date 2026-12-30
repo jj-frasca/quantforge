@@ -22,6 +22,7 @@ Open Text sells software that stores and manages company documents and data. Muc
 - **It is selling its small-business security arm for $800M.** That business had $128M of revenue last quarter, down 9 %. Only $400M is cash. The rest is a loan to the buyer that ranks behind its other debt
   and pays nothing for more than five years.
 - **It pays shareholders well.** The dividend is $1.12 a year, a yield of 5.3 %. It spent $339M on buybacks in twelve months.
+- **Canada keeps 15 % of the dividend from American holders.** This lowers the base case from +9.0 % to about +8.3 % a year ([FINDING-641](../../findings/FINDING-641-tax-kept-abroad-on-dividends.md)).
 
 ## Three cases to late 2029
 
