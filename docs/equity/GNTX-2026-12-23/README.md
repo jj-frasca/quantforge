@@ -80,6 +80,9 @@ The low loss comes from having no debt and a low multiple. It also depends on my
 
 Buybacks and dividends took $348M in nine months, more than the $320M of owner earnings. That pace cannot last without debt.
 
+**Added 2026-12-30: its first sales forecasts usually run high.** From 2015 to 2025, sales ended below the middle of the first forecast in 9 of 11 years, by 6 % in the median year
+([FINDING-615](../../findings/FINDING-615-gentex-first-sales-forecasts-run-high.md)). The usual miss would put 2027 at about $2,675M. This base case has $2,756M. With sales 3 % lower throughout, it returns about 13 % a year instead of 14 %. No input changed.
+
 ## Sources
 
 SEC EDGAR, CIK 355811 (`facts.json` holds annual figures with accession numbers):
