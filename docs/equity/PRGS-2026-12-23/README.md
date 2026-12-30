@@ -97,6 +97,9 @@ I checked this page against the December preliminary results again on 2026-12-24
 - **One clause can bring the bank debt forward to about November 30, 2029.** It applies if the notes are still there and Progress has less than $600M of cash and unused credit. On today's earnings it would have
   about $1.1B, so I do not expect it. In a slow decline it matters more.
 
+**Added 2026-12-30: how to read the January forecast.** In the four years since 2014 without a purchase, sales ended 2.5 % below the middle of the first forecast in the median year, while cash always reached its range
+([FINDING-619](../../findings/FINDING-619-progress-misses-sales-not-cash.md)). So use the low end of the 2027 sales range and the middle of the cash range. No input changed.
+
 ## Sources
 
 SEC EDGAR, CIK 876167 (`facts.json` holds annual figures with accession numbers):
