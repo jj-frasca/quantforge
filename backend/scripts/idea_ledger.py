@@ -13,6 +13,7 @@ from app.research.lab import (
     announcement_days,
     auction_notes,
     bank_offerings,
+    before_listing,
     bonds_on_top,
     borrowed_calm,
     buyers_batch,
@@ -315,6 +316,12 @@ BATCHES = (
         "FINDING-582",
     ),
     ("Catastrophe bonds", "ADR-584-storms-on-top", storms_on_top.REASONS, "FINDING-583"),
+    (
+        "New preferred shares before their listing",
+        "ADR-585-before-the-listing",
+        before_listing.REASONS,
+        "FINDING-584",
+    ),
 )
 
 
@@ -336,6 +343,10 @@ def _follow_ups(evidence: Path, supported: list[str]) -> dict[str, bool]:
     return passed
 
 
+# The name of the main p-value differs between batches.
+MAIN_P = ("p_vs_market", "p_vs_us", "p_vs_both", "p_value")
+
+
 def _screen(folder: Path, idea: str) -> dict[str, Any]:
     """The first stage, or the whole result of a batch or single `idea` that looked only once."""
     once = folder / "result.json"
@@ -349,7 +360,7 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
                 "name": name,
                 "family": name,
                 "p": max(
-                    result.get("p_vs_market", result.get("p_vs_us", result.get("p_vs_both"))),
+                    next(result[key] for key in MAIN_P if key in result),
                     result.get("p_vs_matched", 0.0),
                     result.get("p_sharpe", 0.0),
                 ),
