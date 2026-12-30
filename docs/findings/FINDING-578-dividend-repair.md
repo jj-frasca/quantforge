@@ -65,3 +65,51 @@ without support from the filings.
 
 The quarter remains absent from ADR-477. This source check leaves coverage
 counts unchanged and does not convert other missing quarters to zero.
+
+## General Growth common stock ended in August 2018
+
+**Adding a special dividend to the existing price series would double
+count part of the acquisition.** [The aliases](../evidence/ADR-474/aliases.json)
+carry `0001496048:GGP` into Brookfield Property REIT (BPR) through June
+2019. There is no [ending entry](../evidence/ADR-478/values.json).
+That amounts to carrying one BPR share for each old share. The issuer
+survived, but its public common stock did not.
+
+[The closing filing](https://www.sec.gov/Archives/edgar/data/1496048/000119312518263673/d618193dsc13e3a.htm)
+reports the following consideration per ordinary public share, before
+fractional settlement. The last column includes the August 28 cancellation
+payment exactly once.
+
+| Election | August 27 distribution | Total cash including $0.312 |
+|---|---|---:|
+| None | $14.33 and 0.376 Brookfield Property Partners (BPY) units | $14.642 |
+| Cash | $14.33 and 0.376 BPY units or BPR Class A shares | $14.642 |
+| Stock | 0.986 BPY units or BPR Class A shares | $0.312 |
+
+[Due bills](https://www.sec.gov/Archives/edgar/data/1496048/000119312518229773/d590754d425.htm)
+carried the distribution with the stock after the July 27 record date.
+The [election announcement](https://www.sec.gov/Archives/edgar/data/1545772/000114420418046076/tv501607_ex99-1.htm)
+already included the cancellation cash in its totals. None of the three
+paths gives one BPR share plus the distribution. The September-quarter
+$0.315 in [the dividend review](../evidence/ADR-477/reviewed.json) is a
+successor dividend [declared August 28 for August 31 holders](https://www.sec.gov/Archives/edgar/data/1496048/000149604818000042/ggp9301810q.htm).
+Spreading it over July–September puts one third before the new class existed.
+
+**Before using this class**, separate the old and new marks and review the
+mixed consideration under ADR-478 §2. For a non-elector, the required
+share leg is BPY. Obtain an admitted BPY mark under §4, then handle the
+ending once under ADR-479 §3. Do not substitute the BPR mark for BPY.
+
+For this check I retrieved the 16 August–October 2018 reports listed in
+[the ADR-474 manifest](../evidence/ADR-474/filings.json.gz) using its
+fetcher's trust and accession mapping. None matched the archived SHA-256
+digest. For example, [Dreyfus](https://www.sec.gov/Archives/edgar/data/857114/000085711419000001/lp1078.htm)
+returned the same bytes twice with digest starting `82e1871025a3`, against
+`9a1d99170812` in the manifest. This establishes a reproduction problem,
+without showing that holdings changed. Use the original verified corpus
+to check BPY coverage. No replacement marks or returns were computed.
+
+**Scope.** The [2017 annual filing](https://www.sec.gov/Archives/edgar/data/1496048/000149604818000009/0001496048-18-000009-index.htm)
+lists SIC 6798. That falls within ADR-480's financial exclusion. This
+class defect alone gives no reason to infer an effect on the proposed
+profitability test. No scores, portfolio or test outcomes were inspected.
