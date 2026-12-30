@@ -118,11 +118,7 @@ def main(revenue_folder: Path, deal_folder: Path) -> None:
                 body["pages_where_typical_beats_note"] = int(
                     (table["typical"] > NOTE).sum()
                 )
-                body["by_page"] = {
-                    k: v
-                    for k, v in table["beats_note"].round(3).to_dict().items()
-                    if v >= 0.5
-                }
+                body["by_page"] = table["beats_note"].round(3).sort_index().to_dict()
     short = {c["folder"] for c in listed if c["passes_corrected"]}
     table = shares_met(charged, pages, "left_out")
     body["fifteen"] = {

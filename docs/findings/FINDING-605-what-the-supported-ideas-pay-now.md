@@ -5,8 +5,8 @@
 - **Data** figures already published in the findings linked below, and one year of the
   [Treasury's own yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve); no test was run and no idea is added to the ledger
 
-**Answer: very little.** Of 230 ideas, nine are marked as supported. Three can still be counted on to pay something, together about $360 a year on $100,000. One more,
-the month-end rule, may still pay, but nobody has shown it with real trades. The other five would pay about nothing now.
+**Answer: very little.** Of 230 ideas, nine are marked as supported. Three may still pay something, each around $100 to $150 a year on $100,000. One more,
+the month-end rule, may still pay, but nobody has shown it with real trades. The other five would pay about nothing now. None of these is a promise, and they cannot be added up.
 
 | Idea | Gain a year when tested | Lately | Now |
 |---|---|---|---|
@@ -40,7 +40,10 @@ These are the levels at which I would look again. They are arithmetic on publish
 
 ## Limits
 
-- The gains were measured in different ways: some against bills, some against shares, some after tax. They cannot be added up exactly, and the $360 is a rough sum of three.
+> **Corrected on 2026-12-30.** I first added three of these up to about $360 a year. Dot pointed out that they cannot be added. The figures in the table did not change.
+
+- The gains were measured in different ways: some against bills, some against shares, some after tax. They
+  use different money, limits, costs and years, so they cannot be added up.
 - "Lately" covers only a few years for each idea. That is far too short to show that an idea has died.
 - The figure for notes in 2026 is my estimate from the yields on 2 January and 29 December. It is not a fund's return.
 - The tenth idea with a good result, [split-offs](FINDING-581-split-offs.md), is disputed because of a wrong exchange ratio. It stays out until that is settled.

@@ -29,7 +29,7 @@ idea stays in the
 - **The ideas are varied:** industries, countries, calendars, SEC filings, bonds, currencies, takeovers, and rules that favour small holders.
 - **Good first halves faded.** For the best quarter of 70 comparable ideas, the middle gain fell from 3.9 points a year in the
   first half of the data to 1.6 in the second ([FINDING-566](docs/findings/FINDING-566-gains-shrink-by-half.md)).
-- **The supported ideas pay little today.** Three still pay, about $360 a year together on $100,000
+- **The supported ideas pay little today.** Three may still pay, each around $100 to $150 a year on $100,000
   ([FINDING-605](docs/findings/FINDING-605-what-the-supported-ideas-pay-now.md)).
 
 **What is still open can only be answered by time:**
