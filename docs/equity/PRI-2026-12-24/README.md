@@ -71,6 +71,8 @@ They are in `inputs-markets.json`, written before either file was run. In the fa
 - I estimated the effect of a market fall. The company does not publish one that I found.
 - Growth, margins and multiples are my judgement.
 
+**Does the guess hold? Added 2026-12-30:** from 2007 to 2009 profit from funds and annuities fell 39 %, close to the 40 % assumed above, and needed until 2017 to recover. The lower stress figure, −5 % a year, is the more realistic one. See [FINDING-636](../../findings/FINDING-636-primerica-in-a-falling-market.md).
+
 ## Sources
 
 SEC EDGAR, CIK 1475922 (`facts.json` holds annual figures with accession numbers):
