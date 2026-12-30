@@ -7,8 +7,8 @@ into the comparison that adds Loews. Whether the strategy would still pass
 is unknown. The original run counts as one trial and stays frozen.
 
 I checked the three offers identified **after** the run as contributing
-65% of its dollar gain. This deliberately selected check covers neither
-the other 23 offers nor the completeness of the list.
+65% of its dollar gain. The first check was deliberately selective. The follow-up below covers
+all 26 ratios, without testing the completeness of the list.
 
 | Parent and final results | Ratio in frozen file | Final shares per share accepted | Entitlement for 99 before settling fractions |
 |---|---:|---:|---:|
@@ -37,6 +37,56 @@ No prices were opened or gains recomputed for this review. For the
 unchanged ADR-582 forward test, reconcile each final ratio to the acceptance
 filing separately from the cap and record any merger conversion before
 the one scheduled look. No change to eligibility, costs or timing.
+
+## Follow-up on the other 23 ratios
+
+**Cummins is the only mismatch found in the 26 original rows** at the
+precision of the published terms. This narrows the source error. It does
+not validate the gains. The table compares partner shares per accepted
+parent share before fractional settlement. Each offer links to its filing.
+
+| Offer | Frozen | Issuer |
+|---|---:|---:|
+| [HAL-KBR](https://www.sec.gov/Archives/edgar/data/45012/000095012907001752/h44378bke425.htm) | 1.5905 | 1.5905 |
+| [KFT-RAH](https://www.sec.gov/Archives/edgar/data/1103982/000095015708000575/sctoia.htm) | 0.6606 | 0.6606 |
+| [MET-RGA](https://www.sec.gov/Archives/edgar/data/1099219/000095012308011129/y66759a5sctoviza.htm) | 1.2663 | 1.2663 |
+| [PG-SJM](https://www.sec.gov/Archives/edgar/data/80424/000119312508223139/dex991.htm) | 1.6342 | 1.6342 |
+| [BMY-MJN](https://www.sec.gov/Archives/edgar/data/14272/000119312509253926/dsctoia.htm) | 0.6313 | 0.6313 |
+| [PPG-AXLL](https://www.sec.gov/Archives/edgar/data/79879/000119312513033170/d474216dex991.htm) | 3.2562 | 3.2562 |
+| [PFE-ZTS](https://www.sec.gov/Archives/edgar/data/78003/000119312513268459/d558706d425.htm) | 0.9898 | 0.9898 |
+| [WY-TPH](https://www.sec.gov/Archives/edgar/data/106535/000119312514261718/d753401dex991.htm) | 2.2053 | 2.2053 |
+| [CBS-OUT](https://www.sec.gov/Archives/edgar/data/813828/000119312514264368/d755234d425.htm) | 2.1689 | 2.1689 |
+| [DHR-NTCT](https://www.sec.gov/Archives/edgar/data/313616/000119312515255030/d32544d425.htm) | 2.4000 | 2.4000 |
+| [DOW-OLN](https://www.sec.gov/Archives/edgar/data/29915/000094787115000718/ss455221_ex9902.htm) | 2.5648 | 2.5648 |
+| [GE-SYF](https://www.sec.gov/Archives/edgar/data/40545/000119312515383624/d58515dsctoia.htm) | 1.0505 | 1.0505 |
+| [BAX-BXLT](https://www.sec.gov/Archives/edgar/data/10456/000119312516593300/d188837d425.htm) | 1.1591 | 1.1591 |
+| [LMT-LDOS](https://www.sec.gov/Archives/edgar/data/936468/000119312516687720/d399136d425.htm) | 8.2136 | 8.2136 |
+| [PG-COTY](https://www.sec.gov/Archives/edgar/data/80424/000119312516723548/d264816dex991.htm) | 3.9033 | 3.9033 |
+| [CBS-ETM](https://www.sec.gov/Archives/edgar/data/813828/000119312517343120/d494071dex991.htm) | 5.6796 | 5.6796 |
+| [FTV-AIMC](https://www.sec.gov/Archives/edgar/data/1659166/000119312518289247/d628663d425.htm) | 2.2117 | 2.2117 |
+| [LLY-ELAN](https://www.sec.gov/Archives/edgar/data/59478/000110465919013267/a18-39904_62425.htm) | 4.5121 | 4.5121 |
+| [DHR-NVST](https://www.sec.gov/Archives/edgar/data/313616/000119312519311655/d844153d425.htm) | 5.5784 | 5.5784 |
+| [MCK-CHNG](https://www.sec.gov/Archives/edgar/data/927653/000119312520063349/d846212dex991.htm) | 11.4086 | 11.4086 |
+| [ECL-CHX](https://www.sec.gov/Archives/edgar/data/31462/000155837020007313/tmb-20200605x425.htm) | 24.6667 | 24.6667 |
+| [DD-IFF](https://www.sec.gov/Archives/edgar/data/1666700/000119312521027962/d11627dex992.htm) | 0.7180 | 0.7180 |
+| [MMM-NEOG](https://www.sec.gov/Archives/edgar/data/66740/000114036122032385/ny20004937x37_sctoia.htm) | 6.7713 | 6.7713 |
+| [JNJ-KVUE](https://www.sec.gov/Archives/edgar/data/200406/000162828023029703/jj425pressrelease8162023.htm) | 8.0324 | 8.0324 |
+| [CMI-ATMU](https://investor.cummins.com/sec-filings/all-sec-filings/content/0001104659-24-035612/tm245866-7_sctoia.htm) | 13.3965 | 12.0298 |
+| [LEN-MRP](https://www.sec.gov/Archives/edgar/data/920760/000119312525289722/d13006d425.htm) | 4.1367 | 4.1367 |
+
+Two offers illustrate why the intermediate ratio alone can mislead.
+Weyerhaeuser delivered 1.7003 WRECO shares per accepted share, each
+converting to 1.297 TRI Pointe shares. The product rounds to 2.2053.
+Dow's 2.9318 Splitco shares converted at 0.87482759 Olin shares each,
+or 2.5648 after rounding. In contrast, [Folgers converted one for one
+into Smucker](https://www.sec.gov/Archives/edgar/data/80424/000008042408000097/smuckersfolgers.htm).
+
+Even a matching ratio can leave different cash flows. The Danaher–NetScout
+and Fortive–Altra filings above price fractions using the close on the last
+business day before the merger. For example, 99 accepted Danaher shares
+gave 237 whole NetScout shares and cash for 0.6. The modeled sale five
+sessions after expiry prices the whole 237.6 together. The size and sign
+of this difference were not measured.
 
 ## Original report before source review
 
