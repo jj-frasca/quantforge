@@ -369,6 +369,7 @@ parameter today. Reading them together is the fastest way to understand what the
 | `/api/v1/graduates` | `graduates.py` | `list[GraduateRow]` | `data/research_pool/` |
 | `/api/v1/cross-sectional` | `cross_sectional.py` | `CrossSectionalView \| None` | `data/cross_sectional_pool.json` + `data/cross_sectional_pool/` (ADR-473) |
 | `/api/v1/equity-curve` | `equity_curve.py` | `list[EquityPoint]` | `data/equity_curve.json` |
+| `/api/v1/idea-ledger` | `idea_ledger.py` | `Ledger` | `docs/findings/idea-ledger.json`, written by `scripts/idea_ledger.py` (ADR-589) |
 
 **The honesty contract these encode, which is the reason they exist at all:**
 

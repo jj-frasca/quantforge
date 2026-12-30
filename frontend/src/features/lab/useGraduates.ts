@@ -7,6 +7,6 @@ import { requestGraduates } from '../../services/lab'
 export function useGraduates() {
   return useQuery({
     queryKey: ['graduates'],
-    queryFn: requestGraduates,
+    queryFn: ({ signal }) => requestGraduates(signal),
   })
 }

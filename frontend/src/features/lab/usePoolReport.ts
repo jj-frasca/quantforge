@@ -7,6 +7,6 @@ import { requestPoolReport } from '../../services/lab'
 export function usePoolReport() {
   return useQuery({
     queryKey: ['pool-report'],
-    queryFn: requestPoolReport,
+    queryFn: ({ signal }) => requestPoolReport(signal),
   })
 }

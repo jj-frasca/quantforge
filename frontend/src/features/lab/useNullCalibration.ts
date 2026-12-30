@@ -7,6 +7,6 @@ import { requestNullCalibration } from '../../services/lab'
 export function useNullCalibration() {
   return useQuery({
     queryKey: ['null-calibration'],
-    queryFn: requestNullCalibration,
+    queryFn: ({ signal }) => requestNullCalibration(signal),
   })
 }

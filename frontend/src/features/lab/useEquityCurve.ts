@@ -7,6 +7,6 @@ import { requestEquityCurve } from '../../services/lab'
 export function useEquityCurve() {
   return useQuery({
     queryKey: ['equity-curve'],
-    queryFn: requestEquityCurve,
+    queryFn: ({ signal }) => requestEquityCurve(signal),
   })
 }

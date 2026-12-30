@@ -7,6 +7,6 @@ import { requestCrossSectional } from '../../services/lab'
 export function useCrossSectional() {
   return useQuery({
     queryKey: ['cross-sectional'],
-    queryFn: requestCrossSectional,
+    queryFn: ({ signal }) => requestCrossSectional(signal),
   })
 }

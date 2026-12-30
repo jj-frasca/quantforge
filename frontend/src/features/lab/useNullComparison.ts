@@ -7,6 +7,6 @@ import { requestNullComparison } from '../../services/lab'
 export function useNullComparison() {
   return useQuery({
     queryKey: ['null-comparison'],
-    queryFn: requestNullComparison,
+    queryFn: ({ signal }) => requestNullComparison(signal),
   })
 }

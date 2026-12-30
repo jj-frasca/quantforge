@@ -7,6 +7,6 @@ import { requestWindowExperiment } from '../../services/lab'
 export function useWindowExperiment() {
   return useQuery({
     queryKey: ['window-experiment'],
-    queryFn: requestWindowExperiment,
+    queryFn: ({ signal }) => requestWindowExperiment(signal),
   })
 }

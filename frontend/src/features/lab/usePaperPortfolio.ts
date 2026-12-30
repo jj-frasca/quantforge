@@ -6,6 +6,6 @@ import { requestPaperPortfolio } from '../../services/lab'
 export function usePaperPortfolio() {
   return useQuery({
     queryKey: ['paper-portfolio'],
-    queryFn: requestPaperPortfolio,
+    queryFn: ({ signal }) => requestPaperPortfolio(signal),
   })
 }

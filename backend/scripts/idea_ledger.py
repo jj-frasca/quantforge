@@ -69,7 +69,7 @@ from app.research.lab import (
     undelivered_shares,
     volatility_basis,
 )
-from app.research.lab.idea_ledger import Batch, render
+from app.research.lab.idea_ledger import Batch, ledger, render
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 BATCHES = (
@@ -389,7 +389,7 @@ DISPUTES = {
 }
 
 
-def build(docs: Path = DOCS) -> str:
+def load(docs: Path = DOCS) -> list[Batch]:
     batches = []
     for title, protocol, reasons, finding in BATCHES:
         folder = docs / "evidence" / finding
@@ -404,9 +404,18 @@ def build(docs: Path = DOCS) -> str:
                 confirm=json.loads(confirmed.read_text()) if confirmed.exists() else None,
             )
         )
-    # Metadata only. Never load the quarantined receipt, even for counts.
-    return render(batches, include_rate_attempt=True)
+    return batches
+
+
+# Metadata only for the short-rate attempt. Never load its quarantined receipt, even for counts.
+def build(docs: Path = DOCS) -> str:
+    return render(load(docs), include_rate_attempt=True)
+
+
+def build_json(docs: Path = DOCS) -> str:
+    return ledger(load(docs), include_rate_attempt=True).model_dump_json(indent=1) + "\n"
 
 
 if __name__ == "__main__":
     (DOCS / "findings" / "IDEA-LEDGER.md").write_text(build())
+    (DOCS / "findings" / "idea-ledger.json").write_text(build_json())

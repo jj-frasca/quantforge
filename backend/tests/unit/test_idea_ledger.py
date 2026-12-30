@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from scripts import idea_ledger as script
 
-from app.research.lab.idea_ledger import Batch, lines, render
+from app.research.lab.idea_ledger import Batch, ledger, lines, render
 
 
 def _batch(**kwargs: Any) -> Batch:
@@ -147,3 +147,19 @@ def test_split_off_attempt_stays_counted_but_the_ratio_error_is_visible() -> Non
     assert "FINDING-581-split-offs.md" in detail
     assert "Cummins" in detail
     assert "**Lead**" not in detail
+
+
+def test_the_dashboard_gets_one_verdict_for_each_outcome() -> None:
+    def verdict(**kwargs: Any) -> str:
+        return ledger([_batch(**kwargs)]).batches[0].ideas[0].verdict
+
+    once = {**_batch().screen, "survivors": []}
+    assert verdict() == "rejected"
+    assert verdict(confirm=None) == "waiting"
+    assert verdict(confirm={"leads": ["a_2"], "adjusted_p": {"a_2": 0.01}}) == "lead"
+    assert verdict(confirm=None, screen={**once, "supported": ["a_2"]}) == "supported"
+    held_up = {**once, "supported": ["a_2"], "held_up": ["a_2"]}
+    assert verdict(confirm=None, screen=held_up) == "supported"
+    overturned = {**once, "supported": ["a_2"], "overturned": ["a_2"]}
+    assert verdict(confirm=None, screen=overturned) == "rejected"
+    assert verdict(dispute="Disputed [ratio](x.md)") == "disputed"

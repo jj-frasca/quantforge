@@ -7,6 +7,6 @@ import { requestLeaderboard } from '../../services/lab'
 export function useLeaderboard() {
   return useQuery({
     queryKey: ['leaderboard'],
-    queryFn: requestLeaderboard,
+    queryFn: ({ signal }) => requestLeaderboard(signal),
   })
 }

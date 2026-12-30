@@ -5,9 +5,9 @@ import { DataExplorerPage } from './features/data-explorer/DataExplorerPage'
 import { useAppShell, type PageId } from './state/appShell'
 
 // Data Explorer is the default page (loaded eagerly above) so first paint stays synchronous.
-// The other 6 pages are code-split: each ships its own chunk (Recharts-heavy pages in
+// The other 7 pages are code-split: each ships its own chunk (Recharts-heavy pages in
 // particular) and only downloads when the user actually clicks that tab, instead of every
-// visitor paying for all 7 pages' JS on first load.
+// visitor paying for all 8 pages' JS on first load.
 const AboutPage = lazy(() =>
   import('./features/about/AboutPage').then((m) => ({ default: m.AboutPage })),
 )
@@ -21,6 +21,9 @@ const DiscoveriesPage = lazy(() =>
 )
 const LabDashboardPage = lazy(() =>
   import('./features/lab/LabDashboardPage').then((m) => ({ default: m.LabDashboardPage })),
+)
+const IdeasPage = lazy(() =>
+  import('./features/lab/IdeasPage').then((m) => ({ default: m.IdeasPage })),
 )
 const CompareConfigsPage = lazy(() =>
   import('./features/strategy-config/CompareConfigsPage').then((m) => ({
@@ -40,6 +43,7 @@ const PAGES: { id: PageId; label: string }[] = [
   { id: 'validation', label: 'Validation' },
   { id: 'lab', label: 'Live' },
   { id: 'discoveries', label: 'Discoveries' },
+  { id: 'ideas', label: 'Ideas tested' },
   { id: 'about', label: 'About' },
 ]
 
@@ -87,6 +91,7 @@ function App() {
         {page === 'compare-configs' && <CompareConfigsPage />}
         {page === 'lab' && <LabDashboardPage />}
         {page === 'discoveries' && <DiscoveriesPage />}
+        {page === 'ideas' && <IdeasPage />}
         {page === 'about' && <AboutPage />}
       </Suspense>
 

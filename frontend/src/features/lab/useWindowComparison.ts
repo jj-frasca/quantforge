@@ -7,6 +7,6 @@ import { requestWindowComparison } from '../../services/lab'
 export function useWindowComparison() {
   return useQuery({
     queryKey: ['window-comparison'],
-    queryFn: requestWindowComparison,
+    queryFn: ({ signal }) => requestWindowComparison(signal),
   })
 }

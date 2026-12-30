@@ -1,8 +1,11 @@
 """One line for every pre-registered idea, kept or rejected, built from the saved results."""
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel
 
 from app.research.lab.industry_batch import SCREEN_ALPHA, can_lead
 
@@ -25,6 +28,33 @@ class Line:
     screen_p: float
     confirm_p: float | None
     outcome: str
+
+
+Verdict = Literal["rejected", "supported", "lead", "waiting", "disputed", "quarantined"]
+
+
+class LedgerIdea(BaseModel):
+    """One idea as the dashboard shows it. A withheld p-value is null."""
+
+    name: str
+    reason: str
+    settings: int
+    screen_p: float | None
+    later_p: float | None
+    outcome: str
+    verdict: Verdict
+
+
+class LedgerBatch(BaseModel):
+    title: str
+    protocol: str
+    ideas: list[LedgerIdea]
+
+
+class Ledger(BaseModel):
+    ideas: int
+    settings: int
+    batches: list[LedgerBatch]
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
@@ -148,3 +178,61 @@ def render(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> s
             "| 1 | withheld | withheld | Quarantined |",
         ]
     return "\n".join([*parts, *tables]) + "\n"
+
+
+def _verdict(batch: Batch, outcome: str) -> Verdict:
+    if batch.dispute:
+        return "disputed"
+    if outcome.startswith("Waiting"):
+        return "waiting"
+    if outcome.startswith("**Lead**"):
+        return "lead"
+    return "supported" if outcome.startswith("**Supported") else "rejected"
+
+
+def _plain(text: str) -> str:
+    """Markdown bold and links as plain text."""
+    return re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("**", "")
+
+
+def ledger(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> Ledger:
+    """The same lines as `render`, for the dashboard (ADR-589)."""
+    out = [
+        LedgerBatch(
+            title=batch.title,
+            protocol=batch.protocol.rsplit("/", 1)[-1].removesuffix(".md"),
+            ideas=[
+                LedgerIdea(
+                    name=row.idea.replace("_", " "),
+                    reason=row.reason,
+                    settings=row.settings,
+                    screen_p=None if batch.dispute else row.screen_p,
+                    later_p=row.confirm_p,
+                    outcome=_plain(row.outcome),
+                    verdict=_verdict(batch, row.outcome),
+                )
+                for row in lines(batch)
+            ],
+        )
+        for batch in batches
+    ]
+    if include_rate_attempt:
+        out.append(
+            LedgerBatch(
+                title="Short-rate sensitivity",
+                protocol="ADR-518-industry-short-rate-sensitivity",
+                ideas=[
+                    LedgerIdea(
+                        name="rate sensitivity",
+                        reason="Industries may pass funding changes through with a delay.",
+                        settings=1,
+                        screen_p=None,
+                        later_p=None,
+                        outcome="Quarantined",
+                        verdict="quarantined",
+                    )
+                ],
+            )
+        )
+    ideas = [idea for batch in out for idea in batch.ideas]
+    return Ledger(ideas=len(ideas), settings=sum(i.settings for i in ideas), batches=out)

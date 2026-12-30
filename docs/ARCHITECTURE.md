@@ -1496,6 +1496,13 @@ highest entry price that earns a required return. Dossiers live in `docs/equity/
 only: no signal, order, trial count or paper book reads them, and none may cover a name in a sealed
 cohort roster.
 
+**Pre-registered ideas and their ledger (ADR-499 onward, ADR-589, 2026-12-30).** Investment ideas are fixed in an ADR and tested
+once. `scripts/idea_ledger.py` turns the saved results into `docs/findings/IDEA-LEDGER.md` and `idea-ledger.json`. The
+dashboard's **Ideas tested** page shows the JSON through `GET /api/v1/idea-ledger`. After a new idea, run the script; a test fails until both files match.
+
+**The API keeps the pools in memory (ADR-590, 2026-12-30).** The research pool is 336 MB and takes about 45 seconds to read and check. The
+read-only endpoints share one copy and read a file again only when it changes. Hunts and reports still read the files.
+
 **Unpublished newest close (ADR-468, 2026-12-16).** Yahoo can serve the newest session without a
 close for hours, which rejected whole symbols and emptied a discovery run. Discovery and the
 cross-sectional hunt now drop only that row. One-shot evaluations first wait for

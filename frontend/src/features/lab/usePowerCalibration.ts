@@ -7,6 +7,6 @@ import { requestPowerCalibration } from '../../services/lab'
 export function usePowerCalibration() {
   return useQuery({
     queryKey: ['power-calibration'],
-    queryFn: requestPowerCalibration,
+    queryFn: ({ signal }) => requestPowerCalibration(signal),
   })
 }

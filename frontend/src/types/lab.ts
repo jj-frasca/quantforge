@@ -564,3 +564,38 @@ export const powerSweepSchema = z.object({
 })
 
 export type PowerSweep = z.infer<typeof powerSweepSchema>
+
+// Idea ledger (ADR-589, backend/app/api/v1/idea_ledger.py): every idea fixed in advance and what
+// happened to it. A null p-value is withheld or was never computed; `outcome` says which.
+export const ideaVerdictSchema = z.enum([
+  'rejected',
+  'supported',
+  'lead',
+  'waiting',
+  'disputed',
+  'quarantined',
+])
+
+export type IdeaVerdict = z.infer<typeof ideaVerdictSchema>
+
+export const ledgerIdeaSchema = z.object({
+  name: z.string(),
+  reason: z.string(),
+  settings: z.number().int().positive(),
+  screen_p: z.number().nullable(),
+  later_p: z.number().nullable(),
+  outcome: z.string(),
+  verdict: ideaVerdictSchema,
+})
+
+export type LedgerIdea = z.infer<typeof ledgerIdeaSchema>
+
+export const ideaLedgerSchema = z.object({
+  ideas: z.number().int().nonnegative(),
+  settings: z.number().int().nonnegative(),
+  batches: z.array(
+    z.object({ title: z.string(), protocol: z.string(), ideas: z.array(ledgerIdeaSchema) }),
+  ),
+})
+
+export type IdeaLedger = z.infer<typeof ideaLedgerSchema>

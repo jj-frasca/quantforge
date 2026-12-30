@@ -86,6 +86,12 @@ test('switches to the Discoveries page from the nav', async () => {
   expect(screen.getByLabelText('graduates section')).toBeInTheDocument()
 })
 
+test('switches to the idea ledger from the nav', async () => {
+  renderWithClient(<App />)
+  await userEvent.click(screen.getByRole('button', { name: 'Ideas tested' }))
+  expect(await screen.findByRole('heading', { name: 'Ideas tested' })).toBeInTheDocument()
+})
+
 test('switches to About and renders the static page', async () => {
   renderWithClient(<App />)
   await userEvent.click(screen.getByRole('button', { name: 'About' }))
