@@ -72,6 +72,14 @@ miss or put in the wrong quarter (Costco 2023, LyondellBasell 2022, S&P Global 2
 quarters that the tags fill wrongly (VeriSign 2011-12, Arch Capital 2024-25, Frontier 2017). Every entry
 links to its filing on sec.gov.
 
+## Known fault, not repaired yet
+
+**A dividend can be on the wrong share basis when a report was filed around a split.** `build_dividends.py` dates each split on the first day of
+the month in which its price step closes, not on the day it took effect. A report filed earlier in that month than the real split is then left on the old basis: with a
+4-for-1 split, four times too high. If a step spans several months, a report can also be divided when it should not be. An outside reviewer found this on 2026-12-30, and an
+invented example confirmed it. How many of the 108 split steps are touched has not been counted. The returns of ADR-479 use these dividends. Do not use either table until the splits
+carry their real dates and both tables are rebuilt.
+
 ## Files
 
 | File | Content |
