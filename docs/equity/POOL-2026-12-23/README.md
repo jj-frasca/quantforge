@@ -104,6 +104,16 @@ I checked this page against the September report and every later filing on 2026-
 
 **A new sign that the base case is broken:** Hayward's report in February 2027 shows less than 33 % of sales going to Pool.
 
+## Third check: its February forecasts
+
+On 2026-12-30 I compared each February's profit forecast since 2015 with the result ([FINDING-626](../../findings/FINDING-626-pool-falls-short-of-its-february-forecasts.md)).
+
+- **It fell below its range in 2019, 2023, 2024 and 2025,** every year since 2019 outside the home-pool boom of 2020 to 2022. The median miss without the boom is −2.5 %.
+- **This year's range was kept in October,** at $10.85 to $11.15 a share without $0.21 for the change of chief executive and a small tax effect.
+- **To check in February:** the base case needs about $11.3 a share in its first year. The low end of the 2027 range should reach that, not only the middle.
+
+No input and no view changes.
+
 ## Sources
 
 SEC EDGAR, CIK 945841 (`facts.json` holds annual figures with accession numbers):
