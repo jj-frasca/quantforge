@@ -11,9 +11,25 @@ from app.data.models.price_bar import PriceBar
 from app.data.sources.alpaca import AlpacaDataAdapter
 
 _BARS = [
-    {"t": "2024-01-02T05:00:00Z", "o": 100.0, "h": 102.0, "l": 99.0, "c": 101.0, "v": 1000},
-    {"t": "2024-01-03T05:00:00Z", "o": 101.0, "h": 103.5, "l": 100.5, "c": 102.5, "v": 1200},
-    {"t": "2024-01-04T05:00:00Z", "o": 102.5, "h": 104.0, "l": 101.0, "c": 103.0, "v": 900},
+    {
+        "t": "2024-01-02T05:00:00Z",
+        "o": 100.0,
+        "h": 102.0,
+        "l": 99.0,
+        "c": 101.0,
+        "v": 1000,
+        "n": 10,
+    },
+    {
+        "t": "2024-01-03T05:00:00Z",
+        "o": 101.0,
+        "h": 103.5,
+        "l": 100.5,
+        "c": 102.5,
+        "v": 1200,
+        "n": 15,
+    },
+    {"t": "2024-01-04T05:00:00Z", "o": 102.5, "h": 104.0, "l": 101.0, "c": 103.0, "v": 900, "n": 9},
 ]
 
 
@@ -48,7 +64,15 @@ def test_fetch_price_bars_excludes_a_bar_at_or_after_the_exclusive_end() -> None
     # OWN output still honors the documented contract regardless of what the vendor returns.
     bars_including_end_boundary = [
         *_BARS,
-        {"t": "2024-02-01T05:00:00Z", "o": 103.0, "h": 105.0, "l": 102.0, "c": 104.0, "v": 800},
+        {
+            "t": "2024-02-01T05:00:00Z",
+            "o": 103.0,
+            "h": 105.0,
+            "l": 102.0,
+            "c": 104.0,
+            "v": 800,
+            "n": 8,
+        },
     ]
     adapter = AlpacaDataAdapter("key", "secret", fetcher=_fetcher(bars_including_end_boundary))
     bars = adapter.fetch_price_bars(
@@ -84,7 +108,7 @@ def test_a_malformed_vendor_payload_is_not_double_wrapped() -> None:
     # it propagates as-is rather than getting wrapped a second time into OSError.
     def _missing_field(symbol: str, start: datetime, end: datetime) -> list[dict]:
         return [
-            {"t": "2024-01-02T05:00:00Z", "o": 100.0, "h": 101.0, "l": 99.0, "v": 1000}
+            {"t": "2024-01-02T05:00:00Z", "o": 100.0, "h": 101.0, "l": 99.0, "v": 1000, "n": 10}
         ]  # no "c"
 
     adapter = AlpacaDataAdapter("key", "secret", fetcher=_missing_field)
@@ -113,6 +137,49 @@ def test_empty_result_is_empty_list() -> None:
         )
         == []
     )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("t", "2024-01-02T05:00:00"),
+        ("t", "2026-12-30T00:00:00-04:60"),
+        ("t", "2026-12-30T06:00:00+00:60"),
+        ("t", "2026-12-30T00:00:00-04:00"),
+        ("t", "2026-06-01T05:00:00Z"),
+        ("t", "2024-01-02T05:00:00.000000001Z"),
+        ("n", 0),
+        ("n", -1),
+        ("n", True),
+        ("n", 2.5),
+        ("n", None),
+        ("v", 0),
+        ("v", -1),
+        ("v", True),
+        ("v", 1.5),
+        ("v", "100"),
+        ("o", True),
+        ("c", float("nan")),
+        ("l", 103),
+        ("h", 98),
+    ],
+)
+def test_invalid_vendor_daily_bar_is_never_normalized(field: str, value: object) -> None:
+    rows = [*_BARS[:-1], {**_BARS[-1], field: value}]
+    adapter = AlpacaDataAdapter("fixture", "fixture", fetcher=_fetcher(rows))
+    with pytest.raises(ValueError):
+        adapter.fetch_price_bars(
+            "LAAA", datetime(2024, 1, 1, tzinfo=UTC), datetime(2024, 2, 1, tzinfo=UTC)
+        )
+
+
+def test_missing_trade_count_is_not_implicitly_positive() -> None:
+    row = {k: v for k, v in _BARS[0].items() if k != "n"}
+    adapter = AlpacaDataAdapter("fixture", "fixture", fetcher=_fetcher([row]))
+    with pytest.raises(KeyError):
+        adapter.fetch_price_bars(
+            "LAAA", datetime(2024, 1, 1, tzinfo=UTC), datetime(2024, 2, 1, tzinfo=UTC)
+        )
 
 
 @pytest.mark.live

@@ -8,9 +8,8 @@ position on fresh daily bars (scored ONLY on data after its freeze), and EXIT an
 losers cut — automatically. Portfolio persists in-repo. Local-only (live network); never in CI.
 """
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from app.config import get_settings
 from app.dependencies import build_data_adapter
@@ -18,6 +17,13 @@ from app.research.dataset import ResearchDataset, current_git_revision, fetch_re
 from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.history import RECENT_HISTORY_START
 from app.research.lab.paper import JsonFilePaperPortfolio
+from app.research.lab.paper_close import (
+    identities,
+    require_bars,
+    require_book,
+    session,
+    starting_book,
+)
 from app.research.lab.portfolio_manager import deflation_cohorts, manage_portfolio
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -31,41 +37,69 @@ def _fmt(value: float | None) -> str:
 
 def main() -> None:
     now = datetime.now(UTC)
-    if now.utcoffset() is None:
-        raise ValueError("paper accrual requires an aware clock")
-    # Launch buffer after regular close, including on early-close days. Provider bar
-    # finality and session provenance require separate evidence.
-    if now.astimezone(ZoneInfo("America/New_York")).time() < time(16, 15):
-        print("Skipped paper accrual before 16:15 America/New_York.")
+    label = session(now)
+    if label is None:
+        print("Skipped paper accrual before 16:15 America/New_York or on a non-session.")
         return
 
+    held = starting_book(PORTFOLIO, now)
+    if any(
+        (p.score is not None and p.score.as_of >= label) or (p.closed_at and p.closed_at >= label)
+        for p in held
+    ):
+        require_book(held, label, now, requested_start=RECENT_HISTORY_START, first_bars=None)
+        print("No new paper session. Existing publication remains unchanged.")
+        return
+    prior: dict[str, datetime] = {}
+    for p in held:
+        if p.status == "open":
+            # Preserve the history of unscored rows too. Share the earliest anchor
+            # across distinct strategies for a symbol.
+            anchor = min(p.score.as_of, p.frozen_at) if p.score else p.frozen_at
+            prior[p.symbol] = min(prior.get(p.symbol, label), anchor)
     pool = PartitionedExperimentStore(POOL)
-    portfolio = JsonFilePaperPortfolio(PORTFOLIO)
     adapter = build_data_adapter(get_settings())
+    if adapter.source != "alpaca":
+        raise ValueError("Configured Alpaca data is required for the paper book")
     git_commit_hash = current_git_revision()
+    first_bars: dict[str, datetime] = {}
 
     def frame_provider(symbol: str) -> ResearchDataset:
-        return fetch_research_dataset(
+        data = fetch_research_dataset(
             adapter,
             symbol,
             RECENT_HISTORY_START,
             now,
             git_commit_hash=git_commit_hash,
         )
+        first = require_bars(data, label, prior.get(symbol))
+        # Every fetch for a shared symbol must cover the longest required history.
+        first_bars[symbol] = max(first_bars.get(symbol, first), first)
+        return data
 
     experiments = pool.all()
     graduates = [e for e in experiments if e.graduate is not None]
-    before = {p.symbol for p in portfolio.positions()}
+    before = {p.symbol for p in held}
     # ADR-033: the universe a graduate was selected from IS the deflation denominator.
     universe_n_symbols = len({e.symbol for e in experiments})
     updated = manage_portfolio(
-        portfolio.positions(),
+        held,
         graduates,
         frame_provider,
         now=now,
         universe_n_symbols=universe_n_symbols,
     )
-    portfolio.save(updated)
+    finished = datetime.now(UTC)
+    if session(finished) != label:
+        raise ValueError("Paper accrual crossed the session boundary")
+    require_book(
+        updated, label, finished, requested_start=RECENT_HISTORY_START, first_bars=first_bars
+    )
+    if not identities(held, now) <= identities(updated, finished):
+        raise ValueError("Accrual dropped existing paper rows")
+    if starting_book(PORTFOLIO, finished) != held:
+        raise ValueError("Paper book changed during accrual")
+    JsonFilePaperPortfolio(PORTFOLIO).save(updated)
 
     for position in updated:
         if position.symbol not in before:

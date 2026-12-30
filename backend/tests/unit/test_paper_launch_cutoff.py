@@ -20,6 +20,13 @@ from scripts import paper
         ("2026-12-11T01:30:00Z", True),  # Scheduled winter launch.
         ("2026-06-11T01:30:00Z", True),  # Scheduled summer launch.
         ("2026-12-11T05:00:00Z", False),  # Delayed into the next local morning.
+        ("2026-12-31T04:59:00Z", True),  # Delayed within the intended evening.
+        ("2026-12-30T08:17:00Z", False),  # Actual delayed launch, before the local open.
+        ("2026-12-25T22:00:00Z", False),
+        ("2026-12-26T22:00:00Z", False),
+        ("2026-07-03T22:00:00Z", False),  # Observed holiday.
+        ("2027-03-26T21:00:00Z", False),  # Good Friday.
+        ("2027-12-31T22:00:00Z", True),  # Saturday New Year.
         ("naive", False),
         ("clock failure", False),
     ],
@@ -37,7 +44,11 @@ def test_paper_launch(instant: str, allowed: bool, capsys: pytest.CaptureFixture
             "manage_portfolio",
         )
         calls = {name: stack.enter_context(patch.object(paper, name)) for name in names}
+        stack.enter_context(patch.object(paper, "starting_book", return_value=[]))
+        stack.enter_context(patch.object(paper, "identities", return_value=set()))
         calls["manage_portfolio"].return_value = []
+        calls["build_data_adapter"].return_value.source = "alpaca"
+        stack.enter_context(patch.object(paper, "require_book"))
         if instant == "clock failure":
             clock.now.side_effect = OSError("synthetic clock unavailable")
             with pytest.raises(OSError, match="synthetic clock unavailable"):
