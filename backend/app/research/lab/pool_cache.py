@@ -1,17 +1,48 @@
-"""One in-memory copy of the research pool for the read-only API (ADR-590)."""
+"""One in-memory copy of the research pool for the read-only API (ADR-590, ADR-592)."""
 
+from collections.abc import Callable
 from pathlib import Path
 from threading import Lock
 
 from app.research.lab.experiment import Experiment, JsonFileExperimentStore
 
-Stamp = tuple[int, int, int]
+Stamp = tuple[int, int, int, int, int] | None
+ATTEMPTS = 3
+
+
+class PoolChangingError(RuntimeError):
+    """The pool was written during every attempt to read it."""
 
 
 def stamp(path: Path) -> Stamp:
-    """Changes whenever the file is rewritten or replaced."""
-    stat = path.stat()
-    return stat.st_mtime_ns, stat.st_size, stat.st_ino
+    """Changes whenever the file is rewritten or replaced; None when there is no file.
+
+    The modified time can be set back by any program, the change time (ctime) cannot.
+    """
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+def read_stable[S, T](stamps: Callable[[], S], read: Callable[[S], T]) -> tuple[S, T]:
+    """What `read` gives while `stamps` stays the same, so a value never belongs to other files."""
+    for _ in range(ATTEMPTS):
+        before = stamps()
+        try:
+            value = read(before)
+        except Exception:
+            if stamps() == before:
+                raise
+            continue
+        if stamps() == before:
+            return before, value
+    raise PoolChangingError(f"the pool changed during each of {ATTEMPTS} reads")
+
+
+def _load(path: Path) -> tuple[Stamp, list[Experiment]]:
+    return read_stable(lambda: stamp(path), lambda _: JsonFileExperimentStore(path).all())
 
 
 class PoolCache:
@@ -27,15 +58,19 @@ class PoolCache:
         with self._lock:
             if directory != self._directory:
                 self._directory, self._files = directory, {}
-            current = {}
-            for path in sorted(directory.glob("*.json")):
-                now = stamp(path)
-                known = self._files.get(path)
-                if known is None or known[0] != now:
-                    known = (now, JsonFileExperimentStore(path).all())
-                current[path] = known
-            self._files = current
-            return [experiment for _, experiments in current.values() for experiment in experiments]
+            _, experiments = read_stable(
+                lambda: {path: stamp(path) for path in sorted(directory.glob("*.json"))},
+                self._read,
+            )
+            return experiments
+
+    def _read(self, stamps: dict[Path, Stamp]) -> list[Experiment]:
+        self._files = {p: known for p, known in self._files.items() if stamps.get(p) == known[0]}
+        for path in stamps:
+            if path not in self._files:
+                self._files[path] = _load(path)
+        return [experiment for path in stamps for experiment in self._files[path][1]]
 
 
 POOL = PoolCache()
+"""The API's copy of the pool equals the files, and is read once (ADR-590)."""

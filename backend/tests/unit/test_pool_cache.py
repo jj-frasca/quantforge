@@ -1,5 +1,6 @@
 """The API's copy of the pool equals the files, and is read once (ADR-590)."""
 
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from app.research.lab.experiment import (
     PartitionedExperimentStore,
 )
 from app.research.lab.gate import GateConfig
-from app.research.lab.pool_cache import PoolCache
+from app.research.lab.pool_cache import PoolCache, PoolChangingError
 
 
 def _experiment(symbol: str) -> Experiment:
@@ -91,3 +92,79 @@ def test_a_broken_file_fails_every_time(pool: Path) -> None:
     for _ in range(2):
         with pytest.raises(ValueError, match="Experiment"):
             cache.all(pool)
+
+
+def _rewrite_and_hide(path: Path, old: str, new: str) -> None:
+    """Same file, same size and the old modified time (Dot's counterexample, ADR-592)."""
+    text, before = path.read_text(), path.stat()
+    assert old in text and len(old) == len(new)
+    path.write_text(text.replace(old, new))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    after = path.stat()
+    assert (after.st_mtime_ns, after.st_size, after.st_ino) == (
+        before.st_mtime_ns,
+        before.st_size,
+        before.st_ino,
+    )
+
+
+def test_a_rewrite_that_restores_the_modified_time_is_noticed(pool: Path) -> None:
+    cache = PoolCache()
+    cache.all(pool)
+    _rewrite_and_hide(pool / "MSFT.json", '"sma"', '"ema"')
+    assert cache.all(pool) == PartitionedExperimentStore(pool).all()
+    assert cache.all(pool)[1].strategy_names == ["ema"]
+
+
+def _write_during_read(monkeypatch: pytest.MonkeyPatch, pool: Path, times: int) -> list[int]:
+    """Replace MSFT's file just after each of the first `times` reads of it."""
+    done: list[int] = []
+
+    class Racing(JsonFileExperimentStore):
+        def all(self) -> list[Experiment]:
+            found = super().all()
+            if self._path.name == "MSFT.json" and len(done) < times:
+                done.append(1)
+                new = pool / "new"
+                new.write_text(self._path.read_text().replace('"sma"', f'"new{len(done)}"'))
+                new.replace(self._path)
+            return found
+
+    monkeypatch.setattr(pool_cache, "JsonFileExperimentStore", Racing)
+    return done
+
+
+def test_a_file_replaced_while_it_is_read_is_read_again(
+    pool: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    done = _write_during_read(monkeypatch, pool, times=1)
+    found = PoolCache().all(pool)
+    assert done and found[1].strategy_names == ["new1"]
+
+
+def test_a_file_that_never_settles_is_refused(pool: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_during_read(monkeypatch, pool, times=99)
+    with pytest.raises(PoolChangingError):
+        PoolCache().all(pool)
+
+
+def test_a_half_written_file_is_read_again(pool: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = pool / "MSFT.json"
+    whole = path.read_text()
+    path.write_text(whole[:20])
+
+    class Finishing(JsonFileExperimentStore):
+        def all(self) -> list[Experiment]:
+            try:
+                return super().all()
+            finally:
+                if self._path.read_text() != whole and self._path.name == "MSFT.json":
+                    self._path.write_text(whole)
+
+    monkeypatch.setattr(pool_cache, "JsonFileExperimentStore", Finishing)
+    assert [e.symbol for e in PoolCache().all(pool)] == ["AAPL", "MSFT"]
+
+
+def test_a_link_to_nothing_reads_as_the_store_reads_it(pool: Path) -> None:
+    (pool / "GONE.json").symlink_to(pool / "nowhere")
+    assert PoolCache().all(pool) == PartitionedExperimentStore(pool).all()
