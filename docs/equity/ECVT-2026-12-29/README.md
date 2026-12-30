@@ -17,7 +17,7 @@ Oil refineries use sulfuric acid to make a clean part of gasoline. Ecovyst takes
 | Capital spending | 59 | 56 | 70 | 52 | 73 |
 
 - **Most of the sales jump is dearer sulfur, passed on to customers.** The company expects this to add about $220M to 2026 sales. It adds almost nothing to profit. When sulfur gets cheaper, sales will fall again.
-- **The business itself did improve.** The company raised its 2026 forecast in November to between $208M and $212M of adjusted profit before interest, tax and depreciation.
+- **The business itself did improve.** The company raised its 2026 forecast in November to between $208M and $212M of adjusted profit before interest, tax and depreciation. Part of the increase is a plant overhaul that moved from the fourth quarter into early 2027. The company does not say how much. So 2026 looks better than a usual year, and early 2027 will look worse.
 - **Contracts protect it.** About 90 % of 2025 sales had prices that adjust each quarter. Most contracts have that, a minimum volume, or both. Ten customers bring in 61 % of sales.
 - **It sold its catalyst business** at the end of 2025 for about $560M, and used most of it to repay debt. In June 2026 it paid $183M for Calabrian, which makes sulfur dioxide for gold mines and water treatment.
 - **Capital spending is high.** The forecast for 2026 is $90M to $95M, partly for storage tanks and transport on the Gulf Coast. Managers plan six plant overhauls in 2027 and gave no forecast for that year.
@@ -71,6 +71,7 @@ They are in `inputs-refineries.json`.
 
 - **Owner earnings are about $78M a year now, my estimate.** This is what the business earns before interest. I start from $210M of adjusted profit and add $11M for the half year before Calabrian belonged to it. I take off $11M of pay in shares, $10M for costs that the company leaves out each year, $92M of capital spending and about $28M of tax.
 - **The same sum from reported cash gives about $64M in 2025**, or 8.8 % of sales. The margin looks lower now mainly because dear sulfur inflates sales. Without the $220M, it would be about 8.7 %.
+- **Cash is still thin this year.** In the first nine months, operations brought in $76.5M and $72.7M went into plants, so $3.8M was left. The company's adjusted figure is $32.4M, because it leaves out cash tied to its debt, the purchase and the sale. My $78M therefore needs a better year than 2026 has been so far.
 - **Tax in the profit statement is higher than the cash tax of the continuing business.** I use the full rate.
 - **Sales of $1,115M** are the middle of the company's forecast plus about $54M for Calabrian's first half.
 - **Taken off the cash, base $20M:** severance, joining Calabrian and some to spare.
