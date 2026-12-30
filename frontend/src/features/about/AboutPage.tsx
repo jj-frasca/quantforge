@@ -54,12 +54,41 @@ export function AboutPage() {
             </dd>
           </div>
           <div>
+            <dt>Compare Configs</dt>
+            <dd>
+              Run several strategies and settings over the same bars and see their
+              results side by side. One click sends a configuration to the validation page.
+            </dd>
+          </div>
+          <div>
             <dt>Validation Report</dt>
             <dd>
               Same strategy + range, but the engine runs an auto-generated parameter grid
               and applies the full statistical suite — PBO, Deflated Sharpe, walk-forward,
               purged CV, parameter stability. Returns a verdict plus a plain-English
               interpretation of each headline metric.
+            </dd>
+          </div>
+          <div>
+            <dt>Live</dt>
+            <dd>
+              What the automatic search has tried, how often it is fooled by data with no
+              edge, and how the paper positions have done since they were frozen.
+            </dd>
+          </div>
+          <div>
+            <dt>Discoveries</dt>
+            <dd>
+              The strategies that passed the tests for one symbol, and the search across many
+              symbols. Passing for one symbol is not enough: with this many tries, some pass
+              by luck. The pages show the current counts, including how many survive that check.
+            </dd>
+          </div>
+          <div>
+            <dt>Ideas tested</dt>
+            <dd>
+              Every investment idea tested so far with its result. Most of them failed, and
+              they are listed too.
             </dd>
           </div>
         </dl>

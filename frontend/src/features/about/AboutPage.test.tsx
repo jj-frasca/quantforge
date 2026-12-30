@@ -117,3 +117,21 @@ test('keeps paper-only scope explicit without stale check counts or fixed null c
     'https://github.com/jj-frasca/quantforge/blob/master/docs/adr/ADR-001-monorepo-and-scope.md',
   )
 })
+
+test('describes every other page and points to current counts', async () => {
+  renderWithClient(<AboutPage />)
+
+  const capabilities = screen.getByRole('region', { name: 'what you can do' })
+  for (const page of [
+    'Data Explorer',
+    'Backtest Results',
+    'Compare Configs',
+    'Validation Report',
+    'Live',
+    'Discoveries',
+    'Ideas tested',
+  ]) {
+    expect(within(capabilities).getByText(page, { selector: 'dt' })).toBeInTheDocument()
+  }
+  expect(within(capabilities).getByText(/the pages show the current counts/i)).toBeInTheDocument()
+})
