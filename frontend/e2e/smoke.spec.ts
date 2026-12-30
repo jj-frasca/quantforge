@@ -54,3 +54,15 @@ test('every page mounts with no console/page errors', async ({ page }) => {
 
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+test('no page is wider than a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/')
+  for (const { nav, heading } of PAGES) {
+    await page.getByRole('button', { name: nav, exact: true }).click()
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    expect(width, nav).toBeLessThanOrEqual(390)
+  }
+})

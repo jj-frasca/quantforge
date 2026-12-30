@@ -1,8 +1,12 @@
+import { useState } from 'react'
+
 import type { LeaderboardRow } from '../../types/lab'
 
 interface Props {
   rows: LeaderboardRow[]
 }
+
+const FIRST = 25
 
 const fmtSharpe = (value: number | null | undefined): string =>
   value === null || value === undefined ? '—' : value.toFixed(2)
@@ -17,6 +21,7 @@ function deflationLabel(row: LeaderboardRow): string {
 }
 
 export function LeaderboardTable({ rows }: Props) {
+  const [showAll, setShowAll] = useState(false)
   if (rows.length === 0) {
     return (
       <section aria-label="leaderboard" className="leaderboard empty">
@@ -30,7 +35,7 @@ export function LeaderboardTable({ rows }: Props) {
   return (
     <section aria-label="leaderboard" className="leaderboard">
       <p className="summary">
-        {rows.length} strateg{rows.length === 1 ? 'y' : 'ies'} tested ·{' '}
+        The best strategy found for each of {rows.length} symbol{rows.length === 1 ? '' : 's'} ·{' '}
         {nGraduates} graduate{nGraduates === 1 ? '' : 's'}
       </p>
       <div className="table-scroll">
@@ -46,7 +51,7 @@ export function LeaderboardTable({ rows }: Props) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {(showAll ? rows : rows.slice(0, FIRST)).map((row) => (
               <tr
                 key={`${row.symbol}-${row.strategy_name}`}
                 className={row.graduated ? 'graduated' : undefined}
@@ -66,6 +71,16 @@ export function LeaderboardTable({ rows }: Props) {
           </tbody>
         </table>
       </div>
+      {rows.length > FIRST && (
+        <button
+          type="button"
+          className="show-more"
+          aria-expanded={showAll}
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? `Show the first ${FIRST}` : `Show all ${rows.length} symbols`}
+        </button>
+      )}
     </section>
   )
 }

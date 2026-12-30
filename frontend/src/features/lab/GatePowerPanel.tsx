@@ -54,7 +54,7 @@ export function GatePowerPanel({ sweeps }: { sweeps: PowerSweep[] }) {
       <h3>Measured detection rate</h3>
       {sweeps.map((sweep, sweepIndex) => (
         <div key={`${sweep.edge}-${sweepIndex}`} className="table-scroll">
-        <table>
+        <table className="lab-table">
           <caption>
             {process(sweep.edge)} — a planted edge of measured strength, searched over{' '}
             {sweep.n_bars.toLocaleString('en-US')} recorded bars

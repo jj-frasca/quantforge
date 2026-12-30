@@ -24,7 +24,7 @@ export function GateCalibrationPanel({ calibrations }: { calibrations: NullCalib
     <section aria-label="gate calibration" className="deflation-headline">
       <h3>Measured false-graduation rate</h3>
       <div className="table-scroll">
-      <table>
+      <table className="lab-table">
         <caption>
           Recorded search and gate, run over synthetic symbols with no edge by construction
         </caption>

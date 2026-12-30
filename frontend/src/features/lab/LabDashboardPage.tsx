@@ -5,7 +5,7 @@ import { GatePowerPanel } from './GatePowerPanel'
 import { LeaderboardTable } from './LeaderboardTable'
 import { NullComparisonPanel } from './NullComparisonPanel'
 import { PaperPortfolioTable } from './PaperPortfolioTable'
-import { PositionEquityCurve } from './PositionEquityCurve'
+import { PositionCurves } from './PositionCurves'
 import { WindowComparisonPanel } from './WindowComparisonPanel'
 import { useLeaderboard } from './useLeaderboard'
 import { useNullCalibration } from './useNullCalibration'
@@ -61,14 +61,7 @@ export function LabDashboardPage() {
           <>
             <PaperPortfolioTable positions={portfolio.data} />
             <ForwardComparisonChart positions={portfolio.data} />
-            <div className="equity-curves">
-              {portfolio.data.map((position) => (
-                <PositionEquityCurve
-                  key={`${position.symbol}-${position.strategy_name}`}
-                  position={position}
-                />
-              ))}
-            </div>
+            <PositionCurves positions={portfolio.data} />
           </>
         )}
       </section>

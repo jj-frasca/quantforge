@@ -39,29 +39,31 @@ export function DeflationHeadline({ report }: { report: PoolReport }) {
         </p>
       )}
       {report.near_misses.length > 0 && (
-        <table>
-          <caption>Closest to the bar — each against its own threshold</caption>
-          <thead>
-            <tr>
-              <th scope="col">Symbol</th>
-              <th scope="col">Strategy</th>
-              <th scope="col">Holdout Sharpe</th>
-              <th scope="col">Bar</th>
-              <th scope="col">Holdout years</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.near_misses.map((miss) => (
-              <tr key={`${miss.symbol}-${miss.strategy_name}`}>
-                <td>{miss.symbol}</td>
-                <td>{miss.strategy_name}</td>
-                <td>{miss.holdout_sharpe.toFixed(2)}</td>
-                <td>{miss.bar.toFixed(2)}</td>
-                <td>{miss.holdout_years.toFixed(1)}</td>
+        <div className="table-scroll">
+          <table className="lab-table">
+            <caption>Closest to the bar — each against its own threshold</caption>
+            <thead>
+              <tr>
+                <th scope="col">Symbol</th>
+                <th scope="col">Strategy</th>
+                <th scope="col">Holdout Sharpe</th>
+                <th scope="col">Bar</th>
+                <th scope="col">Holdout years</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {report.near_misses.map((miss) => (
+                <tr key={`${miss.symbol}-${miss.strategy_name}`}>
+                  <td>{miss.symbol}</td>
+                  <td>{miss.strategy_name}</td>
+                  <td>{miss.holdout_sharpe.toFixed(2)}</td>
+                  <td>{miss.bar.toFixed(2)}</td>
+                  <td>{miss.holdout_years.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

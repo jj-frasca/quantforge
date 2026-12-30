@@ -1,4 +1,5 @@
 import { screen, waitForElementToBeRemoved } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
 import { server } from '../../test/server'
@@ -56,6 +57,22 @@ test('renders the leaderboard and paper portfolio from the endpoints', async () 
   expect(screen.getByText(/1 of 1 position beating buy-and-hold/i)).toBeInTheDocument()
   // The real forward equity curve renders once ≥2 forward bars have accrued (ADR-023).
   expect(screen.getByLabelText('equity curve CRM')).toBeInTheDocument()
+})
+
+test('draws open positions at once and closed ones on request', async () => {
+  const closed = { ...positions[0], symbol: 'LOW', status: 'closed', closed_at: '2026-07-08T00:00:00Z' }
+  server.use(
+    http.get('/api/v1/leaderboard', () => HttpResponse.json(leaderboardRows)),
+    http.get('/api/v1/paper-portfolio', () => HttpResponse.json([closed, ...positions])),
+  )
+  renderWithClient(<LabDashboardPage />)
+
+  expect(await screen.findByLabelText('equity curve CRM')).toBeInTheDocument()
+  expect(screen.queryByLabelText('equity curve LOW')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Show the curves of 1 closed position' }))
+  expect(screen.getByLabelText('equity curve LOW')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Hide the curves of 1 closed position' }))
+  expect(screen.queryByLabelText('equity curve LOW')).not.toBeInTheDocument()
 })
 
 test('renders empty states when both endpoints return no data', async () => {
