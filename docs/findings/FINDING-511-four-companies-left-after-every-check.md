@@ -8,6 +8,8 @@
 **Answer: of 412 companies, four are left: H&R Block, First American, Grand Canyon Education and Progress Software. H&R Block has the
 most room for error. None is a buy yet,** because each has an open question that its next results can settle.
 
+**Added 2026-12-30:** [FINDING-623](FINDING-623-how-much-room-the-four-leaders-have.md) measures how much room each one has. H&R Block stays first. First American depends on its margin more than this page says.
+
 ## How 15 became 4
 
 FINDING-437 left 15 companies that look cheap even when history sets growth and margin. I applied the later checks in turn.
