@@ -26,7 +26,7 @@ These are not simultaneous intervals or market-power bounds.
 
 For zero/200 the unrounded two-sided upper endpoint is 1.827534035513624%.
 It must not be confused with the 1.4867039% one-sided 95% bound used for the
-separate Student-t5 Type-I control in [FINDING-163](FINDING-163-v10-student-t5-null-cohort.md).
+separate Student-t5 Type-I control in [FINDING-163](FINDING-163-v10-fixed-student-t5-null-stress.md).
 Survival uses incumbent passage and strict holdout Sharpe greater than the
 ADR-018 bar at N=200 and each record's 1,480 holdout bars; the common bar is
 1.3432393159670402. It is not a further candidate-probability verdict.
