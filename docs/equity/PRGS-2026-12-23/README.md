@@ -77,7 +77,9 @@ still at least flat, and FY2027 guidance is consistent with revenue near $1.26B.
 - The FY2026 figures are unaudited estimates by management. The November balance sheet is not published, so the
   debt and cash are my estimates from August's figures and the Domo loan.
 - The breach case could cost far more or far less than I assume, and it matters most when the equity is thin.
-- The model keeps interest constant although cash would repay debt. That understates value by roughly $1 a share.
+- The model keeps interest constant. [The 30 December check](../../findings/FINDING-609-progress-debt-payments.md)
+  puts the earlier rough $1 estimate in context. Even assigning all interest to bank debt at a uniform rate,
+  annual repayments add about $0.85 per share at exit. The published cases give no credit for this.
 - The company was chosen because it scored well in the fundamentals pool outside the sealed cohorts and had
   just fallen. A fresh fall is not evidence of a bargain. Growth, margins and multiples are my judgement.
 - The price is a Yahoo close. The company pays no dividend, and the module models no buybacks.
