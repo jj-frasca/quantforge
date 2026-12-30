@@ -81,3 +81,42 @@ These dates and risk pools differ. The Treasury note also bears duration
 risk. A fund-specific estimate needs same-date holdings, spreads, modeled
 losses and collateral returns. This arithmetic leaves the Stone Ridge test
 and its embedded expenses untouched.
+
+## How much cash would the September 2022 reset take?
+
+**30 December 2026 · Funding check using the rounded figures above**
+
+The account can keep the same targets and still need to sell both holdings.
+The [score's changes count](../../backend/app/research/lab/bonds_on_top.py)
+compares successive target weights. The [fund rule](../../backend/app/research/lab/storms_on_top.py)
+sets every weight to one half. A zero count tells us nothing about dollars
+traded to restore those weights.
+
+Take opening wealth as 100%, split equally between shares and the fund,
+with the remaining share exposure supplied by futures. Assume distributions
+are reinvested, there is no spare cash and all trades settle together at
+month-end. Let c be that month's bill return plus 0.50% divided by 12.
+The published share return m was about −9.3% and the extra account return
+g about −6%. Since g is half the fund return less half the financing
+rate, the implied fund return is 2g + c.
+
+Closing wealth is about 84.70% of opening wealth. Each funded holding
+must end at 42.35% to start the next month at its target.
+
+| Holding | Before reset | Sale needed |
+| --- | ---: | ---: |
+| Shares | 45.35% | 3.00% |
+| Fund | 44.00% + c/2 | 1.65% + c/2 |
+| Combined | 89.35% + c/2 | 4.65% + c/2 |
+
+The proceeds offset the modeled futures cash loss of (c − m)/2. There is
+no second financing charge or additional investment loss in these sales.
+The registered calculation includes the fund's internal expenses and the
+financing allowance. It does not separately price these account trades.
+
+This is a close-to-close reconciliation using rounded inputs. It cannot
+establish actual sales, daily margin calls or the largest cash shortfall.
+Before treating the result as executable, match the times of futures
+settlements to available collateral and the payment dates of fund
+redemptions. A cash reserve would also change the exposure or financing.
+The original score and decision stand.
