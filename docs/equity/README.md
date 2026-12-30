@@ -476,7 +476,8 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Ecovyst](ECVT-2026-12-29/README.md) | 2026-12-29 | $9.73 | +4.7 % | $8 | Wait; steady acid recycler, but its chief executive and finance chief were both dismissed within three months; −16 % if refineries run less | February 2027 |
 | [Campbell's](CPB-2026-12-29/README.md) | 2026-12-29 | $21.18 | +4.2 % | $18 | Wait; soup holds up, snack profit has more than halved, and debt is larger than its market value; −14 % if snacks keep shrinking | March 2027 |
 
-The assumed index return is 8 % a year for all of them.
+The assumed index return is 8 % a year for all of them. That is one to two points more than today's payouts, growth and inflation
+point to, so "beats the index" on a page is a strict test. See [FINDING-606](../findings/FINDING-606-is-eight-percent-right-for-the-index.md).
 
 **Rules for the next one**
 - Write the assumptions and their reasons in `inputs.json` before running the script. Do not tune them
