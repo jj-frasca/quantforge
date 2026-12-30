@@ -91,3 +91,12 @@ Python 3.12's `sys.monitoring`.
 One run each. The covered lines were identical in all 216 measured files. The gate measures lines, not
 branches. Before turning on branch coverage, check that this core supports it on the Python version in
 use. To reverse, delete the `core` line.
+
+## Note of 2026-12-30: idle workers take over queued tests
+
+`make test` now uses `--dist worksteal`. Before, the last minutes of a run had one busy worker and 15 idle ones. It held tests that each start
+scripts, such as `test_cross_sectional_publish_step.py`. With `worksteal`, idle workers take tests from a busy worker's queue. No test is
+skipped and the isolation rule above is the same.
+
+One full run took 6 min 10 s. Five runs earlier that day took 9 min 6 s to 16 min 9 s, some of them beside another checkout's tests, so the
+gain is not measured exactly. Both ways passed the same 22,716 tests at the same coverage.
