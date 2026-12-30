@@ -102,6 +102,10 @@ page mixes two dates. Cash and debt are from June, while the share count is from
 normal seasons since 2014, by about 2.8 points in a typical one and 0.4 points in 2026 ([FINDING-512](../../findings/FINDING-512-hr-block-has-lost-ground-every-season.md)). Price rises more than covered it.
 At 2 % sales growth, with nothing else changed, the base case returns about 11.1 % a year. No input changed. In May 2027, a gap of 2.5 points or more would mean that 2026 was an exception.
 
+**Added 2026-12-30: price rises have cost clients, and still paid.** In ten seasons, one more point of price went with about 0.4 points fewer clients against the market. Charge and clients
+together grew 0.8 % a year over all ten, 2.8 % from 2023 to 2026, and about 4 % in the last two. So the 4 % here needs those two to repeat. Two points less margin would
+hurt more than three points less growth ([FINDING-612](../../findings/FINDING-612-hr-block-prices-and-clients.md)). No input changed.
+
 ## Sources
 
 SEC EDGAR, CIK 12659 (`facts.json` holds annual figures with accession numbers):
