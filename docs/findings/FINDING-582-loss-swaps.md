@@ -36,3 +36,41 @@
 I recalculated the averages, halves, worst starts and shares ahead with separate code that tracks each purchase in a list, and got the same figures.
 
 No other limits, rates or groupings will be tried on these files. This is not tax advice, and no order follows.
+
+## December 30 review of the final tax calculation
+
+**The 0.10 points describe the study's simplified tax model.** The
+[account](../../backend/app/research/lab/loss_swaps.py) pools all unused
+losses. At liquidation, `_final_tax` deducts the pool from long-term gains
+first. That can leave short-term gains taxed at 24% even when short-term
+losses would offset them.
+
+The [2025 Schedule D instructions](https://www.irs.gov/instructions/i1040sd)
+carry short and long losses separately to lines 6 and 14.
+[IRS Publication 550](https://www.irs.gov/publications/p550) combines
+short-term carryovers with other short-term gains and losses first.
+
+The existing [unit test](../../backend/tests/unit/test_loss_swaps.py)
+`test_carried_losses_reduce_the_tax_on_the_final_sale` illustrates the
+difference without market data. It sets trading and fund costs to zero
+and makes no monthly contributions. A February sale loses $10,000 on
+a January purchase. Assume the loss qualifies, with sufficient income
+and no other gains. After the first year's $3,000 deduction, the entire
+$7,000 carryover is short term. The following December the replacement
+has gained $45,000 and the April refund investment has gained $360.
+
+| Treatment at sale | Tax at the study's rates |
+|---|---:|
+| Frozen calculation, 15% of $38,000 plus 24% of $360 | $5,786.40 |
+| Offset the $360 first, then tax the remaining $38,360 at 15% | $5,754.00 |
+
+The frozen calculation reduces final wealth by **$32.40** in this example.
+The unit test reproduces that convention. It cannot validate the tax
+treatment. A separate timing issue is that the model treats 12 monthly
+periods as long term. Publication 550 requires more than one year, which
+calls for actual acquisition and sale dates at the boundary.
+
+A future comparison would need dated lots and separate loss balances
+for both accounts. This example cannot quantify the effect on the
+historical return difference. The original result and decision stand
+as recorded, with no rerun.
