@@ -94,6 +94,9 @@ I checked the cash flow statement, share count and spending forecast against the
 
 The view stays "watch", with one more reason for care. Data: series MRTSSM45111USN from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/MRTSSM45111USN).
 
+**Added 2026-12-30: the cash forecast is believable.** In the three years with such a forecast in December, the year ended within $12M of its middle ([FINDING-617](../../findings/FINDING-617-academy-december-cash-forecast.md)).
+This year's $380M needs $164M from the holiday quarter, which two of the last six reached. Below $128M, the case is broken by the mark above. No input changed.
+
 ## Sources
 
 - Results for the quarter to 2026-10-31 and forecast: 0001817358-26-000160
