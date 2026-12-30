@@ -158,6 +158,16 @@ class ValidationEngine:
     def validate(
         self, strategy_name: str, configs: list[BaseStrategy], data: pd.DataFrame
     ) -> ValidationReport:
+        report, _, _ = self.validate_with_candidates(strategy_name, configs, data)
+        return report
+
+    def validate_with_candidates(
+        self, strategy_name: str, configs: list[BaseStrategy], data: pd.DataFrame
+    ) -> tuple[ValidationReport, list[float], list[pd.Series]]:
+        """Return this validation's ordered in-sample inputs to its caller only.
+
+        No cache, persistence or reuse across families, frames or calls.
+        """
         if len(configs) < 2:
             raise ValueError("need >= 2 configurations to estimate overfitting")
 
@@ -214,7 +224,7 @@ class ValidationEngine:
                 f"plus a {embargo}-bar embargo"
             )
 
-        return ValidationReport(
+        report = ValidationReport(
             strategy_name=strategy_name,
             observed_sharpe=observed_sharpe,
             deflated_sharpe=deflated,
@@ -230,6 +240,7 @@ class ValidationEngine:
             walk_forward=walk_forward,
             purged_cv=purged_cv,
         )
+        return report, sharpes, returns_series
 
     @staticmethod
     def _regime_breakdown(

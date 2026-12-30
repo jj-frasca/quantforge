@@ -47,14 +47,17 @@ def _numeric_params(strategy: BaseStrategy) -> dict[str, float | int]:
     return {k: v for k, v in strategy.parameters.items() if isinstance(v, int | float)}
 
 
-def _score_configs(
-    configs: list[BaseStrategy], frame: pd.DataFrame, engine: BacktestEngine
-) -> tuple[
+_Scores = tuple[
     BaseStrategy,
     list[float],
     ReturnMoments | None,
     list[npt.NDArray[np.float64]],
-]:
+]
+
+
+def _score_configs(
+    configs: list[BaseStrategy], frame: pd.DataFrame, engine: BacktestEngine
+) -> _Scores:
     """The config with the highest in-sample Sharpe — matches ValidationEngine's own `best`
     selection, so the holdout is scored on the same config the report describes.
 
@@ -119,6 +122,7 @@ def run_search(
     distress_screen: DistressScreen | None = None,
     select_by: SelectBy = "observed",
     rationale: str = "",
+    reuse_validation: bool = False,
 ) -> Experiment:
     """Run one search: validate each catalog strategy on the in-sample split, pick the best by
     deflated Sharpe, score it on the sealed holdout, and apply the graduation gate (ADR-014/016).
@@ -142,6 +146,23 @@ def run_search(
     engine = BacktestEngine()
     validator = ValidationEngine()
 
+    def family(name: str, configs: list[BaseStrategy]) -> tuple[ValidationReport, _Scores]:
+        if not reuse_validation:
+            report = validator.validate(name, configs, handle.frame)
+            return report, _score_configs(configs, handle.frame, engine)
+        # Same in-sample frame and engine defaults. Preserve column order, ties,
+        # multiplicity and the whole-search penalty, including refinement.
+        report, sharpes, series = validator.validate_with_candidates(name, configs, handle.frame)
+        if not len(configs) == len(sharpes) == len(series):
+            raise ValueError("Incomplete validation candidate set")
+        best = int(np.argmax(sharpes))
+        return report, (
+            configs[best],
+            sharpes,
+            return_moments(series[best]),
+            [s.to_numpy(dtype=np.float64) for s in series],
+        )
+
     allocation = allocate_catalog_candidate_budget(
         strategy_names,
         n_per_param=n_per_param,
@@ -156,10 +177,7 @@ def run_search(
     finalist_moments: list[ReturnMoments | None] = []
     for name, allocated_configs in allocation.families.items():
         configs = list(allocated_configs)
-        report = validator.validate(name, configs, handle.frame)
-        best_config, config_sharpes, moments, config_returns = _score_configs(
-            configs, handle.frame, engine
-        )
+        report, (best_config, config_sharpes, moments, config_returns) = family(name, configs)
         candidate_sharpes.extend(config_sharpes)
         candidate_returns.extend(config_returns)
         finalist_moments.append(moments)
@@ -205,12 +223,8 @@ def run_search(
         )
         if len(budgeted_refined) >= _MIN_CONFIGS_FOR_PBO:
             refined_configs = list(budgeted_refined)
-            refined_report = validator.validate(
-                trials[best_idx].strategy_name, refined_configs, handle.frame
-            )
-            refined_config, refined_sharpes, refined_moments, refined_returns = _score_configs(
-                refined_configs, handle.frame, engine
-            )
+            refined_report, scores = family(trials[best_idx].strategy_name, refined_configs)
+            refined_config, refined_sharpes, refined_moments, refined_returns = scores
             candidate_sharpes.extend(refined_sharpes)
             candidate_returns.extend(refined_returns)
             finalist_moments.append(refined_moments)

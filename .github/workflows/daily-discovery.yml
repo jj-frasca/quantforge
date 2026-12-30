@@ -1,6 +1,8 @@
 name: Daily discovery (sharded)
+run-name: Legacy market refresh · run ${{ github.run_number }} · attempt ${{ github.run_attempt }}
 
-# Token-free (no Claude): ADR-026 maximum discovery. A matrix of N parallel shard jobs each hunts a
+# Scheduled legacy refresh. Independent hypothesis proposals stay outside the production pool.
+# A matrix of N parallel shard jobs each hunts a
 # round-robin slice of the universe with the FULL strategy catalog on max-history daily data and
 # uploads its experiments as an artifact; a single consolidation job merges them into the research
 # pool (dedup by experiment_id). Paper-forward alone reconciles graduates into the managed paper
@@ -12,7 +14,7 @@ name: Daily discovery (sharded)
 # DATA SOURCE: scripts force yfinance (long history). yfinance is flaky from cloud IPs -> retries.
 on:
   schedule:
-    - cron: "0 8 * * 1-5" # 08:00 UTC Mon-Fri — after each US session settles
+    - cron: "0 8 * * 1-5" # UTC request cadence. This does not attest a new exchange bar.
   workflow_dispatch:
     inputs:
       universe:
@@ -88,12 +90,20 @@ jobs:
         working-directory: backend
         env:
           UNIVERSE: ${{ github.event.inputs.universe || 'data/universes/discovery.txt' }}
+          DISCOVERY_REUSE_VALIDATION: "1"  # Set to "0" to restore the second in-sample pass.
+          SHARED_REVISION: ${{ needs.prepare.outputs.revision }}
         run: |
+          # The triggering event SHA can predate the prepared checkout.
+          revision=$(git rev-parse HEAD) || exit 1
+          if [[ "$revision" != "$SHARED_REVISION" ]]; then
+            echo "::error::Discovery checkout differs from the prepared revision"
+            exit 1
+          fi
           set +e
           OUT="$GITHUB_WORKSPACE/shard_${{ matrix.shard }}.json"
           for attempt in 1 2; do
             echo "=== shard ${{ matrix.shard }} attempt $attempt ==="
-            PYTHONPATH=. uv run python scripts/shard_hunt.py \
+            PYTHONPATH=. GITHUB_SHA="$revision" uv run python scripts/shard_hunt.py \
               "${{ matrix.shard }}" "$N_SHARDS" "$GITHUB_WORKSPACE/$UNIVERSE" "$OUT"
             status=$?
             [ "$status" -eq 0 ] && break
@@ -146,6 +156,7 @@ jobs:
         run: |
           set +e
           for attempt in 1 2; do
+            echo "Legacy refresh · UTC $(date -u +%F) · consolidation attempt $attempt · base $(git rev-parse HEAD)"
             PYTHONPATH=. uv run python scripts/consolidate_pool.py \
               "$GITHUB_WORKSPACE/shards" \
               "$GITHUB_WORKSPACE/data/research_pool" | tee "$GITHUB_WORKSPACE/consolidate_out.txt"
@@ -159,7 +170,7 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          jq -Rs '{text: ("*QuantForge daily discovery (cloud)*\n```" + . + "```")}' consolidate_out.txt \
+          jq -Rs '{text: ("*QuantForge legacy market refresh*\n```" + . + "```")}' consolidate_out.txt \
             | curl -s -X POST "$SLACK_WEBHOOK_URL" -H 'Content-type: application/json' -d @- >/dev/null || true
       - name: Commit pool (if changed)
         run: |
@@ -171,7 +182,7 @@ jobs:
           git switch -c discovery-publication
           git config user.name "quantforge-discovery-bot"
           git config user.email "actions@users.noreply.github.com"
-          git commit -m "chore(discovery): daily sharded hunt $(date +%F)"
+          git commit -m "chore(discovery): legacy market refresh $(date -u +%F) UTC"
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin master && git push origin HEAD:master; then
               echo "pushed on attempt $attempt"

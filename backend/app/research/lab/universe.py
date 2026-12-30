@@ -102,6 +102,7 @@ def run_universe_hunt(
     refine: bool = False,
     refine_span: float = 0.25,
     rationale: str = "",
+    reuse_validation: bool = False,
 ) -> UniverseHuntResult:
     """Hunt across a symbol universe, resiliently. A per-symbol failure (no data, too little
     history, no valid strategies) is recorded in `errors` and skipped; the rest still run. Trial
@@ -162,6 +163,7 @@ def run_universe_hunt(
                 fundamental_criteria=fundamental_criteria,
                 distress_screen=distress,
                 rationale=rationale,
+                reuse_validation=reuse_validation,
             )
             finalist = selected_trial(exp)
             manifest_parameters: dict[str, object] = dict(finalist.parameters)

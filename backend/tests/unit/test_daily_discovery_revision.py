@@ -94,6 +94,41 @@ def test_discovery_consumers_preflight_before_same_immutable_checkout(job: str) 
         assert "needs.discover.result == 'success'" not in body
 
 
+@pytest.mark.parametrize("matches", [True, False])
+def test_shard_attributes_both_attempts_to_the_verified_checkout(
+    tmp_path: Path, matches: bool
+) -> None:
+    block = _job("discover").split("      - name: Hunt shard ", 1)[1].split("\n      - ", 1)[0]
+    assert "SHARED_REVISION: ${{ needs.prepare.outputs.revision }}" in block
+    script = textwrap.dedent(block.split("        run: |\n", 1)[1])
+    script = script.replace("${{ matrix.shard }}", "3")
+    assert "${{" not in script
+    # PATH contains only fixture executables. No checkout, uv, provider or sleep.
+    for name, body in {
+        "git": '[[ "$*" == "rev-parse HEAD" ]] || exit 1\necho "$FAKE_HEAD"',
+        "uv": 'echo "$GITHUB_SHA" >> seen\n[[ -e retry ]] || { : > retry; exit 1; }',
+        "sleep": "exit 0",
+    }.items():
+        stub = tmp_path / name
+        stub.write_text(f"#!/bin/bash\n{body}\n")
+        stub.chmod(0o755)
+    event, prepared = "a" * 40, "b" * 40
+    result = _bash(
+        script,
+        tmp_path,
+        PATH=str(tmp_path),
+        GITHUB_WORKSPACE=str(tmp_path),
+        SHARED_REVISION=prepared,
+        GITHUB_SHA=event,
+        FAKE_HEAD=prepared if matches else event,
+    )
+    if matches:
+        assert result.returncode == 0, result.stderr
+        assert (tmp_path / "seen").read_text().splitlines() == [prepared, prepared]
+    else:
+        assert result.returncode != 0 and not (tmp_path / "seen").exists()
+
+
 def test_discovery_current_attempt_artifacts_preserve_partial_shards_and_universe() -> None:
     discover = _job("discover")
     consolidate = _job("consolidate")
