@@ -20,6 +20,7 @@ export type PageId =
   | 'lab'
   | 'discoveries'
   | 'ideas'
+  | 'companies'
   | 'about'
 
 interface AppShellState {

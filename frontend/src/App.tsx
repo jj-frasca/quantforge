@@ -25,6 +25,9 @@ const LabDashboardPage = lazy(() =>
 const IdeasPage = lazy(() =>
   import('./features/lab/IdeasPage').then((m) => ({ default: m.IdeasPage })),
 )
+const CompaniesPage = lazy(() =>
+  import('./features/lab/CompaniesPage').then((m) => ({ default: m.CompaniesPage })),
+)
 const CompareConfigsPage = lazy(() =>
   import('./features/strategy-config/CompareConfigsPage').then((m) => ({
     default: m.CompareConfigsPage,
@@ -44,6 +47,7 @@ const PAGES: { id: PageId; label: string }[] = [
   { id: 'lab', label: 'Live' },
   { id: 'discoveries', label: 'Discoveries' },
   { id: 'ideas', label: 'Ideas tested' },
+  { id: 'companies', label: 'Companies' },
   { id: 'about', label: 'About' },
 ]
 
@@ -92,6 +96,7 @@ function App() {
         {page === 'lab' && <LabDashboardPage />}
         {page === 'discoveries' && <DiscoveriesPage />}
         {page === 'ideas' && <IdeasPage />}
+        {page === 'companies' && <CompaniesPage />}
         {page === 'about' && <AboutPage />}
       </Suspense>
 

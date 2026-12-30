@@ -192,16 +192,17 @@ another selection method.
 
 Build snapshot of December 30, 2026 (backend 97.40% coverage, 22,716 tests; frontend 98.68% of lines, 791 tests):
 
-- **19 HTTP endpoints**: health, strategy catalog (single source of truth per ADR-010), ingest,
+- **20 HTTP endpoints**: health, strategy catalog (single source of truth per ADR-010), ingest,
   bars, backtest, validate, Monte Carlo, plus the research-lab surface — leaderboard, graduates,
   pool report, paper portfolio, equity curve, cross-sectional factors, null calibration, null
-  comparison, window comparison, window experiment, power calibration, idea ledger. Sync `def`
+  comparison, window comparison, window experiment, power calibration, idea ledger, companies. Sync `def`
   per ADR-009, so blocking yfinance + DB calls go through FastAPI's threadpool.
-- **8 product pages**: **Validation Report** (full statistical suite + plain-English verdicts),
+- **9 product pages**: **Validation Report** (full statistical suite + plain-English verdicts),
   **Data Explorer**, **Backtest Results** (equity curve with buy-and-hold overlay, underwater
   drawdown, rolling Sharpe, return distribution), **Compare Configs**, **Lab dashboard** (the
   deflation headline, the measured gate calibration, the paper book, cross-sectional factors),
-  **Discoveries**, **Ideas tested** (every idea fixed in advance and its outcome), **About**.
+  **Discoveries**, **Ideas tested** (every idea fixed in advance and its outcome), **Companies**
+  (435 researched companies with base case, worst case and view), **About**.
 - **Data layer**: PriceBar / FundamentalData / quality models; yfinance adapter + OHLCV normalizer
   with split/dividend adjustment; 6-active-check DataQualityEngine (honest "flags potential X"
   wording — never "guarantees"); SEC EDGAR fundamentals; **sync TimescaleDB repository on
@@ -291,7 +292,7 @@ and Docker-gated integration tests (`@pytest.mark.integration`) run locally via
   integration-tested (`make test-integration`)
 - **Phase 3** (research engine) — done; oracle tests pass on every invariant
 - **Phase 4** (validation engine) — done; ValidationReport is the MVP deliverable
-- **Phase 5** (product surface) — done; eight pages shipped end-to-end
+- **Phase 5** (product surface) — done; nine pages shipped end-to-end
 - **Phase 6** (autonomous research) — running; scheduled discovery, forward testing, and the
   gate-calibration measurements above. The open question is not "does it find strategies" but
   "is anything it finds distinguishable from luck". The historical comparisons above did not

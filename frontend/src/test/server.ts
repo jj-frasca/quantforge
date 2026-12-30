@@ -57,4 +57,7 @@ export const server = setupServer(
   http.get('/api/v1/cross-sectional', () => HttpResponse.json(null)),
   http.get('/api/v1/equity-curve', () => HttpResponse.json([])),
   http.get('/api/v1/idea-ledger', () => HttpResponse.json({ ideas: 0, settings: 0, batches: [] })),
+  http.get('/api/v1/companies', () =>
+    HttpResponse.json({ total: 0, shortlisted: 0, passing_corrected: 0, companies: [] }),
+  ),
 )

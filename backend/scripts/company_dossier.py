@@ -24,7 +24,7 @@ commercial paper and short borrowings for reconciliation (FINDING-471).
 Ledger checks the page's ledger.json, an itemised list of cash, debt and claims, against the
 inputs (ADR-512). For a fixed drawn facility, commitment_fee reports the average
 annual unused fee separately and includes it before tax (ADR-524). No files are written.
-Shortlist rebuilds SHORTLIST.md from every published result (ADR-495).
+Shortlist rebuilds SHORTLIST.md and companies.json from every published result (ADR-495, ADR-593).
 """
 
 import json
@@ -47,7 +47,7 @@ from app.research.equity.margin_history import (
 )
 from app.research.equity.page_checks import report as page_report
 from app.research.equity.scenario import DossierInputs, evaluate
-from app.research.equity.shortlist import read_entries, render
+from app.research.equity.shortlist import companies, read_entries, render
 from app.research.equity.trading_costs import net_preview
 
 
@@ -189,7 +189,11 @@ def main(argv: list[str]) -> None:
             print(json.dumps(table, indent=1, allow_nan=False))
         case ["shortlist", folder]:
             root = Path(folder)
-            (root / "SHORTLIST.md").write_text(render(read_entries(root)))
+            entries = read_entries(root)
+            (root / "SHORTLIST.md").write_text(render(entries))
+            (root / "companies.json").write_text(
+                companies(entries).model_dump_json(indent=1) + "\n"
+            )
         case _:
             raise SystemExit(__doc__)
 

@@ -215,6 +215,8 @@ def test_shortlist_command_writes_the_page_from_published_results(source, capsys
     main(["shortlist", str(root)])
     assert "1 of 1 companies" in (root / "SHORTLIST.md").read_text()
     assert "[Abc](ABC-2026-12-23/README.md)" in (root / "SHORTLIST.md").read_text()
+    listed = json.loads((root / "companies.json").read_text())
+    assert [c["name"] for c in listed["companies"]] == ["Abc"]
 
 
 def test_capital_prints_every_year_and_the_return_on_money_added_since(tmp_path, capsys):

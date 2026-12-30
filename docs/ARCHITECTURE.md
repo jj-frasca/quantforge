@@ -1494,7 +1494,8 @@ not qualify actual-corpus geometry or the designated worker's resources, and its
 figures and stated assumptions into bear, base and bull returns against an index hurdle, with the
 highest entry price that earns a required return. Dossiers live in `docs/equity/`. They are research
 only: no signal, order, trial count or paper book reads them, and none may cover a name in a sealed
-cohort roster.
+cohort roster. The dashboard's **Companies** page shows them through `GET /api/v1/companies` (ADR-593). It shows each page's own price and date, never later
+returns, because the forward tests fix when those may be looked at. `company_dossier.py shortlist` writes the file it reads.
 
 **Pre-registered ideas and their ledger (ADR-499 onward, ADR-589, 2026-12-30).** Investment ideas are fixed in an ADR and tested
 once. `scripts/idea_ledger.py` turns the saved results into `docs/findings/IDEA-LEDGER.md` and `idea-ledger.json`. The

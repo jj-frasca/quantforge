@@ -599,3 +599,31 @@ export const ideaLedgerSchema = z.object({
 })
 
 export type IdeaLedger = z.infer<typeof ideaLedgerSchema>
+
+// Company pages (ADR-593, backend/app/api/v1/companies.py). Returns are yearly, over three years, at
+// the price on the page's own date.
+export const companySchema = z.object({
+  symbol: z.string(),
+  name: z.string(),
+  folder: z.string(),
+  day: z.string(),
+  price: z.number(),
+  base: z.number(),
+  corrected_base: z.number().nullable(),
+  worst: z.number(),
+  ceiling: z.number(),
+  view: z.string(),
+  shortlisted: z.boolean(),
+  passes_corrected: z.boolean(),
+})
+
+export type Company = z.infer<typeof companySchema>
+
+export const companiesSchema = z.object({
+  total: z.number().int().nonnegative(),
+  shortlisted: z.number().int().nonnegative(),
+  passing_corrected: z.number().int().nonnegative(),
+  companies: z.array(companySchema),
+})
+
+export type Companies = z.infer<typeof companiesSchema>

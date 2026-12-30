@@ -130,6 +130,7 @@ test('describes every other page and points to current counts', async () => {
     'Live',
     'Discoveries',
     'Ideas tested',
+    'Companies',
   ]) {
     expect(within(capabilities).getByText(page, { selector: 'dt' })).toBeInTheDocument()
   }

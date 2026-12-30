@@ -3,8 +3,11 @@
 import json
 import re
 from collections.abc import Iterable
+from datetime import date
 from pathlib import Path
 from typing import NamedTuple
+
+from pydantic import BaseModel
 
 from app.research.equity.corrections import Corrections, correct, fade
 from app.research.equity.margin_history import halfway
@@ -126,6 +129,62 @@ def _percent(value: float) -> str:
 def _passes(returns: tuple[float, float]) -> bool:
     base, stress = returns
     return base >= MIN_BASE and stress >= MIN_STRESS
+
+
+class Company(BaseModel):
+    """One company as the dashboard shows it (ADR-593). Returns are yearly, over three years."""
+
+    symbol: str
+    name: str
+    folder: str
+    day: date
+    price: float
+    base: float
+    corrected_base: float | None
+    worst: float
+    ceiling: float
+    view: str
+    shortlisted: bool
+    passes_corrected: bool
+
+
+class Companies(BaseModel):
+    total: int
+    shortlisted: int
+    passing_corrected: int
+    companies: list[Company]
+
+
+def companies(entries: list[Entry]) -> Companies:
+    """The shortlist in its own order, then every other company by name."""
+    kept = shortlisted(entries)
+    chosen = {e.folder for e in kept}
+    others = sorted((e for e in entries if e.folder not in chosen), key=lambda e: e.name.casefold())
+    rows = [
+        Company(
+            symbol=e.symbol,
+            name=e.name,
+            folder=e.folder,
+            day=date.fromisoformat(e.folder[-10:]),
+            price=e.price,
+            base=round(e.base, 4),
+            corrected_base=None if e.corrected is None else round(e.corrected[0], 4),
+            worst=round(e.worst, 4),
+            ceiling=round(e.ceiling, 2),
+            view=e.view,
+            shortlisted=e.folder in chosen,
+            passes_corrected=e.folder in chosen
+            and e.corrected is not None
+            and _passes(e.corrected),
+        )
+        for e in [*kept, *others]
+    ]
+    return Companies(
+        total=len(rows),
+        shortlisted=len(kept),
+        passing_corrected=sum(r.passes_corrected for r in rows),
+        companies=rows,
+    )
 
 
 def _corrected_cell(returns: tuple[float, float] | None) -> str:

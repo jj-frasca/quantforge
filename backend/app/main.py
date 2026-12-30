@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.backtest import router as backtest_router
 from app.api.v1.bars import router as bars_router
+from app.api.v1.companies import router as companies_router
 from app.api.v1.cross_sectional import router as cross_sectional_router
 from app.api.v1.equity_curve import router as equity_curve_router
 from app.api.v1.graduates import router as graduates_router
@@ -32,6 +33,7 @@ app.include_router(graduates_router, prefix="/api/v1")
 app.include_router(cross_sectional_router, prefix="/api/v1")
 app.include_router(equity_curve_router, prefix="/api/v1")
 app.include_router(idea_ledger_router, prefix="/api/v1")
+app.include_router(companies_router, prefix="/api/v1")
 
 
 @app.get("/health")

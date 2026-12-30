@@ -4,6 +4,7 @@ import {
   crossSectionalResponseSchema,
   equityCurveSchema,
   graduatesSchema,
+  companiesSchema,
   ideaLedgerSchema,
   leaderboardSchema,
   nullCalibrationSchema,
@@ -16,6 +17,7 @@ import {
   type CrossSectionalView,
   type EquityPoint,
   type GraduateRow,
+  type Companies,
   type IdeaLedger,
   type LeaderboardRow,
   type NullCalibration,
@@ -125,4 +127,12 @@ export async function requestPowerCalibration(signal?: AbortSignal): Promise<Pow
     throw new Error(`Power calibration request failed (${response.status})`)
   }
   return z.array(powerSweepSchema).parse(await response.json())
+}
+
+export async function requestCompanies(signal?: AbortSignal): Promise<Companies> {
+  const response = await fetch(`${API_BASE}/api/v1/companies`, { signal })
+  if (!response.ok) {
+    throw new Error(`Companies request failed (${response.status})`)
+  }
+  return companiesSchema.parse(await response.json())
 }

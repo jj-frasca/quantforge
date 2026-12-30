@@ -91,6 +91,13 @@ export function AboutPage() {
               they are listed too.
             </dd>
           </div>
+          <div>
+            <dt>Companies</dt>
+            <dd>
+              What each researched company might return at the price on its page&apos;s date, with
+              its worst case and my view. Research from public filings, not advice.
+            </dd>
+          </div>
         </dl>
       </section>
 
