@@ -48,7 +48,7 @@ Only 18 of 402 pages are above 50 %, against 107 before. Progress itself buys co
 
 - **A quarter of the stretches have no end figure,** because the company was sold, failed or changed its reports. Among companies that spent
   little it is 30 %. A company sold at a good price is missing too, so the true share could be higher or lower.
-  [FINDING-603](FINDING-603-what-became-of-the-missing-companies.md) checked what became of them: the share stays between 26 % and 39 %.
+  [FINDING-603](FINDING-603-what-became-of-the-missing-companies.md) looked at what became of them. The true share could be anywhere from 24 % to 47 %, so "no lean" is unlikely but not ruled out.
 - **The 8 % is a choice.** It is close to the index return the pages use. Money spent late in the stretch is charged a full year's cost
   but may not yet have earned a full year.
 - Companies that filed no figure for purchases count as spending nothing. Among low spenders that did file one, 31 % did as well as the

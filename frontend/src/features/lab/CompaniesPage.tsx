@@ -62,7 +62,8 @@ function CompanyList({ data }: { data: Companies }) {
       </p>
       <p className="section-lede">
         This is not advice and not a list to buy. Each figure follows from my own assumptions, and
-        they lean hopeful: about one in three similar companies did as well as a typical base case (
+        they probably lean hopeful: about one in three similar companies with complete figures did as
+        well as a typical base case (
         <a
           href={`${REPO_DOCS}/findings/FINDING-601-base-cases-without-bought-growth.md`}
           target="_blank"

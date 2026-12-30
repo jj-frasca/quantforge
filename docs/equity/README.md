@@ -3,8 +3,8 @@
 One folder per company and date, built as [ADR-489](../adr/ADR-489-company-research-dossiers.md)
 describes. They are research, not orders or signals. No name here is in a sealed cohort roster.
 
-**The base cases lean hopeful, and the bad cases are not rare.** Among listed companies with similar margins, about one in three did as well
-over three years as a typical base case here, once the cost of buying other companies is counted. About four in ten did worse than a typical bear
+**The base cases lean hopeful, and the bad cases are not rare.** Among listed companies with similar margins and complete figures, about one in three did as well
+over three years as a typical base case here, once the cost of buying other companies is counted. A quarter of past cases have no end figure. About four in ten did worse than a typical bear
 case. As a group these companies look like a worse than even bet against the index. See
 [FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md), which corrects
 [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).

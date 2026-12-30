@@ -29,8 +29,8 @@ nobody can size, so read the page's second check too.
 **This is a reading order, not a list to buy.** Every figure is my own assumption worked through, not a forecast
 with odds. The best-looking results are also the ones where I am most likely to have been too hopeful, and
 some stress cases are harsher than others.
-Among listed companies with similar margins, about four in ten did as badly over three years as a typical
-stress case ([FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md)). Read the dossier, and check
+Among listed companies with similar margins and complete figures, about four in ten did as badly over three
+years as a typical stress case, once the cost of buying other companies is counted ([FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md)). Read the dossier, and check
 the price and the next review date, before anything else.
 
 Prices are those on each dossier's date. The smallest loss in any case comes first.
