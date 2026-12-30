@@ -94,6 +94,17 @@ I checked this page against the September report on 2026-12-24. The figures matc
 
 The view stays "watch". Data: series TEMPHELPS from the [Federal Reserve Bank of St. Louis](https://fred.stlouisfed.org/series/TEMPHELPS), three-month averages for quarters.
 
+## Third check: how much of new sales becomes profit
+
+On 2026-12-30 I compared the base case with the company's own recoveries after 2002, 2009 and 2020 ([FINDING-624](../../findings/FINDING-624-robert-half-new-sales-and-profit.md)).
+
+- **The base case is a little above what past recoveries gave.** They kept 22 to 27 cents of profit before tax from each added dollar of sales. The base case needs 29 cents if tax falls to 27 %, as in 2022, and 35 cents if it stays near 35 %.
+- **At 26 cents and 5 % growth, the margin reaches 4.2 % to 4.7 %** and the return is about 10 % to 14 % a year, not 15.7 %. The price that earns 10 % is then $33 to $37.
+- **Against this:** profit rose from $0.43 to $0.49 a share last quarter on almost flat sales, so lower costs can also lift the margin.
+- **To check once sales grow by 3 % or more over a year earlier:** profit before tax should rise by at least 26 cents for each added dollar of sales.
+
+The frozen inputs and the view do not change.
+
 ## Sources
 
 [Staffing Industry Analysts on the third quarter](https://www.staffingindustry.com/news/global-daily-news/robert-half-staffing-revenue-up-in-q3-for-first-time-since-2022).

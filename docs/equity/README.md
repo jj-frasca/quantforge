@@ -386,7 +386,7 @@ Crocs is among the companies in bold only because its page has no file of record
 | [Six Flags](FUN-2026-12-23/README.md) | 2026-12-23 | $8.99 | −11.5 % | $5 | Avoid; debt is too large for what the parks earn | February 2027 |
 | [Sinclair](SBGI-2026-12-23/README.md) | 2026-12-23 | $17.81 | +6.3 % | $16 | Not attractive; near its high for the year on heavy debt | February 2027 |
 | [Wix.com](WIX-2026-12-23/README.md) | 2026-12-23 | $60.54 | +29.7 % | $99 | Closer look, but the base case is hard to reach; −7 to +4 % if its AI product disappoints | March 2027 |
-| [Robert Half](RHI-2026-12-23/README.md) | 2026-12-23 | $33.58 | +15.7 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery | January 2027 |
+| [Robert Half](RHI-2026-12-23/README.md) | 2026-12-23 | $33.58 | +15.7 % | $39 | Watch; hiring has just turned up, but −5 to −8 % if AI stops the recovery; +10 to +14 % if new sales are only as profitable as in past recoveries | January 2027 |
 | [Angi](ANGI-2026-12-23/README.md) | 2026-12-23 | $5.17 | +17.6 % | $6 | Avoid until cost cuts reach cash; −34 to −100 % if requests keep falling | February 2027 |
 | [Signet Jewelers](SIG-2026-12-23/README.md) | 2026-12-23 | $97.75 | +9.2 % | $96 | Fairly priced; −7 to +3 % if engagement-ring sales keep falling | March 2027 |
 | [Pitney Bowes](PBI-2026-12-23/README.md) | 2026-12-23 | $15.06 | +3.1 % | $12 | Not attractive unless the company is sold; heavy debt | February 2027 |
