@@ -60,6 +60,7 @@ from app.research.lab import (
     spac_cash,
     spin_offs,
     split_offs,
+    storms_on_top,
     style_batch,
     survey_timing,
     tight_labour,
@@ -313,6 +314,7 @@ BATCHES = (
         loss_swaps.REASONS,
         "FINDING-582",
     ),
+    ("Catastrophe bonds", "ADR-584-storms-on-top", storms_on_top.REASONS, "FINDING-583"),
 )
 
 
