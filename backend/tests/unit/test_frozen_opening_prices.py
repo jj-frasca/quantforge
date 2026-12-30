@@ -52,3 +52,72 @@ def test_a_large_move_is_listed_for_a_look() -> None:
     table = script.opening_table(ESTIMATES, *_quotes())
     table.loc[0, "price"] = 87.0
     assert script.moved(ESTIMATES, table) == ["AAA -13.0%"]
+
+
+@pytest.fixture
+def capture(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("opening must never request a vendor price history")
+
+    monkeypatch.setitem(sys.modules, "yfinance", SimpleNamespace(download=forbidden))
+    forecasts = tmp_path / "forecasts.csv"
+    ESTIMATES.rename("price").to_csv(forecasts, index_label="symbol")
+    monkeypatch.setattr(script, "FORECASTS", forecasts)
+    target = tmp_path / "opening.csv"
+    prices = tmp_path / "closes.csv"
+    actions = tmp_path / "splits.csv"
+    prices.write_text(
+        "symbol,date,price,as_of,source\n"
+        "HEI-A,2026-12-31,256,2027-01-04,synthetic\n"
+        "AAA,2026-12-31,101,2027-01-04,synthetic\n"
+        "BF-B,2026-12-31,52,2027-01-04,synthetic\n"
+    )
+    actions.write_text(
+        "symbol,start,through,split_count,source\n"
+        "AAA,2026-12-08,2027-01-04,0,synthetic\n"
+        "BF-B,2026-12-08,2027-01-04,0,synthetic\n"
+        "HEI-A,2026-12-08,2027-01-04,0,synthetic\n"
+    )
+    monkeypatch.setattr(
+        sys, "argv", ["opening", str(target), "--closes", str(prices), "--splits", str(actions)]
+    )
+    return target, prices, actions
+
+
+def test_offline_command_preserves_frozen_classes_and_opening_contract(capture):
+    target, _, _ = capture
+    script.main()
+    table = pd.read_csv(target)
+    assert opening_prices(table, ESTIMATES.to_frame("price")).to_dict() == {
+        "AAA": 101,
+        "BF.B": 52,
+        "HEI": 256,
+    }
+    with pytest.raises(SystemExit, match="exists"):
+        script.main()
+
+
+@pytest.mark.parametrize(
+    ("file_index", "old", "new"),
+    [
+        (1, "2026-12-31", "2027-01-04"),
+        (1, "HEI-A", "HEI"),
+        (1, "256", "9999"),
+        (1, "synthetic", ""),
+        (2, "2027-01-04", "2026-12-31"),
+        (2, "2026-12-08", "2026-12-09"),
+        (2, ",0,", ",1,"),
+        (2, ",0,", ",,"),
+        (2, "AAA", "BF-B"),
+        (2, "HEI-A,2026-12-08,2027-01-04,0,synthetic\n", ""),
+    ],
+)
+def test_unusable_opening_evidence_never_writes(capture, file_index, old, new):
+    path = capture[file_index]
+    path.write_text(path.read_text().replace(old, new, 1))
+    with pytest.raises(ValueError):
+        script.main()
+    assert not capture[0].exists()
