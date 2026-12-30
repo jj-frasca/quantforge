@@ -33,6 +33,10 @@ Among listed companies with similar margins and complete figures, about four in 
 years as a typical stress case, once the cost of buying other companies is counted ([FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md)). Read the dossier, and check
 the price and the next review date, before anything else.
 
+**Compare each company with a plain 3-year Treasury note too.** It paid 4.86 % a year on 29 December 2026, with no loss if
+held to the end. At the prices on these pages, similar companies did well enough to beat that in about 36 % of past cases with
+complete figures ([FINDING-604](../findings/FINDING-604-a-treasury-note-is-hard-to-beat.md)).
+
 Prices are those on each dossier's date. The smallest loss in any case comes first.
 
 | Company | Price | Base return a year | Same, margin halfway to its average | With every recorded fault: base / worst stress | Worst return in the stress file | Worst return in any case | Price that earns 10 % | View |

@@ -9,6 +9,10 @@ case. As a group these companies look like a worse than even bet against the ind
 [FINDING-601](../findings/FINDING-601-base-cases-without-bought-growth.md), which corrects
 [FINDING-414](../findings/FINDING-414-dossier-case-base-rates.md).
 
+**A plain Treasury note is hard to beat.** A 3-year note paid 4.86 % a year on 29 December 2026. At the prices on these pages, similar
+companies did well enough to beat that in about 36 % of past cases with complete figures. See
+[FINDING-604](../findings/FINDING-604-a-treasury-note-is-hard-to-beat.md).
+
 **Many base cases lean on good recent margins.** Two in three end above the company's own five-year average, and such margins
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from
 real profit has not made it last longer. See [FINDING-510](../findings/FINDING-510-why-a-margin-is-high-does-not-help.md).

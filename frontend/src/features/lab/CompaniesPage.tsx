@@ -77,6 +77,19 @@ function CompanyList({ data }: { data: Companies }) {
         To be on the shortlist, the base case must return at least 10 % a year. The case that tests
         its weakest point must lose no more than 10 % a year.
       </p>
+      <p className="section-lede">
+        For comparison, a 3-year Treasury note paid 4.86 % a year on 29 December 2026, with no loss if
+        held to the end. Similar companies did well enough to beat that in about 36 % of past cases
+        with complete figures (
+        <a
+          href={`${REPO_DOCS}/findings/FINDING-604-a-treasury-note-is-hard-to-beat.md`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          the comparison
+        </a>
+        ).
+      </p>
       <div className="form-row">
         <label>
           Show{' '}

@@ -243,6 +243,12 @@ def test_the_page_counts_who_still_passes_with_every_correction() -> None:
     assert page.count("not known") == 2
 
 
+def test_the_page_compares_shares_with_a_treasury_note() -> None:
+    page = render([_entry(0.2, -0.05)])
+    assert "3-year Treasury note" in page
+    assert "FINDING-604" in page
+
+
 def test_the_committed_page_matches_the_dossiers() -> None:
     expected = render(read_entries(EQUITY))
     assert (EQUITY / "SHORTLIST.md").read_text() == expected, (

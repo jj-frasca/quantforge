@@ -53,6 +53,7 @@ test('starts with the shortlist, its warning, and the worst case beside the base
   expect(await screen.findByText(/2 of 3 companies pass both tests/)).toBeInTheDocument()
   expect(screen.getByText(/not advice and not a list to buy/i)).toBeInTheDocument()
   expect(screen.getByText(/they probably lean hopeful/i)).toBeInTheDocument()
+  expect(screen.getByText(/3-year Treasury note paid 4\.86 % a year/)).toBeInTheDocument()
   expect(names()).toEqual(['Alpha', 'Beta'])
   const row = screen.getByRole('link', { name: 'Alpha' }).closest('tr') as HTMLElement
   for (const text of ['+14.1 %', '+11.2 %', '−9.3 %', '$54.00', 'Watch closely', '2026-12-23']) {
