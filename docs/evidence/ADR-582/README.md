@@ -25,3 +25,35 @@ indexed either filing. Exchange offers may concern debt. Review the original
 filing and registration for share consideration and full odd-lot priority
 before recording eligibility. Medtronic predates the cohort. No forward
 offers, prices, costs or test rules changed.
+
+## Eaton and Dana before launch
+
+The December 30, 2026 UTC scan from November 30 found Mobility (USA)
+Corp among registrations and no Eaton parent offer in the results.
+**There is no entry in the forward list.** The [November 30 amendment](https://www.sec.gov/Archives/edgar/data/2142558/000119312526482144/d128758ds4a.htm)
+is preliminary. If Eaton proceeds, check the original Schedule TO-I and
+the final prospectus against these terms. A distribution to all holders
+alone would not qualify.
+
+- **Who qualifies.** Under the proration section, 99 shares qualify only
+  if the beneficial holder owns fewer than 100, tenders all and requests
+  odd-lot treatment through the form or intermediary. Eaton 401(k) Savings
+  Plans shares are excluded from the preference. No earlier ownership date
+  was identified for the tender itself. A clean-up distribution record
+  date serves a different purpose.
+- **Which shares to track.** Eaton holders would receive Mobility (SpinCo)
+  common stock. Existing Dana shares would separately convert into SpinCo
+  shares, expected one for one. SpinCo would take the Dana name and DAN
+  ticker. Verify the post-merger issuer and effective date before matching
+  the sale quote. Use the final SpinCo shares per accepted Eaton share.
+  Neither the Dana conversion nor the offer cap supplies that number.
+- **What delivery proves.** The guaranteed delivery section requires the
+  agent to receive notice before expiration through an eligible institution.
+  The follow-up deadline runs to the second NYSE trading day after notice
+  execution. This concerns delivery of Eaton shares into the tender.
+  It does not establish the broker's instruction cutoff or a saleable
+  SpinCo balance five sessions after expiry. The agent pools and sells
+  Eaton holders' fractions separately, net of applicable fees and withholding.
+
+These are checks for the existing rule. No exchange ratio, sale date or
+price has been inferred from the registration.
