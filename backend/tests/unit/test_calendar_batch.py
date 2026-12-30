@@ -65,9 +65,9 @@ def test_holidays_match_the_published_calendar() -> None:
     assert {date(2024, 9, 2), date(2024, 11, 28)} <= set(holidays(2024))
     assert date(1960, 5, 30) in holidays(1960)
     assert date(1997, 1, 20) not in holidays(1997)
-    assert batch._closed(date(2021, 7, 4)) == date(2021, 7, 5)
-    assert batch._closed(date(2020, 7, 4)) == date(2020, 7, 3)
-    assert batch._closed(date(2022, 1, 1)) == date(2022, 1, 1)
+    assert batch.closed_on(date(2021, 7, 4)) == date(2021, 7, 5)
+    assert batch.closed_on(date(2020, 7, 4)) == date(2020, 7, 3)
+    assert batch.closed_on(date(2022, 1, 1)) == date(2022, 1, 1)
 
 
 def test_calendar_days_in_a_known_month() -> None:

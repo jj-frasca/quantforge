@@ -61,7 +61,7 @@ def holidays(year: int) -> list[date]:
     ]
 
 
-def _closed(day: date) -> date:
+def closed_on(day: date) -> date:
     """The day the exchange closes for a holiday. It does not close early for a Saturday New Year."""
     if day.month == 1 and day.day == 1 and day.weekday() == 5:
         return day
@@ -82,7 +82,7 @@ class DayPanel:
     @cached_property
     def _holidays(self) -> Days:
         years = range(self.index[0].year - 1, self.index[-1].year + 2)
-        return np.array([_closed(d) for y in years for d in holidays(y)], dtype="datetime64[D]")
+        return np.array([closed_on(d) for y in years for d in holidays(y)], dtype="datetime64[D]")
 
     def sessions(self, start: Days, end: Days) -> npt.NDArray[np.int64]:
         """Planned sessions from `start` up to but not including `end`."""

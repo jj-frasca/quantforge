@@ -9,14 +9,14 @@ def _workflow() -> str:
     return WORKFLOW_PATH.read_text(encoding="utf-8")
 
 
-def test_paper_broker_runs_only_after_successful_accrual_or_manual_recovery() -> None:
+def test_paper_broker_runs_only_after_successful_accrual() -> None:
     workflow = _workflow()
 
     assert "workflow_run:" in workflow
     assert "workflows: [Paper forward accrual]" in workflow
     assert "types: [completed]" in workflow
     assert "schedule:" not in workflow
-    assert "github.event_name == 'workflow_dispatch'" in workflow
+    assert "workflow_dispatch" not in workflow
     assert "github.event.workflow_run.conclusion == 'success'" in workflow
 
 

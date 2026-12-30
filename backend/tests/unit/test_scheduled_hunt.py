@@ -136,6 +136,7 @@ def test_hunt_and_promote_promotes_a_pool_graduate() -> None:
 
     assert [p.symbol for p in result.positions] == ["CRM"]
     assert result.positions[0].status == "open" and result.positions[0].frozen_at == _NOW
+    assert result.positions[0].score is not None
     assert [p.symbol for p in result.promoted] == ["CRM"]
     assert portfolio.saved is not None and portfolio.saved[0].symbol == "CRM"
 

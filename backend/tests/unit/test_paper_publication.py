@@ -159,15 +159,37 @@ def test_publication(tmp_path: Path, case: str) -> None:
         assert "authorized=true" not in output.read_text()
 
 
-def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
+def test_only_an_accrual_run_can_authorize_orders(tmp_path: Path) -> None:
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"ref": "refs/heads/master"}))
+    output = tmp_path / "output"
+    result = subprocess.run(
+        [sys.executable, "-I", ROOT / ".github/scripts/verify_paper_publication.py"],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "GITHUB_EVENT_PATH": str(event),
+            "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_OUTPUT": str(output),
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert not output.exists()
+
+
+def test_verification_precedes_setup_for_every_run() -> None:
     source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
     assert (
         source.index("id: publication")
         < source.index("Install uv")
         < source.index("ALPACA_API_KEY")
     )
-    assert "if: github.event_name == 'workflow_run'" in source
-    assert "workflow_dispatch: {}" in source
+    verify = source.split("- name: Verify triggering book publication", 1)[1].split("\n\n", 1)[0]
+    assert "if:" not in verify
+    assert "workflow_dispatch" not in source
     for name in ("paper-forward", "paper-broker"):
         workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
         step = next(step for step in workflow.split("      - ") if " | tee " in step)
@@ -198,7 +220,7 @@ def test_every_post_verification_step_requires_explicit_authorization() -> None:
         condition = next(
             line.strip() for line in step.splitlines() if line.strip().startswith("if:")
         )
-        assert "github.event_name == 'workflow_dispatch'" in condition
+        assert "workflow_dispatch" not in condition
         assert "steps.publication.outputs.authorized == 'true'" in condition
         if "always()" in condition:
             assert (

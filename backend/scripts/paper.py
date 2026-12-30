@@ -8,16 +8,16 @@ position on fresh daily bars (scored ONLY on data after its freeze), and EXIT an
 losers cut — automatically. Portfolio persists in-repo. Local-only (live network); never in CI.
 """
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from app.config import get_settings
 from app.dependencies import build_data_adapter
 from app.research.dataset import ResearchDataset, current_git_revision, fetch_research_dataset
 from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.history import RECENT_HISTORY_START
-from app.research.lab.paper import JsonFilePaperPortfolio
+from app.research.lab.paper import JsonFilePaperPortfolio, PaperPosition
+from app.research.lab.paper_session import completed_session_cutoff
 from app.research.lab.portfolio_manager import deflation_cohorts, manage_portfolio
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -29,16 +29,13 @@ def _fmt(value: float | None) -> str:
     return f"{value:.2f}" if value is not None else "n/a"
 
 
+def _latest_session(positions: list[PaperPosition]) -> datetime | None:
+    return max((p.score.as_of for p in positions if p.score is not None), default=None)
+
+
 def main() -> None:
     now = datetime.now(UTC)
-    if now.utcoffset() is None:
-        raise ValueError("paper accrual requires an aware clock")
-    # Launch buffer after regular close, including on early-close days. Provider bar
-    # finality and session provenance require separate evidence.
-    if now.astimezone(ZoneInfo("America/New_York")).time() < time(16, 15):
-        print("Skipped paper accrual before 16:15 America/New_York.")
-        return
-
+    cutoff = completed_session_cutoff(now)
     pool = PartitionedExperimentStore(POOL)
     portfolio = JsonFilePaperPortfolio(PORTFOLIO)
     adapter = build_data_adapter(get_settings())
@@ -49,22 +46,29 @@ def main() -> None:
             adapter,
             symbol,
             RECENT_HISTORY_START,
-            now,
+            cutoff,
             git_commit_hash=git_commit_hash,
         )
 
     experiments = pool.all()
     graduates = [e for e in experiments if e.graduate is not None]
-    before = {p.symbol for p in portfolio.positions()}
+    held = portfolio.positions()
+    before = {p.symbol for p in held}
     # ADR-033: the universe a graduate was selected from IS the deflation denominator.
     universe_n_symbols = len({e.symbol for e in experiments})
     updated = manage_portfolio(
-        portfolio.positions(),
+        held,
         graduates,
         frame_provider,
         now=now,
         universe_n_symbols=universe_n_symbols,
     )
+    known, latest = _latest_session(held), _latest_session(updated)
+    # A repeat would republish the same session and start the broker again. A corrected old bar is
+    # picked up with the next session, because each score is computed over the whole history.
+    if known is not None and (latest is None or latest <= known):
+        print(f"No finished session after {known.date()}; the stored book is unchanged.")
+        return
     portfolio.save(updated)
 
     for position in updated:

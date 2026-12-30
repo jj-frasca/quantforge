@@ -98,6 +98,7 @@ def manage_portfolio(
     # is not re-added).
     held = {(p.symbol, p.strategy_name) for p in positions}
     book = list(positions)
+    admitted_now: set[tuple[str, str]] = set()
     for experiment in graduate_experiments:
         if experiment.graduate is None:
             continue
@@ -108,6 +109,7 @@ def manage_portfolio(
             freeze_graduate(experiment, frozen_at=now, universe_n_symbols=universe_n_symbols)
         )
         held.add(key)
+        admitted_now.add(key)
 
     # Monitor + exit: only OPEN positions; closed ones are left untouched.
     updated: list[PaperPosition] = []
@@ -125,8 +127,10 @@ def manage_portfolio(
             # A per-position data fetch failure (flaky yfinance: no data, or a malformed bar that
             # makes the OHLCV normalizer raise decimal.InvalidOperation) must not crash the whole
             # managed book — leave this position unchanged this cycle and keep monitoring the rest
-            # (prod 2026-08-04; same class of failure the hunts already guard against).
-            updated.append(position)
+            # (prod 2026-08-04; same class of failure the hunts already guard against). A graduate
+            # that was never scored is not admitted; it stays in the pool and is tried again.
+            if (position.symbol, position.strategy_name) not in admitted_now:
+                updated.append(position)
             continue
         score = evaluate_forward(position, dataset)
         if position.score is not None and score.as_of < position.score.as_of:
