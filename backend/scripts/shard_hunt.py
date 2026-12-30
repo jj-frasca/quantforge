@@ -20,6 +20,7 @@ MIN_YIELD — a green-but-empty run is worse than a red one.
 
 import hashlib
 import math
+import os
 import sys
 from collections import Counter
 from contextlib import suppress
@@ -245,6 +246,7 @@ def main() -> None:
         fundamental_criteria=FundamentalCriteria(),
         store=store,
         refine=True,
+        reuse_validation=os.environ.get("DISCOVERY_REUSE_VALIDATION") == "1",
         rationale=f"daily discovery shard {shard_index}/{n_shards}",
     )
     graduates = [e for e in result.experiments if e.graduate is not None]
@@ -280,7 +282,7 @@ def main() -> None:
     }
     print("Fundamentals coverage: " + ", ".join(f"{key}={n}" for key, n in totals.items()))
     print(
-        f"shard {shard_index}: {len(result.experiments)} experiments, {len(graduates)} graduate(s), "
+        f"shard {shard_index}: {len(result.experiments)} experiments, {len(graduates)} graduate rows, "
         f"{len(result.errors)} error(s), yield {result.yield_rate:.0%} -> {out_pool}"
     )
     if adapter.pending_symbols:
