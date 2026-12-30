@@ -180,3 +180,24 @@ evaluation in[2027-02-11T00Z,2027-02-12T00Z), preserving its83/412 selection,
 64 closes,10bp per side and strict EW/SPY/cash comparison. No interim look,
 replacement or renewed attempt is authorized; PBO/DSR/WF/holdout/graduation remain
 NOT MEASURED at this geometry.
+
+## Accidental price exposure in unrelated company research
+
+At 2026-12-30 02:25 UTC the researcher preparing a Steve Madden peer
+comparison reported seeing several closes for Deckers (DECK) and
+Tapestry (TPR) spanning November 4 through December 28, 2026. The
+researcher reported no score, group return, average or excess calculation
+and omitted the two comparisons from the company page. This disclosure
+records that report without reconstructing observations.
+
+Both symbols occur in the full rosters of ADR-418, ADR-442 and ADR-448
+cohort 1. The reported date range overlaps all three study calendars.
+The check used only the full roster identities. It establishes neither
+portfolio membership nor which particular sessions were visible.
+
+Under [ADR-418](../adr/ADR-418-seal-prospective-quality-value-portfolio.md)
+the exposure must be disclosed. The researcher cannot be described as
+fully blind to those names. No interim study statistic was reported.
+No new look, substitution, date change or adjustment to the sealed
+evaluators follows. Future peer comparisons should apply the existing
+full-roster exclusion to every peer before requesting any prices.
