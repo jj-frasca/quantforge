@@ -89,6 +89,53 @@ They are in `inputs-stall.json`.
 
 **Next review:** February 2027, with full-year results, or any new offer.
 
+## December 30 review — what would Meritage have to earn?
+
+Even if all 163 restaurants transferred immediately for free, each
+would have to add **about $131,000 of annual owner earnings** for
+the base case to earn 10% after trading costs at $9.61.
+
+The November 5 quarterly report describes a November 4 letter of
+intent. A definitive agreement, competing bids and court approval
+could still change the outcome. About 276 locations were operating
+at the report date. The proposed purchase covered at most 163.
+The [issuer filing list](https://data.sec.gov/submissions/CIK0000030697.json)
+showed no later 8-K through December 29. This check does not establish
+the status of bankruptcy court proceedings.
+
+**Scale of the change.** Wendy's ran 420 US restaurants at the start of
+the quarter and 422 at the end. At the existing stores' pace, another
+163 would represent $354.5M of annual sales ($228.919M quarterly US
+company sales × 4 × 163 / 421). The US restaurant margin of 11.7% in
+the results release implies $41.5M of restaurant profit. This uses one
+quarter and a simple average count. Neither figure measures the
+bankrupt operator's actual stores.
+
+| Net annual hurdle | Additional annual owner earnings | Per restaurant | Share of illustrative restaurant profit |
+|---|---:|---:|---:|
+| 8% | $14.70M | $90,158 | 35.4% |
+| 10% | $21.35M | $131,008 | 51.5% |
+
+The [standard US agreement](https://www.sec.gov/Archives/edgar/data/30697/000003069726000009/wen-20251228.htm)
+charges 4% of sales, or $14.2M at that scale. Only subtract royalties
+and net rental income the base case would actually collect. Meritage
+was already behind on payments. Allow for overhead, taxes, equipment
+and working capital, counting occupancy costs only once. The relevant
+gain is the cash left above what Wendy's would earn under another
+franchise operator or closure.
+
+**Calculation.** With 10 basis points each on purchase and sale, the
+standalone base earns 3.30% annually. At net hurdle h, subtract the
+unrounded [base value](result.json) from $9.61 × 1.001 × (1+h)³ / 0.999.
+Multiply by 194 million shares. Divide by 20 because the model retains
+three years of equal additional earnings and values the last year at
+17 times. Each dollar of upfront cash consideration would add another
+five cents to the annual requirement, holding financing fixed.
+
+Keep the purchase outside the base case pending a signed price,
+assumed leases, store cash flows and required renovations. The existing
+view stands. No return has been observed.
+
 ## Sources
 
 [Third-quarter report](https://www.sec.gov/Archives/edgar/data/30697/000003069726000179/wen-20260927.htm), 5 November 2026, for the restaurants, debt, bankruptcy, ratings and guarantees.
