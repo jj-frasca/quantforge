@@ -5,8 +5,8 @@
 - **Data** SEC filings only; no price or return was looked up
 - **Follows** [FINDING-601](FINDING-601-base-cases-without-bought-growth.md)
 
-**Answer: companies that spent a dollar on others earned about 7 cents a year more two to three years later. Much of that is
-probably not due to the purchase.** Good companies buy more, and they would have grown anyway. So a page should value planned purchases at no more
+**Answer: companies that spent a dollar on others earned about 7 cents a year more two to three years later. How much of
+that is due to the purchase is not known.** Good companies buy more, and some of them would have grown anyway. So a page should value planned purchases at no more
 than their price.
 
 ## What was measured
@@ -27,9 +27,10 @@ with higher earnings, that part comes from which companies buy.
 
 The ranges are 95 % intervals that redraw whole companies.
 
-- **The check is not clean: 4.5 cents, against 6.0 for real purchases.** The purchases themselves may add as little as 1 to 2 cents, or as much as 7.
+- **The check is not clean: 4.5 cents, against 6.0 for real purchases.** So these figures mix what purchases earn with which companies buy. They do not
+  show how much is due to each, and taking one from the other would not give the answer. (Corrected on 2026-12-30: I first gave a range of 1 to 7 cents.)
 - **7 cents a year on a dollar is less than the 8 % a year I assume for the index.** Earnings from a bought company can still grow, so this does not prove a loss.
-- **FINDING-601's charge of 8 % a year stands.** It takes away about what purchases bring in, and that was its purpose.
+- **FINDING-601's charge of 8 % a year stands.** It takes away about as much as goes with purchases, and that was its purpose.
 - It fits [FINDING-420](FINDING-420-do-the-survivors-earn-on-new-money.md): 8 % for Progress and 5 % for La-Z-Boy on all money added since 2019.
 
 ## Limits
