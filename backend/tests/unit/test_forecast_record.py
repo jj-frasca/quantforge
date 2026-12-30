@@ -12,7 +12,7 @@ from scipy import stats
 from scripts import forecast_record as script
 
 from app.research.equity import forecast_record as lab
-from app.research.equity.shortlist import read_entries
+from app.research.equity.shortlist import read_entries, shortlisted
 
 NAMES = [f"C{n:03d}" for n in range(149)] + ["CENT"]
 OPENING = pd.Series(100.0, NAMES)
@@ -331,7 +331,8 @@ def test_look_preserves_exits_at_the_previous_boundary(
         script.main(args)
     assert not (tmp_path / "look-24.json").exists()
 
-    extended = [("C145", "2028-12"), *original]
+    next_month = [("C143", "2028-01"), *original]
+    extended = [("C145", "2028-12"), *next_month]
     write_inputs(24, extended)
     receipt = tmp_path / "look-12.json"
     saved = receipt.read_text()
@@ -343,10 +344,121 @@ def test_look_preserves_exits_at_the_previous_boundary(
     assert not (tmp_path / "look-24.json").exists()
     receipt.write_text(saved)
     script.main(args)
-    write_inputs(36, original)
+    write_inputs(36, next_month)
     with pytest.raises(SystemExit, match="first 24 months of exits have changed"):
         script.main(args)
     assert not (tmp_path / "look-36.json").exists()
     write_inputs(36, [*reversed(extended), ("C144", "2029-02")])
     script.main(args)
     assert (tmp_path / "look-36.json").exists()
+
+
+def test_the_settings_are_the_ones_in_the_decision() -> None:
+    assert lab.LIMITS == {12: 0.0015, 24: 0.0181, 36: 0.0436}
+    assert (lab.TRADING_COST, lab.MIN_NAMES, lab.MOST_CHANGE) == (0.001, 100, 3.0)
+    assert (lab.LEAST_TOGETHER, lab.FIRM_TOGETHER, lab.MOST_TOGETHER) == (0.2, 0.4, 0.9)
+
+
+def test_a_yearly_return_compounds_the_months() -> None:
+    assert lab.yearly(pd.Series([0.21] + [0.0] * 23)) == pytest.approx(0.1)
+    assert lab.yearly(pd.Series([-0.5, 0.5] + [0.0] * 10)) == pytest.approx(-0.25)
+
+
+def test_the_verdict_matches_a_worked_example() -> None:
+    # Gaps from the mean of 1 are 2, 1, -1, -2: products add to 3, squares to 10.
+    monthly = pd.Series([3.0, 2.0, 0.0, -1.0])
+
+    def chance(repeat: float) -> float:
+        error = (10 / 3 * (1 + repeat) / (1 - repeat) / 4) ** 0.5
+        return float(stats.t.sf(1 / error, 3))
+
+    found = lab.verdict(monthly, 1.0)
+    assert (found.monthly_mean, found.together) == pytest.approx((1.0, 0.3))
+    assert found.p == pytest.approx(chance(0.3))
+    assert lab.verdict(monthly, found.p).passed
+    assert not lab.verdict(monthly, found.p * 0.999).passed
+    assert lab.verdict(monthly, chance(0.4) * 1.001).firm
+    between = lab.verdict(monthly, chance(0.4) * 0.999)
+    assert between.passed and not between.firm
+
+
+def test_the_shortlist_is_judged_on_its_gap_to_the_index() -> None:
+    index = pd.Series([0.01, 0.03] * 6)
+    portfolio = index + pd.Series([0.02, 0.0, 0.01] * 4)
+    assert lab.beats(portfolio, index, 1.0, allowed=True).monthly_mean == pytest.approx(0.01)
+
+
+def test_a_total_loss_is_a_valid_last_return() -> None:
+    returns = _returns(12, 0.0)[0]
+    returns.loc["2027-03", "C000"] = -1.0
+    returns.loc["2027-04":, "C000"] = np.nan
+    lab.check_returns(returns, {"C000": pd.Period("2027-03", "M")})
+    returns.loc["2027-03", "C000"] = -1.01
+    with pytest.raises(ValueError, match="below -100 %"):
+        lab.check_returns(returns, {"C000": pd.Period("2027-03", "M")})
+
+
+def test_a_month_needs_a_hundred_companies() -> None:
+    returns, estimate = _returns(12, 0.3)[0], _forecasts()["base"]
+    assert len(lab.monthly_ranks(estimate[:100], returns)) == 12
+    with pytest.raises(ValueError, match="only 99 companies"):
+        lab.monthly_ranks(estimate[:99], returns)
+
+
+def test_the_opening_price_may_move_by_a_factor_of_three() -> None:
+    table = _opening_table()
+    table["price"] = [300.0, 33.4] * 75
+    assert lab.opening_prices(table, _forecasts())["C001"] == 33.4
+    for wrong in (301.0, 33.2):
+        table.loc[0, "price"] = wrong
+        with pytest.raises(ValueError, match=r"split or a mistake: C000$"):
+            lab.opening_prices(table, _forecasts())
+
+
+def test_a_company_is_outside_its_cases_by_its_yearly_gain_from_the_first_price() -> None:
+    # An opening price 10 % higher and then a gain of 21 % is 10 % a year over three years.
+    names = ["inside", "below", "above", "ended"]
+    forecasts = pd.DataFrame(
+        {"price": 100.0, "bear": [0.09, 0.11, 0.0, 0.5], "bull": [0.11, 0.2, 0.09, 0.0]}, names
+    )
+    index = pd.period_range(lab.FIRST_MONTH, periods=36, freq="M")
+    returns = pd.DataFrame(0.0, index, names)
+    returns.iloc[5] = 0.21
+    outside = lab.outside_cases(
+        forecasts, returns, pd.Series(110.0, names), {"ended": pd.Period("2027-06", "M")}
+    )
+    assert outside == pytest.approx((1 / 3, 1 / 3))
+
+
+def test_a_cheap_share_can_open_below_one_dollar() -> None:
+    returns, index = _returns(12, 0.0)
+    assert _look(returns, index, opening=OPENING * 0.005).months == 12
+
+
+def test_cheapness_is_owner_earnings_over_the_price_of_the_whole_business() -> None:
+    root = script.DOCS / "equity"
+    table = lab.freeze(root)
+    entries = read_entries(root)
+    assert set(table.index[table["shortlisted"]]) == {e.symbol for e in shortlisted(entries)}
+    for symbol, row in table.iterrows():
+        page = json.loads((root / row["folder"] / "inputs.json").read_text())
+        business = page["price"] * page["shares"] - (page["cash"] - page["debt"])
+        if business <= 0.0:
+            assert np.isnan(row["cheapness"]), symbol
+        else:
+            earned = page["current_margin"] * page["revenue"]
+            assert row["cheapness"] * business == pytest.approx(earned), symbol
+
+
+def test_the_second_look_needs_the_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(script, "EVIDENCE", tmp_path)
+    monkeypatch.setattr(script, "forecasts", _forecasts)
+    prices, table, ended = (tmp_path / name for name in ("opening.csv", "returns.csv", "ended.csv"))
+    _opening_table().to_csv(prices, index=False)
+    script.main(["opening", str(prices)])
+    returns, index = _returns(24, 0.3)
+    returns.assign(INDEX=index).to_csv(table, index_label="month")
+    ended.write_text("symbol,month\n")
+    with pytest.raises(ValueError, match="in order"):
+        script.main(["look", str(table), str(ended), str(prices)])
+    assert not (tmp_path / "look-24.json").exists()
