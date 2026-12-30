@@ -84,6 +84,9 @@ I checked the cash flow statement and balance sheet against the October report o
 - The assumed margin of 3.7 % is close to the five-year average of 3.8 %. Halfway between today's margin and that average, the base case
   returns 10.3 % a year ([FINDING-416](../../findings/FINDING-416-margins-return-to-average.md)).
 
+**Added 2026-12-30: a stricter mark.** The mark of 4.5 % for fiscal 2027 is too easy: with this quarter in the middle of its range, the last quarter would need only 4.3 %, and it earned at least 9.4 % in each of the last
+five years ([FINDING-618](../../findings/FINDING-618-la-z-boy-margins-beat-its-ranges.md)). So an adjusted margin below 5 % for the year now also breaks the base case, which is built on 5 %. Margins reached or beat the company's range in 16 of 19 quarters. No input changed.
+
 ## Sources
 
 SEC EDGAR, CIK 57131 (`facts.json` holds annual figures with accession numbers):
