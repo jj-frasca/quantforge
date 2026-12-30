@@ -28,13 +28,18 @@ No wrong page was seen, and nothing in the project sets modified times back. The
 
 - A stamp is device, inode, size, modified time and change time. A missing file or broken link has the stamp "none" and stays in the list.
 - `read_stable` takes the stamps, reads, and takes them again. If they differ it tries again, three times at most, and then fails with
-  `PoolChangingError`. It never returns or stores what it read from a moving pool.
+  `PoolChangingError`.
+- For the research pool this happens at two levels. Each file's records are kept only if that file stood still while it was read. The list for the
+  page is returned only if every file in the folder stood still during the whole read. So after a failed read, files that were read well stay
+  in memory, and each is used again only while its own stamp still matches.
 - An error during a read is passed on if the files stood still, and is never stored.
-- The cross-sectional view uses the same function, and lists every entry of its folder.
+- The cross-sectional view uses the same function. It stamps the pieces' folder itself and every entry in it, so a plain file in the
+  folder's place is noticed too. Dot found that case when reviewing this change.
 
 ## Consequences
 
-- Both of Dot's cases, a replacement during a read, a half-written file and an unexpected folder entry are tests.
+- All three of Dot's cases, a replacement during a read, a half-written file and an unexpected folder entry are tests. Another test puts
+  the pieces' folder in eight states and compares the view with a direct read each time.
 - A stamp is not proof of equal content. Setting the computer's clock back, or writing to the disk below the file system, could still hide a change.
 - Files copied or given new permissions without new content are read once more. That costs time, never a wrong answer.
 - Checking 607 invented files twice took 0.1 seconds on the same busy computer.

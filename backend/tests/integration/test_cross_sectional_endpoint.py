@@ -181,3 +181,52 @@ def test_an_unexpected_file_in_the_folder_fails_after_a_good_answer(
         view(pool)
     stray.unlink()
     assert view(pool) == good
+
+
+def test_a_plain_file_where_the_folder_belongs_fails_after_a_good_answer(tmp_path: Path) -> None:
+    pool, folder = tmp_path / "pool.json", tmp_path / "pool"
+    pool.write_text("[]")
+    view = endpoint._LatestView().view
+    assert view(pool) is None
+    folder.write_text("")
+    for _ in range(2):
+        with pytest.raises(NotADirectoryError):
+            view(pool)
+    folder.unlink()
+    assert view(pool) is None
+
+
+def test_every_state_of_the_folder_reads_as_the_store_reads_it(tmp_path: Path) -> None:
+    pool, folder = tmp_path / "pool.json", tmp_path / "pool"
+    view = endpoint._LatestView().view
+
+    def agree() -> None:
+        try:
+            expected = PiecedCrossSectionalStore(pool).all()
+        except (OSError, PoolIntegrityError) as error:
+            with pytest.raises(type(error)):
+                view(pool)
+        else:
+            found = view(pool)
+            assert (found is None) == (not expected)
+            assert found is None or found.created_at == expected[-1].created_at
+
+    agree()  # no folder
+    folder.mkdir()
+    agree()  # an empty folder
+    folder.rmdir()
+    agree()  # removed again
+    folder.symlink_to(tmp_path / "nowhere")
+    agree()  # a link to nothing
+    folder.unlink()
+    PiecedCrossSectionalStore(pool).add(
+        _experiment(datetime(2026, 1, 1, tzinfo=UTC), ["A"], "xs_reversal")
+    )
+    agree()  # a real pool
+    moved = folder.rename(tmp_path / "elsewhere")
+    agree()  # its pieces are gone
+    folder.write_text("")
+    agree()  # a plain file instead
+    folder.unlink()
+    folder.symlink_to(moved)
+    agree()  # a link to the real pieces

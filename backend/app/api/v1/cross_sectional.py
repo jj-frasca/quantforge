@@ -180,9 +180,9 @@ def _newest(pool_path: Path) -> CrossSectionalView | None:
 
 
 def _stamps(pool_path: Path) -> dict[Path, Stamp]:
-    """Every file the store reads: the frozen pool, its seal, and all entries of the pieces' folder."""
-    files = [pool_path, pool_path.with_suffix(".frozen.json")]
-    files += pool_path.with_suffix("").glob("*")
+    """All the store reads: the frozen pool, its seal, the pieces' folder and every entry in it."""
+    folder = pool_path.with_suffix("")
+    files = [pool_path, pool_path.with_suffix(".frozen.json"), folder, *folder.glob("*")]
     return {path: stamp(path) for path in files}
 
 
