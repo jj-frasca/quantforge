@@ -21,6 +21,10 @@ within three years. See [FINDING-611](../findings/FINDING-611-what-waiting-for-a
 mostly fade. See [FINDING-416](../findings/FINDING-416-margins-return-to-average.md). That a high margin comes from
 real profit has not made it last longer. See [FINDING-510](../findings/FINDING-510-why-a-margin-is-high-does-not-help.md).
 
+**The bear cases roughly match the recession of 2008.** From 2007 to 2010, 21 of 28 shortlisted companies kept more of their profit than their
+bear case assumes, and all of them survived, which flatters the count. Crocs, Graco, Movado and Robert Half did clearly worse. The worst single year was much
+harder than the third. See [FINDING-637](../findings/FINDING-637-do-bear-cases-cover-a-recession.md).
+
 **Growth is about right, not cautious.** The base cases assume about as much growth as similar companies had without buying others, and
 about one point a year too much for slow growers. With that history for growth and margin, 10 of 36 shortlisted companies still pass
 in every version, not 15 as first published. See [FINDING-436](../findings/FINDING-436-growth-estimates-are-not-too-hopeful.md),
