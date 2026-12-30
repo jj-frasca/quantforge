@@ -524,6 +524,14 @@ point to, so "beats the index" on a page is a strict test. See [FINDING-606](../
   five-year average in the dossier. If the base margin is well above it, say why it should last. Unusually good margins mostly fade
   within three years ([FINDING-416](../findings/FINDING-416-margins-return-to-average.md)).
 - Compare capital spending with the company's own forecast and with depreciation. Graco's was $20M too low.
+- When a case leans on the company's own forecast, compare its earlier forecasts with what happened, before using it. Five checks gave five
+  different answers. Gentex's sales ended 6 % below the middle of its first forecast in the median year
+  ([FINDING-615](../findings/FINDING-615-gentex-first-sales-forecasts-run-high.md)), Bright Horizons' were spot on
+  ([FINDING-620](../findings/FINDING-620-bright-horizons-first-forecasts-hold.md)), and Progress missed on sales but not on cash
+  ([FINDING-619](../findings/FINDING-619-progress-misses-sales-not-cash.md)). Leave out years in which the company bought another one.
+- Work out what a mark for a broken case would take. La-Z-Boy's could be passed with half of its usual last quarter
+  ([FINDING-618](../findings/FINDING-618-la-z-boy-margins-beat-its-ranges.md)), and Grand Canyon's would have come long after its base case had failed
+  ([FINDING-616](../findings/FINDING-616-grand-canyon-sales-lag-its-students.md)).
 - Read every 8-K of the past year for changes of chief executive or finance chief, and name them. A check on 2026-12-24 found eleven
   pages that had left out a change of leader. Pool's chief executive had gone the day it was announced.
 - Run the reading prompts from `backend/` with
