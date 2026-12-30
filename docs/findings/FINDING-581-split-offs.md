@@ -1,4 +1,44 @@
-# FINDING-581: split-off offers paid small holders well, and this is the first lead
+# FINDING-581: the split-off lead is disputed
+
+**Source review, December 29, 2026.** The historical calculation used the
+maximum exchange ratio for Cummins instead of the final ratio. Its return,
+p-value and lead designation cannot be relied on. The same error carries
+into the comparison that adds Loews. Whether the strategy would still pass
+is unknown. The original run counts as one trial and stays frozen.
+
+I checked the three offers identified **after** the run as contributing
+65% of its dollar gain. This deliberately selected check covers neither
+the other 23 offers nor the completeness of the list.
+
+| Parent and final results | Ratio in frozen file | Final shares per share accepted | Entitlement for 99 before settling fractions |
+|---|---:|---:|---:|
+| [Cummins](https://investor.cummins.com/sec-filings/all-sec-filings/content/0001104659-24-035612/tm245866-7_sctoia.htm) | 13.3965 | 12.0298 | 1,190.9502 Atmus |
+| [Ecolab](https://www.sec.gov/Archives/edgar/data/31462/000155837020007313/tmb-20200605x425.htm) | 24.6667 | 24.6667 | 2,442.0033 Apergy |
+| [Lockheed Martin](https://www.sec.gov/Archives/edgar/data/936468/000119312516687720/d399136d425.htm) | 8.2136 | 8.2136 | 813.1464 Leidos |
+
+[Cummins' offer terms](https://investor.cummins.com/sec-filings/all-sec-filings/content/0001104659-24-033991/0001104659-24-033991.pdf#page=4)
+set a cap. Its [final announcement](https://investor.cummins.com/news/detail/641/cummins-announces-final-exchange-ratio-of-12-0298-in)
+confirmed the lower ratio. The [frozen row](../evidence/ADR-581/offers.csv)
+therefore gives 1,326.2535 shares, **135.3033 too many**, an 11.36%
+overstatement of this position's share quantity. The [calculation](../../backend/app/research/lab/split_offs.py)
+multiplies that quantity by the sale price and 0.999. The purchase cost,
+$38 fee and market comparison cannot offset the extra shares. The two
+other mergers converted whole shares one for one.
+
+All three issuers confirmed full acceptance for qualifying odd lots.
+Ecolab excluded certain plan participants. Acceptance does not establish
+that someone buying six sessions before expiry met a broker's cutoff or
+had saleable shares five sessions after expiry. All three paid or provided
+for cash in lieu of fractions. [Cummins](https://investor.cummins.com/news/detail/644/cummins-announces-final-results-of-exchange-offer-and)
+specified a separate pooled sale by the agent. Its proceeds and timing
+cannot be inferred from the whole-share close.
+
+No prices were opened or gains recomputed for this review. For the
+unchanged ADR-582 forward test, reconcile each final ratio to the acceptance
+filing separately from the cap and record any merger conversion before
+the one scheduled look. No change to eligibility, costs or timing.
+
+## Original report before source review
 
 - **Date** 2026-12-29
 - **Session** Claude #462

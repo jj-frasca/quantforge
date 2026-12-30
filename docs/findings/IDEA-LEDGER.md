@@ -70,7 +70,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 | [The cheaper of two share classes](../adr/ADR-578-share-classes.md) | 1 | 1 | 0 | 0 |
 | [Cash kept in blank-cheque companies](../adr/ADR-579-spac-cash.md) | 1 | 1 | 0 | 0 |
 | [Cash kept in cash takeovers](../adr/ADR-580-cash-deals.md) | 1 | 1 | 0 | 0 |
-| [Small holders in split-off offers](../adr/ADR-581-split-offs.md) | 1 | 1 | 1 | 1 |
+| [Small holders in split-off offers](../adr/ADR-581-split-offs.md) | 1 | 1 | disputed | disputed |
 | [Short-rate sensitivity](../adr/ADR-518-industry-short-rate-sensitivity.md) | 1 | 1 | withheld | ineligible |
 
 ## Industry rotation
@@ -601,7 +601,7 @@ Two-stage batches are screened on data to 1999. At most five ideas go on to one 
 
 | Idea | Why it might work | Settings | Screen p | Later p, adjusted | Outcome |
 |---|---|---|---|---|---|
-| split offs | A parent swaps a subsidiary's shares at a discount, and takes small holders first. | 1 | 0.0000 |  | **Lead**, still to be repeated on new data |
+| split offs | A parent swaps a subsidiary's shares at a discount, and takes small holders first. | 1 | withheld |  | Disputed [Cummins exchange ratio](FINDING-581-split-offs.md) |
 
 ## Short-rate sensitivity
 

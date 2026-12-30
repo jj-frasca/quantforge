@@ -71,7 +71,10 @@ def test_an_idea_whose_one_test_counted_all_ideas_can_lead() -> None:
     assert "| 3 | 4 | 2 | 1 |" in render([once])
 
 
-def test_a_saved_lead_is_counted() -> None:
+def test_a_saved_lead_is_counted(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Reproduce the raw receipt before the separate source review. The
+    # published ledger with that review applied is checked below.
+    monkeypatch.setattr(script, "DISPUTES", {})
     ledger = script.build().splitlines()
     (split_offs,) = [line for line in ledger if line.startswith("| split offs |")]
     (batch,) = [line for line in ledger if "ADR-581" in line]
@@ -133,3 +136,14 @@ def test_an_idea_with_two_comparisons_shows_the_weaker_one() -> None:
     assert "| fed day |" in script.build()
     (line,) = [row for row in script.build().splitlines() if row.startswith("| fed day |")]
     assert "| 0.3396 |" in line
+
+
+def test_split_off_attempt_stays_counted_but_the_ratio_error_is_visible() -> None:
+    ledger = script.build().splitlines()
+    (summary,) = [row for row in ledger if "../adr/ADR-581-" in row]
+    (detail,) = [row for row in ledger if row.startswith("| split offs |")]
+    assert summary.endswith("| 1 | 1 | disputed | disputed |")
+    assert "| 1 | withheld |  |" in detail
+    assert "FINDING-581-split-offs.md" in detail
+    assert "Cummins" in detail
+    assert "**Lead**" not in detail

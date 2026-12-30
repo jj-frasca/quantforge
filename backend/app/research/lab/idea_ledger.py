@@ -14,6 +14,7 @@ class Batch:
     reasons: Mapping[str, str]
     screen: Mapping[str, Any]
     confirm: Mapping[str, Any] | None
+    dispute: str | None = None
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,8 @@ class Line:
 
 
 def _outcome(batch: Batch, name: str, screen_p: float) -> tuple[str, float | None]:
+    if batch.dispute:
+        return batch.dispute, None
     if name in batch.screen.get("overturned", ()):
         return "Supported once, then failed a stricter test", None
     if name in batch.screen.get("held_up", ()):
@@ -100,10 +103,12 @@ def render(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> s
     tables = []
     for batch in batches:
         rows = lines(batch)
-        met = sum(row.screen_p <= SCREEN_ALPHA for row in rows)
+        met = str(sum(row.screen_p <= SCREEN_ALPHA for row in rows))
         leads = "not tested yet" if batch.confirm is None else str(len(batch.confirm["leads"]))
         if not can_lead(batch.screen):
             leads = str(len(batch.screen.get("leads", ())))
+        if batch.dispute:
+            met = leads = "disputed"
         parts.append(
             f"| [{batch.title}]({batch.protocol}) | {len(rows)} | "
             f"{sum(row.settings for row in rows)} | {met} | {leads} |"
@@ -116,7 +121,8 @@ def render(batches: Sequence[Batch], *, include_rate_attempt: bool = False) -> s
             "|---|---|---|---|---|---|",
         ]
         tables += [
-            f"| {row.idea.replace('_', ' ')} | {row.reason} | {row.settings} | {row.screen_p:.4f} | "
+            f"| {row.idea.replace('_', ' ')} | {row.reason} | {row.settings} | "
+            f"{'withheld' if batch.dispute else f'{row.screen_p:.4f}'} | "
             f"{'' if row.confirm_p is None else f'{row.confirm_p:.2f}'} | {row.outcome} |"
             for row in rows
         ]

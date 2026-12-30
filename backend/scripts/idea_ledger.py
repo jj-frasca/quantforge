@@ -363,6 +363,12 @@ def _screen(folder: Path, idea: str) -> dict[str, Any]:
     return saved["screen"] if once.exists() else saved
 
 
+# Keep the historical trial count and original receipt even when an input is contradicted.
+DISPUTES = {
+    "FINDING-581": "Disputed [Cummins exchange ratio](FINDING-581-split-offs.md)",
+}
+
+
 def build(docs: Path = DOCS) -> str:
     batches = []
     for title, protocol, reasons, finding in BATCHES:
@@ -371,6 +377,7 @@ def build(docs: Path = DOCS) -> str:
         batches.append(
             Batch(
                 title=title,
+                dispute=DISPUTES.get(finding),
                 protocol=f"../adr/{protocol}.md",
                 reasons=reasons,
                 screen=_screen(folder, next(iter(reasons))),
