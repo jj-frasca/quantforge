@@ -1,16 +1,8 @@
-"""Place real Alpaca paper orders from the OPEN managed book (ADR-021).
+"""Legacy whole-account mirror. Execution on the shared paper account is held.
 
-Usage: PYTHONPATH=. uv run python scripts/paper_broker.py
-
-The "prove it with real fills" step: mirror each OPEN `PaperPosition` into a real order on the free
-Alpaca **paper** account so P&L shows in the dashboard. For each open name we fetch fresh daily bars,
-resolve its frozen strategy's latest signal + last close, equal-weight the book by current account
-equity, then `reconcile` the diff against what Alpaca already holds. Idempotent (safe to re-run) and
-paper only — the broker constructor refuses any non-paper host (rule 7). Market-closed simply queues
-the orders. Local/cloud with keys only (live network); never in CI.
-
-The pure orchestration (`compute_targets`) is network-free and unit-tested; `main` is the thin live
-wiring (broker + adapter), smoke-covered by the `@pytest.mark.live` test.
+The historical implementation assumes exclusive control over every position. Its
+sizing helpers remain available for offline analysis. Never infer ownership from
+a successful research publication or enable this path via a workflow variable.
 """
 
 import json
@@ -127,7 +119,13 @@ def _read_required_book(path: Path) -> list[PaperPosition]:
     return [PaperPosition.model_validate(entry) for entry in entries]
 
 
-def main() -> None:  # pragma: no cover - live wiring, exercised by the @live smoke
+def main() -> None:
+    raise SystemExit("MANUAL_PAPER_ONLY: the shared paper account has no exclusive legacy owner")
+
+
+def _legacy_exclusive_main(
+    broker: AlpacaBroker,
+) -> None:  # pragma: no cover - disconnected from dispatch
     open_positions = [p for p in _read_required_book(PORTFOLIO) if p.status == "open"]
     settings = get_settings()
     adapter = build_data_adapter(settings)
@@ -143,7 +141,6 @@ def main() -> None:  # pragma: no cover - live wiring, exercised by the @live sm
             git_commit_hash=git_commit_hash,
         )
 
-    broker = AlpacaBroker(PAPER_URL, settings.alpaca_api_key, settings.alpaca_secret_key)
     account = broker.account()
     equity = float(account.equity)
     targets = compute_targets(open_positions, frame_provider, equity)

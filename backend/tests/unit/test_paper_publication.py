@@ -159,49 +159,30 @@ def test_publication(tmp_path: Path, case: str) -> None:
         assert "authorized=true" not in output.read_text()
 
 
-def test_verification_precedes_setup_and_manual_dispatch_bypasses_it() -> None:
+def test_publication_only_never_dispatches_orders() -> None:
     source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
-    assert (
-        source.index("id: publication")
-        < source.index("Install uv")
-        < source.index("ALPACA_API_KEY")
+    assert "contents: read" in source
+    assert "workflow_dispatch" not in source
+    assert "secrets." not in source
+    assert "paper_broker.py" not in source
+    assert "verify_paper_publication.py" in source
+    assert "steps.publication.outputs.authorized == 'true'" in source
+    assert source.index("id: publication") < source.index("MANUAL_PAPER_ONLY")
+    assert source.count("- name:") == 2
+
+
+def test_failed_accrual_cannot_publish_through_tee() -> None:
+    workflow = (ROOT / WORKFLOW).read_text()
+    step = next(step for step in workflow.split("      - ") if " | tee " in step)
+    assert "shell: bash" in step
+    cmd = step.split("run: ", 1)[1].strip()
+    result = subprocess.run(
+        [
+            "bash",
+            "-eo",
+            "pipefail",
+            "-c",
+            "uv() { return 37; }; " + cmd.replace('"$GITHUB_WORKSPACE/paper_out.txt"', "/dev/null"),
+        ]
     )
-    assert "if: github.event_name == 'workflow_run'" in source
-    assert "workflow_dispatch: {}" in source
-    for name in ("paper-forward", "paper-broker"):
-        workflow = (ROOT / f".github/workflows/{name}.yml").read_text()
-        step = next(step for step in workflow.split("      - ") if " | tee " in step)
-        assert "shell: bash" in step
-        cmd = step.split("run: ", 1)[1].strip()
-        result = subprocess.run(
-            [
-                "bash",
-                "-eo",
-                "pipefail",
-                "-c",
-                "uv() { return 37; }; "
-                + cmd.replace('"$GITHUB_WORKSPACE/paper_out.txt"', "/dev/null").replace(
-                    '"$GITHUB_WORKSPACE/broker_out.txt"', "/dev/null"
-                ),
-            ]
-        )
-        assert result.returncode == 37
-
-
-def test_every_post_verification_step_requires_explicit_authorization() -> None:
-    source = (ROOT / ".github/workflows/paper-broker.yml").read_text()
-    downstream = source.split("      - name: Install uv", 1)[1]
-    steps = ["      - name: Install uv" + downstream.split("      - name:", 1)[0]]
-    steps.extend("      - name:" + step for step in downstream.split("      - name:")[1:])
-    assert len(steps) == 5
-    for step in steps:
-        condition = next(
-            line.strip() for line in step.splitlines() if line.strip().startswith("if:")
-        )
-        assert "github.event_name == 'workflow_dispatch'" in condition
-        assert "steps.publication.outputs.authorized == 'true'" in condition
-        if "always()" in condition:
-            assert (
-                "steps.publication.outcome == 'success' && steps.publication.outputs.authorized"
-                in condition
-            )
+    assert result.returncode == 37

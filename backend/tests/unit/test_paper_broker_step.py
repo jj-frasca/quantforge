@@ -24,6 +24,19 @@ from app.research.dataset import ResearchDataset
 from app.research.lab.paper import PaperPosition
 
 
+def test_shared_account_guard_precedes_settings_book_or_network() -> None:
+    with (
+        patch.object(paper_broker, "get_settings") as settings,
+        patch.object(paper_broker, "_read_required_book") as read,
+        patch.object(paper_broker, "AlpacaBroker") as broker,
+    ):
+        with pytest.raises(SystemExit, match="MANUAL_PAPER_ONLY"):
+            paper_broker.main()
+        settings.assert_not_called()
+        read.assert_not_called()
+        broker.assert_not_called()
+
+
 def _position(symbol: str) -> PaperPosition:
     return PaperPosition(
         symbol=symbol,
@@ -234,13 +247,12 @@ def test_main_reconciles_only_complete_quote_batches(case: str, tmp_path: Path) 
                 invalid_books.get(case, json.dumps([p.model_dump(mode="json") for p in entries]))
             )
         stack.enter_context(patch.object(paper_broker, "PORTFOLIO", path))
-        stack.enter_context(patch.object(paper_broker, "AlpacaBroker", return_value=fake))
         stack.enter_context(patch.object(paper_broker, "fetch_research_dataset", side_effect=fetch))
         reconcile_call = stack.enter_context(
             patch.object(paper_broker, "reconcile", wraps=reconcile)
         )
         try:
-            paper_broker.main()
+            paper_broker._legacy_exclusive_main(fake)
         except (ValueError, FileNotFoundError):
             if not blocked:
                 raise
