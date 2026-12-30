@@ -23,6 +23,9 @@ matter when judging what management paid for growth.
 [Q3 results and channel tables](https://www.sec.gov/Archives/edgar/data/1334036/000133403626000058/croxq32026-pressrelease.htm)
 and [2025 10-K, Notes 3 and 13 and impairment disclosures](https://www.sec.gov/Archives/edgar/data/1334036/000133403626000006/crox-20251231.htm).
 
+**Added 2026-12-30:** from 2013 to 2026, growth in direct sales foretold the Crocs brand's sales two quarters later no better than growth in total sales did
+([FINDING-622](../../findings/FINDING-622-crocs-direct-sales-are-no-early-sign.md)). Use the total: +4.4% last quarter. No input changed.
+
 ## How much cash is recurring?
 
 USD millions. Owner cash here is operating cash less property, equipment

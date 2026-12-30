@@ -529,6 +529,9 @@ point to, so "beats the index" on a page is a strict test. See [FINDING-606](../
   ([FINDING-615](../findings/FINDING-615-gentex-first-sales-forecasts-run-high.md)), Bright Horizons' were spot on
   ([FINDING-620](../findings/FINDING-620-bright-horizons-first-forecasts-hold.md)), and Progress missed on sales but not on cash
   ([FINDING-619](../findings/FINDING-619-progress-misses-sales-not-cash.md)). Leave out years in which the company bought another one.
+- Test an early sign against the plain trend before giving it weight. New orders at First American
+  ([FINDING-613](../findings/FINDING-613-commercial-orders-do-not-foretell-revenue.md)) and direct sales at Crocs
+  ([FINDING-622](../findings/FINDING-622-crocs-direct-sales-are-no-early-sign.md)) both sounded convincing and told little more than the latest growth in sales.
 - Work out what a mark for a broken case would take. La-Z-Boy's could be passed with half of its usual last quarter
   ([FINDING-618](../findings/FINDING-618-la-z-boy-margins-beat-its-ranges.md)), and Grand Canyon's would have come long after its base case had failed
   ([FINDING-616](../findings/FINDING-616-grand-canyon-sales-lag-its-students.md)).
