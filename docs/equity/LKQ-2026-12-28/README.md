@@ -111,3 +111,11 @@ would count cash twice. These are scenarios only.
 
 Reproduce from `backend/` with
 `PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/LKQ-2026-12-28/inputs.json 10 10`.
+
+### 30 December cash-flow check
+
+The [Self Service reconciliation](../../findings/FINDING-614-lkq-continuing-cash.md)
+shows why the roughly $50M from the sold business should not be deducted
+again. The $736M proxy includes an assumed $160M after-tax interest
+addback. The filings do not establish an exact continuing margin of 5.5%.
+The starting assumption and published cases stay unchanged.
