@@ -93,6 +93,8 @@ OneMain has the better trend. Sallie Mae has the lower price if gains return.
 
 **Next review:** late January 2027, with full-year results and the 2027 forecast. That forecast is the key test.
 
+**What to compare, added 2026-12-30:** The forecast implies write-offs of about 2.7 % to 3.2 % for the last quarter, against 2.42 % a year ago. One quarter above 2.8 % would be no surprise. The 2027 forecast decides whether a second follows. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - **The base case is a recovery that has not started.** In December 2025 the company projected $2.63 a share for the first year of its plan. It now expects about $2.00.

@@ -73,6 +73,8 @@ They are in `inputs-search.json`, written before either file was run.
 
 **Next review:** mid-January 2027, with November-quarter results. Check new students, the federal share and any new claims.
 
+**What to compare, added 2026-12-30:** The company's own forecast allows a fall in sales of 4.6 %, close to the 5 % mark. At that yearly rate the first quarter would bring $250M to $258M, against $262.0M a year ago. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Sources
 
 Annual report and results of November 2026; calls of January and November 2026.

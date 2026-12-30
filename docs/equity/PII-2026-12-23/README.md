@@ -62,6 +62,8 @@ They are in `inputs-demand.json`, written before either file was run.
 
 **Next review:** fourth-quarter results on January 26, 2027, then the investor day in February.
 
+**What to compare, added 2026-12-30:** The 2026 forecast leaves $0.32 to $0.42 a share for the last quarter, against $0.08 a year ago. Without tariff refunds the year brings $2.41 to $2.51, so the $2.75 mark already asks for growth. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - One point of margin changes the value by about $22 a share, so small errors matter a great deal.

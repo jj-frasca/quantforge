@@ -64,6 +64,8 @@ base business earns 10 % a year at a multiple of 10, but still loses money if pr
 
 **Next review:** late January 2027, with results for the December quarter, its busiest.
 
+**What to compare, added 2026-12-30:** Compare growth without purchases with 4 % and adjusted EBITDA with $138.8M, last year's figures for the quarter. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - One point of margin changes the value by about $26 a share, half of today's price. High debt makes every estimate less certain.

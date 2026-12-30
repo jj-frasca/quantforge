@@ -73,6 +73,8 @@ They are in `inputs-slump.json`, written before either file was run.
 
 **Next review:** late January 2027, with full-year results and the new chief executive's first call.
 
+**What to compare, added 2026-12-30:** Compare operating cash with $179M and the gross margin with 16.3 %, last year's figures for the quarter. The margin was 15.9 % last quarter, only 0.4 points above the mark. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - Several numbers rest on the company's own list of one-off costs. It has had such costs in each of the last few years.

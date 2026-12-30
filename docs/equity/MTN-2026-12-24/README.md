@@ -73,6 +73,8 @@ They are in `inputs-skiers.json`, written before either file was run.
 
 **Next review:** mid-January 2027, when it usually reports early-season visits, then March with second-quarter results.
 
+**What to compare, added 2026-12-30:** Visits were down 20.0 % at this point last winter. They must rise 25 % just to return to the winter before, so a rise of 10 % would still be weak. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - Snow cannot be forecast.

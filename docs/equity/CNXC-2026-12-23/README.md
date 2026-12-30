@@ -67,6 +67,8 @@ the stress case. That history has no close match for AI's effect on call centres
 
 **Next review:** fourth-quarter results and the 2027 forecast in January 2027.
 
+**What to compare, added 2026-12-30:** The company's own forecast is a fall of 3 % to 5 % before currency changes, so its low end reaches the mark. The forecast for 2027 matters more. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - One point of margin changes the value by about $16 a share, more than half today's price. Small errors in the inputs matter more here than in most dossiers.

@@ -81,6 +81,8 @@ They are in `inputs-spreads.json`.
 
 **Next review:** mid-January 2027, with first-quarter results. That quarter is usually weak, so the direction of the margin matters more than the profit.
 
+**What to compare, added 2026-12-30:** Compare the gross margin with 11.3 % a year ago and 10.0 % last quarter. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Sources
 
 [Annual report for 2026](https://www.sec.gov/Archives/edgar/data/764401/000143774926033862/iiin20261003_10k.htm), 29 October 2026, for sales, tariffs, pensions, insurance and planned spending.

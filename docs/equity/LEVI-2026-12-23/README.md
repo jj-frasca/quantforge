@@ -64,6 +64,8 @@ multiple of 11.
 
 **Next review:** fourth-quarter results and the 2027 forecast in late January 2027.
 
+**What to compare, added 2026-12-30:** Comparable sales grew at a high single-digit rate in the same quarter a year ago and were flat last quarter, so a small fall is possible. The mark needs two. See [FINDING-634](../../findings/FINDING-634-what-to-compare-later-in-january.md).
+
 ## Limits
 
 - One point of margin changes the value by about $3.50 a share.
