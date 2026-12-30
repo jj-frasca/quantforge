@@ -163,3 +163,70 @@ def test_a_single_industry_can_never_be_significant() -> None:
 
 def test_filings_after_the_cut_off_are_ignored() -> None:
     assert _growth(_years(110.0, 100.0), date(2028, 2, 20) - timedelta(days=1)) == []
+
+
+def test_the_settings_are_the_ones_in_the_decision() -> None:
+    assert (sf.LIMIT, sf.MIN_COMPANIES, sf.MIN_INDUSTRIES, sf.MOST_MISSING) == (0.04, 200, 20, 0.15)
+    assert (sf.RULE, sf.TREND_RANGE, sf.SHUFFLES) == ((0.026, 0.457), (-0.10, 0.25), 20_000)
+
+
+def test_a_filing_counts_on_the_last_day_and_with_ten_days_of_difference() -> None:
+    assert len(_growth(_years(110.0, 100.0), date(2028, 2, 20))) == 1
+    now = _row("2027-01-01", "2027-12-31", 110.0)
+    # 355 days against 365, and then 354.
+    assert len(_growth([_row("2026-01-11", "2026-12-31", 100.0), now])) == 1
+    assert _growth([_row("2026-01-12", "2026-12-31", 100.0), now]) == []
+
+
+def test_the_latest_year_and_the_latest_part_of_a_year_are_used() -> None:
+    old = [
+        _row("2025-01-01", "2025-12-31", 50.0, accn="old", filed="2027-02-20"),
+        _row("2026-01-01", "2026-12-31", 100.0, accn="old", filed="2027-02-20"),
+    ]
+    parts = [
+        _row(f"{year}-01-01", f"{year}-{end}", sales, form="10-Q", accn=end)
+        for end, sales_by_year in (("06-30", (50.0, 100.0)), ("09-30", (70.0, 77.0)))
+        for year, sales in zip((2027, 2028), sales_by_year, strict=True)
+    ]
+    found = sf.latest_growth({TAG: old + _years(110.0, 100.0) + parts}, BY)
+    assert found is not None
+    assert found[0].end == date(2027, 12, 31)
+    assert found[1] == pytest.approx(1.1 * 273 / 274 - 1.0)
+
+
+def test_ranks_run_evenly_around_zero() -> None:
+    assert sf._ranks(pd.Series([10.0, 30.0, 20.0, 40.0])).tolist() == [-0.75, 0.25, -0.25, 0.75]
+
+
+def test_p_matches_the_share_of_signs_counted_by_hand() -> None:
+    # Three equal industries: only two of the eight sign patterns reach the full total.
+    p = sf.shuffled_p(pd.Series([1.0] * 6), pd.Series([1, 1, 2, 2, 3, 3]))
+    assert p == pytest.approx(0.25, abs=0.015)
+
+
+def test_the_interval_draws_whole_industries() -> None:
+    table = pd.DataFrame(
+        {"outcome": [0.0, 0.1, 0.5], "page": 0.0, "rule": [0.0, 0.0, 0.5], "industry": 1}
+    )
+    # Misses around the median: page 0.1, 0 and 0.4, rule 0, 0.1 and 0.
+    found = sf._closeness(table)
+    assert (found.page_miss, found.rule_miss) == pytest.approx((0.1, 0.0))
+    assert (found.low, found.difference, found.high) == pytest.approx((0.1, 0.1, 0.1))
+
+
+def test_a_missing_result_adds_nothing_to_either_side() -> None:
+    frozen, outcome = _case(0.2)
+    missing = frozen.index[:40]
+    turned = frozen.copy()
+    turned.loc[missing, "lean"] = frozen.loc[missing, "lean"].to_numpy()[::-1]
+    first, second = (sf.sales_look(table, outcome.iloc[40:]) for table in (frozen, turned))
+    assert first.p == second.p
+
+
+def test_the_smallest_sample_that_gives_a_verdict() -> None:
+    frozen, outcome = _case(0.2)
+    assert sf.sales_look(frozen, outcome.iloc[45:]).missing == 45
+    with pytest.raises(ValueError, match="46 of 300"):
+        sf.sales_look(frozen, outcome.iloc[46:])
+    small = frozen.iloc[:200].assign(industry=np.arange(200) % 20)
+    assert sf.sales_look(small, outcome).industries == 20

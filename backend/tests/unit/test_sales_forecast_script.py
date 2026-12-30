@@ -1,6 +1,9 @@
 import gzip
 import json
+from datetime import date
+from email.message import Message
 from pathlib import Path
+from urllib.error import HTTPError
 
 import pytest
 from scripts import sales_forecast as script
@@ -113,3 +116,33 @@ def test_a_look_with_too_many_missing_results_leaves_a_receipt(
 def test_the_forecasts_are_frozen_only_once(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="already frozen"):
         script.main(["freeze", str(tmp_path)])
+
+
+def test_the_frozen_file_follows_the_rule_in_the_decision() -> None:
+    frozen = script.frozen()
+    held = frozen["trend"].clip(-0.10, 0.25)
+    assert (frozen["rule"] - (0.026 + 0.457 * held)).abs().max() < 1e-6
+    assert (frozen["lean"] - (frozen["page"] - 0.025 - 0.156 * held)).abs().max() < 1e-6
+    assert frozen["last_year_end"].between("2025-09-15", "2026-12-26").all()
+    days = frozen["last_year_end"].str[5:]
+    assert ((days >= "09-15") | (days <= "02-05")).all()
+    assert (date(2027, 9, 15), date(2028, 2, 5)) == script.YEAR_ENDS
+    assert date(2028, 5, 1) == script.OPENS
+
+
+@pytest.mark.parametrize("code", [404, 503])
+def test_only_a_missing_item_counts_as_no_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: int
+) -> None:
+    def refuse(*_: object, **__: object) -> None:
+        raise HTTPError("https://data.sec.gov", code, "refused", Message(), None)
+
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
+    if code == 404:
+        script._fetch(tmp_path, 1, "Revenues")
+        assert json.loads((tmp_path / "1.json").read_text()) == {"units": {}}
+    else:
+        with pytest.raises(HTTPError):
+            script._fetch(tmp_path, 1, "Revenues")
+        assert not (tmp_path / "1.json").exists()
