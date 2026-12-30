@@ -1,5 +1,6 @@
 from datetime import datetime
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
@@ -8,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.cross_sectional.purged import PurgedDiagnostic
 from app.research.cross_sectional.search import CrossSectionalExperiment, Weighting
+from app.research.lab.pool_cache import Stamp, stamp
 from app.research.trial_counts import require_trial_count
 
 router = APIRouter(tags=["cross-sectional"])
@@ -152,13 +154,40 @@ def _view(experiment: CrossSectionalExperiment) -> CrossSectionalView:
     )
 
 
+class _LatestView:
+    """The newest hunt's view, kept until a file of the pool changes (ADR-590). Checking the 92 MB
+    pool takes about half a minute, and the view it gives is small."""
+
+    def __init__(self) -> None:
+        self._lock = Lock()
+        self._key: object = None
+        self._view: CrossSectionalView | None = None
+
+    def view(self, pool_path: Path) -> CrossSectionalView | None:
+        with self._lock:
+            key = (pool_path, _stamps(pool_path))
+            if key != self._key:
+                experiments = PiecedCrossSectionalStore(pool_path).all()
+                newest = max(experiments, key=lambda e: e.created_at, default=None)
+                self._view = None if newest is None else _view(newest)
+                self._key = key
+            return self._view
+
+
+def _stamps(pool_path: Path) -> dict[Path, Stamp]:
+    """Every file the store reads: the frozen pool, its seal, and the pieces."""
+    files = [pool_path, pool_path.with_suffix(".frozen.json")]
+    files += pool_path.with_suffix("").glob("*")
+    return {path: stamp(path) for path in files if path.exists()}
+
+
+_LATEST = _LatestView()
+
+
 # Sync + read-only: reads the committed cross-sectional pool (no hunt, no DB). An empty/missing pool
 # is a normal answer (no hunt has produced a record yet) → null, never a 500.
 @router.get("/cross-sectional", response_model=CrossSectionalView | None)
 def cross_sectional(
     pool_path: Annotated[Path, Depends(get_pool_path)],
 ) -> CrossSectionalView | None:
-    experiments = PiecedCrossSectionalStore(pool_path).all()
-    if not experiments:
-        return None
-    return _view(max(experiments, key=lambda e: e.created_at))
+    return _LATEST.view(pool_path)

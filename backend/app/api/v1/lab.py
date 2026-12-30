@@ -11,8 +11,8 @@ from app.api.calibration_compatibility import (
     calibration_compatibility,
 )
 from app.research.lab.calibration import NullCalibration, PowerSweep
-from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.paper import JsonFilePaperPortfolio, PaperPosition
+from app.research.lab.pool_cache import POOL
 from app.research.lab.pool_report import (
     NullComparison,
     PoolReport,
@@ -52,7 +52,7 @@ def get_window_experiment_path() -> Path:
 # Sync + read-only: just reads the committed JSON stores (no running hunt, no DB).
 @router.get("/leaderboard", response_model=list[LeaderboardRow])
 def leaderboard(pool_path: Annotated[Path, Depends(get_pool_path)]) -> list[LeaderboardRow]:
-    return rank_experiments(PartitionedExperimentStore(pool_path).all())
+    return rank_experiments(POOL.all(pool_path))
 
 
 @router.get("/paper-portfolio", response_model=list[PaperPosition])
@@ -71,7 +71,7 @@ def pool_report(
     portfolio_path: Annotated[Path, Depends(get_portfolio_path)],
 ) -> PoolReport:
     return summarize_pool(
-        PartitionedExperimentStore(pool_path).all(),
+        POOL.all(pool_path),
         JsonFilePaperPortfolio(portfolio_path).positions(),
     )
 
@@ -113,7 +113,7 @@ def null_comparison(
 ) -> list[NullComparison]:
     if not calibration_path.is_dir():
         return []
-    experiments = PartitionedExperimentStore(pool_path).all()
+    experiments = POOL.all(pool_path)
     if not experiments:
         return []
     calibrations = [
@@ -132,7 +132,7 @@ def null_comparison(
 def window_comparison(
     pool_path: Annotated[Path, Depends(get_pool_path)],
 ) -> WindowComparison | None:
-    return compare_search_windows(PartitionedExperimentStore(pool_path).all())
+    return compare_search_windows(POOL.all(pool_path))
 
 
 # Sync + read-only: ADR-077 — ADR-076's frozen answer to the same question the endpoint above

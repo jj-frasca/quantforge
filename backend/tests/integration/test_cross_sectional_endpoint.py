@@ -3,13 +3,17 @@ per-strategy trials, graduation verdict, and universe size — for the dashboard
 JSON pool with a dependency-injected path; an empty/missing pool returns null, never a 500."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
+from app.api.v1 import cross_sectional as endpoint
 from app.api.v1.cross_sectional import get_pool_path
 from app.main import app
 from app.research.cross_sectional.ic import ICSummary
+from app.research.cross_sectional.pieces import PiecedCrossSectionalStore
 from app.research.cross_sectional.search import CrossSectionalExperiment, CrossSectionalTrial
 from app.research.cross_sectional.store import JsonFileCrossSectionalStore
 from app.research.lab.gate import GateConfig
@@ -115,3 +119,30 @@ def test_rank_ic_is_surfaced_per_trial_and_is_null_when_not_measured(tmp_path) -
         assert trials[1]["ic_t_stat"] is None
     finally:
         app.dependency_overrides.clear()
+
+
+def test_the_pool_is_checked_again_only_after_it_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pool = tmp_path / "pool.json"
+    reads: list[Path] = []
+
+    class Counting(PiecedCrossSectionalStore):
+        def all(self) -> list[CrossSectionalExperiment]:
+            reads.append(pool)
+            return super().all()
+
+    monkeypatch.setattr(endpoint, "PiecedCrossSectionalStore", Counting)
+    view = endpoint._LatestView().view
+    assert view(pool) is None
+    PiecedCrossSectionalStore(pool).add(
+        _experiment(datetime(2026, 1, 1, tzinfo=UTC), ["A"], "xs_reversal")
+    )
+    first = view(pool)
+    assert first is not None and first == view(pool)
+    PiecedCrossSectionalStore(pool).add(
+        _experiment(datetime(2026, 1, 2, tzinfo=UTC), ["A"], "xs_momentum")
+    )
+    second = view(pool)
+    assert second is not None and second.created_at > first.created_at
+    assert len(reads) == 3

@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.research.lab.experiment import PartitionedExperimentStore
+from app.research.lab.pool_cache import POOL
 from app.research.lab.universe import rank_experiments
 
 router = APIRouter(tags=["graduates"])
@@ -50,7 +50,7 @@ class GraduateRow(BaseModel):
 # Sync + read-only: reranks the committed pool and keeps only its graduates (no hunt, no DB).
 @router.get("/graduates", response_model=list[GraduateRow])
 def graduates(pool_path: Annotated[Path, Depends(get_pool_path)]) -> list[GraduateRow]:
-    rows = rank_experiments(PartitionedExperimentStore(pool_path).all())
+    rows = rank_experiments(POOL.all(pool_path))
     # rank_experiments already orders graduates first, by deflated Sharpe descending, so filtering
     # preserves best-first order.
     return [
