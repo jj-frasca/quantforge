@@ -114,6 +114,9 @@ No input changes. Sources: [Urban Institute, 15 December](https://www.urban.org/
 **Added 2026-12-28: online growth is slowing.** It went from 10.1 % in June 2025 to 7.1 % in September 2026. Most listed rivals slowed more, but Walden still grows about
 13 % ([FINDING-515](../../findings/FINDING-515-grand-canyon-is-slowing-and-walden-is-not.md)). At this pace it would fall just below the 6 % mark above by March 2027. No input changed.
 
+**Added 2026-12-30: watch online growth below 5.5 %.** In the last eight quarters, sales grew about 0.7 points slower than student numbers in the median quarter. So 4 % sales growth needs online growth of
+about 5.4 % to 6.3 % ([FINDING-616](../../findings/FINDING-616-grand-canyon-sales-lag-its-students.md)). With 2 % sales growth instead, and the same margin and multiple, the base case returns about 9.7 % a year. No input changed.
+
 ## Can GCU pay?
 
 Added 2026-12-24, after the peer agent found GCU's published accounts.
