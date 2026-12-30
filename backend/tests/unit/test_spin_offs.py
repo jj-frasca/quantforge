@@ -64,6 +64,7 @@ def test_a_lone_company_gets_a_tenth_of_the_money() -> None:
     assert holdings(_one(), _level("2010-03", "2020-01")).to_numpy().max() == 1.0 / FULL
 
 
+@pytest.mark.long(22)
 @settings(max_examples=15, deadline=None)
 @given(st.integers(min_value=0, max_value=200))
 def test_later_prices_never_change_earlier_holdings(cut: int) -> None:

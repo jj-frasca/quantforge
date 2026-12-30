@@ -227,6 +227,7 @@ def test_future_filing_fact_perturbation_preserves_prior_scores_and_first_select
     assert after.segments[1].selected == ("QFA",)
 
 
+@pytest.mark.long(130)
 # Five full panels: 55 s alone, over the 300 s hang limit when a second gate shares the machine.
 @pytest.mark.timeout(1200)
 @given(

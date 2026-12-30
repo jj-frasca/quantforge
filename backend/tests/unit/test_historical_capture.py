@@ -1,7 +1,9 @@
 """ADR452: one attempt, fixed cover-only candidate frame and two planned phases."""
 
+import copy
 import importlib
 import importlib.util
+import shutil
 
 import pytest
 
@@ -536,10 +538,26 @@ def _constructed_complete_capture(tmp_path, before_evaluate=None):
     return second
 
 
-def test_constructed_two_source_stages_cover_admission_and_capture_order(tmp_path):
-    _constructed_complete_capture(tmp_path)
+@pytest.fixture(scope="module")
+def finished_capture(tmp_path_factory):
+    """One complete run, about 40 s. Tests change only their own copy of it."""
+    return _constructed_complete_capture(tmp_path_factory.mktemp("finished"))
 
 
+@pytest.fixture
+def session(finished_capture, tmp_path):
+    copied = copy.copy(finished_capture)
+    copied.root = tmp_path / "s"
+    shutil.copytree(finished_capture.root, copied.root)
+    return copied
+
+
+@pytest.mark.long(50, shared="finished capture")
+def test_constructed_two_source_stages_cover_admission_and_capture_order(session):
+    assert api().read_result(session)["verdict"] == "NOT_SUPPORTED"
+
+
+@pytest.mark.long(48)
 def test_late_economic_candidate_is_preserved_but_has_no_completion_receipt(tmp_path, monkeypatch):
     import pytest
 
@@ -561,12 +579,12 @@ def test_late_economic_candidate_is_preserved_but_has_no_completion_receipt(tmp_
     assert not (root / "RESULT.json").exists()
 
 
-def test_result_reader_rejects_extra_receipt_fields_and_changed_candidate(tmp_path):
+@pytest.mark.long(50, shared="finished capture")
+def test_result_reader_rejects_extra_receipt_fields_and_changed_candidate(session):
     import json
 
     import pytest
 
-    session = _constructed_complete_capture(tmp_path)
     result = api().read_result(session)
     assert result["verdict"] == "NOT_SUPPORTED"
     path = session.root / "RESULT.json"
@@ -580,12 +598,12 @@ def test_result_reader_rejects_extra_receipt_fields_and_changed_candidate(tmp_pa
         api().read_result(session)
 
 
+@pytest.mark.long(50, shared="finished capture")
 @pytest.mark.parametrize("kind", ["empty", "contradictory"])
-def test_result_reader_binds_complete_economics_and_verdict_even_with_matching_hash(tmp_path, kind):
+def test_result_reader_binds_complete_economics_and_verdict_even_with_matching_hash(session, kind):
     import json
 
     mod = api()
-    session = _constructed_complete_capture(tmp_path)
     candidate_path = session.root / "RESULT.candidate.json"
     candidate = json.loads(candidate_path.read_bytes())
     if kind == "empty":
@@ -602,6 +620,7 @@ def test_result_reader_binds_complete_economics_and_verdict_even_with_matching_h
         mod.read_result(session)
 
 
+@pytest.mark.long(48)
 def test_known_receipt_fsync_error_removes_only_invalid_completion_metadata(tmp_path, monkeypatch):
     import pytest
 
@@ -622,9 +641,9 @@ def test_known_receipt_fsync_error_removes_only_invalid_completion_metadata(tmp_
     assert not (tmp_path / "s/RESULT.json").exists()
 
 
+@pytest.mark.long(50, shared="finished capture")
 @pytest.mark.parametrize("missing", ["ADMISSION_READY.json", "ROSTER.json", "sec/0020.body"])
-def test_result_reader_requires_complete_upstream_admission_evidence(tmp_path, missing):
-    session = _constructed_complete_capture(tmp_path)
+def test_result_reader_requires_complete_upstream_admission_evidence(session, missing):
     (session.root / missing).unlink()
     with pytest.raises((ValueError, OSError)):
         api().read_result(session)

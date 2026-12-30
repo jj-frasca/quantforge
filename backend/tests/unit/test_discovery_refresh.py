@@ -27,6 +27,7 @@ from app.research.strategies.base import BaseStrategy
 from app.research.strategies.catalog import STRATEGY_CATALOG
 
 
+@pytest.mark.long(55)
 @pytest.mark.parametrize(
     "refine,flat,full",
     [

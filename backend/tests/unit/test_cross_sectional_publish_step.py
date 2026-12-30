@@ -19,6 +19,7 @@ from app.research.lab.gate import GateConfig
 
 ROOT = Path(__file__).resolve().parents[3]
 TAGS = "refs/tags/xs-pool/"
+pytestmark = pytest.mark.long(30)
 
 
 def _git(cwd: Path, *args: str) -> str:

@@ -2,7 +2,10 @@
 
 from fractions import Fraction
 
+import pytest
 
+
+@pytest.mark.long(30)
 def test_complete_original_source_panel_funds_two_flat_segments() -> None:
     from tests.fixtures.synthetic.original_panel import constructed_panel_bundle
 
@@ -21,6 +24,7 @@ def test_complete_original_source_panel_funds_two_flat_segments() -> None:
         assert exact["screen_passed"] is False
 
 
+@pytest.mark.long(30)
 def test_complete_panel_keeps_source_lineage_and_exact_disclosure_boundary() -> None:
     from tests.fixtures.synthetic.original_panel import constructed_panel_bundle
 
@@ -59,6 +63,7 @@ def test_complete_panel_keeps_source_lineage_and_exact_disclosure_boundary() -> 
     assert all(segment.top_quintile.equity[0] == 1 for segment in result.segments)
 
 
+@pytest.mark.long(30)
 def test_later_original_fact_change_cannot_rewrite_earlier_scores_or_account() -> None:
     import hashlib
     from dataclasses import replace

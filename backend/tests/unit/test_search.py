@@ -575,6 +575,7 @@ def test_the_walk_forward_rule_picks_the_prequential_maximum() -> None:
     assert exp.trials[exp.selected_trial_index] == best
 
 
+@pytest.mark.long(28)
 def test_the_two_rules_can_disagree_about_the_finalist() -> None:
     """Otherwise ADR-069's sweep would be measuring one arm twice."""
     names = ["sma", "momentum", "rsi_mean_reversion"]

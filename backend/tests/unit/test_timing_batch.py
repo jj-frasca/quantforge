@@ -177,6 +177,7 @@ def test_the_screen_ignores_everything_after_1999(panel: MarketPanel) -> None:
         confirm(panel, panel.market, panel, result, FEW)
 
 
+@pytest.mark.long(25)
 def test_a_real_trend_is_screened_in_and_confirmed() -> None:
     strong = _panel(trend=0.05)
     screened = screen(strong, FEW)
@@ -242,6 +243,7 @@ def _write(folder: Path, panel: MarketPanel) -> dict[str, str]:
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
 
 
+@pytest.mark.long(25)
 def test_each_stage_runs_once_and_in_order(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     strong = _panel(trend=0.05)
     monkeypatch.setattr(script, "FILES", _write(tmp_path / "data", strong))
