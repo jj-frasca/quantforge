@@ -44,10 +44,65 @@ no investor tax and the same assumed 8% net index hurdle as
 of $1,844.07m plus any savings. The difference in price ceilings uses
 unrounded amounts. Neither case measures actual index performance.
 
+## What Progress actually repaid
+
+The [August 2026 10-Q](https://www.sec.gov/Archives/edgar/data/876167/000087616726000111/prgs-20260831.htm)
+supports substantial repayment, but gives no basis for assuming that every
+dollar will go to lenders. In the nine months through 31 August, Progress
+repaid **$170m**, equivalent to 83.3% of its $204.148m after-interest owner
+cash proxy. The proxy is operating cash of $265.474m less $6.264m for
+equipment and $55.062m for share pay. Cash interest of $39.414m is already
+reflected in operating cash. The receivables movement contributed $55.074m
+to operating cash, so do not annualize this period.
+
+| Principal, $m | 30 Nov 2025 | Draws | Repayments | 31 Aug 2026 |
+| --- | ---: | ---: | ---: | ---: |
+| Revolving facility | 600 | 360 | 170 | 790 |
+| 1% notes due April 2026 | 360 | 0 | 360 | 0 |
+| 3.5% notes due 2030 | 450 | 0 | 0 | 450 |
+| Total face debt | 1,410 | 360 | 530 | 1,240 |
+
+The $360m draw refinanced the maturing notes. Exclude both legs when
+measuring debt retired with cash. The $361.8m redemption included interest.
+Bank debt rose $190m even as face debt fell $170m. Carrying debt fell
+only $167.714m because unamortized deductions on the notes declined
+from $9.651m to $7.365m. Revolver issuance costs sit in other assets.
+
+The cash statement reconciles separately, in millions. Start with $94.807,
+add $259.210 after equipment, subtract $170 of principal, $68.286 of net
+equity payments and $2.078 of currency effects to reach $113.653.
+Net equity payments comprise $71.962 for repurchases, $6.629 for award
+taxes and $0.368 for dividend equivalents less $10.673 in plan proceeds.
+Stock compensation is an economic charge in the owner proxy, not a second
+cash payment. The company retired 2.181m shares, but issues and award
+settlements left shares down only about 1.384m. Keep the dossier's 42m
+share assumption. The remaining notes require cash principal settlement
+and their conversion option was out of the money for this period.
+
+The 31 August revolver rate was **5.44% before tax**, already below the
+6.40% after-tax rate needed under the year-end schedule. The filing says
+Progress expects further repayments. It gives no full repayment schedule,
+future tax savings or guarantee of fee-free redraws. The September Domo
+purchase drew on the facility after this cash-flow period. The roughly
+$400m transaction value does not verify the dossier's exact $390m draw.
+Of August cash, $68.8m was overseas. Management contemplates repatriation
+as needed, which does not establish unrestricted availability. Repurchases,
+leases, restructuring and the unquantified MOVEit claim compete for cash.
+
+Source checked 30 December 2026. [EDGAR filing index](https://www.sec.gov/Archives/edgar/data/876167/000087616726000111/0000876167-26-000111-index.html)
+records acceptance on 30 September 2026 at 16:11:01 ET. See the equity
+and cash flow statements, Notes 5–7, earnings per share, contingencies,
+subsequent events and management's liquidity discussion. Independent review
+reconciled principal, carrying amounts and cash against the same 10-Q.
+Original HTML SHA-256
+`6029b88c65beb11e61e761c659e56abcb48dc0df682f850af354c0348fda9c9a`.
+
 ## Liquidity before the last payment
 
 [FINDING-419](FINDING-419-debt-due-inside-the-forecast.md) flags a
 possible November 2029 acceleration while the notes remain outstanding.
+The dossier puts note maturity in March 2030 and bank maturity in July
+2030. The August debt table alone cannot verify the facility conditions.
 Its roughly $1.1bn liquidity estimate cannot simply carry over to this
 repayment path. With only $126m of qualifying cash, reaching the stated
 $600m threshold requires $474m of available credit. If a payment reduces
