@@ -11,6 +11,33 @@ that called the margin by the paper's name.
 
 > Full design rationale and every decision: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## Which investment ideas have been tested
+
+**230 investment ideas, and none is a lead.** Each rule and pass mark was fixed before the idea's result was computed. Every
+idea stays in the
+[idea ledger](docs/findings/IDEA-LEDGER.md), which the dashboard shows on its **Ideas tested** page.
+
+| Outcome on December 30, 2026 | Ideas |
+|---|---|
+| Rejected | 219 |
+| Supported by the test set for it, but not a lead | 9 |
+| Disputed, because one input was wrong | 1 |
+| Quarantined, because its data source is in question | 1 |
+| **Lead** | **0** |
+
+- **A lead needs more than a pass.** With 230 ideas, some are likely to pass by luck, so a lead must clear a limit that counts them all.
+- **The ideas are varied:** industries, countries, calendars, SEC filings, bonds, currencies, takeovers, and rules that favour small holders.
+- **Good first halves faded.** For the best quarter of 70 comparable ideas, the middle gain fell from 3.9 points a year in the
+  first half of the data to 1.6 in the second ([FINDING-566](docs/findings/FINDING-566-gains-shrink-by-half.md)).
+
+**What is still open can only be answered by time:**
+
+- **Company estimates.** 435 companies have a [research page](docs/equity/README.md) with a bad, middle and good case. The
+  first 347 estimates were frozen before 2027 and will be compared with real returns after 2027, 2028 and 2029
+  ([ADR-507](docs/adr/ADR-507-forward-test-of-company-estimates.md)).
+- **Quality and value together.** Groups of companies are fixed in advance, one each quarter from December 2026
+  to September 2028, and compared with later returns ([ADR-448](docs/adr/ADR-448-quarterly-prospective-cohort-series.md)). The plan says that only a strong effect could show.
+
 ## What has been measured
 
 Most backtesting projects report the strategies they found. This one reports **what its own gate
@@ -163,18 +190,18 @@ another selection method.
 
 ## What's shipped
 
-Recorded build snapshot (backend 98.02% coverage, 1,809 tests; frontend 97.57%, 349 tests):
+Build snapshot of December 30, 2026 (backend 97.40% coverage, 22,716 tests; frontend 98.68% of lines, 791 tests):
 
-- **18 HTTP endpoints**: health, strategy catalog (single source of truth per ADR-010), ingest,
+- **19 HTTP endpoints**: health, strategy catalog (single source of truth per ADR-010), ingest,
   bars, backtest, validate, Monte Carlo, plus the research-lab surface — leaderboard, graduates,
   pool report, paper portfolio, equity curve, cross-sectional factors, null calibration, null
-  comparison, window comparison, window experiment, power calibration. Sync `def`
+  comparison, window comparison, window experiment, power calibration, idea ledger. Sync `def`
   per ADR-009, so blocking yfinance + DB calls go through FastAPI's threadpool.
-- **7 product pages**: **Validation Report** (full statistical suite + plain-English verdicts),
+- **8 product pages**: **Validation Report** (full statistical suite + plain-English verdicts),
   **Data Explorer**, **Backtest Results** (equity curve with buy-and-hold overlay, underwater
   drawdown, rolling Sharpe, return distribution), **Compare Configs**, **Lab dashboard** (the
   deflation headline, the measured gate calibration, the paper book, cross-sectional factors),
-  **Discoveries**, **About**.
+  **Discoveries**, **Ideas tested** (every idea fixed in advance and its outcome), **About**.
 - **Data layer**: PriceBar / FundamentalData / quality models; yfinance adapter + OHLCV normalizer
   with split/dividend adjustment; 6-active-check DataQualityEngine (honest "flags potential X"
   wording — never "guarantees"); SEC EDGAR fundamentals; **sync TimescaleDB repository on
@@ -205,7 +232,7 @@ does not establish a universal random-walk verdict or current-procedure error ra
 - **Frontend**: React 19 + TypeScript strict, Vite, Tanstack Query 5, Zustand 5,
   Recharts 3, Zod 4
 - **Testing**: pytest + Hypothesis (backend); Vitest + React Testing Library + MSW
-  (frontend); coverage gates 85% backend / 75% frontend; snapshot above 98.02% / 97.57%
+  (frontend); coverage gates 85% backend / 75% frontend; snapshot above 97.40% / 98.68%
 - **Tooling**: uv (Python env), ruff (lint + format), mypy (strict), pre-commit, GitHub
   Actions CI (backend + frontend + pre-commit, gating every commit)
 
@@ -264,7 +291,7 @@ and Docker-gated integration tests (`@pytest.mark.integration`) run locally via
   integration-tested (`make test-integration`)
 - **Phase 3** (research engine) — done; oracle tests pass on every invariant
 - **Phase 4** (validation engine) — done; ValidationReport is the MVP deliverable
-- **Phase 5** (product surface) — done; seven pages shipped end-to-end
+- **Phase 5** (product surface) — done; eight pages shipped end-to-end
 - **Phase 6** (autonomous research) — running; scheduled discovery, forward testing, and the
   gate-calibration measurements above. The open question is not "does it find strategies" but
   "is anything it finds distinguishable from luck". The historical comparisons above did not
