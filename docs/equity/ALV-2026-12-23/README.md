@@ -71,6 +71,8 @@ business then earns 10 % even at a multiple of 10.5.
 
 **Next review:** late January or February 2027, with fourth-quarter results. The company also holds an investor day on 26 and 27 April 2027.
 
+**Before using the new forecast:** Autoliv's operating cash flow ended a median 7.4 % below its January forecast from 2020 to 2025, and below it in four of the six years ([FINDING-627](../../findings/FINDING-627-which-february-forecasts-to-trust.md)). Take about 7 % off first.
+
 ## Limits
 
 - One point of margin changes the 2029 value by about $26 a share.

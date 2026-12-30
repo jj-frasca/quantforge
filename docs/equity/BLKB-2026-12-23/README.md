@@ -74,6 +74,8 @@ price near $42 would also do it, since the weaker business then earns 10 % if th
 
 **Next review:** February 2027, with fourth-quarter results and the first 2027 forecast.
 
+**Before using the new forecast:** Blackbaud's free cash flow ended a median 5.6 % below the middle of its February forecast in the six years since 2019 that have one, and below the range in three of them ([FINDING-627](../../findings/FINDING-627-which-february-forecasts-to-trust.md)). Take about 6 % off the middle first.
+
 ## Limits
 
 - Past cash does not prove an 18 % margin. Only the last twelve months have been above it. That column uses 2025's interest,
