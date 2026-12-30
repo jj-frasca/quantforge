@@ -76,3 +76,49 @@ They are in `inputs-shrink.json`.
 
 Annual report for the year to October 2026, results of 10 December 2026, and insider filings.
 [December results call](https://www.webull.com/news/16084204508890112) for the Ducker figures and the 2027 comments.
+
+## Can the business repay its banks by August 2029?
+
+**Even the bull case leaves about $152M to fund** if Quanex relies on the
+cash and earnings in this model. The $322M of unused revolving credit
+cannot close that gap on its own. Both the revolver and the term loan
+mature on August 1, 2029. The $175M interest rate swap ends then too.
+
+[The 2026 annual report, Liquidity and Note 9](https://www.sec.gov/Archives/edgar/data/1423221/000142322126000118/nx-20261031.htm)
+shows $443.750M on the term loan and $148.500M on the revolver at October
+31. The $592.250M principal falls due in installments of $25M in each of
+fiscal 2027 and 2028 and $542.250M in fiscal 2029. The larger $547.504M
+figure for 2029 includes $5.254M of finance leases and other payments.
+
+Use the original $92M opening cash plus [each year's owner earnings](result.json)
+less $34M of annual after-tax interest. Assume no payouts, claims, cash
+reserve or further borrowing. Compare with all bank principal, so earlier
+installments count once. All figures below are in millions of dollars.
+
+| Case | Funds after two years | Funds after three years | Bank principal still unfunded after three years |
+|---|---:|---:|---:|
+| Bear | 204.381 | 239.233 | 353.017 |
+| Base | 253.726 | 336.315 | 255.935 |
+| Bull | 304.355 | 440.075 | 152.175 |
+
+The three-year column credits earnings beyond the deadline. Neither
+column estimates cash on the maturity date. Owner earnings charge share
+pay, actual working capital varies, and interest could fall as debt is
+repaid. The comparison also leaves out lease payments. It measures reliance
+on refinancing or other funding under the model. It gives no probability
+of default.
+
+**Debt reconciliation.** Including $52.080M of finance leases and other
+debt gives $644.330M before unamortized fees and $636.234M after fees.
+Note 9 does not reconcile to the original $652M assumption above. Keep
+that distinction when checking the next debt schedule. Principal is already
+deducted in the valuation, so the funding gap is no additional claim.
+
+At the original $15.56 price and 10 basis points each way, the unchanged
+base case returns 9.23% a year, above the assumed net index return of 8%
+and below the 10% hurdle. The price for 10% is $15.24. At the March review,
+check the amount committed **beyond** August 1, 2029 and its rate before
+relying on the renewal assumption. The ADR-573 forecast stays frozen.
+
+Reproduce the cost calculation from `backend/` with
+`PYTHONPATH=. uv run python scripts/company_dossier.py net ../docs/equity/NX-2026-12-28/inputs.json 10 10`.
