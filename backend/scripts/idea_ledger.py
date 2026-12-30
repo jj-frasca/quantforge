@@ -42,6 +42,7 @@ from app.research.lab import (
     labour_batch,
     lean_stocks,
     linked_industries,
+    loss_swaps,
     month_end_abroad,
     month_end_notes,
     moods_and_votes,
@@ -305,6 +306,12 @@ BATCHES = (
         "ADR-581-split-offs",
         split_offs.REASONS,
         "FINDING-581",
+    ),
+    (
+        "Selling funds at a loss for the tax saving",
+        "ADR-583-loss-swaps",
+        loss_swaps.REASONS,
+        "FINDING-582",
     ),
 )
 

@@ -58,7 +58,7 @@ def test_a_supported_idea_is_not_called_a_lead() -> None:
     once = _batch(confirm=None, screen={**_batch().screen, "survivors": [], "supported": ["a_2"]})
     assert [line.outcome for line in lines(once)] == [
         "**Supported**, not yet a lead",
-        "Met the limit, no place left",
+        "Rejected, though its p-value met the limit",
         "Rejected",
     ]
     assert "| 3 | 4 | 2 | 0 |" in render([once])
@@ -128,7 +128,7 @@ def test_quarantine_counts_the_attempt_without_loading_its_receipt(
     ledger = script.build()
     assert ledger.count("| rate sensitivity |") == 1
     assert "| 1 | withheld | withheld | Quarantined |" in ledger
-    assert "226 ideas in 266 settings" in ledger
+    assert "228 ideas in 268 settings" in ledger
     assert "one executed trial" in ledger
 
 
