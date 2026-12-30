@@ -75,13 +75,48 @@ They are in `inputs-snacks.json`.
 
 ## What would change the view
 
-**It becomes attractive if** either of these happens:
+**Original December 29 view** — It becomes attractive if either of these happens:
 - the shares fall below about $18 while the forecast holds;
 - snack sales stop falling for two quarters, and the price is still below about $23.
 
 **The base case is broken if** snack sales are still falling by more than 5 % in the summer of 2027, or if the forecast is cut again.
 
 **Next review:** March 2027, with second-quarter results.
+
+## What would have to recover near $23?
+
+**Two quarters of flat snack sales would justify another look.** At the
+original $23 review boundary, the base case earns only 1.35% a year
+after costs. Even the assumed 8% index return requires a substantial
+recovery in cash earnings.
+
+| Published case | Annual net at $21.18 | Annual net at $23 |
+|---|---:|---:|
+| Bear | -36.04% | -37.78% |
+| Base | +4.17% | +1.35% |
+| Bull | +20.04% | +16.78% |
+
+Keep base sales growth of −0.5%, the 15× exit multiple and all financing
+and claims unchanged. At $23 the final group owner-earnings margin must
+reach **10.162% ($946M)** to match the index or **10.475% ($975M)** to
+earn 10%. The second figure is about $119M above base earnings and close
+to the bull margin of 10.5%. The full bull case also assumes faster sales
+growth and a higher multiple.
+
+At the next review, check whether snack profit per dollar of sales is
+recovering from $47M on $897M (5.2%, down from 11.9%) and whether savings
+reach group cash flow after taxes, plant spending and restructuring.
+Segment profit and group owner earnings measure different things.
+
+This December 30, 2026 check uses [the original inputs](inputs.json) and
+[ADR-491](../../adr/ADR-491-dossier-trading-costs.md) arithmetic with an illustrative 10 basis
+points on purchase and again on sale. For annual hurdle h the required
+year-three value is $23 × 1.001 × (1+h)³ / 0.999. Multiply its gap to the
+unrounded base value by 302 million shares. Divide by 15 times year-three
+sales plus one third, two thirds and all of years one, two and three
+sales respectively. Add that margin change to 9.2%. This includes the
+cash retained as margins rise. Adding dividends again would double count
+cash. These are conditional estimates with no realized returns.
 
 ## Sources
 
