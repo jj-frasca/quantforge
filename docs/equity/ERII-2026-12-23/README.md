@@ -25,6 +25,10 @@ North Africa, usually bring most of its sales.
 - **Costs are lower.** Running costs fell 17 % to $14M last quarter. A factory in Saudi Arabia is due to start in 2027.
 - **It has $86M of cash and investments and no debt.** That is $1.66 a share, or 22 % of the price. It spent about $109M on its own shares
   in two years, nearly all above today's price.
+- **Its bank has suspended two loan tests until June 30, 2027.** They compare debt and fixed payments with profit. One of them returns early if
+  the company borrows, or if cash pledged to the bank falls below $40M. The change was filed on December 30, after this page was written, and it
+  fits a slow first half of 2027. At the end of September nothing was borrowed under this $50M agreement, but it covered $20M of letters of
+  credit. Until the company passes the tests again, it may buy back at most $35M of shares, and only while that cash is at least $40M.
 - **Stock built up.** It rose from $24M to $44M this year and needs those orders to sell.
 - **The chief executive and finance chief are both temporary.** It closed its supermarket cooling business this year.
 
@@ -82,6 +86,7 @@ permanent chief executive is named. A price near $5.50 would also do it, since t
 SEC EDGAR, CIK 1421517 (`facts.json` holds annual figures with accession numbers):
 - Third-quarter results: 0001421517-26-000092; 10-Q: 0001421517-26-000093
 - 10-K for 2025: 0001421517-26-000022
+- Loan change of December 23, filed December 30: 0001421517-26-000096
 
 [Unofficial transcript of the November call](https://www.webull.com/news/15872673822776320), for plant timing, expected 2027 sales, the
 Saudi factory, buybacks and the temporary managers.

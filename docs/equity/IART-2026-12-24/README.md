@@ -35,7 +35,8 @@ Integra makes products for brain surgery, surgical instruments, and materials th
 - **It owes about $1.84B and holds $312M of cash and short-term investments.** Net debt is about 1.3 times the value of the shares.
 - **It replaced its bank debt in October 2026.** That moved due dates to 2031 and later, but new notes cost 9.5 %. It expects its average interest rate to rise by nearly 2 points.
 - **A second rise comes in 2028.** Contracts that hold $900M of debt at low fixed rates, mostly 1.4 % plus the lenders' margin, end on December 31, 2027.
-- **Its debt limit tightens.** Net debt is 3.8 times yearly profit by the lenders' measure. The new limit falls to 4.25 during 2027.
+- **Its debt limit tightens.** Net debt is 3.8 times yearly profit by the lenders' measure. The new limit falls to 4.25 during 2027 and to 4.0 in 2028. The 3.8 was measured
+  under the old contract, so the room left under the new one is unknown ([FINDING-642](../../findings/FINDING-642-loan-limits-that-tighten.md)).
 
 ## Three cases to late 2029
 

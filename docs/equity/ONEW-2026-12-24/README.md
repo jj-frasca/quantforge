@@ -19,6 +19,8 @@ OneWater sells new and used boats, repairs, parts and boat loans in the United S
 - **It improved in a weak market.** Sales fell 5 %, partly because it dropped some brands and sold a cleaning-products business. Its profit margin on sales rose to 23.7 %, from 22.8 %.
 - **Debt fell from $412M to $342M.** By its own measure that is 3.8 times yearly cash profit, down from 5.1. It also borrows $407M against the boats on its lots.
 - **Its loans were extended in November.** The main loan now runs to July 2029 and the boat credit line to March 2029.
+- **The new main loan gets stricter through 2027.** Debt may be at most 4.0 times yearly cash profit at the end of December 2026, 3.5 in June 2027 and 3.25 from
+  September 2027. The 3.8 above is the company's own measure. The contract counts differently, so the room left is unknown ([FINDING-642](../../findings/FINDING-642-loan-limits-that-tighten.md)).
 - **It forecasts a better 2027 without help from the market.** It expects cash profit of $80M to $95M, against $75M in 2026, with flat boat sales in the industry.
 - **It depends on a few boat makers.** Malibu's brands were 12.8 % of revenue.
 

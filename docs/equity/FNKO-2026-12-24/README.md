@@ -22,6 +22,9 @@ Funko makes Pop! figures of film, game and sports characters, and Loungefly bags
 - **All its loans are due on December 31, 2027.** They are about $197M, against $42M of cash. It cannot borrow more under them.
 - **The date matters now.** Unless it replaces the loans by the end of 2026, they count as due within a year in its next accounts.
 - **The board is still looking at its options.** It has set no deadline. I found no news of a sale or of new loans.
+- **One investor may want to buy it.** In February, Fund 1 Investments asked the board to seek a buyer and said it stood ready to take part. It
+  owns 9.9 % of the shares. Swaps settled in cash give it the gains and losses, but no votes, on 19.1 % more. Together that is 29 %, up from 12 % in
+  February (filing of December 30). I found no offer.
 - **It depends on others' characters.** Ten licence owners account for 63 % of sales, and Disney's companies for 28 %.
 
 ## Three cases to late 2029
@@ -76,3 +79,4 @@ A buyout could also end the case at any time, at a price above or below today's.
 ## Sources
 
 The 10-Q to September 30, 2026, the 10-K for 2025, and the results release and call of November 5, 2026.
+Fund 1 Investments' ownership filings: 0000921895-26-000513 (February 19) and 0000921895-26-003415 (December 30).

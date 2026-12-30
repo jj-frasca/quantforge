@@ -19,7 +19,8 @@ TTEC runs call centres for large companies and public bodies (about three quarte
 - **Margins are improving.** Adjusted operating profit rose from 5.6 % to 7.6 % of sales in a year. The reported losses come mostly from write-offs of past purchases, $193M of them in late 2025.
 - **It owes $835M, about four times the value of its shares.** The loan costs 7.1 % a year, and the lenders raised their margin again in November.
 - **The lenders gave it more time, for a price.** In November they moved the due date by a year to November 2028. TTEC will pay up to $28M more when it leaves the loan, and it agreed to steps towards a possible sale of TTEC Digital.
-- **Debt is falling.** It repaid $75M in nine months. Net debt is about 3.5 times this year's expected adjusted profit before depreciation, and the limit is 4.25 times until March 2027, then 4.0.
+- **Debt is falling.** It repaid $75M in nine months. Net debt is about 3.5 times this year's expected adjusted profit before depreciation, and the limit is 4.25 times until March 2027, then 4.0. By the lenders' own measure it was 3.63 in
+  September. With the same debt, a 9 % fall in that profit would reach the 4.0 limit ([FINDING-642](../../findings/FINDING-642-loan-limits-that-tighten.md)).
 - **It pays income tax even when it loses money,** because profits and losses fall in different countries.
 
 ## Three cases to late 2029
