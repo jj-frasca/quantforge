@@ -102,6 +102,8 @@ OneMain has the better trend. Sallie Mae has the lower price if gains return.
 - AI could make first jobs harder to find for graduates. Management says loan buyers raised this in early 2026.
 - Shareholders sued in December 2025 over earlier statements about credit. The company cannot estimate the cost.
 
+**Losses like those of 2009, added 2026-12-30:** write-offs on the better private loans tripled then, a rise of 2.4 points. The stress case above assumes about half a point. With such losses holders would lose about 13 % to 21 % a year. See [FINDING-639](../../findings/FINDING-639-lenders-with-the-losses-of-2008.md).
+
 ## Sources
 
 SEC EDGAR, CIK 1032033 (`facts.json` holds annual figures with accession numbers):

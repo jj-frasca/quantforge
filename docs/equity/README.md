@@ -24,6 +24,8 @@ real profit has not made it last longer. See [FINDING-510](../findings/FINDING-5
 **The bear cases roughly match the recession of 2008.** From 2007 to 2010, 21 of 28 shortlisted companies kept more of their profit than their
 bear case assumes, and all of them survived, which flatters the count. Crocs, Graco, Movado and Robert Half did clearly worse. The worst single year was much
 harder than the third. See [FINDING-637](../findings/FINDING-637-do-bear-cases-cover-a-recession.md).
+Lenders are different: their stress cases were about half as bad as 2008, so new ones should at least double the write-offs. See
+[FINDING-639](../findings/FINDING-639-lenders-with-the-losses-of-2008.md).
 
 **Growth is about right, not cautious.** The base cases assume about as much growth as similar companies had without buying others, and
 about one point a year too much for slow growers. With that history for growth and margin, 10 of 36 shortlisted companies still pass

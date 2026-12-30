@@ -87,6 +87,8 @@ National MI grows fastest and is slightly the cheapest. MGIC has the lowest loss
 - The claim rates in the slump cases are my assumptions, not forecasts.
 - The base case counts kept profit at full value, though the parent can take out only part of it each year.
 
+**The last crash, added 2026-12-30:** from 2007 to 2009 MGIC lost 16 % of its insured risk, far more than the 6 % tested above, though many of its loans were worse than today's. National MI's capital is 6.2 % of its insured risk. See [FINDING-639](../../findings/FINDING-639-lenders-with-the-losses-of-2008.md).
+
 ## Sources
 
 SEC EDGAR, CIK 1547903 (`facts.json` holds annual figures with accession numbers):
