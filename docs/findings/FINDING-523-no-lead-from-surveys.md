@@ -28,3 +28,5 @@ The p-value is the larger of two: against the market, and against the matched sh
 - A real effect of one point a year could be missed even over 60 years.
 
 I will not try other questions, spans or shares on these surveys. The count is now 158 ideas in 198 settings, with no lead.
+
+**Correction, 2026-12-31:** contrary to ADR-534, this bank survey series was revised in 2019 for surveys before 1997 ([Federal Reserve Board](https://www.federalreserve.gov/feeds/sloos.html)); the effect on this test is unknown and it was not run again.
