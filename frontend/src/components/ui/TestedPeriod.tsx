@@ -1,4 +1,4 @@
-import type { BacktestRequest, EquityPoint } from '../../types/backtest'
+import type { BacktestRequest } from '../../types/backtest'
 
 // The same tolerance as _RANGE_COVERAGE_TOLERANCE in backend/app/api/v1/backtest.py.
 const TOLERANCE_MS = 5 * 24 * 60 * 60 * 1000
@@ -6,7 +6,7 @@ const TOLERANCE_MS = 5 * 24 * 60 * 60 * 1000
 const day = (iso: string): string => iso.slice(0, 10)
 
 interface Props {
-  curve: EquityPoint[]
+  curve: { timestamp_utc: string }[]
   requested?: Pick<BacktestRequest, 'start_date' | 'end_date'>
 }
 

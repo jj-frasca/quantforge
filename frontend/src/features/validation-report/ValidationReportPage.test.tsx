@@ -1,7 +1,7 @@
 // ValidationReportPage: form renders once the catalog lands (async); submit sends the
 // typed body the backend expects; success renders the report; failure surfaces the
 // backend `detail`. Catalog comes from the test/server.ts default handler.
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach } from 'vitest'
@@ -199,4 +199,25 @@ test('shows a "Validating…" label on the submit button while the request is in
   await waitFor(() => {
     expect(screen.getByRole('button', { name: /run validation/i })).toBeInTheDocument()
   })
+})
+
+test('says when the prices cover less than the period that was validated', async () => {
+  server.use(
+    http.post('/api/v1/validate', () =>
+      HttpResponse.json({
+        ...passingReport,
+        first_bar_utc: '2020-12-10T00:00:00Z',
+        last_bar_utc: '2023-12-29T00:00:00Z',
+      }),
+    ),
+  )
+  renderWithClient(<ValidationReportPage />)
+  fireEvent.change(await screen.findByLabelText(/start date/i), { target: { value: '2016-01-01' } })
+  fireEvent.change(screen.getByLabelText(/end date/i), { target: { value: '2024-01-01' } })
+  await userEvent.click(screen.getByRole('button', { name: /run validation/i }))
+
+  expect(await screen.findByText(/shorter than the period you asked for/i)).toHaveTextContent(
+    '2016-01-01 to 2024-01-01',
+  )
+  expect(screen.getByText('Tested on prices from 2020-12-10 to 2023-12-29.')).toBeInTheDocument()
 })

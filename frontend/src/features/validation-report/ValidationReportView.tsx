@@ -1,5 +1,6 @@
 import { Term } from '../../components/ui/Term'
-import type { ValidationReport } from '../../types/validation'
+import { TestedPeriod } from '../../components/ui/TestedPeriod'
+import type { ValidateRequest, ValidationReport } from '../../types/validation'
 import { RegimeBreakdownView } from './RegimeBreakdownView'
 
 const asPercent = (value: number): string => `${(value * 100).toFixed(1)}%`
@@ -13,15 +14,20 @@ const verdictClass = (verdict: 'good' | 'warning' | 'bad'): 'info' | 'warning' |
 
 interface Props {
   report: ValidationReport
+  requested?: ValidateRequest
 }
 
-export function ValidationReportView({ report }: Props) {
+export function ValidationReportView({ report, requested }: Props) {
+  const days = [report.first_bar_utc, report.last_bar_utc].flatMap((day) =>
+    day === null ? [] : [{ timestamp_utc: day }],
+  )
   return (
     <section aria-label="validation report" className={report.passed ? 'report pass' : 'report fail'}>
       <h2>{report.strategy_name}</h2>
       <p role="status" className="verdict">
         {report.passed ? 'Passes validation' : 'Does not pass validation'}
       </p>
+      <TestedPeriod curve={days} requested={requested} />
 
       <dl className="metrics">
         <div>

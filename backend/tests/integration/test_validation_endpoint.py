@@ -137,3 +137,27 @@ def test_validate_endpoint_widens_a_narrower_cached_range() -> None:
         assert adapter.calls == 1
     finally:
         app.dependency_overrides.clear()
+
+
+class _LateListingAdapter(_FakeAdapter):
+    """A company listed on 2024-03-01, after the requested start."""
+
+    def fetch_price_bars(self, symbol: str, start: datetime, end: datetime) -> list[PriceBar]:
+        return super().fetch_price_bars(symbol, datetime(2024, 3, 1, tzinfo=UTC), end)
+
+
+def test_the_answer_names_the_first_and_last_day_validated() -> None:
+    repo = InMemoryPriceBarRepository()
+    client = _client(_LateListingAdapter(), repo)
+    try:
+        response = client.post("/api/v1/validate", json=_BODY)
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+    start, end = datetime(2024, 1, 1, tzinfo=UTC), datetime(2024, 12, 1, tzinfo=UTC)
+    bars = repo.get_bars("AAPL", start, end, source="yfinance")
+    answer = response.json()
+    assert datetime.fromisoformat(answer["first_bar_utc"]) == bars[0].timestamp_utc
+    assert datetime.fromisoformat(answer["last_bar_utc"]) == bars[-1].timestamp_utc
+    assert answer["first_bar_utc"].startswith("2024-03-01")
+    assert "passed" in answer

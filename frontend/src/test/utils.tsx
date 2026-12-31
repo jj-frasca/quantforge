@@ -21,6 +21,8 @@ export const passingReport: ValidationReport = {
   n_purged_folds: 5,
   walk_forward: null,
   purged_cv: null,
+  first_bar_utc: null,
+  last_bar_utc: null,
   flags: [],
   interpretations: [
     { metric: 'pbo', message: 'PBO 20% — overfitting risk is low.', verdict: 'good' },
@@ -52,6 +54,8 @@ export const failingReport: ValidationReport = {
   n_purged_folds: 5,
   walk_forward: null,
   purged_cv: null,
+  first_bar_utc: null,
+  last_bar_utc: null,
   flags: ['high overfitting risk (PBO >= 0.5)'],
   interpretations: [
     {

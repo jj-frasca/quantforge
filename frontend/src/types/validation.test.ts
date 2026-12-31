@@ -22,7 +22,14 @@ const valid = {
 test('validationReportSchema parses a valid report', () => {
   // walk_forward (ADR-038) and purged_cv (ADR-039) default to null: a response without them
   // is "not measured", which must never be read as a measured zero.
-  expect(validationReportSchema.parse(valid)).toEqual({ ...valid, walk_forward: null, purged_cv: null })
+  // The days covered are unknown, not missing, on an answer from an older server.
+  expect(validationReportSchema.parse(valid)).toEqual({
+    ...valid,
+    walk_forward: null,
+    purged_cv: null,
+    first_bar_utc: null,
+    last_bar_utc: null,
+  })
 })
 
 test('validationReportSchema rejects pbo outside [0,1]', () => {
