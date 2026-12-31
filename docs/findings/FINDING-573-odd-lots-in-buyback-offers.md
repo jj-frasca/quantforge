@@ -57,7 +57,7 @@ The rule stops at 99 shares, so a fund cannot use it. The price already reflects
 
 ## Limits
 
-- **145 of the 384 offers have no price here,** 81 of them from before 2007, when the files carry no prices. With them there would be more offers to buy, and the gain a year would be larger. I do not know whether their average would be the same.
+- **145 of the 384 offers lack a purchase price,** including 81 from before 2007, when the files carried no prices. Without those prices, we cannot tell how many more offers would have qualified or whether buying them would have raised or lowered the annual gain.
 - **The money would be invested for only a few weeks,** in about six offers a year. The gain is measured against leaving it in US shares.
 - A program read the terms and results from the filings. I compared the nine worst and 16 best offers with their terms, and nothing looked wrong. A few mistakes may remain elsewhere.
 - Some offers may need forms that a broker handles slowly or not at all. I did not test this.
