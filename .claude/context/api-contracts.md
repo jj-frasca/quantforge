@@ -284,7 +284,8 @@ realized returns, and Monte-Carlo simulates `n_paths` GBM equity paths over `hor
 ---
 
 ## POST /api/v1/validate
-Run the full validation suite for a strategy on a symbol; returns a `ValidationReport`.
+Run the full validation suite for a strategy on a symbol; returns a `ValidationReport`
+plus the days it covers.
 
 **Why sync**: plain `def`, threadpooled by FastAPI — the blocking yfinance fetch and DB calls
 do not stall the event loop (ADR-009).
@@ -308,7 +309,7 @@ Date bounds must be timezone-aware and strictly ordered; malformed ranges return
 cache access (ADR-133).
 
 **Responses**:
-- `200` → `ValidationReport`:
+- `200` → `ValidateResponse` (`ValidationReport` and two dates):
   ```json
   {
     "strategy_name": "sma",
@@ -324,9 +325,13 @@ cache access (ADR-133).
       { "metric": "deflated_sharpe", "message": "...", "verdict": "good" },
       { "metric": "parameter_stability_score", "message": "...", "verdict": "good" }
     ],
+    "first_bar_utc": "2020-01-02T00:00:00Z",
+    "last_bar_utc": "2023-12-29T00:00:00Z",
     "passed": true
   }
   ```
+  - `first_bar_utc` / `last_bar_utc` are the first and last bar validated. A company listed inside the
+    requested range is validated on fewer days than asked for; the page says so.
   - `flags` are warning strings (e.g. "short sample" / "high PBO").
   - `interpretations` are backend-authored plain-English readings per metric, with a
     `verdict` of `good` / `warning` / `bad`. Thresholds: PBO ≥ 0.5 bad / 0.3–0.5 warning /

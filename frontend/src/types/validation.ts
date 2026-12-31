@@ -91,6 +91,9 @@ export const validationReportSchema = z.object({
   // Null when the sample was too short to hold the folds plus an honest embargo — the backend
   // refuses to shrink the embargo to fit, which would yield a leaky number labelled "purged".
   purged_cv: purgedCvSchema.nullable().default(null),
+  // The first and last day validated. Absent on an answer from an older server.
+  first_bar_utc: z.string().nullable().default(null),
+  last_bar_utc: z.string().nullable().default(null),
 })
 
 export type ValidationReport = z.infer<typeof validationReportSchema>

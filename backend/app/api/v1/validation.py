@@ -32,14 +32,21 @@ class ValidateRequest(BaseModel):
         return self
 
 
+class ValidateResponse(ValidationReport):
+    """The report plus the days it covers, which can be fewer than the request asked for."""
+
+    first_bar_utc: datetime
+    last_bar_utc: datetime
+
+
 # Sync endpoint on purpose: FastAPI runs `def` handlers in a threadpool, so the blocking
 # yfinance fetch and DB calls don't stall the event loop (ADR-009 sync stack).
-@router.post("/validate", response_model=ValidationReport)
+@router.post("/validate", response_model=ValidateResponse)
 def validate(
     request: ValidateRequest,
     adapter: Annotated[DataSourceAdapter, Depends(get_data_adapter)],
     repository: Annotated[PriceBarRepository, Depends(get_repository)],
-) -> ValidationReport:
+) -> ValidateResponse:
     catalog_entry = find_catalog_entry(request.strategy)
     if catalog_entry is None:
         raise HTTPException(
@@ -70,6 +77,10 @@ def validate(
                 f"{request.strategy!r}; need >= {_MIN_CONFIGS_FOR_PBO} for PBO"
             ),
         )
-    return revalidate_validation_report(
+    report = revalidate_validation_report(
         ValidationEngine().validate(request.strategy, configs, frame)
+    )
+    return ValidateResponse.model_validate(
+        report.model_dump(round_trip=True)
+        | {"first_bar_utc": frame.index[0], "last_bar_utc": frame.index[-1]}
     )

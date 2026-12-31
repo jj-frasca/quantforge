@@ -1,7 +1,7 @@
 // CompareConfigsPage: pick ONE strategy + symbol + date window, then add 2–6 param
 // rows. Clicking "Run comparison" fans out N parallel POST /backtest calls (ADR-011)
 // and renders an overlaid equity-curve chart + a comparison metrics table.
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -202,6 +202,8 @@ test('a per-row failure surfaces only on that row — others still render metric
   // 0.80 is row 1's distinct Sharpe from the success response — proves it rendered
   // independently of row 0's failure.
   expect(screen.getByText('0.80')).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Config B history' })).toHaveTextContent('2 observations')
+  expect(screen.queryByRole('region', { name: /Config A history/ })).not.toBeInTheDocument()
 })
 
 test('every row failing renders the empty comparison-chart state', async () => {
@@ -295,4 +297,72 @@ test('surfaces a catalog error when /strategies fails', async () => {
   })
   // Nothing sane to compare against without a catalog — the form never mounts.
   expect(screen.queryByRole('group', { name: /^config A$/i })).not.toBeInTheDocument()
+})
+
+test('says once when the prices cover less than the compared period', async () => {
+  server.use(http.post('/api/v1/backtest', () => HttpResponse.json(responseFor(0.5, 0.1))))
+  renderWithClient(<CompareConfigsPage />)
+  await screen.findByRole('group', { name: /^config A$/i })
+  fireEvent.change(screen.getByLabelText(/start date/i), { target: { value: '2016-01-01' } })
+  fireEvent.change(screen.getByLabelText(/end date/i), { target: { value: '2024-01-01' } })
+  await userEvent.click(screen.getByRole('button', { name: /run comparison/i }))
+
+  expect(await screen.findAllByText(/shorter than the period you asked for/i)).toHaveLength(1)
+  const history = screen.getByRole('region', { name: 'Config A, Config B history' })
+  expect(history).toHaveTextContent('Config A, Config B')
+  expect(history).toHaveTextContent('2 observations')
+  expect(screen.getByRole('region', { name: 'Sharpe spread' })).toHaveTextContent(/same returned dates/i)
+})
+
+const full = Array.from({ length: 240 }, (_, i) => ({
+  timestamp_utc: new Date(Date.UTC(2024, 0, i + 1)).toISOString(),
+  equity: 100_000 + i,
+}))
+const short = full.slice(0, 100)
+const gap = [...full.slice(0, 90), ...full.slice(150)]
+const otherGap = [...full.slice(0, 60), ...full.slice(120)]
+
+test.each([
+  { sample: 'short vs full', curves: [short, full] },
+  { sample: 'full vs short', curves: [full, short] },
+  { sample: 'interior gap', curves: [gap, full] },
+  { sample: 'different gaps with matching endpoints and counts', curves: [gap, otherGap] },
+])('binds each returned history to its original config for $sample', async ({ curves }) => {
+  let call = 0
+  server.use(http.post('/api/v1/backtest', () => {
+    const i = call++
+    return HttpResponse.json({ ...responseFor(i + 0.25, 0.1), equity_curve: curves[i] })
+  }))
+  renderWithClient(<CompareConfigsPage />)
+  await userEvent.click(await screen.findByRole('button', { name: /run comparison/i }))
+  const spread = await screen.findByRole('region', { name: 'Sharpe spread' })
+  expect(spread).toHaveTextContent('Sharpe spread: 1.00')
+  expect(spread).toHaveTextContent(/different returned dates/i)
+  expect(spread).not.toHaveTextContent(/parameter sensitivity/i)
+  for (const [index, curve] of curves.entries()) {
+    const label = index === 0 ? 'Config A' : 'Config B'
+    const history = screen.getByRole('region', { name: label + ' history' })
+    expect(history).toHaveTextContent(label)
+    expect(history).toHaveTextContent(curve.length + ' observations')
+    expect(history).toHaveTextContent(curve[curve.length - 1].timestamp_utc.slice(0, 10))
+  }
+  expect(screen.getByText('0.25')).toBeInTheDocument()
+  expect(screen.getByText('1.25')).toBeInTheDocument()
+})
+
+test('unknown histories remain separate, with the raw numbers still visible', async () => {
+  server.use(http.post('/api/v1/backtest', () =>
+    HttpResponse.json({ ...responseFor(0.5, 0.1), equity_curve: [] }),
+  ))
+  renderWithClient(<CompareConfigsPage />)
+  await userEvent.click(await screen.findByRole('button', { name: /run comparison/i }))
+  const spread = await screen.findByRole('region', { name: 'Sharpe spread' })
+  expect(spread).toHaveTextContent(/missing or ambiguous/i)
+  for (const label of ['Config A', 'Config B']) {
+    expect(screen.getByRole('region', { name: label + ' history' })).toHaveTextContent(
+      /dates are unavailable or ambiguous/i,
+    )
+  }
+  expect(screen.getAllByText('0.50')).toHaveLength(2)
+  expect(screen.queryByText(/tested on prices/i)).not.toBeInTheDocument()
 })

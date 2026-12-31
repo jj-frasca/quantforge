@@ -144,7 +144,7 @@ export function ValidationReportPage() {
       {validation.isError && (
         <p role="alert">Validation failed — {(validation.error as Error).message}</p>
       )}
-      {validation.data && <ValidationReportView report={validation.data} />}
+      {validation.data && <ValidationReportView report={validation.data} requested={validation.variables} />}
     </section>
   )
 }

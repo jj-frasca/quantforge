@@ -1,9 +1,11 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
 
 import { Field } from '../../components/ui/Field'
+import { TestedPeriod } from '../../components/ui/TestedPeriod'
 import { defaultDateRange } from '../../lib/defaultDateRange'
 import { isValidDateRange } from '../../lib/dateRangeValidity'
-import type { BacktestRequest } from '../../types/backtest'
+import { timestampKey } from '../../lib/returnedTimestamps'
+import type { BacktestRequest, EquityPoint } from '../../types/backtest'
 import type { StrategySchema } from '../../types/strategies'
 import { groupByCategory } from '../strategies/groupByCategory'
 import { StrategyParamForm } from '../strategies/StrategyParamForm'
@@ -11,7 +13,7 @@ import { useStrategies } from '../strategies/useStrategies'
 import { CompareEquityCurves } from './CompareEquityCurves'
 import { CompareMetricsTable } from './CompareMetricsTable'
 import { CompareSpreadCallout } from './CompareSpreadCallout'
-import { useCompareBacktests } from './useCompareBacktests'
+import { useCompareBacktests, type CompareRow } from './useCompareBacktests'
 
 // ADR-011 §Decision: cap N at 6. Floor at 2: one row is a normal backtest.
 const MIN_ROWS = 2
@@ -35,6 +37,29 @@ interface Row {
 }
 
 const newId = (): string => `row-${Math.random().toString(36).slice(2, 9)}`
+
+// Group only identical returned sequences. A failed row must not shift the config letters.
+function TestedPeriods({ results, requested }: { results: CompareRow[]; requested: BacktestRequest }) {
+  const groups = new Map<string | number, { labels: string[]; curve: EquityPoint[] }>()
+  results.forEach((row, index) => {
+    if (row.status !== 'success') return
+    const curve = row.data.equity_curve
+    const key = timestampKey(curve) ?? index
+    const group = groups.get(key)
+    if (group) group.labels.push(rowLabel(index))
+    else groups.set(key, { labels: [rowLabel(index)], curve })
+  })
+  return [...groups].map(([key, { labels, curve }]) => (
+    <section key={key} aria-label={labels.join(', ') + ' history'}>
+      <strong>{labels.join(', ')}</strong> · {curve.length} {curve.length === 1 ? 'observation' : 'observations'}
+      {typeof key === 'number' ? (
+        <p>Returned dates are unavailable or ambiguous.</p>
+      ) : (
+        <TestedPeriod curve={curve} requested={requested} />
+      )}
+    </section>
+  ))
+}
 
 export function CompareConfigsPage() {
   const strategies = useStrategies()
@@ -120,7 +145,7 @@ export function CompareConfigsPage() {
       <header>
         <h2>Compare Configurations</h2>
         <p>
-          Run 2–6 parameter sets side-by-side on the same symbol and window. The whole
+          Run 2–6 parameter sets for the same symbol and requested dates. The whole
           methodology behind PBO and Deflated Sharpe rests on never trusting one config in
           isolation — this page makes the spread between configs visible at a glance.
         </p>
@@ -242,6 +267,7 @@ export function CompareConfigsPage() {
               comparison" to refresh them.
             </p>
           )}
+          <TestedPeriods results={compare.results} requested={compare.requests[0]} />
           <CompareEquityCurves rows={rows.map((r, i) => ({ label: rowLabel(i), values: r.values }))} results={compare.results} />
           <CompareSpreadCallout results={compare.results} />
           <CompareMetricsTable

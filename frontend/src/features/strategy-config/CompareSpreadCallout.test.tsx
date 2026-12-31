@@ -1,7 +1,3 @@
-// CompareSpreadCallout: renders one short sentence above the metrics table that
-// makes the in-sample parameter-sensitivity story explicit — high Sharpe spread
-// across configs is a strong signal of overfitting risk (which PBO will quantify
-// on the Validation page). It does not duplicate the table; it interprets it.
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
@@ -67,29 +63,57 @@ test('renders the min/max Sharpe and spread for >= 2 successful rows', () => {
   expect(callout).toHaveTextContent(/0\.90/)
 })
 
-test('flags a wide spread as a parameter-sensitivity signal', () => {
-  // Threshold-driven copy: a spread of >= 0.5 in Sharpe is large enough that
-  // the "parameter sensitivity" framing belongs on screen — it tells the user
-  // what PBO on the next page is actually answering for them.
+const withDates = (sharpe: number, dates: string[]): CompareRow => {
+  const row = successWithSharpe(sharpe)
+  if (row.status === 'success') {
+    row.data.equity_curve = dates.map((timestamp_utc) => ({ timestamp_utc, equity: 100 }))
+  }
+  return row
+}
+
+const first = '2024-01-01T00:00:00Z'
+const last = '2024-01-05T00:00:00Z'
+
+test('a wide spread on matching timestamps says nothing about price identity or cause', () => {
   render(
-    <CompareSpreadCallout
-      results={[successWithSharpe(0.2), successWithSharpe(1.0)]}
-    />,
+    <CompareSpreadCallout results={[
+      withDates(0.2, [first, last]),
+      failure,
+      withDates(1, ['2024-01-01T00:00:00.000+00:00', last]),
+    ]} />,
   )
-  expect(screen.getByRole('region', { name: /sharpe spread/i })).toHaveTextContent(
-    /parameter sensitivity/i,
-  )
+  const callout = screen.getByRole('region', { name: /sharpe spread/i })
+  expect(callout).toHaveTextContent('Sharpe spread: 0.80')
+  expect(callout).toHaveTextContent(/same returned dates/i)
+  expect(callout).toHaveTextContent(/do not establish complete histories or identical prices/i)
+  expect(callout).not.toHaveTextContent(/parameter sensitivity|small param changes/i)
 })
 
-test('does NOT flag a narrow spread — stable configs are the boring good case', () => {
-  // A spread of < 0.5 is small; flagging it would create noise. The methodology
-  // hook is for the wide-spread case.
+test.each([
+  { dates: [] },
+  { dates: [first] },
+  { dates: [first, first, last] },
+  { dates: [last, first] },
+  { dates: [first, '2024-01-03T00:00:00', last] },
+  { dates: [first, '2024-01-03T24:00:00Z', last] },
+  { dates: [first, '2024-01-03T00:00:00-04:60', last] },
+  { dates: [first, 'unavailable', last] },
+])('does not assume two ambiguous histories match: $dates', ({ dates }) => {
+  render(<CompareSpreadCallout results={[withDates(0, dates), withDates(1, dates)]} />)
+  const callout = screen.getByRole('region', { name: /sharpe spread/i })
+  expect(callout).toHaveTextContent(/missing or ambiguous/i)
+  expect(callout).not.toHaveTextContent(/parameter sensitivity|same returned dates/i)
+})
+
+test('same dates and counts can hide different timestamps, even with a narrow spread', () => {
   render(
-    <CompareSpreadCallout
-      results={[successWithSharpe(0.85), successWithSharpe(1.05)]}
-    />,
+    <CompareSpreadCallout results={[
+      withDates(0.85, [first, '2024-01-03T00:00:00.000001Z', last]),
+      withDates(1.05, [first, '2024-01-03T00:00:00.000002Z', last]),
+    ]} />,
   )
-  expect(
-    screen.queryByText(/parameter sensitivity/i),
-  ).not.toBeInTheDocument()
+  const callout = screen.getByRole('region', { name: /sharpe spread/i })
+  expect(callout).toHaveTextContent('Sharpe spread: 0.20')
+  expect(callout).toHaveTextContent(/different returned dates/i)
+  expect(callout).not.toHaveTextContent(/parameter sensitivity/i)
 })

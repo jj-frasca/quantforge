@@ -1,28 +1,21 @@
+import { timestampKey } from '../../lib/returnedTimestamps'
 import type { CompareRow } from './useCompareBacktests'
 
 interface Props {
   results: CompareRow[]
 }
 
-// Threshold above which the parameter-sensitivity framing earns its place on
-// screen. Picked qualitatively: a 0.5 swing in Sharpe across configs of the same
-// strategy is a strong "different configs are not telling the same story" signal
-// and is exactly the kind of in-sample variance PBO+DSR are built to penalize.
+// A display threshold only. A spread cannot identify what caused it.
 const WIDE_SPREAD = 0.5
 
 const fmt = (value: number): string => value.toFixed(2)
 
-// Surfaces the min/max Sharpe across the successful comparison rows + the spread
-// between them. For wide spreads, prints a one-line callout naming the framing
-// the Validation page actually answers ("parameter sensitivity"). For 0–1
-// success rows there's nothing to interpret — the component renders nothing
-// rather than print a misleading "spread: 0.00" line.
 export function CompareSpreadCallout({ results }: Props) {
-  const sharpes = results
-    .filter((r): r is Extract<CompareRow, { status: 'success' }> => r.status === 'success')
-    .map((r) => r.data.metrics.sharpe)
-  if (sharpes.length < 2) return null
+  const successful = results.filter((row) => row.status === 'success')
+  if (successful.length < 2) return null
 
+  const histories = successful.map((row) => timestampKey(row.data.equity_curve))
+  const sharpes = successful.map((row) => row.data.metrics.sharpe)
   const min = Math.min(...sharpes)
   const max = Math.max(...sharpes)
   const spread = max - min
@@ -38,13 +31,13 @@ export function CompareSpreadCallout({ results }: Props) {
       <span>
         ({fmt(min)} → {fmt(max)} across {sharpes.length} configs)
       </span>
-      {isWide && (
-        <p className="compare-spread-flag">
-          High parameter sensitivity — small param changes shift the Sharpe by a
-          large amount. Validate the best-looking config to see whether the gap
-          is signal or overfitting.
-        </p>
-      )}
+      <p className="compare-spread-flag">
+        {histories.includes(null)
+          ? 'Some returned dates are missing or ambiguous. The histories may differ.'
+          : new Set(histories).size > 1
+            ? 'These configurations have different returned dates. Differences in the histories may affect the spread.'
+            : 'These configurations have the same returned dates. Matching dates do not establish complete histories or identical prices.'}
+      </p>
     </section>
   )
 }
