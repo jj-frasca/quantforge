@@ -8,7 +8,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 from tests.fixtures.synthetic import builders
 
-from app.data.models import DataQualityReport
+from app.data.models import DataQualityReport, PriceBar
+from app.data.pipelines.ingestion import DataIngestionPipeline
+from app.data.sources.base import DataSourceAdapter
 from app.data.storage.orm import DataQualityReportORM
 from app.data.storage.timescale import TimescaleDBPriceBarRepository
 
@@ -100,3 +102,27 @@ def test_save_quality_report_persists(session_factory: sessionmaker[Session]) ->
     assert count == 1
     assert row.id == report.id
     assert row.source == "alpaca"
+
+
+def test_a_later_ingest_fetches_the_stored_days_again(
+    session_factory: sessionmaker[Session],
+) -> None:
+    # ADR-602, against the real store: the search for stored days uses very wide dates.
+    class _Vendor(DataSourceAdapter):
+        source = "yfinance"
+        adapter_version = "test-1"
+
+        def fetch_price_bars(self, symbol: str, start: datetime, end: datetime) -> list[PriceBar]:
+            return [b for b in builders.clean_series(n=300) if start <= b.timestamp_utc < end]
+
+    repo = TimescaleDBPriceBarRepository(session_factory)
+    pipeline = DataIngestionPipeline(_Vendor(), repo)
+    pipeline.ingest("AAPL", _START, _END)
+    pipeline.ingest("AAPL", datetime(2024, 9, 2, tzinfo=UTC), datetime(2024, 11, 1, tzinfo=UTC))
+
+    stored = repo.get_bars("AAPL", _START, datetime(2024, 11, 1, tzinfo=UTC), source="yfinance")
+    assert [bar.timestamp_utc for bar in stored] == [
+        bar.timestamp_utc
+        for bar in builders.clean_series(n=300)
+        if bar.timestamp_utc < datetime(2024, 11, 1, tzinfo=UTC)
+    ]

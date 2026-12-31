@@ -565,3 +565,25 @@ def test_backtest_endpoint_does_not_reuse_another_adapters_cache() -> None:
         assert adapter.calls.count("AAPL") == 1
     finally:
         app.dependency_overrides.clear()
+
+
+def test_backtest_over_two_separate_ingests_uses_every_day_between_them() -> None:
+    # ADR-602: each ingest alone sits well inside the request, and together they reach both ends.
+    try:
+        adapter, repo = _FakeAdapter(n=600), InMemoryPriceBarRepository()
+        client = _client(adapter, repo)
+        for start, end in (
+            ("2024-01-01T00:00:00Z", "2024-04-01T00:00:00Z"),
+            ("2024-09-02T00:00:00Z", "2024-12-01T00:00:00Z"),
+        ):
+            body = {"symbol": "AAPL", "start_date": start, "end_date": end}
+            assert client.post("/api/v1/ingest", json=body).status_code == 200
+
+        response = client.post("/api/v1/backtest", json=_BODY)
+
+        assert response.status_code == 200, response.text
+        fresh = _client(adapter, InMemoryPriceBarRepository()).post("/api/v1/backtest", json=_BODY)
+        assert response.json() == fresh.json()
+        assert len(response.json()["equity_curve"]) == 240
+    finally:
+        app.dependency_overrides.clear()

@@ -125,6 +125,8 @@ Both bounds must be timezone-aware and `start_date < end_date` (ADR-132). Invali
   ```
   `stored=false` with `quality_report.passed=false` means the gate rejected the data and
   nothing was written to the repo (the report itself still is).
+  The fetch also covers every day already stored for that symbol and source (ADR-602), so
+  `bars_ingested` and the report can describe a wider range than the request.
   `quality_report.source` names the adapter whose evidence was checked; it is nullable only for
   legacy or direct reports whose acquisition source was not recorded (ADR-135).
   `quality_report.id` is the stable persisted row identity to record as
