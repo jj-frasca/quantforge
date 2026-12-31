@@ -1,8 +1,11 @@
 """The API's copy of the pool equals the files, and is read once (ADR-590)."""
 
+import gc
 import os
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 
 import pytest
 
@@ -13,7 +16,7 @@ from app.research.lab.experiment import (
     PartitionedExperimentStore,
 )
 from app.research.lab.gate import GateConfig
-from app.research.lab.pool_cache import PoolCache, PoolChangingError
+from app.research.lab.pool_cache import PoolCache, PoolChangingError, read_stable
 
 
 def _experiment(symbol: str) -> Experiment:
@@ -168,3 +171,58 @@ def test_a_half_written_file_is_read_again(pool: Path, monkeypatch: pytest.Monke
 def test_a_link_to_nothing_reads_as_the_store_reads_it(pool: Path) -> None:
     (pool / "GONE.json").symlink_to(pool / "nowhere")
     assert PoolCache().all(pool) == PartitionedExperimentStore(pool).all()
+
+
+@pytest.fixture
+def collector() -> Iterator[None]:
+    was_on = gc.isenabled()
+    gc.enable()
+    yield
+    (gc.enable if was_on else gc.disable)()
+
+
+@pytest.mark.usefixtures("collector")
+def test_garbage_collection_waits_for_the_read() -> None:
+    during: list[bool] = []
+    read_stable(lambda: 0, lambda _: during.append(gc.isenabled()))
+    assert during == [False]
+    assert gc.isenabled()
+
+
+@pytest.mark.usefixtures("collector")
+def test_garbage_collection_resumes_after_a_failed_read() -> None:
+    def fail(_: int) -> None:
+        raise ValueError("broken")
+
+    with pytest.raises(ValueError, match="broken"):
+        read_stable(lambda: 0, fail)
+    assert gc.isenabled()
+
+
+@pytest.mark.usefixtures("collector")
+def test_a_read_inside_a_read_does_not_resume_collection_early() -> None:
+    after_inner: list[bool] = []
+
+    def outer(_: int) -> None:
+        read_stable(lambda: 0, lambda _: None)
+        after_inner.append(gc.isenabled())
+
+    read_stable(lambda: 0, outer)
+    assert after_inner == [False]
+    assert gc.isenabled()
+
+
+@pytest.mark.usefixtures("collector")
+def test_collection_that_was_off_stays_off() -> None:
+    gc.disable()
+    read_stable(lambda: 0, lambda _: None)
+    assert not gc.isenabled()
+
+
+@pytest.mark.usefixtures("collector")
+def test_overlapping_reads_leave_collection_on() -> None:
+    both_inside = Barrier(2, timeout=10)
+    with ThreadPoolExecutor(2) as threads:
+        for _ in range(20):
+            list(threads.map(lambda _: read_stable(lambda: 0, lambda _: both_inside.wait()), "ab"))
+            assert gc.isenabled()

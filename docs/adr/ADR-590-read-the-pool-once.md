@@ -38,4 +38,7 @@ Once the pool is in memory, each summary takes under 0.2 seconds.
 - The first visit after a start still takes about 45 seconds. Later ones are immediate, and other pages open at once.
 - The API process keeps about 1.2 GB in memory after that first visit. Before, each request took that much for itself.
 - No number, order or rule on any page changes.
+- **Added 2026-12-31:** Python's garbage collection now waits while a pool is read. With four loads running at once, the research pool
+  took 49 seconds instead of 70, and the cross-sectional pool 18 instead of 29. Every check still runs. A full collection after each load found nothing
+  to free, and peak memory was 1.05 against 1.23 GB, and 0.93 against 0.88 GB.
 - To reverse, read `PartitionedExperimentStore(path).all()` in the endpoints again.
