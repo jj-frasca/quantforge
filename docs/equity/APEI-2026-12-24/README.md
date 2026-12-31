@@ -18,7 +18,9 @@ The company runs an online university used mostly by soldiers, veterans and thei
 
 - **Military tuition aid pays for about a fifth of all revenue.** It is 44 % of sales on the military side.
 - **The Pentagon wants to change that aid.** Two members of Congress say it would pay more for "strategic" degrees and less for "general" ones, [perhaps from January 1](https://www.stripes.com/theaters/us/2026-12-08/pentagon-changes-tuition-assistance-program-23702541.html). No rates are public.
-- **It could also go the other way.** Congress is weighing a rise in the limit from $250 to $350 a credit hour. The company charges soldiers $250, so students pay nothing themselves.
+- **It could also go the other way.** The company says that both versions of the yearly defence bill dealt with a higher limit; the proposal is $350 a credit hour
+  instead of $250. On December 20 the Senate [rejected cloture on the motion to proceed](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.htm)
+  to its bill, 56 to 42 with 60 needed. The company charges soldiers $250, so students pay nothing themselves.
 - **Nursing is growing but not yet earning.** Those schools grew 9 % last quarter and still lost $2M.
 - **It raised its 2026 forecast** to $695M to $701M of revenue and $49M to $53M of net income.
 - **It has more cash than debt**: $216M against $88M. It bought back $14M of shares this year.
