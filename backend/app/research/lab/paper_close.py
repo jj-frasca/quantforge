@@ -4,6 +4,7 @@ import json
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cache
 from pathlib import Path
+from types import MappingProxyType
 from zoneinfo import ZoneInfo
 
 from app.research.dataset import ResearchDataset
@@ -176,18 +177,49 @@ def initialization_start(p: PaperPosition, requested_start: datetime) -> datetim
     return eligible[-n]
 
 
+_INPUT_LABELS = MappingProxyType(
+    {
+        "adapter_io": "adapter I/O or wrapped provider failure",
+        "validation": "adapter parsing or dataset validation",
+        "source_session": "wrong source or request session",
+        "final_session": "wrong final session label",
+        "daily_bar": "invalid daily label or volume",
+        "anchor": "missing history anchor",
+        "history": "missing or unexpected session in history including anchor",
+        "unknown": "unclassified input failure",
+    }
+)
+
+
+def _input_code(value: object) -> str:
+    # Never invoke equality, hashing, truth testing or formatting on an unknown object.
+    return value if type(value) is str and value in _INPUT_LABELS else "unknown"
+
+
+class PaperCoverageError(ValueError):
+    """Carry a bounded code independently of exception text or arguments."""
+
+    def __init__(self, *args: object) -> None:
+        self._code = _input_code(args[0] if len(args) == 1 else None)
+        super().__init__(_INPUT_LABELS[self._code])
+
+    @staticmethod
+    def category(exc: "PaperCoverageError") -> str:
+        if type(exc) is not PaperCoverageError:
+            return "unknown"
+        return _input_code(getattr(exc, "_code", None))
+
+
 def require_bars(data: ResearchDataset, label: datetime, prior: datetime | None = None) -> datetime:
     """Validate the whole returned grid and report its first verified label."""
     frame = data.frame
     times = frame.index.tz_convert(NY)
-    if (
-        data.source != "alpaca"
-        or session(data.end) != label
-        or times[-1] != label
-        or not times.equals(times.normalize())
-        or ("volume" in frame and (frame["volume"] <= 0).any())
-    ):
-        raise ValueError("Expected positive-volume Alpaca daily bars through the completed session")
+    if data.source != "alpaca" or session(data.end) != label:
+        raise PaperCoverageError("source_session")
+    if times[-1] != label:
+        raise PaperCoverageError("final_session")
+    if not times.equals(times.normalize()) or ("volume" in frame and (frame["volume"] <= 0).any()):
+        raise PaperCoverageError("daily_bar")
     # Strategies run on the whole actual frame, including pre-freeze warmup.
     # A Friday anchor cannot disappear by truncating the start to Monday.
     first, last = times[0].date(), label.astimezone(NY).date()
@@ -195,8 +227,10 @@ def require_bars(data: ResearchDataset, label: datetime, prior: datetime | None 
     anchor = boundary - timedelta(days=1)
     while not _trading_day(anchor):
         anchor -= timedelta(days=1)
-    if boundary > last or first > anchor or list(times) != _labels(first, last):
-        raise ValueError("Missing anchor or unexpected session in paper input history")
+    if boundary > last or first > anchor:
+        raise PaperCoverageError("anchor")
+    if list(times) != _labels(first, last):
+        raise PaperCoverageError("history")
     return _midnight(first)
 
 
@@ -207,6 +241,7 @@ def require_book(
     *,
     requested_start: datetime,
     first_bars: dict[str, datetime] | None,
+    input_failures: dict[str, str] | None = None,
 ) -> None:
     """Publication and repeat detection require the same complete, post-close evidence."""
     identities(book, now)
@@ -217,7 +252,17 @@ def require_book(
     for p in current:
         score = p.score
         if score is None or score.as_of != label or score.evidence is None:
-            raise ValueError(f"{p.symbol}: missing current paper score or source evidence")
+            if score is None:
+                reason = "paper score absent"
+            elif score.as_of != label:
+                reason = "paper score not current"
+            else:
+                reason = "current paper score lacks source evidence"
+            detail = ""
+            if input_failures is not None and p.symbol in input_failures:
+                code = _input_code(input_failures[p.symbol])
+                detail = f" (first input failure for symbol: {_INPUT_LABELS[code]})"
+            raise ValueError(f"{p.symbol}: {reason}{detail}")
         evidence = score.evidence
         checked = evidence.quality_report.checked_at
         if (
