@@ -1,7 +1,7 @@
 // BacktestResultsPage: form renders from the strategy catalog (loaded via MSW); switching
 // strategy swaps params; submitting POSTs the discriminated body; failure surfaces the
 // backend `detail`. The catalog itself is the test/server.ts default.
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { beforeEach } from 'vitest'
@@ -391,4 +391,29 @@ test('shows a "Running…" label on the submit button while the backtest is in f
   releaseResponse()
   expect(await screen.findByLabelText('backtest result')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /run backtest/i })).toBeInTheDocument()
+})
+
+test('says when the prices cover less than the period that was run, not the edited form', async () => {
+  server.use(
+    http.post('/api/v1/backtest', () =>
+      HttpResponse.json({
+        ...successResponse,
+        equity_curve: [
+          { timestamp_utc: '2020-12-10T00:00:00Z', equity: 100_000 },
+          { timestamp_utc: '2023-12-29T00:00:00Z', equity: 118_000 },
+        ],
+      }),
+    ),
+  )
+  renderWithClient(<BacktestResultsPage />)
+  const start = await screen.findByLabelText(/start date/i)
+  const end = screen.getByLabelText(/end date/i)
+  fireEvent.change(start, { target: { value: '2016-01-01' } })
+  fireEvent.change(end, { target: { value: '2024-01-01' } })
+  await userEvent.click(screen.getByRole('button', { name: /run backtest/i }))
+
+  const note = await screen.findByText(/shorter than the period you asked for/i)
+  expect(note).toHaveTextContent('2016-01-01 to 2024-01-01')
+  fireEvent.change(start, { target: { value: '2021-01-01' } })
+  expect(note).toHaveTextContent('2016-01-01 to 2024-01-01')
 })

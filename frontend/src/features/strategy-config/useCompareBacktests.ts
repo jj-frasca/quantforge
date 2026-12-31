@@ -17,6 +17,8 @@ export type CompareStatus = 'idle' | 'pending' | 'settled'
 interface State {
   status: CompareStatus
   results: CompareRow[]
+  // What was sent, so later edits to the form cannot change what the results claim.
+  requests: BacktestRequest[]
 }
 
 export interface UseCompareBacktestsResult extends State {
@@ -24,10 +26,10 @@ export interface UseCompareBacktestsResult extends State {
 }
 
 export function useCompareBacktests(): UseCompareBacktestsResult {
-  const [state, setState] = useState<State>({ status: 'idle', results: [] })
+  const [state, setState] = useState<State>({ status: 'idle', results: [], requests: [] })
 
   const submit = useCallback(async (requests: BacktestRequest[]) => {
-    setState({ status: 'pending', results: [] })
+    setState({ status: 'pending', results: [], requests })
     const settled = await Promise.allSettled(requests.map((r) => requestBacktest(r)))
     const results: CompareRow[] = settled.map((s) =>
       s.status === 'fulfilled'
@@ -37,7 +39,7 @@ export function useCompareBacktests(): UseCompareBacktestsResult {
             error: s.reason instanceof Error ? s.reason : new Error(String(s.reason)),
           },
     )
-    setState({ status: 'settled', results })
+    setState({ status: 'settled', results, requests })
   }, [])
 
   return { ...state, submit }

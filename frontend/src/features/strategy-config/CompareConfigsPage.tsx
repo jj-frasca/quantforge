@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
 
 import { Field } from '../../components/ui/Field'
+import { TestedPeriod } from '../../components/ui/TestedPeriod'
 import { defaultDateRange } from '../../lib/defaultDateRange'
 import { isValidDateRange } from '../../lib/dateRangeValidity'
 import type { BacktestRequest } from '../../types/backtest'
@@ -11,7 +12,7 @@ import { useStrategies } from '../strategies/useStrategies'
 import { CompareEquityCurves } from './CompareEquityCurves'
 import { CompareMetricsTable } from './CompareMetricsTable'
 import { CompareSpreadCallout } from './CompareSpreadCallout'
-import { useCompareBacktests } from './useCompareBacktests'
+import { useCompareBacktests, type CompareRow } from './useCompareBacktests'
 
 // ADR-011 §Decision: cap N at 6. Floor at 2: one row is a normal backtest.
 const MIN_ROWS = 2
@@ -35,6 +36,20 @@ interface Row {
 }
 
 const newId = (): string => `row-${Math.random().toString(36).slice(2, 9)}`
+
+// Every row asks for the same symbol and dates, so this is one period unless prices arrived in between.
+function TestedPeriods({ results, requested }: { results: CompareRow[]; requested: BacktestRequest }) {
+  const curves = new Map(
+    results.flatMap((row) => {
+      if (row.status !== 'success') return []
+      const curve = row.data.equity_curve
+      return [[`${curve.at(0)?.timestamp_utc} ${curve.at(-1)?.timestamp_utc}`, curve] as const]
+    }),
+  )
+  return [...curves].map(([period, curve]) => (
+    <TestedPeriod key={period} curve={curve} requested={requested} />
+  ))
+}
 
 export function CompareConfigsPage() {
   const strategies = useStrategies()
@@ -242,6 +257,7 @@ export function CompareConfigsPage() {
               comparison" to refresh them.
             </p>
           )}
+          <TestedPeriods results={compare.results} requested={compare.requests[0]} />
           <CompareEquityCurves rows={rows.map((r, i) => ({ label: rowLabel(i), values: r.values }))} results={compare.results} />
           <CompareSpreadCallout results={compare.results} />
           <CompareMetricsTable

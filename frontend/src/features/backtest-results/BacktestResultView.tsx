@@ -1,4 +1,5 @@
-import type { BacktestResponse } from '../../types/backtest'
+import { TestedPeriod } from '../../components/ui/TestedPeriod'
+import type { BacktestRequest, BacktestResponse } from '../../types/backtest'
 import { BenchmarkComparisonPanel } from './BenchmarkComparisonPanel'
 import { DrawdownChart } from './DrawdownChart'
 import { EquityCurveChart } from './EquityCurveChart'
@@ -10,9 +11,10 @@ const asRatio = (value: number): string => value.toFixed(2)
 
 interface Props {
   result: BacktestResponse
+  requested?: BacktestRequest
 }
 
-export function BacktestResultView({ result }: Props) {
+export function BacktestResultView({ result, requested }: Props) {
   const positive = result.metrics.total_return >= 0
   return (
     <section
@@ -26,6 +28,7 @@ export function BacktestResultView({ result }: Props) {
         Total return {asPercent(result.metrics.total_return)} over {result.equity_curve.length}{' '}
         bars; buy &amp; hold {asPercent(result.buy_and_hold_total_return)}
       </p>
+      <TestedPeriod curve={result.equity_curve} requested={requested} />
 
       <dl className="metrics">
         <div>

@@ -1,7 +1,7 @@
 // CompareConfigsPage: pick ONE strategy + symbol + date window, then add 2–6 param
 // rows. Clicking "Run comparison" fans out N parallel POST /backtest calls (ADR-011)
 // and renders an overlaid equity-curve chart + a comparison metrics table.
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
@@ -295,4 +295,15 @@ test('surfaces a catalog error when /strategies fails', async () => {
   })
   // Nothing sane to compare against without a catalog — the form never mounts.
   expect(screen.queryByRole('group', { name: /^config A$/i })).not.toBeInTheDocument()
+})
+
+test('says once when the prices cover less than the compared period', async () => {
+  server.use(http.post('/api/v1/backtest', () => HttpResponse.json(responseFor(0.5, 0.1))))
+  renderWithClient(<CompareConfigsPage />)
+  await screen.findByRole('group', { name: /^config A$/i })
+  fireEvent.change(screen.getByLabelText(/start date/i), { target: { value: '2016-01-01' } })
+  fireEvent.change(screen.getByLabelText(/end date/i), { target: { value: '2024-01-01' } })
+  await userEvent.click(screen.getByRole('button', { name: /run comparison/i }))
+
+  expect(await screen.findAllByText(/shorter than the period you asked for/i)).toHaveLength(1)
 })

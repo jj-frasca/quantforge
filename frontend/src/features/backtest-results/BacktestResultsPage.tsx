@@ -222,7 +222,7 @@ export function BacktestResultsPage() {
       )}
       {backtest.data && selectedEntry && (
         <>
-          <BacktestResultView result={backtest.data} />
+          <BacktestResultView result={backtest.data} requested={backtest.variables} />
           <div className="post-result-bridge">
             <p>
               In-sample numbers look good?{' '}
