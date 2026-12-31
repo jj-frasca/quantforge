@@ -15,7 +15,12 @@ import pytest
 
 from app.research.cross_sectional import adr480_once as once
 from app.research.cross_sectional.adr454_calendar import SessionCalendar
-from app.research.cross_sectional.adr480_runner import Adr480Inputs, Adr480Result
+from app.research.cross_sectional.adr480_runner import (
+    Adr480Inputs,
+    Adr480Result,
+    SizeDecision,
+)
+from app.research.cross_sectional.fixed_b_test import fixed_b_reference
 
 SESSIONS = pd.bdate_range("2011-06-01", "2013-07-31")
 CALENDAR = SessionCalendar(sessions=SESSIONS, start=SESSIONS[0], end=SESSIONS[-1])
@@ -73,11 +78,17 @@ def _repo(root: Path, sic: str = "2834") -> dict[str, str]:
     return {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in once.PINNED}
 
 
+def _decided(calendar: SessionCalendar) -> SizeDecision:
+    outcome = Adr480Result(verdict="", n_months=24, size_calibration={"0.0/t5": 0.05})
+    return SizeDecision(calendar, outcome, fixed_b_reference(24, draws=100, seed=454))
+
+
 class _Spy:
     def __init__(self) -> None:
         self.calls: list[Adr480Inputs] = []
 
-    def __call__(self, inputs: Adr480Inputs) -> Adr480Result:
+    def __call__(self, inputs: Adr480Inputs, decision: SizeDecision) -> Adr480Result:
+        assert decision.calendar is inputs.calendar
         self.calls.append(inputs)
         return Adr480Result(verdict="NOT_RUN_SHORT", reason="synthetic", n_months=24)
 
@@ -89,6 +100,7 @@ def _run(root: Path, pins: dict[str, str], spy: _Spy) -> Adr480Result:
         root / "result.json",
         calendar=CALENDAR,
         fsds_store=root / "fsds",
+        decide=_decided,
         evaluate=spy,
     )
 
@@ -181,6 +193,113 @@ def test_run_once_given_a_failure_after_the_claim_leaves_an_interrupted_receipt(
     assert spy.calls == []
 
 
+READERS = (
+    "_read_fsds",
+    "read_membership",
+    "load_class_links",
+    "read_steps",
+    "read_june_families",
+    "read_acquired",
+    "build_adr480_inputs",
+)
+
+
+@pytest.mark.parametrize("verdict", ["NOT_RUN_SIZE", "NOT_RUN_SHORT"])
+def test_run_once_given_a_refused_size_decision_reads_no_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verdict: str
+) -> None:
+    """FINDING-404: the size decision binds before any financial reader, after the claim."""
+    pins = _repo(tmp_path)
+    out = tmp_path / "result.json"
+    for name in READERS:
+        monkeypatch.setattr(once, name, lambda *_, **__: pytest.fail("an input was read"))
+
+    def refuse(calendar: SessionCalendar) -> SizeDecision:
+        assert json.loads(out.read_text())["state"] == "claimed"
+        outcome = Adr480Result(verdict=verdict, size_calibration={"0.0/t5": 0.07})
+        return SizeDecision(calendar, outcome, None)
+
+    spy = _Spy()
+    result = once.run_once(
+        tmp_path,
+        pins,
+        out,
+        calendar=CALENDAR,
+        fsds_store=tmp_path / "fsds",
+        decide=refuse,
+        evaluate=spy,
+    )
+    assert result.verdict == verdict
+    assert spy.calls == []
+    receipt = json.loads(out.read_text())
+    assert receipt["state"] == "complete"
+    assert receipt["result"]["verdict"] == verdict
+    assert receipt["size_check"] == {"0.0/t5": 0.07}
+    with pytest.raises(FileExistsError):
+        _run(tmp_path, pins, spy)
+
+
+def test_run_once_by_default_decides_from_the_pinned_calendar_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pins = _repo(tmp_path)
+    for name in READERS:
+        monkeypatch.setattr(once, name, lambda *_, **__: pytest.fail("an input was read"))
+    result = once.run_once(
+        tmp_path,
+        pins,
+        tmp_path / "result.json",
+        calendar=CALENDAR,
+        fsds_store=tmp_path / "fsds",
+    )
+    assert result.verdict == "NOT_RUN_SHORT"
+    assert result.n_months == 24
+
+
+def test_run_once_saves_a_passing_size_decision_before_the_first_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pins = _repo(tmp_path, sic="")
+    out = tmp_path / "result.json"
+    read_fsds = once._read_fsds
+    seen: list[dict[str, object]] = []
+
+    def first_read(
+        snapshots: Sequence[once._FsdsSnapshot],
+    ) -> tuple[list[once.AnnualFiling], list[once.SicRecord]]:
+        seen.append(json.loads(out.read_text()))
+        return read_fsds(snapshots)
+
+    monkeypatch.setattr(once, "_read_fsds", first_read)
+    result = _run(tmp_path, pins, _Spy())
+    assert [r["state"] for r in seen] == ["claimed"]
+    assert seen[0]["size_check"] == {"0.0/t5": 0.05}
+    assert result.verdict == "NOT_RUN_INPUT"
+    assert result.size_calibration == {"0.0/t5": 0.05}
+
+
+def test_run_once_given_a_crash_in_the_size_check_leaves_an_interrupted_receipt(
+    tmp_path: Path,
+) -> None:
+    pins = _repo(tmp_path)
+
+    def crash(_: SessionCalendar) -> SizeDecision:
+        raise MemoryError("synthetic")
+
+    with pytest.raises(MemoryError):
+        once.run_once(
+            tmp_path,
+            pins,
+            tmp_path / "result.json",
+            calendar=CALENDAR,
+            fsds_store=tmp_path / "fsds",
+            decide=crash,
+        )
+    receipt = json.loads((tmp_path / "result.json").read_text())
+    assert receipt["state"] == "interrupted"
+    assert "size_check" not in receipt
+
+
 def test_run_once_binds_the_calendar_identity_to_the_receipt(tmp_path: Path) -> None:
     pins = _repo(tmp_path)
     _run(tmp_path, pins, _Spy())
@@ -247,6 +366,7 @@ def _launch(
         code_root=Path(once.__file__).resolve().parents[2],
         environment=environment,
         calendar=lambda _: CALENDAR,
+        decide=_decided,
         evaluate=spy,
     )
 

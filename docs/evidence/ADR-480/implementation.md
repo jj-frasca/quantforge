@@ -8,7 +8,8 @@
 | ADR-480 § | Code | Tests |
 |---|---|---|
 | §2.1, §2.2, §2.5, §2.6 | `cross_sectional/adr480_inputs.total_return_panel` turns ADR-479 steps into a monthly total-return index per class (1.0 at the first mark), `TerminalEvent`s, carried member-month counts by June-year, and the list of last-mark fallbacks. ADR-454's account (`preregistered_account.annual_buy_and_hold_returns`) then reads the panel unchanged | `tests/unit/test_adr480_inputs.py` |
-| §2.6, §2.8, §3 | `cross_sectional/adr480_runner.evaluate_adr480`: ADR-454's calendar preflight, length floor, size calibration (seed 454) and branches, HAC or bootstrap p-value, Bonferroni line, upper bound, TE, IR, beta and alpha, gate conditions and verdicts, on the monthly legs. The first formation's own month is dropped, a carried share above 2 % in either leg refuses, and Sharpe is reported at √12. `preregistered_runner` is not changed | `tests/unit/test_adr480_runner.py` |
+| §2.6, §2.8, §3 | `cross_sectional/adr480_runner.evaluate_adr480`: ADR-454's calendar preflight, length floor, Bonferroni line, TE, IR, beta and alpha, gate conditions and verdicts, on the monthly legs, with the test of §2.12. The first formation's own month is dropped, a carried share above 2 % in either leg refuses, and Sharpe is reported at √12. `preregistered_runner` is not changed | `tests/unit/test_adr480_runner.py` |
+| §2.12, §2.13 | `cross_sectional/fixed_b_test`: the lag, the simulated reference (its `p` and `critical` agree exactly, by a property test), the size calibration, and `UndefinedTestError` for a series without variation. The receipt adds `size_calibration`, `test_lag`, `critical_value`, `t_statistic` and `active_skewness`; ADR-454's `hac_calibration` and `bootstrap_calibration` stay empty. ADR-454's own test module is not changed | `tests/unit/test_fixed_b_test.py`, `tests/unit/test_adr480_runner.py` |
 | §2.6 | `adr480_inputs.carried_shares`: carried over held member-months, per leg and June-year | same |
 | §1, §2.3, §2.4 | `cross_sectional/adr480_assembly.build_adr480_inputs`: ADR-454's membership, ADR-467 class keys and ADR-458 SIC per formation; each class's admitting June families as its `dollar_volume`; ADR-479 steps into `total_return_panel` on the calendar's sessions, with ADR-478's pending acquisitions; ADR-455's input limits | `tests/unit/test_adr480_assembly.py` |
 | §1, §2 inputs | `cross_sectional/adr480_tables`: `read_steps` (ADR-479 CSVs, chain-checked), `read_june_families` (ADR-474 marks), `read_acquired` (ADR-478 pending kind `acquired`), `read_membership` (ADR-455 table). No fundamentals are read. On the committed tables: 780 classes with 89,200 steps (4 without a return); 8,205 admitted June marks; 3 acquired pending classes. The 25 classes with one mark and no step all have only a 2026-06 mark, the final formation, which is never held | `tests/unit/test_adr480_tables.py` |
@@ -70,6 +71,13 @@
 12. **Carried June** (§2.4). A June price that a gap carries flat is in the panel, but it has no
     admitted mark, so the member is unpriced and never bought at it
     (`test_build_adr480_inputs_never_buys_at_a_carried_june_price`).
+13. **Order of the test steps** (§2.12). `adr480_runner.decide_size` takes only the calendar. It makes
+    the calendar and length checks, simulates the reference and runs the size check. `run_once` calls
+    it after the claim and before any financial reader, then writes `size_check` into the `claimed`
+    receipt. A refusal is recorded as `complete` with zero reader calls. A pass hands the same
+    `SizeDecision` to `evaluate_adr480`, which refuses a decision made for another calendar and does
+    not repeat the check. A later `NOT_RUN_INPUT` keeps the sizes. An earlier draft made this decision
+    after parsing, so an input failure could hide it (FINDING-404). `UNDEFINED_TEST` comes after the accounts, because only they can show it.
 
 ## Pre-freeze structural checks (prices and membership only; no fundamental read)
 
@@ -161,6 +169,7 @@ retrieved here, not the content of the data sets as first published.
 
 ## Still to build before the freeze
 
+- The outside reviewer's decision on the 2026-12-23 amendment (§2.8, §2.12, §2.13).
 - The freeze commit, after the outside reviews: `docs/evidence/ADR-480/pins.json` holding
   `adr480_sha256` (this ADR's bytes), `building_commit` (the 40-hex commit that built the inputs,
   §2.10) and `pins` (one SHA-256 per `adr480_once.PINNED` path), and ADR-454 recorded as
