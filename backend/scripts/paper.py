@@ -18,6 +18,7 @@ from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.history import RECENT_HISTORY_START
 from app.research.lab.paper import JsonFilePaperPortfolio
 from app.research.lab.paper_close import (
+    PaperCoverageError,
     identities,
     require_bars,
     require_book,
@@ -63,16 +64,30 @@ def main() -> None:
         raise ValueError("Configured Alpaca data is required for the paper book")
     git_commit_hash = current_git_revision()
     first_bars: dict[str, datetime] = {}
+    input_failures: dict[str, str] = {}
 
     def frame_provider(symbol: str) -> ResearchDataset:
-        data = fetch_research_dataset(
-            adapter,
-            symbol,
-            RECENT_HISTORY_START,
-            now,
-            git_commit_hash=git_commit_hash,
-        )
-        first = require_bars(data, label, prior.get(symbol))
+        # The manager leaves failed rows untouched and continues monitoring.
+        # Keep a category for the final refusal, never a vendor exception body.
+        try:
+            data = fetch_research_dataset(
+                adapter,
+                symbol,
+                RECENT_HISTORY_START,
+                now,
+                git_commit_hash=git_commit_hash,
+            )
+        except OSError:
+            input_failures.setdefault(symbol, "adapter_io")
+            raise
+        except (ValueError, KeyError, ArithmeticError, TypeError):
+            input_failures.setdefault(symbol, "validation")
+            raise
+        try:
+            first = require_bars(data, label, prior.get(symbol))
+        except PaperCoverageError as exc:
+            input_failures.setdefault(symbol, PaperCoverageError.category(exc))
+            raise
         # Every fetch for a shared symbol must cover the longest required history.
         first_bars[symbol] = max(first_bars.get(symbol, first), first)
         return data
@@ -93,7 +108,12 @@ def main() -> None:
     if session(finished) != label:
         raise ValueError("Paper accrual crossed the session boundary")
     require_book(
-        updated, label, finished, requested_start=RECENT_HISTORY_START, first_bars=first_bars
+        updated,
+        label,
+        finished,
+        requested_start=RECENT_HISTORY_START,
+        first_bars=first_bars,
+        input_failures=input_failures,
     )
     if not identities(held, now) <= identities(updated, finished):
         raise ValueError("Accrual dropped existing paper rows")
