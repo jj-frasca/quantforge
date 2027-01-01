@@ -1,10 +1,14 @@
 """New York session checks for the existing paper research book."""
 
 import json
+from collections.abc import Mapping
+from contextlib import suppress
 from datetime import UTC, date, datetime, time, timedelta
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 from types import MappingProxyType
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 from app.research.dataset import ResearchDataset
@@ -196,10 +200,65 @@ def _input_code(value: object) -> str:
     return value if type(value) is str and value in _INPUT_LABELS else "unknown"
 
 
+class HistoryDetail(NamedTuple):
+    """Normalized NY dates only. The adapter may already have reordered rows."""
+
+    missing: int
+    missing_dates: tuple[date, ...]
+    unexpected: int
+    unexpected_dates: tuple[date, ...]
+    duplicates: int
+    decrease: bool
+
+
+def _history_detail(observed: list[datetime], expected: list[datetime]) -> HistoryDetail:
+    days = [t.astimezone(NY).date() for t in observed]
+    actual = set(days)
+    required = {t.astimezone(NY).date() for t in expected}
+    missing, unexpected = required - actual, actual - required
+    return HistoryDetail(
+        len(missing),
+        tuple(sorted(missing)[:2]),
+        len(unexpected),
+        tuple(sorted(unexpected)[:2]),
+        len(days) - len(actual),
+        any(b < a for a, b in pairwise(days)),
+    )
+
+
+def _failure_label(value: object) -> str:
+    if type(value) is not HistoryDetail:
+        return _INPUT_LABELS[_input_code(value)]
+    generic = _INPUT_LABELS["history"]
+    fields: tuple[object, ...] = value
+    if len(fields) != len(HistoryDetail._fields) or type(fields[-1]) is not bool:
+        return generic
+    for count in (value.missing, value.unexpected, value.duplicates):
+        if type(count) is not int or not 0 <= count <= date.max.toordinal():
+            return generic
+    for count, sample in (
+        (value.missing, value.missing_dates),
+        (value.unexpected, value.unexpected_dates),
+    ):
+        if type(sample) is not tuple or len(sample) != min(count, 2):
+            return generic
+        if any(type(day) is not date for day in sample) or tuple(sorted(set(sample))) != sample:
+            return generic
+    if set(value.missing_dates).intersection(value.unexpected_dates):
+        return generic
+    return (
+        f"{generic}, normalized NY dates: "
+        f"missing={value.missing}[{','.join(d.isoformat() for d in value.missing_dates)}] "
+        f"unexpected={value.unexpected}[{','.join(d.isoformat() for d in value.unexpected_dates)}] "
+        f"duplicate_surplus={value.duplicates} adjacent_decrease={str(value.decrease).lower()}"
+    )
+
+
 class PaperCoverageError(ValueError):
     """Carry a bounded code independently of exception text or arguments."""
 
     def __init__(self, *args: object) -> None:
+        self.history: HistoryDetail | None = None
         self._code = _input_code(args[0] if len(args) == 1 else None)
         super().__init__(_INPUT_LABELS[self._code])
 
@@ -208,6 +267,15 @@ class PaperCoverageError(ValueError):
         if type(exc) is not PaperCoverageError:
             return "unknown"
         return _input_code(getattr(exc, "_code", None))
+
+    @staticmethod
+    def failure(exc: "PaperCoverageError") -> str | HistoryDetail:
+        code = PaperCoverageError.category(exc)
+        if code == "history":
+            detail = getattr(exc, "history", None)
+            if type(detail) is HistoryDetail:
+                return detail
+        return code
 
 
 def require_bars(data: ResearchDataset, label: datetime, prior: datetime | None = None) -> datetime:
@@ -229,8 +297,13 @@ def require_bars(data: ResearchDataset, label: datetime, prior: datetime | None 
         anchor -= timedelta(days=1)
     if boundary > last or first > anchor:
         raise PaperCoverageError("anchor")
-    if list(times) != _labels(first, last):
-        raise PaperCoverageError("history")
+    observed, expected = list(times), _labels(first, last)
+    if observed != expected:
+        error = PaperCoverageError("history")
+        # Optional diagnostics must never replace the original rejection.
+        with suppress(Exception):
+            error.history = _history_detail(observed, expected)
+        raise error
     return _midnight(first)
 
 
@@ -241,7 +314,7 @@ def require_book(
     *,
     requested_start: datetime,
     first_bars: dict[str, datetime] | None,
-    input_failures: dict[str, str] | None = None,
+    input_failures: Mapping[str, str | HistoryDetail] | None = None,
 ) -> None:
     """Publication and repeat detection require the same complete, post-close evidence."""
     identities(book, now)
@@ -260,8 +333,8 @@ def require_book(
                 reason = "current paper score lacks source evidence"
             detail = ""
             if input_failures is not None and p.symbol in input_failures:
-                code = _input_code(input_failures[p.symbol])
-                detail = f" (first input failure for symbol: {_INPUT_LABELS[code]})"
+                failure = _failure_label(input_failures[p.symbol])
+                detail = f" (first input failure for symbol: {failure})"
             raise ValueError(f"{p.symbol}: {reason}{detail}")
         evidence = score.evidence
         checked = evidence.quality_report.checked_at

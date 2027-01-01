@@ -18,6 +18,7 @@ from app.research.lab.experiment import PartitionedExperimentStore
 from app.research.lab.history import RECENT_HISTORY_START
 from app.research.lab.paper import JsonFilePaperPortfolio
 from app.research.lab.paper_close import (
+    HistoryDetail,
     PaperCoverageError,
     identities,
     require_bars,
@@ -64,11 +65,11 @@ def main() -> None:
         raise ValueError("Configured Alpaca data is required for the paper book")
     git_commit_hash = current_git_revision()
     first_bars: dict[str, datetime] = {}
-    input_failures: dict[str, str] = {}
+    input_failures: dict[str, str | HistoryDetail] = {}
 
     def frame_provider(symbol: str) -> ResearchDataset:
         # The manager leaves failed rows untouched and continues monitoring.
-        # Keep a category for the final refusal, never a vendor exception body.
+        # Keep a bounded diagnostic for the final refusal, never a vendor exception body.
         try:
             data = fetch_research_dataset(
                 adapter,
@@ -86,7 +87,7 @@ def main() -> None:
         try:
             first = require_bars(data, label, prior.get(symbol))
         except PaperCoverageError as exc:
-            input_failures.setdefault(symbol, PaperCoverageError.category(exc))
+            input_failures.setdefault(symbol, PaperCoverageError.failure(exc))
             raise
         # Every fetch for a shared symbol must cover the longest required history.
         first_bars[symbol] = max(first_bars.get(symbol, first), first)
