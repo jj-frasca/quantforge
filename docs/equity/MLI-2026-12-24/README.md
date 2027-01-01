@@ -75,3 +75,16 @@ SEC EDGAR, CIK 89439 (`facts.json` holds annual figures with accession numbers):
 - Results for the quarter to 2026-09-26: 0000089439-26-000038; 10-Q: 0000089439-26-000041
 - 10-K for 2025: 0000089439-26-000008
 - Tariff order: [Proclamation 10962](https://www.federalregister.gov/documents/2025/08/05/2025-14893/adjusting-imports-of-copper-into-the-united-states)
+
+## Update, January 1, 2027 (UTC): the decision on refined copper
+
+Everything above is as written on December 24, 2026. This update changes no input, case, value, view or condition.
+
+- **Refined copper now pays a tariff.** A [proclamation of December 30, 2026](https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/)
+  sets 15 % on imports of the refined copper and copper alloys listed in its [annex](https://www.whitehouse.gov/wp-content/uploads/2026/12/2026Copper232.prc_.ANNEX_.pdf) from
+  January 1, 2027, and 30 % from January 1, 2028. The order can still be changed before then.
+- **The December order does not mention the 50 % rate on finished copper products.** The [June 2026 annex](https://www.whitehouse.gov/wp-content/uploads/2026/06/Annex-I-A.pdf) to
+  [Proclamation 11032](https://www.whitehouse.gov/presidential-actions/2026/06/further-adjusting-the-tariff-regimes-for-imports-of-aluminum-steel-and-copper-into-the-united-states/)
+  puts 50 % on the full value of the products it lists. They include copper tube (heading 7411), fittings (7412), bars and rods (7407) and wire (7408). The tariff rules contain exceptions, and not every
+  copper product is listed. I found no cut in the texts linked here, so they do not show that the tariff condition above has been met.
+- **What it may mean.** Metal could cost Mueller more in the United States; this is my inference. I have not established how much refined copper it imports, how much of a higher cost it could pass on, or what its margin would be.
