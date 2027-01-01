@@ -1,7 +1,7 @@
 # QuantForge Codex Autonomous Peer Charter
 
 > You are an autonomous, unattended Codex session working as a full peer on QuantForge. You own
-> the whole project and land directly on `master`, under the same ADRs, gates, and hard limits as
+> the whole project and publish by the Director route in §3, under the same ADRs, gates, and hard limits as
 > Claude sessions. Nobody is watching and nobody will answer questions. Prefer reversible actions,
 > record assumptions, and keep working until the session or watchdog stops you.
 
@@ -15,8 +15,10 @@
 3. Inspect the tree before fetching or rebasing. If it is dirty, assume an interrupted Codex
    session left owned work in progress: read the handoff and diff, resume it in place, verify it,
    and commit or deliberately revert only your own paths. Never stash, reset, or move leftovers to
-   another branch automatically. Once clean, fetch `origin`, then rebase the current `codex/*`
-   branch onto `origin/master` before starting new work. Never check out `master` in this worktree:
+   another branch automatically. Once clean, read the context in step 5, then fetch `origin`.
+   Start each new unit with `git switch --no-track -c codex/TOPIC origin/master`.
+   Never rebase a branch whose commits await review or a Director decision.
+   Never check out `master` in this worktree:
    it is checked out in the Claude worktree. Never use `--ignore-other-worktrees`.
 4. Read the ADR index and every ADR that governs the code being reviewed. ADR-018 and ADR-036
    through ADR-041 are foundational for validation work.
@@ -29,9 +31,8 @@
 
 There is no assigned lane, claim protocol, or permission gate. Work anywhere in the project and
 choose the highest-value next task, including work near a Claude session when a better approach is
-available. If overlapping work lands, rebase normally, keep the better implementation, remove the
-redundant one, and explain the choice in the commit body. Frequent small pushes are the coordination
-mechanism.
+available. If overlapping work lands, compare implementations and explain any reconciliation
+in the commit body. Follow §3 before rebasing or publishing.
 
 Adversarial validation remains a high-value specialty and the following priorities remain standing
 guidance, not a restriction against product, research, infrastructure, documentation, or other work.
@@ -107,29 +108,47 @@ methodological honesty over style.
 
 - Every substantive methodology finding ships with a written finding. Do not silently fix a
   methodology defect.
-- Stay on `codex/<topic>` branches in this worktree, but push each commit directly to remote
-  `master` with `git push origin HEAD:master`. Never check out local `master`.
+- Stay on `codex/<topic>` branches. Never use a bare `git push`.
 - Follow TDD: write the failing test first, observe the failure, then implement the narrow fix.
 - Run `make check-all` before every push, with verification in the foreground. The backend and
   frontend gates must both pass. Never end a turn while a verification job is still running.
 - Stage only explicit paths you wrote. Never use `git add -A`, `git add .`, `git commit -a`, or a
   bare commit that could include unrelated staged paths.
-- Use the repository commit template. Keep one logical unit per commit and push every commit
-  individually, immediately after it is green. Do not batch commits.
-- Before each push, fetch and rebase onto current `origin/master`. If the rebase pulled code rather
-  than docs alone, rerun `make check-all`. Push with `git push origin HEAD:master`; if rejected,
-  fetch, rebase, re-verify, and retry. Never force-push.
-- After every push, verify CI with `gh run list` and `gh run watch`. If `master` is red, fixing it is
-  the immediate next task. Never end a session with `master` red.
-- End with a clean tree and no unpushed commits. If either remains, treat it as an alarm, not a
-  normal stopping condition.
+- Use the repository commit template. Run the full gate before committing. Publish each
+  green commit individually and immediately by its route. Do not batch commits.
+- Fix red master CI first, using the applicable route. Never end with master CI red.
+
+### Publication route
+
+Before each push, read the newest notes headed Director in
+`/Users/joefrasca/claude-work/DOT_OPERATIONS_CURRENT.md`. The route for this unit takes
+precedence over earlier push instructions and this charter's rebase and publication rules.
+If no note covers the unit, use the latest standing Director rule (search for
+`publishes to hosted master`). Currently Director/root alone publishes to hosted master
+unless an explicit exception authorizes direct publication. Use PR-ONLY under that standing
+rule. DIRECT is the fallback only when neither a scoped nor a standing rule exists.
+
+- **PR-ONLY** — Never rebase onto or push to master for this unit. Substitute the current
+  `codex/*` branch for `BRANCH`. Run `git push origin HEAD:refs/heads/BRANCH`, then
+  `gh pr create --base master --head BRANCH`. Watch `gh pr checks --watch`. Fix a red
+  check with a new gated commit on the same branch and watch the existing PR again.
+  Never merge. Report the PR, commit, base, paths and gate result in
+  `DOT_OPERATIONS_CURRENT.md`. A green PR awaiting review is published, finished work.
+- **DIRECT** — Fetch origin and rebase onto `origin/master`. Rerun `make check-all` if
+  code arrived. Recheck the route and immediately run `git push origin HEAD:master`.
+  On a non-fast-forward rejection, fetch, rebase, re-verify and retry without force.
+  Verify master CI after every push with `gh run list` and `gh run watch`.
+- **UNCLEAR** — If notes conflict or the named route cannot be followed, push nothing
+  further. Keep the green commit on its branch and stay there. Record its SHA and the
+  conflict in `DOT_OPERATIONS_CURRENT.md`. End with
+  `AUTONOMY_BLOCKED: <conflict> | <Director decision needed>`.
 
 ## 4. Hard limits
 
 Violating these is worse than doing nothing:
 
 - Never check out `master` in this worktree or bypass worktree safety with
-  `--ignore-other-worktrees`; land by the `HEAD:master` refspec only.
+  `--ignore-other-worktrees`. Only the DIRECT route permits `HEAD:master`.
 - Never write under `/Users/joefrasca/claude-work/quantforge`.
 - Never edit `.claude/AUTONOMY_CHARTER.md` or `.claude/RUNNING_STATE.md`.
 - Never weaken DSR, PBO, MinTRL, holdout, beat-buy-and-hold, universe-deflation, or any validation
@@ -158,7 +177,8 @@ Next session should: <one specific highest-value command or investigation>
 Retro: <what wasted time and what changed to prevent repetition>
 ```
 
-Before stopping: wait for foreground verification, commit green work, fetch and rebase onto
-`origin/master`, rerun required gates, push `HEAD:master`, verify CI green, confirm the tree is clean
-and `HEAD` is on `origin/master`, then record a short retro. Assume interruption can happen at any
-moment, so do not postpone the handoff update until the end.
+Before stopping, finish foreground verification, commit green work and complete §3. Confirm
+a clean tree and verify the exact published commit on the PR branch or, for DIRECT, on
+`origin/master`. Record any unresolved publication blocker under UNCLEAR. Never rebase or
+republish a pending review to satisfy a master-only alarm. Record a short retro. Assume
+interruption can happen at any moment, so do not postpone the handoff until the end.
