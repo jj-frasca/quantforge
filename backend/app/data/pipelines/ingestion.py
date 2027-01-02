@@ -1,10 +1,12 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from app.data.models import DataQualityReport
 from app.data.quality.engine import DataQualityEngine
 from app.data.sources.base import DataSourceAdapter
 from app.data.storage.repository import PriceBarRepository
+
+_ALL_TIME = (datetime(1800, 1, 1, tzinfo=UTC), datetime(9000, 1, 1, tzinfo=UTC))
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,9 @@ class DataIngestionPipeline:
         The quality report is always persisted; the bars are stored only when the report
         passes the gate. A failing gate (e.g. unusable data) blocks storage rather than
         letting research run on it.
+
+        A fetch also covers the days already stored (ADR-602). Adjusted prices depend on the day
+        they were fetched, so two separate fetches can leave a hole or a false jump between them.
     """
 
     def __init__(
@@ -46,6 +51,7 @@ class DataIngestionPipeline:
 
     def ingest(self, symbol: str, start: datetime, end: datetime) -> IngestionResult:
         validate_request_range(start, end)
+        start, end = self._cover_stored(symbol, start, end)
         bars = self._adapter.fetch_price_bars(symbol, start, end)
         report = self._quality.check(
             bars,
@@ -68,4 +74,16 @@ class DataIngestionPipeline:
             bars_ingested=len(bars),
             stored=stored,
             quality_report=report,
+        )
+
+    def _cover_stored(
+        self, symbol: str, start: datetime, end: datetime
+    ) -> tuple[datetime, datetime]:
+        stored = self._repository.get_bars(symbol, *_ALL_TIME, source=self._adapter.source)
+        if not stored:
+            return start, end
+        # The range is half-open, so the last stored bar needs a later end to be fetched again.
+        return (
+            min(start, stored[0].timestamp_utc),
+            max(end, stored[-1].timestamp_utc + timedelta(days=1)),
         )
