@@ -1,6 +1,8 @@
 """One in-memory copy of the research pool for the read-only API (ADR-590, ADR-592)."""
 
-from collections.abc import Callable
+import gc
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from threading import Lock
 
@@ -26,12 +28,27 @@ def stamp(path: Path) -> Stamp:
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
 
 
+@contextmanager
+def _collection_paused() -> Iterator[None]:
+    """A pool is many new objects and no garbage, and searching them for garbage
+    takes a third of the load. Reads that overlap can only turn collection on again too early.
+    """
+    was_on = gc.isenabled()
+    gc.disable()
+    try:
+        yield
+    finally:
+        if was_on:
+            gc.enable()
+
+
 def read_stable[S, T](stamps: Callable[[], S], read: Callable[[S], T]) -> tuple[S, T]:
     """What `read` gives while `stamps` stays the same, so a value never belongs to other files."""
     for _ in range(ATTEMPTS):
         before = stamps()
         try:
-            value = read(before)
+            with _collection_paused():
+                value = read(before)
         except Exception:
             if stamps() == before:
                 raise
